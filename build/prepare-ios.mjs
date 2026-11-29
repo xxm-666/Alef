@@ -41,7 +41,8 @@ const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh 
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
 console.log(
   `Prepared ${summary.letters} letters, ${summary.words} words, ${summary.phrases} phrases, ` +
-    `${summary.readings} readings and ${audioSources.size} recordings for iOS (${appStore ? 'App Store' : 'sideload'}).`,
+    `${summary.readings} readings, ${summary.courses} courses (${summary.courseUnits} units / ${summary.courseLessons} lessons) ` +
+    `and ${audioSources.size} recordings for iOS (${appStore ? 'App Store' : 'sideload'}).`,
 );
 
 async function selectAppStoreAudio(content, audioSources) {

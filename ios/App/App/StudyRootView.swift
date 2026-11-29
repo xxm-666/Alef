@@ -307,6 +307,7 @@ extension StudyTheme {
         switch pack.kind {
         case .phrases: return ("短语", palette(light: 0x136762, dark: 0x83D7CB))
         case .readings: return ("阅读", palette(light: 0x57439A, dark: 0xC7B6FF))
+        case .course: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
         case .words:
             switch pack.group {
             case .frequency: return ("分级词包", palette(light: 0x24558C, dark: 0xA2C8FF))

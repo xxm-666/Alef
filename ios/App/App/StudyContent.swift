@@ -23,6 +23,7 @@ struct StudyContent: Decodable {
     let grammarBinyanim: [StudyGrammarBinyan]
     let minimalPairs: [StudyMinimalPair]
     let learningPath: [StudyPathStage]
+    let courses: [StudyCourseStage]
     private let ambiguousSpellings: Set<String>
     private let wordsByRoot: [String: [StudyWord]]
     private let beginnerWordsByRoot: [String: [StudyWord]]
@@ -30,7 +31,7 @@ struct StudyContent: Decodable {
     enum CodingKeys: CodingKey {
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
-        case grammarAffixes, grammarBinyanim, minimalPairs, learningPath
+        case grammarAffixes, grammarBinyanim, minimalPairs, learningPath, courses
     }
 
     init(from decoder: Decoder) throws {
@@ -65,6 +66,11 @@ struct StudyContent: Decodable {
         grammarAffixes = try container.decode([StudyGrammarAffix].self, forKey: .grammarAffixes)
         grammarBinyanim = try container.decode([StudyGrammarBinyan].self, forKey: .grammarBinyanim)
         minimalPairs = try container.decode([StudyMinimalPair].self, forKey: .minimalPairs)
+        courses = try container.decodeIfPresent([StudyCourseStage].self, forKey: .courses) ?? []
+    }
+
+    func course(forPackId packId: String) -> StudyCourseStage? {
+        courses.first { $0.id == packId }
     }
 
     func edition(hasFullAccess: Bool) -> Self {
@@ -293,15 +299,16 @@ struct StudyCategory: Decodable {
 }
 
 enum StudyWordPackKind: String, Hashable {
-    case words, phrases, readings
+    case words, phrases, readings, course
 }
 
 enum StudyWordPackGroup: String, CaseIterable, Identifiable {
-    case content, frequency, featured, core
+    case courses, content, frequency, featured, core
 
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .courses: "系统课程"
         case .content: "综合内容包"
         case .frequency: "基础与高频词包"
         case .featured: "进阶专题包"
@@ -312,6 +319,7 @@ enum StudyWordPackGroup: String, CaseIterable, Identifiable {
 
 struct StudyWordPack: Identifiable, Hashable {
     static let beginnerID = "pack_beginner"
+    static let preA1CourseID = "course_pre_a1"
 
     let id: String
     let title: String
@@ -321,7 +329,7 @@ struct StudyWordPack: Identifiable, Hashable {
     let group: StudyWordPackGroup
     var kind: StudyWordPackKind = .words
 
-    static let defaultPinnedIDs = ["pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
+    static let defaultPinnedIDs = [preA1CourseID, "pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
 
     static let legacyCatalog: [StudyWordPack] = [
         StudyWordPack(id: "pack_top2000", title: "常用 Top 2000", shortTitle: "Top 2000", subtitle: "旧版词包 · he_50k 前 2000 名", symbol: "chart.bar.fill", group: .frequency),
@@ -329,6 +337,8 @@ struct StudyWordPack: Identifiable, Hashable {
     ]
 
     static let catalog: [StudyWordPack] = [
+        // 系统课程
+        StudyWordPack(id: preA1CourseID, title: "Pre-A1 初次开口", shortTitle: "Pre-A1 课程", subtitle: "零基础整句听说 · 8 单元 24 课", symbol: "graduationcap.fill", group: .courses, kind: .course),
         // 综合内容包
         StudyWordPack(id: "pack_phrases", title: "情景短语", shortTitle: "情景短语", subtitle: "日常交流、出行点餐与跟读练习", symbol: "text.bubble", group: .content, kind: .phrases),
         StudyWordPack(id: "pack_readings", title: "分级阅读", shortTitle: "阅读", subtitle: "经典短文、过渡元音点与阅读理解", symbol: "text.book.closed", group: .content, kind: .readings),
@@ -921,4 +931,103 @@ struct StudyPathStage: Decodable, Identifiable {
     let ruleTopic: String
     let wordIds: [String]
     let readingId: String?
+}
+
+struct StudyCourseWordItem: Decodable, Identifiable, Hashable {
+    let hebrew: String
+    let unpointed: String
+    let transliteration: String
+    let meaningZh: String
+    let wordId: String?
+    let note: String?
+
+    var id: String { "\(hebrew)|\(meaningZh)" }
+}
+
+struct StudyCourseDialogueLine: Decodable, Identifiable, Hashable {
+    let speaker: String
+    let isLearner: Bool
+    let hebrew: String
+    let unpointed: String
+    let transliteration: String?
+    let meaningZh: String
+    let hint: String?
+    let note: String?
+
+    var id: String { "\(speaker)|\(hebrew)|\(meaningZh)" }
+}
+
+struct StudyCourseChallengeOption: Decodable, Identifiable, Hashable {
+    let hebrew: String
+    let meaningZh: String
+    let isCorrect: Bool
+
+    var id: String { "\(hebrew)|\(meaningZh)" }
+}
+
+struct StudyCourseLesson: Decodable, Identifiable, Hashable {
+    let id: String
+    let number: Int
+    let title: String
+    let tag: String
+    let scenario: String
+    let speakingFocus: String
+    let listenQuestion: String
+    let activeVocab: [StudyCourseWordItem]
+    let receptiveVocab: [StudyCourseWordItem]
+    let recycledVocab: [StudyCourseWordItem]
+    let dialogue: [StudyCourseDialogueLine]
+    let grammarNote: String
+    let challengePrompt: String
+    let challengeOptions: [StudyCourseChallengeOption]
+    let transferTask: String
+    let transferReference: String
+    let coachingTip: String?
+}
+
+struct StudyCourseUnit: Decodable, Identifiable, Hashable {
+    let id: String
+    let number: Int
+    let title: String
+    let summary: String
+    let coreWords: [StudyCourseWordItem]
+    let keyExpressions: [String]
+    let unitTask: String
+    let linkedAssetNote: String?
+    let lessons: [StudyCourseLesson]
+}
+
+struct StudyCourseCapstoneSurprise: Decodable, Identifiable, Hashable {
+    let fromLesson: String
+    let twist: String
+    let learnerResponses: String
+    let partnerFollowUp: String
+
+    var id: String { fromLesson }
+}
+
+struct StudyCourseCapstoneCard: Decodable, Identifiable, Hashable {
+    let roleTitle: String
+    let goal: String
+    let checklist: String
+
+    var id: String { roleTitle }
+}
+
+struct StudyCourseStage: Decodable, Identifiable, Hashable {
+    let id: String
+    let code: String
+    let title: String
+    let shortTitle: String
+    let subtitle: String
+    let entryRequirement: String
+    let exitTask: String
+    let literacyNote: String
+    let units: [StudyCourseUnit]
+    let surprises: [StudyCourseCapstoneSurprise]
+    let capstoneCards: [StudyCourseCapstoneCard]
+
+    var allLessons: [StudyCourseLesson] {
+        units.flatMap(\.lessons)
+    }
 }

@@ -190,3 +190,31 @@ test('rejects learning path missing a letter or referencing unknown word', async
     /references unknown wordId "missing-word-id"/,
   );
 });
+
+test('Pre-A1 course contains 8 units, 24 lessons, capstone materials, and rejects invalid structure', async () => {
+  const preA1 = baseContent.courses.find(({ id }) => id === 'course_pre_a1');
+  assert.ok(preA1, 'Missing course_pre_a1');
+  assert.equal(preA1.code, 'Pre-A1');
+  assert.equal(preA1.units.length, 8);
+  const allLessons = preA1.units.flatMap(({ lessons }) => lessons);
+  assert.equal(allLessons.length, 24);
+  assert.deepEqual(allLessons.map(({ number }) => number), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(preA1.surprises.length, 3);
+  assert.equal(preA1.capstoneCards.length, 2);
+
+  const duplicateLesson = cloneContent();
+  duplicateLesson.courses[0].units[0].lessons.push({ ...duplicateLesson.courses[0].units[0].lessons[0] });
+  await assert.rejects(
+    validateStudyContent(duplicateLesson, { rootUrl }),
+    /Duplicate course lesson id/,
+  );
+
+  const badChallenge = cloneContent();
+  badChallenge.courses[0].units[0].lessons[0].challengeOptions = badChallenge.courses[0].units[0].lessons[0].challengeOptions.map(
+    (opt) => ({ ...opt, isCorrect: false }),
+  );
+  await assert.rejects(
+    validateStudyContent(badChallenge, { rootUrl }),
+    /must have exactly 1 correct challenge option/,
+  );
+});

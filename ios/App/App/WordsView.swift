@@ -84,7 +84,7 @@ struct WordsView: View {
         StudyPage(keyboardDismissMode: .immediately, verticalBounce: searchFocused ? .always : .basedOnSize,
                   showsScrollToTop: true) {
             StudyHeading(title: "内容库", eyebrow: "LIBRARY")
-            if let activePack, !content.isFreeEdition || content.isFreePack(activePack) {
+            if let activePack, activePack.kind != .course, !content.isFreeEdition || content.isFreePack(activePack) {
                 searchControls(for: activePack.kind)
             }
             frequencyTierBar
@@ -92,6 +92,10 @@ struct WordsView: View {
                 StudyWordPackPreview(pack: activePack, content: content)
             } else if let activePack {
                 switch activePack.kind {
+                case .course:
+                    if let stage = content.course(forPackId: activePack.id) {
+                        StudyCoursePackPreviewView(pack: activePack, stage: stage, content: content)
+                    }
                 case .phrases:
                     phraseLibrary
                 case .readings:
@@ -195,6 +199,7 @@ struct WordsView: View {
         case .words: "按希伯来语、中文、音译或词根搜索"
         case .phrases: "按希伯来语、中文、音译或用法说明搜索"
         case .readings: "按篇名或出处搜索"
+        case .course: "搜索课程单元或课次"
         }
         return HStack(spacing: 9) {
             Image(systemName: "magnifyingglass").foregroundStyle(progress.theme.mutedInk).accessibilityHidden(true)
@@ -2077,6 +2082,10 @@ private struct StudyPackManagerView: View {
     @ViewBuilder
     private func destinationView(for pack: StudyWordPack) -> some View {
         switch pack.kind {
+        case .course:
+            if let stage = content.course(forPackId: pack.id) {
+                StudyCourseHomeView(stage: stage, pack: pack, content: content)
+            }
         case .phrases:
             PhrasePackDetailView(pack: pack, content: content, showNiqqud: $showNiqqud, showCursive: $showCursive)
         case .readings:
@@ -2120,6 +2129,31 @@ private struct StudyPackManagerView: View {
                     .lineLimit(2)
             }
             switch pack.kind {
+            case .course:
+                if let stage = content.course(forPackId: pack.id) {
+                    let totalLessons = stage.allLessons.count
+                    let completed = progress.completedLessonCount(in: stage)
+                    let ratio = totalLessons == 0 ? 0.0 : Double(completed) / Double(totalLessons)
+                    VStack(alignment: .leading, spacing: 4) {
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(progress.theme.insetSurface)
+                                Capsule()
+                                    .fill(tint)
+                                    .frame(width: max(0, geo.size.width * ratio))
+                            }
+                        }
+                        .frame(height: 5)
+                        HStack {
+                            Text("\(stage.units.count) 单元 · \(totalLessons) 课")
+                            Spacer(minLength: 0)
+                            Text("已学 \(completed)")
+                        }
+                        .font(.caption2.weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(progress.theme.mutedInk)
+                    }
+                }
             case .phrases:
                 let favorites: [String] = progress.read("alef.native.phraseFavorites.v1", default: [])
                 HStack {

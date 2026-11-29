@@ -21,6 +21,7 @@ export async function loadStudyContent(rootUrl = new URL('../', import.meta.url)
         export { GRAMMAR_AFFIXES as grammarAffixes, GRAMMAR_BINYANIM as grammarBinyanim } from './src/data/hebrewGrammar';
         export { MINIMAL_PAIRS as minimalPairs } from './src/data/minimalPairs';
         export { LEARNING_PATH as learningPath } from './src/data/learningPath';
+        export { HEBREW_COURSES as courses } from './src/data/hebrewCourses';
       `,
     },
     bundle: true,
@@ -75,6 +76,7 @@ export async function validateStudyContent(
   const grammarBinyanim = Array.isArray(content?.grammarBinyanim) ? content.grammarBinyanim : [];
   const minimalPairs = Array.isArray(content?.minimalPairs) ? content.minimalPairs : [];
   const learningPath = Array.isArray(content?.learningPath) ? content.learningPath : [];
+  const courses = Array.isArray(content?.courses) ? content.courses : [];
 
   // Build NFC-normalized lookup of audio recordings
   const audioNfc = new Set();
@@ -367,6 +369,116 @@ export async function validateStudyContent(
     errors.push(`Learning path does not cover all 22 letters (missing: ${missingLetters.join(', ')})`);
   }
 
+  // Validate CEFR courses
+  if (courses.length === 0) {
+    errors.push('Expected at least 1 course stage in content.courses');
+  }
+  const courseIds = new Set();
+  const unitIds = new Set();
+  const lessonIds = new Set();
+  let totalCourseUnits = 0;
+  let totalCourseLessons = 0;
+  for (const course of courses) {
+    if (!isNonEmptyString(course?.id)) {
+      errors.push('Encountered a course with an empty id');
+      continue;
+    }
+    if (courseIds.has(course.id)) {
+      errors.push(`Duplicate course id: ${course.id}`);
+    }
+    courseIds.add(course.id);
+    for (const field of ['code', 'title', 'shortTitle', 'subtitle', 'entryRequirement', 'exitTask', 'literacyNote']) {
+      if (!isNonEmptyString(course[field])) {
+        errors.push(`Course "${course.id}" is missing required field "${field}"`);
+      }
+    }
+    const units = Array.isArray(course.units) ? course.units : [];
+    if (units.length === 0) {
+      errors.push(`Course "${course.id}" has no units`);
+    }
+    let lastUnitNum = 0;
+    let lastLessonNum = 0;
+    for (const unit of units) {
+      totalCourseUnits += 1;
+      if (!isNonEmptyString(unit?.id)) {
+        errors.push(`Course "${course.id}" contains a unit with an empty id`);
+        continue;
+      }
+      if (unitIds.has(unit.id)) {
+        errors.push(`Duplicate course unit id: ${unit.id}`);
+      }
+      unitIds.add(unit.id);
+      if (!Number.isInteger(unit.number) || unit.number <= lastUnitNum) {
+        errors.push(`Course unit "${unit.id}" has non-increasing unit number ${unit.number}`);
+      }
+      lastUnitNum = unit.number;
+      for (const field of ['title', 'summary', 'unitTask']) {
+        if (!isNonEmptyString(unit[field])) {
+          errors.push(`Course unit "${unit.id}" is missing required field "${field}"`);
+        }
+      }
+      for (const item of unit.coreWords ?? []) {
+        if (item.wordId && !wordIds.has(item.wordId)) {
+          errors.push(`Course unit "${unit.id}" coreWord references unknown wordId "${item.wordId}"`);
+        }
+      }
+      const lessons = Array.isArray(unit.lessons) ? unit.lessons : [];
+      if (lessons.length === 0) {
+        errors.push(`Course unit "${unit.id}" has no lessons`);
+      }
+      for (const lesson of lessons) {
+        totalCourseLessons += 1;
+        if (!isNonEmptyString(lesson?.id)) {
+          errors.push(`Course unit "${unit.id}" contains a lesson with an empty id`);
+          continue;
+        }
+        if (lessonIds.has(lesson.id)) {
+          errors.push(`Duplicate course lesson id: ${lesson.id}`);
+        }
+        lessonIds.add(lesson.id);
+        if (!Number.isInteger(lesson.number) || lesson.number <= lastLessonNum) {
+          errors.push(`Course lesson "${lesson.id}" has non-increasing lesson number ${lesson.number}`);
+        }
+        lastLessonNum = lesson.number;
+        for (const field of ['title', 'tag', 'scenario', 'speakingFocus', 'listenQuestion', 'grammarNote', 'challengePrompt', 'transferTask', 'transferReference']) {
+          if (!isNonEmptyString(lesson[field])) {
+            errors.push(`Course lesson "${lesson.id}" is missing required field "${field}"`);
+          }
+        }
+        for (const listName of ['activeVocab', 'receptiveVocab', 'recycledVocab']) {
+          for (const item of lesson[listName] ?? []) {
+            if (!isNonEmptyString(item?.hebrew) || !isNonEmptyString(item?.unpointed) || !isNonEmptyString(item?.meaningZh)) {
+              errors.push(`Course lesson "${lesson.id}" ${listName} has incomplete item`);
+            }
+            if (item.wordId && !wordIds.has(item.wordId)) {
+              errors.push(`Course lesson "${lesson.id}" ${listName} references unknown wordId "${item.wordId}"`);
+            }
+          }
+        }
+        const dialogue = Array.isArray(lesson.dialogue) ? lesson.dialogue : [];
+        if (dialogue.length < 2) {
+          errors.push(`Course lesson "${lesson.id}" must have at least 2 dialogue lines`);
+        }
+        if (!dialogue.some((dl) => dl?.isLearner === true)) {
+          errors.push(`Course lesson "${lesson.id}" must have at least 1 learner dialogue line`);
+        }
+        for (const [idx, dl] of dialogue.entries()) {
+          if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
+            errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} is incomplete`);
+          }
+        }
+        const options = Array.isArray(lesson.challengeOptions) ? lesson.challengeOptions : [];
+        if (options.length < 2) {
+          errors.push(`Course lesson "${lesson.id}" must have at least 2 challenge options`);
+        }
+        const correctCount = options.filter((opt) => opt?.isCorrect === true).length;
+        if (correctCount !== 1) {
+          errors.push(`Course lesson "${lesson.id}" must have exactly 1 correct challenge option (found ${correctCount})`);
+        }
+      }
+    }
+  }
+
   // Validate referenced recording files and static assets on disk
   await Promise.all([
     ...[...uniqueRecordings].map((relPath) =>
@@ -388,5 +500,8 @@ export async function validateStudyContent(
     readings: readings.length,
     sentences: totalSentences,
     recordings: uniqueRecordings.size,
+    courses: courses.length,
+    courseUnits: totalCourseUnits,
+    courseLessons: totalCourseLessons,
   };
 }

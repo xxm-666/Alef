@@ -1,6 +1,42 @@
 import Foundation
 import Observation
 
+enum CourseLessonEvaluation: String, Codable, CaseIterable, Identifiable {
+    case independent
+    case hinted
+    case repractice
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .independent: "能独立完成"
+        case .hinted: "给一个提示后能完成"
+        case .repractice: "需要再次带练"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .independent: "不看范句即可换条件说对，核心词进入常规间隔复习"
+        case .hinted: "需要看开头词或元音点，后续复习优先加练"
+        case .repractice: "保留在待练状态，建议隔天重练本课对话"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .independent: "checkmark.seal.fill"
+        case .hinted: "lightbulb.fill"
+        case .repractice: "arrow.counterclockwise.circle.fill"
+        }
+    }
+
+    var isCompleted: Bool {
+        self == .independent || self == .hinted
+    }
+}
+
 enum Mastery: String, Codable, CaseIterable, Identifiable {
     case unlearned, learning, mastered
 
@@ -617,8 +653,9 @@ struct StudyReviewBatch: Codable, Hashable {
     ]
     private static let learningBackupKeys = achievementInputKeys.union([
         "alef.wordSrs.v1", letterScheduleKey, StudyReviewBatch.storageKey,
-        StudyWordMistake.storageKey, StudyAchievement.storageKey
+        StudyWordMistake.storageKey, StudyAchievement.storageKey, courseEvaluationsKey
     ])
+    static let courseEvaluationsKey = "alef.courseEvaluations.v1"
     static let letterScheduleKey = "alef.native.letterSrs.v1"
     static let lastBackupAtKey = "alef.native.lastBackupAt.v1"
     static let nonSyncedKeys: Set<String> = [
@@ -933,8 +970,9 @@ struct StudyReviewBatch: Codable, Hashable {
         if let saved: [String] = read(Self.pinnedWordPacksKey, default: Optional<[String]>.none) { return saved }
         let preferences = read("alef.wordsState.v1", default: WordPreferences())
         let legacySelection = StudyWordPack.legacyCatalog.first { $0.id == preferences.activePackId }
-        let suggested = StudyDistribution.isAppStore ? [StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
-                                                     : StudyWordPack.defaultPinnedIDs
+        let suggested = StudyDistribution.isAppStore
+            ? [StudyWordPack.preA1CourseID, StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
+            : StudyWordPack.defaultPinnedIDs
         return suggested + [legacySelection?.id].compactMap { $0 }
     }
 
@@ -950,6 +988,48 @@ struct StudyReviewBatch: Codable, Hashable {
             current.append(id)
         }
         write(current, for: Self.pinnedWordPacksKey)
+    }
+
+    var courseEvaluations: [String: CourseLessonEvaluation] {
+        read(Self.courseEvaluationsKey, default: [:])
+    }
+
+    func courseEvaluation(for lessonId: String) -> CourseLessonEvaluation? {
+        courseEvaluations[lessonId]
+    }
+
+    func setCourseEvaluation(_ evaluation: CourseLessonEvaluation, for lesson: StudyCourseLesson, date: Date = .now) {
+        var map = courseEvaluations
+        map[lesson.id] = evaluation
+        write(map, for: Self.courseEvaluationsKey)
+
+        let grade: ReviewGrade = switch evaluation {
+        case .independent: .good
+        case .hinted: .hard
+        case .repractice: .again
+        }
+        let linkedIds = Set(lesson.activeVocab.compactMap(\.wordId))
+        for wordId in linkedIds {
+            completeReview(wordId, grade: grade, date: date)
+        }
+    }
+
+    func completedLessonCount(in stage: StudyCourseStage) -> Int {
+        let map = courseEvaluations
+        return stage.allLessons.filter { map[$0.id]?.isCompleted == true }.count
+    }
+
+    func nextRecommendedLesson(in stage: StudyCourseStage) -> (unit: StudyCourseUnit, lesson: StudyCourseLesson)? {
+        let map = courseEvaluations
+        for unit in stage.units {
+            if let next = unit.lessons.first(where: { map[$0.id]?.isCompleted != true }) {
+                return (unit, next)
+            }
+        }
+        if let firstUnit = stage.units.first, let firstLesson = firstUnit.lessons.first {
+            return (firstUnit, firstLesson)
+        }
+        return nil
     }
 
     var dailyVocabularyPackId: String? {

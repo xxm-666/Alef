@@ -255,3 +255,90 @@ export interface LearningPathStage {
   wordIds: string[];
   readingId?: string;
 }
+
+export type CourseLevelCode = 'Pre-A1' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+
+export interface CourseWordItem {
+  hebrew: string;
+  unpointed: string;
+  transliteration: string;
+  meaningZh: string;
+  wordId?: string;
+  note?: string;
+}
+
+export interface CourseDialogueLine {
+  speaker: string;
+  isLearner: boolean;
+  hebrew: string;
+  unpointed: string;
+  transliteration?: string;
+  meaningZh: string;
+  hint?: string;
+  note?: string;
+}
+
+export interface CourseChallengeOption {
+  hebrew: string;
+  meaningZh: string;
+  isCorrect: boolean;
+}
+
+export interface CourseLesson {
+  id: string;
+  number: number;
+  title: string;
+  tag: string;
+  scenario: string;
+  speakingFocus: string;
+  listenQuestion: string;
+  activeVocab: CourseWordItem[];
+  receptiveVocab: CourseWordItem[];
+  recycledVocab: CourseWordItem[];
+  dialogue: CourseDialogueLine[];
+  grammarNote: string;
+  challengePrompt: string;
+  challengeOptions: CourseChallengeOption[];
+  transferTask: string;
+  transferReference: string;
+  coachingTip?: string;
+}
+
+export interface CourseUnit {
+  id: string;
+  number: number;
+  title: string;
+  summary: string;
+  coreWords: CourseWordItem[];
+  keyExpressions: string[];
+  unitTask: string;
+  linkedAssetNote?: string;
+  lessons: CourseLesson[];
+}
+
+export interface CourseCapstoneSurprise {
+  fromLesson: string;
+  twist: string;
+  learnerResponses: string;
+  partnerFollowUp: string;
+}
+
+export interface CourseCapstoneCard {
+  roleTitle: string;
+  goal: string;
+  checklist: string;
+}
+
+export interface CourseStage {
+  id: string;
+  code: CourseLevelCode;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  entryRequirement: string;
+  exitTask: string;
+  literacyNote: string;
+  units: CourseUnit[];
+  surprises: CourseCapstoneSurprise[];
+  capstoneCards: CourseCapstoneCard[];
+}
