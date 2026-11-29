@@ -974,7 +974,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let preferences = read("alef.wordsState.v1", default: WordPreferences())
         let legacySelection = StudyWordPack.legacyCatalog.first { $0.id == preferences.activePackId }
         let suggested = StudyDistribution.isAppStore
-            ? [StudyWordPack.courseID, StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
+            ? [StudyWordPack.courseStarterID, StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
             : StudyWordPack.defaultPinnedIDs
         return suggested + [legacySelection?.id].compactMap { $0 }
     }
@@ -1004,30 +1004,41 @@ struct StudyReviewBatch: Codable, Hashable {
         set { write(newValue, for: Self.activeCourseStageKey) }
     }
 
-    func currentCourseStage(in courses: [StudyCourseStage]) -> StudyCourseStage? {
-        courses.first { $0.code == activeCourseStageCode } ?? courses.first
+    func completedLessonCount(for summary: StudyCourseSummary) -> Int {
+        let map = courseEvaluations
+        return summary.lessonIds.filter { map[$0]?.isCompleted == true }.count
     }
 
-    func totalCompletedCourseLessons(in courses: [StudyCourseStage]) -> Int {
-        courses.reduce(0) { $0 + completedLessonCount(in: $1) }
+    func totalCompletedCourseLessons(in catalog: [StudyCourseSummary]) -> Int {
+        catalog.reduce(0) { $0 + completedLessonCount(for: $1) }
     }
 
     var manuallyUnlockedCourseStages: Set<String> {
         Set(read(Self.unlockedCourseStagesKey, default: [String]()))
     }
 
-    func isCourseStageCompleted(_ stage: StudyCourseStage) -> Bool {
-        let total = stage.allLessons.count
-        return total > 0 && completedLessonCount(in: stage) == total
+    func isCourseStageCompleted(_ summary: StudyCourseSummary) -> Bool {
+        summary.lessonCount > 0 && completedLessonCount(for: summary) == summary.lessonCount
     }
 
-    func isCourseStageUnlocked(_ code: String, in courses: [StudyCourseStage]) -> Bool {
+    func isCourseStageUnlocked(_ code: String, in catalog: [StudyCourseSummary]) -> Bool {
         if code == Self.courseStageOrder.first { return true }
         if manuallyUnlockedCourseStages.contains(code) { return true }
         guard let index = Self.courseStageOrder.firstIndex(of: code), index > 0 else { return false }
         let prevCode = Self.courseStageOrder[index - 1]
-        guard let prevStage = courses.first(where: { $0.code == prevCode }) else { return false }
-        return isCourseStageCompleted(prevStage)
+        guard let prevSummary = catalog.first(where: { $0.code == prevCode }) else { return false }
+        return isCourseStageCompleted(prevSummary)
+    }
+
+    func activeStageCode(for pack: StudyWordPack, in catalog: [StudyCourseSummary]) -> String {
+        let packCodes = pack.courseStageCodes
+        if packCodes.contains(activeCourseStageCode), isCourseStageUnlocked(activeCourseStageCode, in: catalog) {
+            return activeCourseStageCode
+        }
+        if let firstUnlocked = packCodes.first(where: { isCourseStageUnlocked($0, in: catalog) }) {
+            return firstUnlocked
+        }
+        return packCodes.first ?? "Pre-A1"
     }
 
     func unlockCourseStageByExam(_ code: String) {

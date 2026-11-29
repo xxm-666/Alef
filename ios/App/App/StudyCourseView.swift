@@ -41,71 +41,74 @@ struct StudyCoursePackPreviewView: View {
     let content: StudyContent
 
     var body: some View {
-        if let stage = progress.currentCourseStage(in: content.courses) {
-            let total = max(1, stage.allLessons.count)
-            let completed = progress.completedLessonCount(in: stage)
-            let recommended = progress.nextRecommendedLesson(in: stage)
+        let activeCode = progress.activeStageCode(for: pack, in: content.courseCatalog)
+        let isUnlocked = progress.isCourseStageUnlocked(activeCode, in: content.courseCatalog)
+        let stage = isUnlocked ? content.loadCourseStage(code: activeCode) : nil
+        let packSummaries = content.courseSummaries(forPack: pack)
+        let packTotal = packSummaries.reduce(0) { $0 + $1.lessonCount }
+        let packDone = progress.totalCompletedCourseLessons(in: packSummaries)
 
-            VStack(alignment: .leading, spacing: 14) {
-                StudyHeroCard {
-                    HStack(spacing: 14) {
-                        StudyProgressRing(value: Double(completed), total: Double(total))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("现代希伯来语课程 · 当前 \(stage.code)")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(Color.white.opacity(0.85))
-                            Text(stage.title)
-                                .font(.title3.weight(.bold))
-                                .foregroundStyle(Color.white)
-                            Text("已完成 \(completed) / \(stage.allLessons.count) 课 · 7 阶段路线")
-                                .font(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(Color.white.opacity(0.86))
-                        }
-                        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 14) {
+            StudyHeroCard {
+                HStack(spacing: 14) {
+                    StudyProgressRing(value: Double(packDone), total: Double(max(1, packTotal)))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(pack.title) · \(pack.courseStageCodes.joined(separator: " / "))")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.white.opacity(0.85))
+                        Text(stage?.title ?? pack.title)
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(Color.white)
+                        Text(packTotal > 0 ? "本包已学 \(packDone) / \(packTotal) 课" : "阶段内容即将上线")
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.white.opacity(0.86))
                     }
-
-                    Text(stage.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Color.white.opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 10) {
-                        NavigationLink {
-                            StudyCourseHomeView(pack: pack, content: content)
-                        } label: {
-                            Label("进入课程空间", systemImage: "map.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(progress.theme.accent)
-                                .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-
-                        if let recommended {
-                            NavigationLink {
-                                StudyCourseLessonView(
-                                    stage: stage,
-                                    unit: recommended.unit,
-                                    lesson: recommended.lesson,
-                                    content: content
-                                )
-                            } label: {
-                                Label("继续上课", systemImage: "play.fill")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(Color.white)
-                                    .frame(maxWidth: .infinity, minHeight: 42)
-                                    .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                            .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    Spacer(minLength: 0)
                 }
 
+                Text(stage?.subtitle ?? pack.subtitle)
+                    .font(.caption)
+                    .foregroundStyle(Color.white.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 10) {
+                    NavigationLink {
+                        StudyCourseHomeView(pack: pack, content: content)
+                    } label: {
+                        Label(isUnlocked ? "进入课程空间" : "查看解锁与考核", systemImage: isUnlocked ? "map.fill" : "lock.open.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(progress.theme.accent)
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+
+                    if let stage, let recommended = progress.nextRecommendedLesson(in: stage) {
+                        NavigationLink {
+                            StudyCourseLessonView(
+                                stage: stage,
+                                unit: recommended.unit,
+                                lesson: recommended.lesson,
+                                content: content
+                            )
+                        } label: {
+                            Label("继续上课", systemImage: "play.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Color.white)
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            if let stage {
                 StudyCard(padding: 14, spacing: 10) {
                     HStack {
                         Text("\(stage.code) 单元速览")
@@ -115,7 +118,7 @@ struct StudyCoursePackPreviewView: View {
                         NavigationLink {
                             StudyCourseHomeView(pack: pack, content: content)
                         } label: {
-                            Text("全部阶段与单元 ›")
+                            Text("全部单元 ›")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(progress.theme.accent)
                         }
@@ -166,37 +169,55 @@ struct StudyCourseHomeView: View {
     @State private var showCapstoneDetails = false
     @State private var examTargetCode: String?
 
+    private var visibleRoadmaps: [CourseStageRoadmap] {
+        guard let pack else { return CourseStageRoadmap.all }
+        let codes = Set(pack.courseStageCodes)
+        return CourseStageRoadmap.all.filter { codes.contains($0.code) }
+    }
+
+    private var selectedSummary: StudyCourseSummary? {
+        content.courseSummary(forCode: selectedCode)
+    }
+
     private var selectedStage: StudyCourseStage? {
-        content.courses.first { $0.code == selectedCode }
+        content.loadCourseStage(code: selectedCode)
     }
 
     private var selectedRoadmap: CourseStageRoadmap {
-        CourseStageRoadmap.all.first { $0.code == selectedCode } ?? CourseStageRoadmap.all[0]
+        CourseStageRoadmap.all.first { $0.code == selectedCode } ?? visibleRoadmaps.first ?? CourseStageRoadmap.all[0]
+    }
+
+    private func prerequisiteSummary(for code: String) -> StudyCourseSummary? {
+        guard let idx = StudyProgress.courseStageOrder.firstIndex(of: code), idx > 0 else { return nil }
+        return content.courseSummary(forCode: StudyProgress.courseStageOrder[idx - 1])
     }
 
     private func prerequisiteStage(for code: String) -> StudyCourseStage? {
-        guard let idx = StudyProgress.courseStageOrder.firstIndex(of: code), idx > 0 else { return nil }
-        let prevCode = StudyProgress.courseStageOrder[idx - 1]
-        return content.courses.first { $0.code == prevCode }
+        guard let summary = prerequisiteSummary(for: code) else { return nil }
+        return content.loadCourseStage(code: summary.code)
     }
 
     var body: some View {
-        let isUnlocked = progress.isCourseStageUnlocked(selectedCode, in: content.courses)
+        let isUnlocked = progress.isCourseStageUnlocked(selectedCode, in: content.courseCatalog)
         StudyPage {
             stageSwitcherBar
 
             if !isUnlocked {
-                lockedStageCard(selectedRoadmap, availableStage: selectedStage)
+                lockedStageCard(selectedRoadmap, availableSummary: selectedSummary)
             } else if let stage = selectedStage {
                 activeStageContent(stage)
             } else {
                 upcomingStageCard(selectedRoadmap, isUnlocked: true)
             }
         }
-        .studyDetail("现代希伯来语课程", showsTabBar: false)
+        .studyDetail(pack?.title ?? "现代希伯来语课程", showsTabBar: false)
         .onAppear {
-            let saved = progress.activeCourseStageCode
-            selectedCode = progress.isCourseStageUnlocked(saved, in: content.courses) ? saved : "Pre-A1"
+            if let pack {
+                selectedCode = progress.activeStageCode(for: pack, in: content.courseCatalog)
+            } else {
+                let saved = progress.activeCourseStageCode
+                selectedCode = progress.isCourseStageUnlocked(saved, in: content.courseCatalog) ? saved : "Pre-A1"
+            }
         }
         .sheet(isPresented: Binding(get: { examTargetCode != nil }, set: { if !$0 { examTargetCode = nil } })) {
             if let target = examTargetCode, let prereq = prerequisiteStage(for: target) {
@@ -225,10 +246,10 @@ struct StudyCourseHomeView: View {
     private var stageSwitcherBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(CourseStageRoadmap.all) { item in
+                ForEach(visibleRoadmaps) { item in
                     let isSelected = item.code == selectedCode
-                    let isAvailable = content.courses.contains { $0.code == item.code }
-                    let isUnlocked = progress.isCourseStageUnlocked(item.code, in: content.courses)
+                    let isAvailable = content.courseSummary(forCode: item.code) != nil
+                    let isUnlocked = progress.isCourseStageUnlocked(item.code, in: content.courseCatalog)
                     Button {
                         selectedCode = item.code
                         if isAvailable && isUnlocked {
@@ -273,10 +294,10 @@ struct StudyCourseHomeView: View {
         }
     }
 
-    private func lockedStageCard(_ roadmap: CourseStageRoadmap, availableStage: StudyCourseStage?) -> some View {
+    private func lockedStageCard(_ roadmap: CourseStageRoadmap, availableSummary: StudyCourseSummary?) -> some View {
         let idx = StudyProgress.courseStageOrder.firstIndex(of: roadmap.code) ?? 1
         let prevCode = StudyProgress.courseStageOrder[max(0, idx - 1)]
-        let prereq = prerequisiteStage(for: roadmap.code)
+        let prereqSummary = prerequisiteSummary(for: roadmap.code)
 
         return VStack(alignment: .leading, spacing: 12) {
             StudyCard(highlighted: true, padding: 16, spacing: 10) {
@@ -293,9 +314,9 @@ struct StudyCourseHomeView: View {
                         .background(progress.theme.insetSurface, in: Capsule())
                 }
 
-                if let prereq {
-                    let done = progress.completedLessonCount(in: prereq)
-                    let total = prereq.allLessons.count
+                if let prereqSummary {
+                    let done = progress.completedLessonCount(for: prereqSummary)
+                    let total = prereqSummary.lessonCount
                     Text("完成 \(prevCode) 全部 \(total) 课后自动解锁（当前已完成 \(done)/\(total) 课），或通过跳级考核直接解锁。")
                         .font(.caption)
                         .foregroundStyle(progress.theme.mutedInk)
@@ -320,7 +341,7 @@ struct StudyCourseHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if prereq != nil {
+            if prereqSummary != nil {
                 Button {
                     examTargetCode = roadmap.code
                 } label: {
@@ -330,17 +351,7 @@ struct StudyCourseHomeView: View {
                 .buttonStyle(StudyButtonStyle(prominent: true))
             }
 
-            if let current = progress.currentCourseStage(in: content.courses) {
-                Button {
-                    selectedCode = current.code
-                } label: {
-                    Label("返回 \(current.title) 继续学习", systemImage: "arrow.uturn.backward")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle())
-            }
-
-            if availableStage == nil {
+            if availableSummary == nil {
                 StudyNotice(
                     title: "\(roadmap.code) 课程内容即将上线",
                     symbol: "clock.badge.checkmark",
@@ -376,17 +387,6 @@ struct StudyCourseHomeView: View {
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let preA1 = content.courses.first {
-                Button {
-                    selectedCode = preA1.code
-                    progress.activeCourseStageCode = preA1.code
-                } label: {
-                    Label("返回 \(preA1.title) 继续学习", systemImage: "arrow.uturn.backward")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle(prominent: true))
             }
         }
     }

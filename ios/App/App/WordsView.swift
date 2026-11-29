@@ -2126,9 +2126,10 @@ private struct StudyPackManagerView: View {
             }
             switch pack.kind {
             case .course:
-                let totalLessons = content.courses.reduce(0) { $0 + $1.allLessons.count }
-                let completed = progress.totalCompletedCourseLessons(in: content.courses)
-                let currentCode = progress.currentCourseStage(in: content.courses)?.code ?? "Pre-A1"
+                let summaries = content.courseSummaries(forPack: pack)
+                let totalLessons = summaries.reduce(0) { $0 + $1.lessonCount }
+                let completed = progress.totalCompletedCourseLessons(in: summaries)
+                let stageLabel = pack.courseStageCodes.joined(separator: " · ")
                 let ratio = totalLessons == 0 ? 0.0 : Double(completed) / Double(totalLessons)
                 VStack(alignment: .leading, spacing: 4) {
                     GeometryReader { geo in
@@ -2141,9 +2142,9 @@ private struct StudyPackManagerView: View {
                     }
                     .frame(height: 5)
                     HStack {
-                        Text("7 阶段 · 当前 \(currentCode)")
+                        Text(stageLabel)
                         Spacer(minLength: 0)
-                        Text("已学 \(completed)/\(totalLessons)")
+                        Text(totalLessons > 0 ? "已学 \(completed)/\(totalLessons)" : "即将上线")
                     }
                     .font(.caption2.weight(.medium))
                     .monospacedDigit()

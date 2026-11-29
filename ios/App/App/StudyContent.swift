@@ -23,7 +23,8 @@ struct StudyContent: Decodable {
     let grammarBinyanim: [StudyGrammarBinyan]
     let minimalPairs: [StudyMinimalPair]
     let learningPath: [StudyPathStage]
-    let courses: [StudyCourseStage]
+    let courseCatalog: [StudyCourseSummary]
+    private let bundledCourses: [StudyCourseStage]
     private let ambiguousSpellings: Set<String>
     private let wordsByRoot: [String: [StudyWord]]
     private let beginnerWordsByRoot: [String: [StudyWord]]
@@ -31,7 +32,7 @@ struct StudyContent: Decodable {
     enum CodingKeys: CodingKey {
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
-        case grammarAffixes, grammarBinyanim, minimalPairs, learningPath, courses
+        case grammarAffixes, grammarBinyanim, minimalPairs, learningPath, courses, courseCatalog
     }
 
     init(from decoder: Decoder) throws {
@@ -66,14 +67,42 @@ struct StudyContent: Decodable {
         grammarAffixes = try container.decode([StudyGrammarAffix].self, forKey: .grammarAffixes)
         grammarBinyanim = try container.decode([StudyGrammarBinyan].self, forKey: .grammarBinyanim)
         minimalPairs = try container.decode([StudyMinimalPair].self, forKey: .minimalPairs)
-        courses = try container.decodeIfPresent([StudyCourseStage].self, forKey: .courses) ?? []
+        let inlineCourses = try container.decodeIfPresent([StudyCourseStage].self, forKey: .courses) ?? []
+        bundledCourses = inlineCourses
+        if let decodedCatalog = try container.decodeIfPresent([StudyCourseSummary].self, forKey: .courseCatalog) {
+            courseCatalog = decodedCatalog
+        } else {
+            courseCatalog = inlineCourses.map { stage in
+                let all = stage.allLessons
+                return StudyCourseSummary(
+                    id: stage.id,
+                    code: stage.code,
+                    title: stage.title,
+                    shortTitle: stage.shortTitle,
+                    subtitle: stage.subtitle,
+                    unitCount: stage.units.count,
+                    lessonCount: all.count,
+                    lessonIds: all.map(\.id)
+                )
+            }
+        }
     }
 
-    func course(forPackId packId: String) -> StudyCourseStage? {
-        if packId == StudyWordPack.courseID {
-            return courses.first
+    func courseSummary(forCode code: String) -> StudyCourseSummary? {
+        courseCatalog.first { $0.code == code }
+    }
+
+    func courseSummaries(forPack pack: StudyWordPack) -> [StudyCourseSummary] {
+        let codes = Set(pack.courseStageCodes)
+        return courseCatalog.filter { codes.contains($0.code) }
+    }
+
+    func loadCourseStage(code: String) -> StudyCourseStage? {
+        if let inline = bundledCourses.first(where: { $0.code == code }) {
+            return inline
         }
-        return courses.first { $0.id == packId }
+        guard let summary = courseSummary(forCode: code) else { return nil }
+        return StudyCourseStageCache.shared.stage(forId: summary.id)
     }
 
     func edition(hasFullAccess: Bool) -> Self {
@@ -306,11 +335,12 @@ enum StudyWordPackKind: String, Hashable {
 }
 
 enum StudyWordPackGroup: String, CaseIterable, Identifiable {
-    case content, frequency, featured, core
+    case courses, content, frequency, featured, core
 
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .courses: "系统课程"
         case .content: "综合内容包"
         case .frequency: "基础与高频词包"
         case .featured: "进阶专题包"
@@ -321,7 +351,9 @@ enum StudyWordPackGroup: String, CaseIterable, Identifiable {
 
 struct StudyWordPack: Identifiable, Hashable {
     static let beginnerID = "pack_beginner"
-    static let courseID = "pack_courses"
+    static let courseStarterID = "pack_course_starter"
+    static let courseIntermediateID = "pack_course_intermediate"
+    static let courseAdvancedID = "pack_course_advanced"
 
     let id: String
     let title: String
@@ -331,7 +363,16 @@ struct StudyWordPack: Identifiable, Hashable {
     let group: StudyWordPackGroup
     var kind: StudyWordPackKind = .words
 
-    static let defaultPinnedIDs = [courseID, "pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
+    var courseStageCodes: [String] {
+        switch id {
+        case Self.courseStarterID: ["Pre-A1", "A1"]
+        case Self.courseIntermediateID: ["A2", "B1"]
+        case Self.courseAdvancedID: ["B2", "C1", "C2"]
+        default: ["Pre-A1", "A1"]
+        }
+    }
+
+    static let defaultPinnedIDs = [courseStarterID, "pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
 
     static let legacyCatalog: [StudyWordPack] = [
         StudyWordPack(id: "pack_top2000", title: "常用 Top 2000", shortTitle: "Top 2000", subtitle: "旧版词包 · he_50k 前 2000 名", symbol: "chart.bar.fill", group: .frequency),
@@ -339,8 +380,11 @@ struct StudyWordPack: Identifiable, Hashable {
     ]
 
     static let catalog: [StudyWordPack] = [
+        // 系统课程（按 CEFR 3 大能力段分包）
+        StudyWordPack(id: courseStarterID, title: "入门与日常", shortTitle: "入门课程", subtitle: "Pre-A1 · A1 · 零基础开口与日常问答", symbol: "graduationcap.fill", group: .courses, kind: .course),
+        StudyWordPack(id: courseIntermediateID, title: "生活与进阶", shortTitle: "进阶课程", subtitle: "A2 · B1 · 无点应变、双材料与解决问题", symbol: "map.fill", group: .courses, kind: .course),
+        StudyWordPack(id: courseAdvancedID, title: "讨论与专业", shortTitle: "高阶课程", subtitle: "B2 · C1 · C2 · 报道对比、讲座与精准表达", symbol: "text.bubble.fill", group: .courses, kind: .course),
         // 综合内容包
-        StudyWordPack(id: courseID, title: "现代希伯来语课程", shortTitle: "课程", subtitle: "Pre-A1 至 C2 系统对话与任务实战", symbol: "graduationcap.fill", group: .content, kind: .course),
         StudyWordPack(id: "pack_phrases", title: "情景短语", shortTitle: "情景短语", subtitle: "日常交流、出行点餐与跟读练习", symbol: "text.bubble", group: .content, kind: .phrases),
         StudyWordPack(id: "pack_readings", title: "分级阅读", shortTitle: "阅读", subtitle: "经典短文、过渡元音点与阅读理解", symbol: "text.book.closed", group: .content, kind: .readings),
         // 基础与高频词包（词频段互斥）
@@ -1042,5 +1086,42 @@ struct StudyCourseStage: Decodable, Identifiable, Hashable {
 
     var allLessons: [StudyCourseLesson] {
         units.flatMap(\.lessons)
+    }
+}
+
+struct StudyCourseSummary: Decodable, Identifiable, Hashable {
+    let id: String
+    let code: String
+    let title: String
+    let shortTitle: String
+    let subtitle: String
+    let unitCount: Int
+    let lessonCount: Int
+    let lessonIds: [String]
+}
+
+final class StudyCourseStageCache: @unchecked Sendable {
+    static let shared = StudyCourseStageCache()
+    private let lock = NSLock()
+    private var cache: [String: StudyCourseStage] = [:]
+
+    func stage(forId id: String) -> StudyCourseStage? {
+        lock.lock()
+        if let cached = cache[id] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        guard let url = Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses"),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode(StudyCourseStage.self, from: data) else {
+            return nil
+        }
+
+        lock.lock()
+        cache[id] = decoded
+        lock.unlock()
+        return decoded
     }
 }

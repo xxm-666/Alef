@@ -1712,38 +1712,40 @@ final class AlefCoreTests: XCTestCase {
 
     func testPreA1CourseLoadsAndRecordsEvaluations() throws {
         let content = try StudyContent.load()
-        let stage = try XCTUnwrap(content.course(forPackId: StudyWordPack.courseID))
+        XCTAssertEqual(content.courseCatalog.count, 3)
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))
         XCTAssertEqual(stage.code, "Pre-A1")
         XCTAssertEqual(stage.units.count, 8)
         XCTAssertEqual(stage.allLessons.count, 24)
         XCTAssertEqual(stage.surprises.count, 3)
         XCTAssertEqual(stage.capstoneCards.count, 2)
-        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseID && $0.kind == .course && $0.group == .content })
-        XCTAssertEqual(progress.currentCourseStage(in: content.courses)?.id, stage.id)
+        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseStarterID && $0.kind == .course && $0.group == .courses })
+        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseIntermediateID && $0.kind == .course && $0.group == .courses })
+        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseAdvancedID && $0.kind == .course && $0.group == .courses })
 
         let first = try XCTUnwrap(stage.allLessons.first)
         XCTAssertEqual(progress.completedLessonCount(in: stage), 0)
-        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courses), 0)
+        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courseCatalog), 0)
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, first.id)
 
         let date = makeDate(year: 2026, month: 11, day: 29)
         progress.setCourseEvaluation(.independent, for: first, date: date)
         XCTAssertEqual(progress.courseEvaluation(for: first.id), .independent)
         XCTAssertEqual(progress.completedLessonCount(in: stage), 1)
-        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courses), 1)
+        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courseCatalog), 1)
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
         XCTAssertNotNil(progress.schedule["shalom"])
 
-        // Stage locking & skip exam unlock
-        XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courses))
-        XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courses))
+        // Stage locking & skip exam unlock across 3 tiered packs
+        XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courseCatalog))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courseCatalog))
         progress.unlockCourseStageByExam("A1")
-        XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courses))
-        XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courses))
+        XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courseCatalog))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courseCatalog))
 
-        // A1 and A2 loaded with full units, lessons, and dual materials
-        let a1 = try XCTUnwrap(content.courses.first { $0.code == "A1" })
-        let a2 = try XCTUnwrap(content.courses.first { $0.code == "A2" })
+        // Lazy-loaded A1 and A2 with full units, lessons, and dual materials
+        let a1 = try XCTUnwrap(content.loadCourseStage(code: "A1"))
+        let a2 = try XCTUnwrap(content.loadCourseStage(code: "A2"))
         XCTAssertEqual(a1.units.count, 12)
         XCTAssertEqual(a1.allLessons.count, 49)
         XCTAssertEqual(a2.units.count, 12)

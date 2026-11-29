@@ -35,7 +35,34 @@ await Promise.all([
   ['flip', 0.08, 420, 420, 0.08, 0.03, false],
 ].map(([name, duration, start, end, sweep, volume, triangle]) =>
   writeFile(new URL(`audio/${name}.wav`, assets), feedbackWave(duration, start, end, sweep, volume, triangle))));
-await writeFile(new URL('content.json', assets), JSON.stringify(content));
+const coursesDir = new URL('courses/', assets);
+await mkdir(coursesDir, { recursive: true });
+const courses = Array.isArray(content.courses) ? content.courses : [];
+const expectedCourseFiles = new Set(courses.map((stage) => `${stage.id}.json`));
+const existingCourseEntries = await readdir(coursesDir, { withFileTypes: true });
+await Promise.all(
+  existingCourseEntries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json') && !expectedCourseFiles.has(entry.name))
+    .map((entry) => rm(new URL(entry.name, coursesDir))),
+);
+await Promise.all(
+  courses.map((stage) => writeFile(new URL(`${stage.id}.json`, coursesDir), JSON.stringify(stage))),
+);
+const courseCatalog = courses.map((stage) => {
+  const allLessons = stage.units.flatMap((u) => u.lessons);
+  return {
+    id: stage.id,
+    code: stage.code,
+    title: stage.title,
+    shortTitle: stage.shortTitle,
+    subtitle: stage.subtitle,
+    unitCount: stage.units.length,
+    lessonCount: allLessons.length,
+    lessonIds: allLessons.map((l) => l.id),
+  };
+});
+const { courses: _splitCourses, ...baseContentPayload } = content;
+await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog }));
 const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>
   ({ id, hebrew, transliteration, meaningZh }));
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
