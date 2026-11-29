@@ -93,9 +93,7 @@ struct WordsView: View {
             } else if let activePack {
                 switch activePack.kind {
                 case .course:
-                    if let stage = content.course(forPackId: activePack.id) {
-                        StudyCoursePackPreviewView(pack: activePack, stage: stage, content: content)
-                    }
+                    StudyCoursePackPreviewView(pack: activePack, content: content)
                 case .phrases:
                     phraseLibrary
                 case .readings:
@@ -2083,9 +2081,7 @@ private struct StudyPackManagerView: View {
     private func destinationView(for pack: StudyWordPack) -> some View {
         switch pack.kind {
         case .course:
-            if let stage = content.course(forPackId: pack.id) {
-                StudyCourseHomeView(stage: stage, pack: pack, content: content)
-            }
+            StudyCourseHomeView(pack: pack, content: content)
         case .phrases:
             PhrasePackDetailView(pack: pack, content: content, showNiqqud: $showNiqqud, showCursive: $showCursive)
         case .readings:
@@ -2130,29 +2126,28 @@ private struct StudyPackManagerView: View {
             }
             switch pack.kind {
             case .course:
-                if let stage = content.course(forPackId: pack.id) {
-                    let totalLessons = stage.allLessons.count
-                    let completed = progress.completedLessonCount(in: stage)
-                    let ratio = totalLessons == 0 ? 0.0 : Double(completed) / Double(totalLessons)
-                    VStack(alignment: .leading, spacing: 4) {
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(progress.theme.insetSurface)
-                                Capsule()
-                                    .fill(tint)
-                                    .frame(width: max(0, geo.size.width * ratio))
-                            }
+                let totalLessons = content.courses.reduce(0) { $0 + $1.allLessons.count }
+                let completed = progress.totalCompletedCourseLessons(in: content.courses)
+                let currentCode = progress.currentCourseStage(in: content.courses)?.code ?? "Pre-A1"
+                let ratio = totalLessons == 0 ? 0.0 : Double(completed) / Double(totalLessons)
+                VStack(alignment: .leading, spacing: 4) {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(progress.theme.insetSurface)
+                            Capsule()
+                                .fill(tint)
+                                .frame(width: max(0, geo.size.width * ratio))
                         }
-                        .frame(height: 5)
-                        HStack {
-                            Text("\(stage.units.count) 单元 · \(totalLessons) 课")
-                            Spacer(minLength: 0)
-                            Text("已学 \(completed)")
-                        }
-                        .font(.caption2.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(progress.theme.mutedInk)
                     }
+                    .frame(height: 5)
+                    HStack {
+                        Text("7 阶段 · 当前 \(currentCode)")
+                        Spacer(minLength: 0)
+                        Text("已学 \(completed)/\(totalLessons)")
+                    }
+                    .font(.caption2.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(progress.theme.mutedInk)
                 }
             case .phrases:
                 let favorites: [String] = progress.read("alef.native.phraseFavorites.v1", default: [])

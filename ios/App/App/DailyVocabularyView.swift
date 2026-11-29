@@ -892,7 +892,7 @@ private struct DailyVocabularyPackPickerSheet: View {
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
             }
-            ForEach(StudyWordPackGroup.allCases.filter { $0 != .content && $0 != .courses }) { group in
+            ForEach(StudyWordPackGroup.allCases.filter { $0 != .content }) { group in
                 let packs = content.wordPacks(in: progress).filter {
                     $0.group == group && $0.kind == .words && (!content.isFreeEdition || content.isFreePack($0))
                 }

@@ -1712,22 +1712,25 @@ final class AlefCoreTests: XCTestCase {
 
     func testPreA1CourseLoadsAndRecordsEvaluations() throws {
         let content = try StudyContent.load()
-        let stage = try XCTUnwrap(content.course(forPackId: StudyWordPack.preA1CourseID))
+        let stage = try XCTUnwrap(content.course(forPackId: StudyWordPack.courseID))
         XCTAssertEqual(stage.code, "Pre-A1")
         XCTAssertEqual(stage.units.count, 8)
         XCTAssertEqual(stage.allLessons.count, 24)
         XCTAssertEqual(stage.surprises.count, 3)
         XCTAssertEqual(stage.capstoneCards.count, 2)
-        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.preA1CourseID && $0.kind == .course })
+        XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseID && $0.kind == .course && $0.group == .content })
+        XCTAssertEqual(progress.currentCourseStage(in: content.courses)?.id, stage.id)
 
         let first = try XCTUnwrap(stage.allLessons.first)
         XCTAssertEqual(progress.completedLessonCount(in: stage), 0)
+        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courses), 0)
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, first.id)
 
         let date = makeDate(year: 2026, month: 11, day: 29)
         progress.setCourseEvaluation(.independent, for: first, date: date)
         XCTAssertEqual(progress.courseEvaluation(for: first.id), .independent)
         XCTAssertEqual(progress.completedLessonCount(in: stage), 1)
+        XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courses), 1)
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
         XCTAssertNotNil(progress.schedule["shalom"])
     }

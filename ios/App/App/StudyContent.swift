@@ -70,7 +70,10 @@ struct StudyContent: Decodable {
     }
 
     func course(forPackId packId: String) -> StudyCourseStage? {
-        courses.first { $0.id == packId }
+        if packId == StudyWordPack.courseID {
+            return courses.first
+        }
+        return courses.first { $0.id == packId }
     }
 
     func edition(hasFullAccess: Bool) -> Self {
@@ -303,12 +306,11 @@ enum StudyWordPackKind: String, Hashable {
 }
 
 enum StudyWordPackGroup: String, CaseIterable, Identifiable {
-    case courses, content, frequency, featured, core
+    case content, frequency, featured, core
 
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .courses: "系统课程"
         case .content: "综合内容包"
         case .frequency: "基础与高频词包"
         case .featured: "进阶专题包"
@@ -319,7 +321,7 @@ enum StudyWordPackGroup: String, CaseIterable, Identifiable {
 
 struct StudyWordPack: Identifiable, Hashable {
     static let beginnerID = "pack_beginner"
-    static let preA1CourseID = "course_pre_a1"
+    static let courseID = "pack_courses"
 
     let id: String
     let title: String
@@ -329,7 +331,7 @@ struct StudyWordPack: Identifiable, Hashable {
     let group: StudyWordPackGroup
     var kind: StudyWordPackKind = .words
 
-    static let defaultPinnedIDs = [preA1CourseID, "pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
+    static let defaultPinnedIDs = [courseID, "pack_top1000", "pack_top1001_2000", "pack_phrases", "pack_readings"]
 
     static let legacyCatalog: [StudyWordPack] = [
         StudyWordPack(id: "pack_top2000", title: "常用 Top 2000", shortTitle: "Top 2000", subtitle: "旧版词包 · he_50k 前 2000 名", symbol: "chart.bar.fill", group: .frequency),
@@ -337,9 +339,8 @@ struct StudyWordPack: Identifiable, Hashable {
     ]
 
     static let catalog: [StudyWordPack] = [
-        // 系统课程
-        StudyWordPack(id: preA1CourseID, title: "Pre-A1 初次开口", shortTitle: "Pre-A1 课程", subtitle: "零基础整句听说 · 8 单元 24 课", symbol: "graduationcap.fill", group: .courses, kind: .course),
         // 综合内容包
+        StudyWordPack(id: courseID, title: "现代希伯来语课程", shortTitle: "课程", subtitle: "Pre-A1 至 C2 系统对话与任务实战", symbol: "graduationcap.fill", group: .content, kind: .course),
         StudyWordPack(id: "pack_phrases", title: "情景短语", shortTitle: "情景短语", subtitle: "日常交流、出行点餐与跟读练习", symbol: "text.bubble", group: .content, kind: .phrases),
         StudyWordPack(id: "pack_readings", title: "分级阅读", shortTitle: "阅读", subtitle: "经典短文、过渡元音点与阅读理解", symbol: "text.book.closed", group: .content, kind: .readings),
         // 基础与高频词包（词频段互斥）

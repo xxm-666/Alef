@@ -1,120 +1,156 @@
 import SwiftUI
 
+private struct CourseStageRoadmap: Identifiable {
+    let code: String
+    let name: String
+    let unitsCount: Int
+    let lessonsCount: Int
+    let stepGoal: String
+    let exitTask: String
+
+    var id: String { code }
+
+    static let all: [CourseStageRoadmap] = [
+        .init(code: "Pre-A1", name: "初次开口", unitsCount: 8, lessonsCount: 24,
+              stepGoal: "从模仿一个声音，到借助少量提示与人交换一句有用的话",
+              exitTask: "向新朋友问好、报名字，听漏时请对方重复，从图文菜单要一种饮品。"),
+        .init(code: "A1", name: "我与日常生活", unitsCount: 12, lessonsCount: 49,
+              stepGoal: "从记住整句，到替换人物、时间、地点，完成简单问答",
+              exitTask: "读懂一条邀约，回复时间地点，到店后听懂简单追问并独立点单。"),
+        .init(code: "A2", name: "办好日常小事", unitsCount: 12, lessonsCount: 48,
+              stepGoal: "从回答可预测的问题，到应对一次常见变化",
+              exitTask: "处理一次改约或售罄变化，听清新安排并发消息确认。"),
+        .init(code: "B1", name: "独立解决问题", unitsCount: 10, lessonsCount: 40,
+              stepGoal: "从交换信息，到连贯说明经过、理由和下一步",
+              exitTask: "处理交通或住宿变动，为同伴说明可行安排并回应追问。"),
+        .init(code: "B2", name: "参与讨论", unitsCount: 10, lessonsCount: 40,
+              stepGoal: "从说明自己的想法，到比较证据、回应异议",
+              exitTask: "比较两种方案，在讨论后写出有依据、有取舍的书面建议。"),
+        .init(code: "C1", name: "学习与专业交流", unitsCount: 9, lessonsCount: 36,
+              stepGoal: "从参与讨论，到综合多方信息并面向不同对象表达",
+              exitTask: "主持一次专题讨论，写决策摘要并面向不同受众作口头说明。"),
+        .init(code: "C2", name: "精确而灵活地表达", unitsCount: 9, lessonsCount: 36,
+              stepGoal: "从清楚充分地表达，到保留隐含立场、声音和细微差别",
+              exitTask: "综合有分歧的材料，接受临场追问，并为两类读者改写。"),
+    ]
+}
+
 struct StudyCoursePackPreviewView: View {
     @Environment(StudyProgress.self) private var progress
     let pack: StudyWordPack
-    let stage: StudyCourseStage
     let content: StudyContent
 
     var body: some View {
-        let total = max(1, stage.allLessons.count)
-        let completed = progress.completedLessonCount(in: stage)
-        let recommended = progress.nextRecommendedLesson(in: stage)
+        if let stage = progress.currentCourseStage(in: content.courses) {
+            let total = max(1, stage.allLessons.count)
+            let completed = progress.completedLessonCount(in: stage)
+            let recommended = progress.nextRecommendedLesson(in: stage)
 
-        VStack(alignment: .leading, spacing: 14) {
-            StudyHeroCard {
-                HStack(spacing: 14) {
-                    StudyProgressRing(value: Double(completed), total: Double(total))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("系统课程 · \(stage.code)")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color.white.opacity(0.85))
-                        Text(stage.title)
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(Color.white)
-                        Text("已完成 \(completed) / \(stage.allLessons.count) 课 · 共 \(stage.units.count) 单元")
-                            .font(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Color.white.opacity(0.86))
+            VStack(alignment: .leading, spacing: 14) {
+                StudyHeroCard {
+                    HStack(spacing: 14) {
+                        StudyProgressRing(value: Double(completed), total: Double(total))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("现代希伯来语课程 · 当前 \(stage.code)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.white.opacity(0.85))
+                            Text(stage.title)
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(Color.white)
+                            Text("已完成 \(completed) / \(stage.allLessons.count) 课 · 7 阶段路线")
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(Color.white.opacity(0.86))
+                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+
+                    Text(stage.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(Color.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: 10) {
+                        NavigationLink {
+                            StudyCourseHomeView(pack: pack, content: content)
+                        } label: {
+                            Label("进入课程空间", systemImage: "map.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(progress.theme.accent)
+                                .frame(maxWidth: .infinity, minHeight: 42)
+                                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+
+                        if let recommended {
+                            NavigationLink {
+                                StudyCourseLessonView(
+                                    stage: stage,
+                                    unit: recommended.unit,
+                                    lesson: recommended.lesson,
+                                    content: content
+                                )
+                            } label: {
+                                Label("继续上课", systemImage: "play.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color.white)
+                                    .frame(maxWidth: .infinity, minHeight: 42)
+                                    .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
 
-                Text(stage.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(Color.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 10) {
-                    NavigationLink {
-                        StudyCourseHomeView(stage: stage, pack: pack, content: content)
-                    } label: {
-                        Label("进入课程空间", systemImage: "map.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(progress.theme.accent)
-                            .frame(maxWidth: .infinity, minHeight: 42)
-                            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-
-                    if let recommended {
+                StudyCard(padding: 14, spacing: 10) {
+                    HStack {
+                        Text("\(stage.code) 单元速览")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                        Spacer()
                         NavigationLink {
-                            StudyCourseLessonView(
-                                stage: stage,
-                                unit: recommended.unit,
-                                lesson: recommended.lesson,
-                                content: content
-                            )
+                            StudyCourseHomeView(pack: pack, content: content)
                         } label: {
-                            Label("继续上课", systemImage: "play.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.white)
-                                .frame(maxWidth: .infinity, minHeight: 42)
-                                .background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(Color.white.opacity(0.32), lineWidth: 1)
-                                }
+                            Text("全部阶段与单元 ›")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(progress.theme.accent)
                         }
                         .buttonStyle(.plain)
                     }
-                }
-            }
 
-            StudyCard(padding: 14, spacing: 10) {
-                HStack {
-                    Text("单元速览")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(progress.theme.ink)
-                    Spacer()
-                    NavigationLink {
-                        StudyCourseHomeView(stage: stage, pack: pack, content: content)
-                    } label: {
-                        Text("全部 \(stage.units.count) 单元 ›")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(progress.theme.accent)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                ForEach(stage.units.prefix(3)) { unit in
-                    NavigationLink {
-                        StudyCourseUnitView(stage: stage, unit: unit, content: content)
-                    } label: {
-                        HStack(spacing: 10) {
-                            Text(String(format: "%02d", unit.number))
-                                .font(.caption.weight(.bold).monospacedDigit())
-                                .foregroundStyle(progress.theme.accent)
-                                .frame(width: 28, height: 28)
-                                .background(progress.theme.highlightedSurface, in: Circle())
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(unit.title)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(progress.theme.ink)
-                                Text(unit.coreWords.map(\.hebrew).joined(separator: " · "))
-                                    .font(.caption)
+                    ForEach(stage.units.prefix(3)) { unit in
+                        NavigationLink {
+                            StudyCourseUnitView(stage: stage, unit: unit, content: content)
+                        } label: {
+                            HStack(spacing: 10) {
+                                Text(String(format: "%02d", unit.number))
+                                    .font(.caption.weight(.bold).monospacedDigit())
+                                    .foregroundStyle(progress.theme.accent)
+                                    .frame(width: 28, height: 28)
+                                    .background(progress.theme.highlightedSurface, in: Circle())
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(unit.title)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(progress.theme.ink)
+                                    Text(unit.coreWords.map(\.hebrew).joined(separator: " · "))
+                                        .font(.caption)
+                                        .foregroundStyle(progress.theme.mutedInk)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(progress.theme.mutedInk)
-                                    .lineLimit(1)
                             }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(progress.theme.mutedInk)
+                            .padding(10)
+                            .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
-                        .padding(10)
-                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
@@ -124,170 +160,33 @@ struct StudyCoursePackPreviewView: View {
 struct StudyCourseHomeView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
-    let stage: StudyCourseStage
     let pack: StudyWordPack?
     let content: StudyContent
+    @State private var selectedCode: String = "Pre-A1"
     @State private var showCapstoneDetails = false
 
+    private var selectedStage: StudyCourseStage? {
+        content.courses.first { $0.code == selectedCode }
+    }
+
+    private var selectedRoadmap: CourseStageRoadmap {
+        CourseStageRoadmap.all.first { $0.code == selectedCode } ?? CourseStageRoadmap.all[0]
+    }
+
     var body: some View {
-        let total = max(1, stage.allLessons.count)
-        let completed = progress.completedLessonCount(in: stage)
-        let recommended = progress.nextRecommendedLesson(in: stage)
-
         StudyPage {
-            StudyHeroCard {
-                HStack(spacing: 14) {
-                    StudyProgressRing(value: Double(completed), total: Double(total))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("CEFR \(stage.code) · 沉浸课程空间")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Color.white.opacity(0.84))
-                        Text(stage.title)
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(Color.white)
-                        Text("已完成 \(completed) / \(stage.allLessons.count) 课")
-                            .font(.caption.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.white.opacity(0.88))
-                    }
-                    Spacer(minLength: 0)
-                }
+            stageSwitcherBar
 
-                Text(stage.literacyNote)
-                    .font(.caption)
-                    .foregroundStyle(Color.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let recommended {
-                    NavigationLink {
-                        StudyCourseLessonView(
-                            stage: stage,
-                            unit: recommended.unit,
-                            lesson: recommended.lesson,
-                            content: content
-                        )
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "play.circle.fill")
-                                .font(.title3)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("下一节 · 单元 \(String(format: "%02d", recommended.unit.number)) 第 \(String(format: "%02d", recommended.lesson.number)) 课")
-                                    .font(.caption2.weight(.semibold))
-                                    .opacity(0.85)
-                                Text(recommended.lesson.title)
-                                    .font(.subheadline.weight(.bold))
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                            Text("上课 ›")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(Color.white, in: Capsule())
-                                .foregroundStyle(progress.theme.accent)
-                        }
-                        .padding(12)
-                        .background(Color.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-
-            StudySectionTitle("学习路径（共 \(stage.units.count) 单元 · \(stage.allLessons.count) 课）")
-
-            VStack(spacing: 12) {
-                ForEach(stage.units) { unit in
-                    unitTimelineRow(unit, isCurrent: recommended?.unit.id == unit.id)
-                }
-            }
-
-            StudySectionTitle("阶段结业实战与意外回应")
-
-            StudyCard(padding: 14, spacing: 10) {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "trophy.fill")
-                        .font(.title3)
-                        .foregroundStyle(progress.theme.reminder)
-                        .frame(width: 34, height: 34)
-                        .background(progress.theme.reminderSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(stage.code) 阶段结业交付任务")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(progress.theme.ink)
-                        Text(stage.exitTask)
-                            .font(.caption)
-                            .foregroundStyle(progress.theme.mutedInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Button {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                        showCapstoneDetails.toggle()
-                    }
-                } label: {
-                    HStack {
-                        Text(showCapstoneDetails ? "收起结业角色卡与意外变化" : "展开结业角色卡与 3 段意外回应")
-                            .font(.caption.weight(.semibold))
-                        Spacer()
-                        Image(systemName: showCapstoneDetails ? "chevron.up" : "chevron.down")
-                            .font(.caption.weight(.bold))
-                    }
-                    .foregroundStyle(progress.theme.accent)
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.plain)
-
-                if showCapstoneDetails {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(stage.capstoneCards) { card in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(card.roleTitle)
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(progress.theme.ink)
-                                Text("目标：\(card.goal)")
-                                    .font(.caption)
-                                    .foregroundStyle(progress.theme.mutedInk)
-                                Text("核对：\(card.checklist)")
-                                    .font(.caption2)
-                                    .foregroundStyle(progress.theme.accent)
-                            }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-
-                        if !stage.surprises.isEmpty {
-                            Text("熟练后可触发的意外变化")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(progress.theme.ink)
-                                .padding(.top, 2)
-                            ForEach(stage.surprises) { item in
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(item.fromLesson)
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(progress.theme.reminder)
-                                    Text(item.twist)
-                                        .font(.caption)
-                                        .foregroundStyle(progress.theme.ink)
-                                    Text("可接：\(item.learnerResponses)")
-                                        .font(.caption2)
-                                        .foregroundStyle(progress.theme.mutedInk)
-                                }
-                                .padding(10)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            }
-                        }
-                    }
-                }
+            if let stage = selectedStage {
+                activeStageContent(stage)
+            } else {
+                upcomingStageCard(selectedRoadmap)
             }
         }
-        .studyDetail(stage.title, showsTabBar: false)
+        .studyDetail("现代希伯来语课程", showsTabBar: false)
+        .onAppear {
+            selectedCode = progress.activeCourseStageCode
+        }
         .toolbar {
             if let pack {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -303,7 +202,253 @@ struct StudyCourseHomeView: View {
         }
     }
 
-    private func unitTimelineRow(_ unit: StudyCourseUnit, isCurrent: Bool) -> some View {
+    private var stageSwitcherBar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(CourseStageRoadmap.all) { item in
+                    let isSelected = item.code == selectedCode
+                    let isAvailable = content.courses.contains { $0.code == item.code }
+                    Button {
+                        selectedCode = item.code
+                        if isAvailable {
+                            progress.activeCourseStageCode = item.code
+                        }
+                        showCapstoneDetails = false
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 4) {
+                                Text(item.code)
+                                    .font(.caption.weight(.bold))
+                                if !isAvailable {
+                                    Text("待上线")
+                                        .font(.system(size: 9, weight: .semibold))
+                                        .padding(.horizontal, 4)
+                                        .padding(.vertical, 1)
+                                        .background(
+                                            isSelected ? Color.white.opacity(0.22) : progress.theme.cardSurface,
+                                            in: Capsule()
+                                        )
+                                }
+                            }
+                            Text(item.name)
+                                .font(.caption2)
+                                .opacity(isSelected ? 0.92 : 0.8)
+                        }
+                        .foregroundStyle(isSelected ? Color.white : progress.theme.ink)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            isSelected ? progress.theme.primaryButton : progress.theme.insetSurface,
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func upcomingStageCard(_ roadmap: CourseStageRoadmap) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            StudyCard(highlighted: true, padding: 16, spacing: 10) {
+                HStack {
+                    Text("CEFR \(roadmap.code) · \(roadmap.name)")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Spacer()
+                    Text("即将上线")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(progress.theme.reminder)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(progress.theme.reminderSurface, in: Capsule())
+                }
+                Text("规划规模：\(roadmap.unitsCount) 单元 · \(roadmap.lessonsCount) 课")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(progress.theme.accent)
+                Text("阶段跃迁：\(roadmap.stepGoal)")
+                    .font(.subheadline)
+                    .foregroundStyle(progress.theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("阶段结业任务：\(roadmap.exitTask)")
+                    .font(.caption)
+                    .foregroundStyle(progress.theme.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let preA1 = content.courses.first {
+                Button {
+                    selectedCode = preA1.code
+                    progress.activeCourseStageCode = preA1.code
+                } label: {
+                    Label("返回 \(preA1.title) 继续学习", systemImage: "arrow.uturn.backward")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle(prominent: true))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func activeStageContent(_ stage: StudyCourseStage) -> some View {
+        let total = max(1, stage.allLessons.count)
+        let completed = progress.completedLessonCount(in: stage)
+        let recommended = progress.nextRecommendedLesson(in: stage)
+
+        StudyHeroCard {
+            HStack(spacing: 14) {
+                StudyProgressRing(value: Double(completed), total: Double(total))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("CEFR \(stage.code) · 沉浸课程空间")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.white.opacity(0.84))
+                    Text(stage.title)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color.white)
+                    Text("已完成 \(completed) / \(stage.allLessons.count) 课")
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.white.opacity(0.88))
+                }
+                Spacer(minLength: 0)
+            }
+
+            Text(stage.literacyNote)
+                .font(.caption)
+                .foregroundStyle(Color.white.opacity(0.9))
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let recommended {
+                NavigationLink {
+                    StudyCourseLessonView(
+                        stage: stage,
+                        unit: recommended.unit,
+                        lesson: recommended.lesson,
+                        content: content
+                    )
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "play.circle.fill")
+                            .font(.title3)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("下一节 · 单元 \(String(format: "%02d", recommended.unit.number)) 第 \(String(format: "%02d", recommended.lesson.number)) 课")
+                                .font(.caption2.weight(.semibold))
+                                .opacity(0.85)
+                            Text(recommended.lesson.title)
+                                .font(.subheadline.weight(.bold))
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Text("上课 ›")
+                            .font(.caption.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white, in: Capsule())
+                            .foregroundStyle(progress.theme.accent)
+                    }
+                    .padding(12)
+                    .background(Color.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(Color.white.opacity(0.28), lineWidth: 1)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+
+        StudySectionTitle("学习路径（共 \(stage.units.count) 单元 · \(stage.allLessons.count) 课）")
+
+        VStack(spacing: 12) {
+            ForEach(stage.units) { unit in
+                unitTimelineRow(unit, stage: stage, isCurrent: recommended?.unit.id == unit.id)
+            }
+        }
+
+        StudySectionTitle("阶段结业实战与意外回应")
+
+        StudyCard(padding: 14, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "trophy.fill")
+                    .font(.title3)
+                    .foregroundStyle(progress.theme.reminder)
+                    .frame(width: 34, height: 34)
+                    .background(progress.theme.reminderSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(stage.code) 阶段结业交付任务")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Text(stage.exitTask)
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            Button {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                    showCapstoneDetails.toggle()
+                }
+            } label: {
+                HStack {
+                    Text(showCapstoneDetails ? "收起结业角色卡与意外变化" : "展开结业角色卡与 \(stage.surprises.count) 段意外回应")
+                        .font(.caption.weight(.semibold))
+                    Spacer()
+                    Image(systemName: showCapstoneDetails ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(progress.theme.accent)
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.plain)
+
+            if showCapstoneDetails {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(stage.capstoneCards) { card in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(card.roleTitle)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Text("目标：\(card.goal)")
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                            Text("核对：\(card.checklist)")
+                                .font(.caption2)
+                                .foregroundStyle(progress.theme.accent)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    if !stage.surprises.isEmpty {
+                        Text("熟练后可触发的意外变化")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                            .padding(.top, 2)
+                        ForEach(stage.surprises) { item in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.fromLesson)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(progress.theme.reminder)
+                                Text(item.twist)
+                                    .font(.caption)
+                                    .foregroundStyle(progress.theme.ink)
+                                Text("可接：\(item.learnerResponses)")
+                                    .font(.caption2)
+                                    .foregroundStyle(progress.theme.mutedInk)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func unitTimelineRow(_ unit: StudyCourseUnit, stage: StudyCourseStage, isCurrent: Bool) -> some View {
         let doneCount = unit.lessons.filter { progress.courseEvaluation(for: $0.id)?.isCompleted == true }.count
         let isDone = !unit.lessons.isEmpty && doneCount == unit.lessons.count
 

@@ -971,7 +971,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let preferences = read("alef.wordsState.v1", default: WordPreferences())
         let legacySelection = StudyWordPack.legacyCatalog.first { $0.id == preferences.activePackId }
         let suggested = StudyDistribution.isAppStore
-            ? [StudyWordPack.preA1CourseID, StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
+            ? [StudyWordPack.courseID, StudyWordPack.beginnerID, "pack_phrases", "pack_readings"]
             : StudyWordPack.defaultPinnedIDs
         return suggested + [legacySelection?.id].compactMap { $0 }
     }
@@ -992,6 +992,21 @@ struct StudyReviewBatch: Codable, Hashable {
 
     var courseEvaluations: [String: CourseLessonEvaluation] {
         read(Self.courseEvaluationsKey, default: [:])
+    }
+
+    static let activeCourseStageKey = "alef.activeCourseStage.v1"
+
+    var activeCourseStageCode: String {
+        get { read(Self.activeCourseStageKey, default: "Pre-A1") }
+        set { write(newValue, for: Self.activeCourseStageKey) }
+    }
+
+    func currentCourseStage(in courses: [StudyCourseStage]) -> StudyCourseStage? {
+        courses.first { $0.code == activeCourseStageCode } ?? courses.first
+    }
+
+    func totalCompletedCourseLessons(in courses: [StudyCourseStage]) -> Int {
+        courses.reduce(0) { $0 + completedLessonCount(in: $1) }
     }
 
     func courseEvaluation(for lessonId: String) -> CourseLessonEvaluation? {
