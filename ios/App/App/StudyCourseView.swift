@@ -515,7 +515,7 @@ struct StudyCourseUnitView: View {
             }
 
             if let note = unit.linkedAssetNote {
-                StudyNotice(title: "素材衔接", message: note, symbol: "link", tint: progress.theme.accent)
+                StudyNotice(title: "素材衔接", symbol: "link", note: note)
             }
         }
         .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
@@ -718,7 +718,7 @@ struct StudyCourseLessonView: View {
             vocabTierCard(title: "从以前带回来（旧词复现）", tint: progress.theme.reminder, items: lesson.recycledVocab)
 
             if let tip = lesson.coachingTip {
-                StudyNotice(title: "带练建议", message: tip, symbol: "lightbulb", tint: progress.theme.accent)
+                StudyNotice(title: "带练建议", symbol: "lightbulb", note: tip, reminder: true)
             }
         }
     }
@@ -1053,9 +1053,8 @@ struct StudyCourseLessonView: View {
             if let saved {
                 StudyNotice(
                     title: "已记录：\(saved.title)",
-                    message: "本课关联的主动词汇已同步进入 SM-2 间隔复习队列。",
                     symbol: "checkmark.seal.fill",
-                    tint: progress.theme.success
+                    note: "本课关联的主动词汇已同步进入 SM-2 间隔复习队列。"
                 )
             }
         }

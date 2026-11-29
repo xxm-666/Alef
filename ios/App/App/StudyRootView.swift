@@ -314,6 +314,7 @@ extension StudyTheme {
             case .featured: return ("进阶专题", palette(light: 0x904821, dark: 0xFFBD8F))
             case .core: return ("基础主题", palette(light: 0x426238, dark: 0xAED6A1))
             case .content: return ("词汇", accent)
+            case .courses: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
             }
         }
     }
