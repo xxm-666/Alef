@@ -1,6 +1,6 @@
 {
   "name": "alef-hebrew-ios",
-  "version": "2.1.0",
+  "version": "4.0.0",
   "description": "Alef — 希伯来语字母与词汇原生 iOS 学习应用 (SwiftUI)",
   "private": true,
   "scripts": {

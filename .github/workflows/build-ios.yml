@@ -13,7 +13,7 @@ on:
       app_store_version:
         description: App Store version
         type: string
-        default: '3.0.0'
+        default: '4.0.0'
       app_store_build_number:
         description: App Store build number (defaults to this workflow run number)
         type: string
@@ -175,7 +175,7 @@ jobs:
         if: ${{ inputs.distribution == 'app-store' }}
         env:
           ALEF_DEVELOPMENT_TEAM: ${{ vars.ALEF_DEVELOPMENT_TEAM }}
-          ALEF_MARKETING_VERSION: ${{ inputs.app_store_version || '3.0.0' }}
+          ALEF_MARKETING_VERSION: ${{ inputs.app_store_version || '4.0.0' }}
           ALEF_BUILD_NUMBER: ${{ inputs.app_store_build_number || github.run_number }}
           ALEF_ARCHIVE_OUTPUT: ${{ runner.temp }}/alef-app-store
         run: bash build/archive-app-store.sh
