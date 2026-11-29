@@ -920,16 +920,23 @@ struct StudyCourseLessonView: View {
     }
 
     private var dialogueVariants: [(label: String, subtitle: String?, lines: [StudyCourseDialogueLine])] {
+        let isRoleSwap = lesson.variantDialogueTitle == "换角再说"
         var list: [(String, String?, [StudyCourseDialogueLine])] = [
-            ("对话 1", nil, lesson.dialogue)
+            (isRoleSwap ? "主对话" : "对话 1", nil, lesson.dialogue)
         ]
         if let variant = lesson.variantDialogue, !variant.isEmpty {
-            list.append(("对话 2", lesson.variantDialogueTitle, variant))
+            list.append((isRoleSwap ? "换角再说" : "对话 2", lesson.variantDialogueTitle, variant))
         }
         if let third = lesson.thirdDialogue, !third.isEmpty {
             list.append(("第三场", lesson.thirdDialogueTitle, third))
         }
         return list
+    }
+
+    private var lessonHasPointedText: Bool {
+        let allVocab = lesson.activeVocab + lesson.receptiveVocab + lesson.recycledVocab
+        let allLines = lesson.dialogue + (lesson.variantDialogue ?? []) + (lesson.thirdDialogue ?? [])
+        return allVocab.contains { $0.hebrew != $0.unpointed } || allLines.contains { $0.hebrew != $0.unpointed }
     }
 
     private var currentDialogueVariant: (label: String, subtitle: String?, lines: [StudyCourseDialogueLine]) {
@@ -985,13 +992,15 @@ struct StudyCourseLessonView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    showNiqqud.toggle()
-                } label: {
-                    Text(showNiqqud ? "●点" : "○点")
-                        .font(.caption.weight(.bold))
+                if lessonHasPointedText {
+                    Button {
+                        showNiqqud.toggle()
+                    } label: {
+                        Text(showNiqqud ? "●点" : "○点")
+                            .font(.caption.weight(.bold))
+                    }
+                    .accessibilityLabel(showNiqqud ? "隐藏元音点" : "显示元音点")
                 }
-                .accessibilityLabel(showNiqqud ? "隐藏元音点" : "显示元音点")
 
                 Button {
                     slowAudio.toggle()
@@ -1255,7 +1264,7 @@ struct StudyCourseLessonView: View {
                         dialogueIndex = (dialogueIndex + 1) % variants.count
                         resetDialogueProgress()
                     } label: {
-                        Text("\(currentDialogueVariant.label)/\(variants.count) ⇄")
+                        Text("\(currentDialogueVariant.label) (\(dialogueIndex + 1)/\(variants.count)) ⇄")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(progress.theme.accent)
                             .padding(.horizontal, 10)
@@ -1281,12 +1290,21 @@ struct StudyCourseLessonView: View {
             }
 
             if dialogueIndex > 0, let variantTitle = currentDialogueVariant.subtitle {
-                StudyNotice(
-                    title: dialogueIndex == 2 ? "第三场递进" : "变化情境",
-                    symbol: dialogueIndex == 2 ? "arrow.right.arrow.left.circle" : "arrow.triangle.branch",
-                    note: variantTitle,
-                    reminder: true
-                )
+                if variantTitle == "换角再说" {
+                    StudyNotice(
+                        title: "换角再说",
+                        symbol: "person.2.gobackward",
+                        note: "互换提问与回答角色，用本课刚练熟的说法主动接住对话。",
+                        reminder: true
+                    )
+                } else {
+                    StudyNotice(
+                        title: dialogueIndex == 2 ? "第三场递进" : "变化情境",
+                        symbol: dialogueIndex == 2 ? "arrow.right.arrow.left.circle" : "arrow.triangle.branch",
+                        note: variantTitle,
+                        reminder: true
+                    )
+                }
             }
 
             // Completed turns chat feed directly on canvas
@@ -1537,9 +1555,16 @@ struct StudyCourseLessonView: View {
     private func replyOptions(for targetIndex: Int, in lines: [StudyCourseDialogueLine]) -> [ReplyOption] {
         guard targetIndex >= 0 && targetIndex < lines.count else { return [] }
         let target = lines[targetIndex]
-        let pool = lines.enumerated().compactMap { idx, line -> ReplyOption? in
-            guard idx != targetIndex && line.hebrew != target.hebrew else { return nil }
-            return ReplyOption(id: "\(idx)-\(line.hebrew)", hebrew: line.hebrew, unpointed: line.unpointed, meaningZh: line.meaningZh, isCorrect: false)
+        let lessonWideLines = lesson.dialogue + (lesson.variantDialogue ?? []) + (lesson.thirdDialogue ?? [])
+        let primarySource = dialogueMode == .roleplay && target.isLearner
+            ? lessonWideLines.filter(\.isLearner)
+            : lines
+        let fallbackSource = lines + lessonWideLines
+        let combined = primarySource + fallbackSource
+        var seenHebrew: Set<String> = [target.hebrew]
+        var pool: [ReplyOption] = []
+        for (idx, line) in combined.enumerated() where seenHebrew.insert(line.hebrew).inserted {
+            pool.append(ReplyOption(id: "\(idx)-\(line.hebrew)", hebrew: line.hebrew, unpointed: line.unpointed, meaningZh: line.meaningZh, isCorrect: false))
         }
         var distractors: [ReplyOption] = []
         if !pool.isEmpty {

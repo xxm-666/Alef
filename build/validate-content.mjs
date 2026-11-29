@@ -421,6 +421,15 @@ export async function validateStudyContent(
         if (item.wordId && !wordIds.has(item.wordId)) {
           errors.push(`Course unit "${unit.id}" coreWord references unknown wordId "${item.wordId}"`);
         }
+        if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(item.unpointed ?? '')) {
+          errors.push(`Course unit "${unit.id}" coreWord "${item.hebrew}" still has niqqud in unpointed "${item.unpointed}"`);
+        }
+        if (/[\u0590-\u05FF]/.test(item.transliteration ?? '')) {
+          errors.push(`Course unit "${unit.id}" coreWord "${item.hebrew}" has Hebrew text inside transliteration "${item.transliteration}"`);
+        }
+        if ((course.id === 'course_pre_a1' || course.id === 'course_a1') && !isNonEmptyString(item.transliteration)) {
+          errors.push(`Course unit "${unit.id}" coreWord "${item.hebrew}" is missing Latin transliteration`);
+        }
       }
       const lessons = Array.isArray(unit.lessons) ? unit.lessons : [];
       if (lessons.length === 0) {
@@ -466,6 +475,9 @@ export async function validateStudyContent(
           if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
             errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} is incomplete`);
           }
+          if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
+            errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} unpointed still has niqqud`);
+          }
         }
         if (Array.isArray(lesson.variantDialogue) && lesson.variantDialogue.length > 0) {
           if (!isNonEmptyString(lesson.variantDialogueTitle)) {
@@ -474,6 +486,22 @@ export async function validateStudyContent(
           for (const [idx, dl] of lesson.variantDialogue.entries()) {
             if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
               errors.push(`Course lesson "${lesson.id}" variantDialogue line #${idx + 1} is incomplete`);
+            }
+            if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
+              errors.push(`Course lesson "${lesson.id}" variantDialogue line #${idx + 1} unpointed still has niqqud`);
+            }
+          }
+        }
+        if (Array.isArray(lesson.thirdDialogue) && lesson.thirdDialogue.length > 0) {
+          if (!isNonEmptyString(lesson.thirdDialogueTitle)) {
+            errors.push(`Course lesson "${lesson.id}" has thirdDialogue without thirdDialogueTitle`);
+          }
+          for (const [idx, dl] of lesson.thirdDialogue.entries()) {
+            if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
+              errors.push(`Course lesson "${lesson.id}" thirdDialogue line #${idx + 1} is incomplete`);
+            }
+            if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
+              errors.push(`Course lesson "${lesson.id}" thirdDialogue line #${idx + 1} unpointed still has niqqud`);
             }
           }
         }
