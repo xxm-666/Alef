@@ -653,9 +653,12 @@ struct StudyReviewBatch: Codable, Hashable {
     ]
     private static let learningBackupKeys = achievementInputKeys.union([
         "alef.wordSrs.v1", letterScheduleKey, StudyReviewBatch.storageKey,
-        StudyWordMistake.storageKey, StudyAchievement.storageKey, courseEvaluationsKey
+        StudyWordMistake.storageKey, StudyAchievement.storageKey, courseEvaluationsKey,
+        unlockedCourseStagesKey
     ])
     static let courseEvaluationsKey = "alef.courseEvaluations.v1"
+    static let unlockedCourseStagesKey = "alef.unlockedCourseStages.v1"
+    static let courseStageOrder = ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"]
     static let letterScheduleKey = "alef.native.letterSrs.v1"
     static let lastBackupAtKey = "alef.native.lastBackupAt.v1"
     static let nonSyncedKeys: Set<String> = [
@@ -1007,6 +1010,36 @@ struct StudyReviewBatch: Codable, Hashable {
 
     func totalCompletedCourseLessons(in courses: [StudyCourseStage]) -> Int {
         courses.reduce(0) { $0 + completedLessonCount(in: $1) }
+    }
+
+    var manuallyUnlockedCourseStages: Set<String> {
+        Set(read(Self.unlockedCourseStagesKey, default: [String]()))
+    }
+
+    func isCourseStageCompleted(_ stage: StudyCourseStage) -> Bool {
+        let total = stage.allLessons.count
+        return total > 0 && completedLessonCount(in: stage) == total
+    }
+
+    func isCourseStageUnlocked(_ code: String, in courses: [StudyCourseStage]) -> Bool {
+        if code == Self.courseStageOrder.first { return true }
+        if manuallyUnlockedCourseStages.contains(code) { return true }
+        guard let index = Self.courseStageOrder.firstIndex(of: code), index > 0 else { return false }
+        let prevCode = Self.courseStageOrder[index - 1]
+        guard let prevStage = courses.first(where: { $0.code == prevCode }) else { return false }
+        return isCourseStageCompleted(prevStage)
+    }
+
+    func unlockCourseStageByExam(_ code: String) {
+        var unlocked = manuallyUnlockedCourseStages
+        if let index = Self.courseStageOrder.firstIndex(of: code) {
+            for idx in 0...index {
+                unlocked.insert(Self.courseStageOrder[idx])
+            }
+        } else {
+            unlocked.insert(code)
+        }
+        write(Array(unlocked).sorted(), for: Self.unlockedCourseStagesKey)
     }
 
     func courseEvaluation(for lessonId: String) -> CourseLessonEvaluation? {

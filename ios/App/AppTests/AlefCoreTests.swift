@@ -1733,6 +1733,13 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courses), 1)
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
         XCTAssertNotNil(progress.schedule["shalom"])
+
+        // Stage locking & skip exam unlock
+        XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courses))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courses))
+        progress.unlockCourseStageByExam("A1")
+        XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courses))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courses))
     }
 
     func testDailyVocabularyInitialSpellingSetsLearningAndCrossGroupCombo() throws {

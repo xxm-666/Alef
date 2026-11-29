@@ -164,6 +164,7 @@ struct StudyCourseHomeView: View {
     let content: StudyContent
     @State private var selectedCode: String = "Pre-A1"
     @State private var showCapstoneDetails = false
+    @State private var examTargetCode: String?
 
     private var selectedStage: StudyCourseStage? {
         content.courses.first { $0.code == selectedCode }
@@ -173,19 +174,38 @@ struct StudyCourseHomeView: View {
         CourseStageRoadmap.all.first { $0.code == selectedCode } ?? CourseStageRoadmap.all[0]
     }
 
+    private func prerequisiteStage(for code: String) -> StudyCourseStage? {
+        guard let idx = StudyProgress.courseStageOrder.firstIndex(of: code), idx > 0 else { return nil }
+        let prevCode = StudyProgress.courseStageOrder[idx - 1]
+        return content.courses.first { $0.code == prevCode }
+    }
+
     var body: some View {
+        let isUnlocked = progress.isCourseStageUnlocked(selectedCode, in: content.courses)
         StudyPage {
             stageSwitcherBar
 
-            if let stage = selectedStage {
+            if !isUnlocked {
+                lockedStageCard(selectedRoadmap, availableStage: selectedStage)
+            } else if let stage = selectedStage {
                 activeStageContent(stage)
             } else {
-                upcomingStageCard(selectedRoadmap)
+                upcomingStageCard(selectedRoadmap, isUnlocked: true)
             }
         }
         .studyDetail("现代希伯来语课程", showsTabBar: false)
         .onAppear {
-            selectedCode = progress.activeCourseStageCode
+            let saved = progress.activeCourseStageCode
+            selectedCode = progress.isCourseStageUnlocked(saved, in: content.courses) ? saved : "Pre-A1"
+        }
+        .sheet(isPresented: Binding(get: { examTargetCode != nil }, set: { if !$0 { examTargetCode = nil } })) {
+            if let target = examTargetCode, let prereq = prerequisiteStage(for: target) {
+                NavigationStack {
+                    StudyCourseSkipExamView(targetCode: target, prerequisiteStage: prereq) {
+                        examTargetCode = nil
+                    }
+                }
+            }
         }
         .toolbar {
             if let pack {
@@ -208,18 +228,23 @@ struct StudyCourseHomeView: View {
                 ForEach(CourseStageRoadmap.all) { item in
                     let isSelected = item.code == selectedCode
                     let isAvailable = content.courses.contains { $0.code == item.code }
+                    let isUnlocked = progress.isCourseStageUnlocked(item.code, in: content.courses)
                     Button {
                         selectedCode = item.code
-                        if isAvailable {
+                        if isAvailable && isUnlocked {
                             progress.activeCourseStageCode = item.code
                         }
                         showCapstoneDetails = false
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 4) {
+                                if !isUnlocked {
+                                    Image(systemName: "lock.fill")
+                                        .font(.system(size: 9, weight: .bold))
+                                }
                                 Text(item.code)
                                     .font(.caption.weight(.bold))
-                                if !isAvailable {
+                                if isUnlocked && !isAvailable {
                                     Text("待上线")
                                         .font(.system(size: 9, weight: .semibold))
                                         .padding(.horizontal, 4)
@@ -232,9 +257,9 @@ struct StudyCourseHomeView: View {
                             }
                             Text(item.name)
                                 .font(.caption2)
-                                .opacity(isSelected ? 0.92 : 0.8)
+                                .opacity(isSelected ? 0.92 : 0.78)
                         }
-                        .foregroundStyle(isSelected ? Color.white : progress.theme.ink)
+                        .foregroundStyle(isSelected ? Color.white : (isUnlocked ? progress.theme.ink : progress.theme.mutedInk))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(
@@ -248,7 +273,84 @@ struct StudyCourseHomeView: View {
         }
     }
 
-    private func upcomingStageCard(_ roadmap: CourseStageRoadmap) -> some View {
+    private func lockedStageCard(_ roadmap: CourseStageRoadmap, availableStage: StudyCourseStage?) -> some View {
+        let idx = StudyProgress.courseStageOrder.firstIndex(of: roadmap.code) ?? 1
+        let prevCode = StudyProgress.courseStageOrder[max(0, idx - 1)]
+        let prereq = prerequisiteStage(for: roadmap.code)
+
+        return VStack(alignment: .leading, spacing: 12) {
+            StudyCard(highlighted: true, padding: 16, spacing: 10) {
+                HStack {
+                    Label("CEFR \(roadmap.code) · \(roadmap.name)", systemImage: "lock.fill")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Spacer()
+                    Text("未解锁")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(progress.theme.insetSurface, in: Capsule())
+                }
+
+                if let prereq {
+                    let done = progress.completedLessonCount(in: prereq)
+                    let total = prereq.allLessons.count
+                    Text("完成 \(prevCode) 全部 \(total) 课后自动解锁（当前已完成 \(done)/\(total) 课），或通过跳级考核直接解锁。")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("需先完成并解锁 \(prevCode) 阶段后，才可进入 \(roadmap.code) 阶段。")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Text("规划规模：\(roadmap.unitsCount) 单元 · \(roadmap.lessonsCount) 课")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(progress.theme.accent)
+                Text("阶段跃迁：\(roadmap.stepGoal)")
+                    .font(.subheadline)
+                    .foregroundStyle(progress.theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("阶段结业任务：\(roadmap.exitTask)")
+                    .font(.caption)
+                    .foregroundStyle(progress.theme.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if prereq != nil {
+                Button {
+                    examTargetCode = roadmap.code
+                } label: {
+                    Label("参加 \(prevCode) 跳级考核，解锁 \(roadmap.code)", systemImage: "checkmark.shield.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle(prominent: true))
+            }
+
+            if let current = progress.currentCourseStage(in: content.courses) {
+                Button {
+                    selectedCode = current.code
+                } label: {
+                    Label("返回 \(current.title) 继续学习", systemImage: "arrow.uturn.backward")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle())
+            }
+
+            if availableStage == nil {
+                StudyNotice(
+                    title: "\(roadmap.code) 课程内容即将上线",
+                    symbol: "clock.badge.checkmark",
+                    note: "通过跳级考核后可提前解锁 \(roadmap.code) 资格，内容上线后立即可学。"
+                )
+            }
+        }
+    }
+
+    private func upcomingStageCard(_ roadmap: CourseStageRoadmap, isUnlocked: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             StudyCard(highlighted: true, padding: 16, spacing: 10) {
                 HStack {
@@ -256,12 +358,12 @@ struct StudyCourseHomeView: View {
                         .font(.headline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer()
-                    Text("即将上线")
+                    Text(isUnlocked ? "已解锁 · 待上线" : "即将上线")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(progress.theme.reminder)
+                        .foregroundStyle(isUnlocked ? progress.theme.success : progress.theme.reminder)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(progress.theme.reminderSurface, in: Capsule())
+                        .background(isUnlocked ? progress.theme.successSurface : progress.theme.reminderSurface, in: Capsule())
                 }
                 Text("规划规模：\(roadmap.unitsCount) 单元 · \(roadmap.lessonsCount) 课")
                     .font(.caption.weight(.semibold))
@@ -1219,5 +1321,194 @@ struct StudyCourseLessonView: View {
         case .hinted: progress.theme.reminderSurface
         case .repractice: progress.theme.errorSurface
         }
+    }
+}
+
+private struct StudyCourseSkipExamView: View {
+    private struct ExamQuestion: Identifiable {
+        let id: String
+        let unitTitle: String
+        let prompt: String
+        let options: [StudyCourseChallengeOption]
+    }
+
+    @Environment(StudyProgress.self) private var progress
+    @EnvironmentObject private var audio: StudyAudio
+    let targetCode: String
+    let prerequisiteStage: StudyCourseStage
+    let onFinish: () -> Void
+
+    @State private var questions: [ExamQuestion] = []
+    @State private var currentIndex = 0
+    @State private var selectedOptionIndex: Int?
+    @State private var correctCount = 0
+    @State private var finished = false
+
+    private var requiredCorrectCount: Int {
+        max(1, Int(ceil(Double(questions.count) * 0.8)))
+    }
+
+    var body: some View {
+        StudyPage {
+            if finished {
+                resultView
+            } else if currentIndex < questions.count {
+                let q = questions[currentIndex]
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("\(prerequisiteStage.code) 跳级考核 · 第 \(currentIndex + 1) / \(questions.count) 题")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(progress.theme.accent)
+                        Spacer()
+                        Text("答对 ≥ \(requiredCorrectCount) 题解锁 \(targetCode)")
+                            .font(.caption2)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+
+                    ProgressView(value: Double(currentIndex + 1), total: Double(max(1, questions.count)))
+                        .tint(progress.theme.accent)
+
+                    StudyCard(padding: 16, spacing: 12) {
+                        Text(q.unitTitle)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                        Text(q.prompt)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        ForEach(Array(q.options.enumerated()), id: \.offset) { idx, opt in
+                            let isPicked = selectedOptionIndex == idx
+                            let revealed = selectedOptionIndex != nil
+                            Button {
+                                guard selectedOptionIndex == nil else { return }
+                                selectedOptionIndex = idx
+                                if opt.isCorrect { correctCount += 1 }
+                                audio.playFeedback(opt.isCorrect ? .correct : .wrong)
+                                audio.speak(opt.hebrew, rate: progress.speechRate)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HebrewText(text: opt.hebrew, size: 19)
+                                        .frame(maxWidth: .infinity, alignment: .trailing)
+                                    if revealed && (isPicked || opt.isCorrect) {
+                                        Text((opt.isCorrect ? "✓ " : "× ") + opt.meaningZh)
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(opt.isCorrect ? progress.theme.success : progress.theme.error)
+                                    }
+                                }
+                                .padding(12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(
+                                    revealed && (isPicked || opt.isCorrect)
+                                        ? (opt.isCorrect ? progress.theme.successSurface : progress.theme.errorSurface)
+                                        : progress.theme.insetSurface,
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    if selectedOptionIndex != nil {
+                        Button {
+                            if currentIndex + 1 < questions.count {
+                                currentIndex += 1
+                                selectedOptionIndex = nil
+                            } else {
+                                if correctCount >= requiredCorrectCount {
+                                    progress.unlockCourseStageByExam(targetCode)
+                                }
+                                finished = true
+                            }
+                        } label: {
+                            Text(currentIndex + 1 < questions.count ? "下一题" : "查看考核结果")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(StudyButtonStyle(prominent: true))
+                    }
+                }
+            }
+        }
+        .studyDetail("跳级考核")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("关闭") { onFinish() }
+            }
+        }
+        .onAppear {
+            if questions.isEmpty {
+                questions = buildQuestions()
+            }
+        }
+    }
+
+    private var resultView: some View {
+        let passed = correctCount >= requiredCorrectCount
+        return StudyCard(highlighted: passed, padding: 18, spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: passed ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+                    .font(.title2)
+                    .foregroundStyle(passed ? progress.theme.success : progress.theme.reminder)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(passed ? "考核通过！已解锁 \(targetCode)" : "暂未通过跳级考核")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Text("本次答对 \(correctCount) / \(questions.count) 题（通过线：\(requiredCorrectCount) 题）")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+            }
+            Text(passed
+                 ? "你已掌握 \(prerequisiteStage.code) 核心交际表达，\(targetCode) 阶段已为你解锁。"
+                 : "建议先复习 \(prerequisiteStage.code) 的薄弱单元，准备好后随时可以重新参加考核。")
+                .font(.subheadline)
+                .foregroundStyle(progress.theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if passed {
+                Button {
+                    onFinish()
+                } label: {
+                    Text("进入 \(targetCode) 阶段")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle(prominent: true))
+            } else {
+                HStack(spacing: 10) {
+                    Button {
+                        questions = buildQuestions()
+                        currentIndex = 0
+                        selectedOptionIndex = nil
+                        correctCount = 0
+                        finished = false
+                    } label: {
+                        Text("重新考核")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(StudyButtonStyle(prominent: true))
+
+                    Button {
+                        onFinish()
+                    } label: {
+                        Text("返回学习")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(StudyButtonStyle())
+                }
+            }
+        }
+    }
+
+    private func buildQuestions() -> [ExamQuestion] {
+        let perUnit = prerequisiteStage.units.compactMap { unit -> ExamQuestion? in
+            guard let lesson = unit.lessons.randomElement() else { return nil }
+            return ExamQuestion(
+                id: lesson.id,
+                unitTitle: "单元 \(String(format: "%02d", unit.number)) · \(unit.title)",
+                prompt: lesson.challengePrompt,
+                options: lesson.challengeOptions.shuffled()
+            )
+        }
+        return Array(perUnit.shuffled().prefix(6))
     }
 }
