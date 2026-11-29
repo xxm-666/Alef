@@ -51,13 +51,13 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "汤 מרק、沙拉 סלט、代替 במקום。将熟悉的词和新搭配各标出一项。"
+        "听到 נגמר，划掉卖完的东西。听到 נשאר，留意后面还剩什么、够几个人。"
       ],
       "unitTask": "听店员解释，换一种饮品并确认数量",
       "materialA": {
         "title": "材料甲（视角一）",
-        "hebrew": "לוח הבוקר: תה קר, מיץ תפוזים, מרק ירקות.",
-        "unpointed": "לוח הבוקר: תה קר, מיץ תפוזים, מרק ירקות.",
+        "hebrew": "תפריט הבוקר: תה קר, מיץ תפוזים, מים, מרק ירקות.",
+        "unpointed": "תפריט הבוקר: תה קר, מיץ תפוזים, מים, מרק ירקות.",
         "noteZh": "早间菜单"
       },
       "materialB": {
@@ -73,21 +73,21 @@ export const A2_COURSE: CourseStage = {
           "title": "哪样饮料刚卖完",
           "tag": "双对话变式",
           "scenario": "柜台的菜单还没有更新。林替两个人下单，两人的口味不同。 本课聚焦：哪样饮料刚卖完。",
-          "speakingFocus": "本课要会用：המיץ נגמר（果汁售罄）。",
+          "speakingFocus": "本课要会用：המיץ נגמר（果汁卖完了）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（哪样饮料刚卖完）。",
           "activeVocab": [
             {
               "hebrew": "המיץ נגמר",
               "unpointed": "המיץ נגמר",
               "transliteration": "המיץ נגמר",
-              "meaningZh": "果汁售罄"
+              "meaningZh": "果汁卖完了"
             }
           ],
           "receptiveVocab": [
             {
-              "hebrew": "לוח הבוקר",
-              "unpointed": "לוח הבוקר",
-              "transliteration": "לוח הבוקר",
+              "hebrew": "תפריט הבוקר",
+              "unpointed": "תפריט הבוקר",
+              "transliteration": "תפריט הבוקר",
               "meaningZh": "早间菜单"
             }
           ],
@@ -103,10 +103,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "יש שתי כוסות מיץ תפוזים?",
-              "unpointed": "יש שתי כוסות מיץ תפוזים?",
-              "meaningZh": "有两杯橙汁吗？",
-              "hint": "יש שתי…"
+              "hebrew": "אפשר שתי כוסות מיץ תפוזים?",
+              "unpointed": "אפשר שתי כוסות מיץ תפוזים?",
+              "meaningZh": "可以来两杯橙汁吗？",
+              "hint": "אפשר שתי…"
             },
             {
               "speaker": "乙（对方）",
@@ -118,20 +118,20 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז אפשר לטעום את התה לפני שאבחר?",
-              "unpointed": "אז אפשר לטעום את התה לפני שאבחר?",
-              "meaningZh": "那我决定前可以尝尝茶吗？",
-              "hint": "אז אפשר…"
+              "hebrew": "אפשר לטעום את התה?",
+              "unpointed": "אפשר לטעום את התה?",
+              "meaningZh": "可以尝一口茶吗？",
+              "hint": "אפשר לטעום…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "בטח. הנה כוס קטנה, והמים קרים אם תעדיף.",
-              "unpointed": "בטח. הנה כוס קטנה, והמים קרים אם תעדיף.",
-              "meaningZh": "当然，给你一小杯。如果你更喜欢水，水是凉的。"
+              "hebrew": "בטח. הנה, תטעם.",
+              "unpointed": "בטח. הנה, תטעם.",
+              "meaningZh": "当然。给，尝尝。"
             }
           ],
-          "variantDialogueTitle": "同伴改点茶，茶也刚卖完",
+          "variantDialogueTitle": "这次卖完的是冰茶",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -159,17 +159,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, אכתוב על המכסים לפני שאמסור לך אותן.",
-              "unpointed": "כן, אכתוב על המכסים לפני שאמסור לך אותן.",
-              "meaningZh": "可以，递给你之前我会写在杯盖上。"
+              "hebrew": "כן. אכתוב על המכסים ״מיץ״ ו״מים״.",
+              "unpointed": "כן. אכתוב על המכסים ״מיץ״ ו״מים״.",
+              "meaningZh": "可以。我在杯盖上写「果汁」和「水」。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「המיץ נגמר」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「有两杯橙汁吗？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「可以来两杯橙汁吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "יש שתי כוסות מיץ תפוזים?",
-              "meaningZh": "有两杯橙汁吗？",
+              "hebrew": "אפשר שתי כוסות מיץ תפוזים?",
+              "meaningZh": "可以来两杯橙汁吗？",
               "isCorrect": true
             },
             {
@@ -183,8 +183,11 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：顾客想点两杯不同的饮料。　乙：店员暗选冰茶或橙汁售罄，可另供水。",
+          "swapCheck": "顾客用 מה נשאר?（还剩什么？）追问，取餐人摆出两杯不同且有货的饮品。",
           "transferTask": "菜单上圈两种替代品。搭档改说 נגמר התה，只听回答，指出还点得到什么。",
-          "transferReference": "结合变化条件说出「יש שתי כוסות מיץ תפוזים?」并核对最终安排。"
+          "transferReference": "结合变化条件说出「אפשר שתי כוסות מיץ תפוזים?」并核对最终安排。",
+          "coachingTip": "顾客看菜单，店员看厨房便条。第一遍听店员说完，顾客划掉卖完的饮品。再演时，顾客可以先问能不能尝一口。第二段交换角色。最后收起对白，店员选一样饮品，只留一杯。顾客替两个人点单，说清每人喝什么。店员写好杯签，顾客看看两杯有没有拿反。"
         },
         {
           "id": "a2-02",
@@ -231,24 +234,24 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אז בשבילה מים, ובשבילך תה?",
-              "unpointed": "אז בשבילה מים, ובשבילך תה?",
-              "meaningZh": "那给她水，给你茶？"
+              "hebrew": "כן, התה מתוק. אז בשבילה מים, ובשבילך תה?",
+              "unpointed": "כן, התה מתוק. אז בשבילה מים, ובשבילך תה?",
+              "meaningZh": "加了，茶是甜的。那给她水，给你茶？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן. אפשר לכתוב ״רות״ על המים?",
-              "unpointed": "כן. אפשר לכתוב ״רות״ על המים?",
-              "meaningZh": "对。可以在水杯上写「鲁特」吗？",
+              "hebrew": "כן. אפשר לכתוב ״רות״ על הכוס שלה?",
+              "unpointed": "כן. אפשר לכתוב ״רות״ על הכוס שלה?",
+              "meaningZh": "对。可以在她的杯子上写「鲁特」吗？",
               "hint": "כן. אפשר…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כבר כתבתי. התה שלך בכוס עם המכסה הכחול.",
-              "unpointed": "כבר כתבתי. התה שלך בכוס עם המכסה הכחול.",
-              "meaningZh": "已经写好了。你的茶是蓝色盖子的那杯。"
+              "hebrew": "בטח. והתה שלך בכוס עם המכסה הכחול.",
+              "unpointed": "בטח. והתה שלך בכוס עם המכסה הכחול.",
+              "meaningZh": "可以。蓝盖子那杯茶是你的。"
             }
           ],
           "variantDialogueTitle": "无糖茶也可以选",
@@ -264,9 +267,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "את הסוכר שמים לבד. למי להכין תה בלי סוכר?",
-              "unpointed": "את הסוכר שמים לבד. למי להכין תה בלי סוכר?",
-              "meaningZh": "糖自己放。给谁准备不加糖的茶？"
+              "hebrew": "מוסיפים כאן. למי להכין תה בלי סוכר?",
+              "unpointed": "מוסיפים כאן. למי להכין תה בלי סוכר?",
+              "meaningZh": "糖在这儿加。哪位要无糖茶？"
             },
             {
               "speaker": "甲（你）",
@@ -279,17 +282,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אז שתי כוסות תה, ורק ליד שלך אשים סוכר.",
-              "unpointed": "אז שתי כוסות תה, ורק ליד שלך אשים סוכר.",
-              "meaningZh": "那就是两杯茶，只在你的杯子旁放糖。"
+              "hebrew": "שתי כוסות תה. סוכר רק בכוס שלך.",
+              "unpointed": "שתי כוסות תה. סוכר רק בכוס שלך.",
+              "meaningZh": "两杯茶。只有你那杯加糖。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בשבילה」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对。可以在水杯上写「鲁特」吗？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对。可以在她的杯子上写「鲁特」吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "כן. אפשר לכתוב ״רות״ על המים?",
-              "meaningZh": "对。可以在水杯上写「鲁特」吗？",
+              "hebrew": "כן. אפשר לכתוב ״רות״ על הכוס שלה?",
+              "meaningZh": "对。可以在她的杯子上写「鲁特」吗？",
               "isCorrect": true
             },
             {
@@ -303,6 +306,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你自己想喝甜的，给鲁特带无糖的。　乙：店员只拿两张空杯签，暂时只问“加糖吗”。",
+          "swapCheck": "顾客用 בשבילי 或 בשבילה 说明是哪杯，两人分别把杯签递给喝的人。",
           "transferTask": "先用 בשבילה 指出收饮品的人，再把对象换成男性朋友，用 בשבילו 问回去。两人各写杯签。",
           "transferReference": "结合变化条件说出「התה עם סוכר? חברה שלי לא רוצה סוכר.」并核对最终安排。"
         },
@@ -376,10 +381,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "במה אפשר להחליף את המרק?",
-              "unpointed": "במה אפשר להחליף את המרק?",
-              "meaningZh": "拿什么能换掉汤呢？",
-              "hint": "במה אפשר…"
+              "hebrew": "אם נשארה רק מנה אחת של מרק, מה עוד יש?",
+              "unpointed": "אם נשארה רק מנה אחת של מרק, מה עוד יש?",
+              "meaningZh": "如果汤只剩一份了，还有什么？",
+              "hint": "אם נשארה…"
             },
             {
               "speaker": "乙（对方）",
@@ -423,6 +428,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你和朋友各想要一份汤。如果只剩一份，两人可以分。　乙：厨房只剩一份汤，可给两个碗。沙拉卖完了，还有面包。",
+          "swapCheck": "买家问 אפשר שתי קערות?（可以要两个碗吗？），把一份汤、两个碗和实际配菜说清。",
           "transferTask": "读厨房条，只改售罄的一项。换成「אין סלט, יש לחם」时，画掉缺货项并提出一个有效替换。",
           "transferReference": "结合变化条件说出「נשאר רק מרק אחד. מה להביא במקום המנה השנייה?」并核对最终安排。"
         },
@@ -430,7 +437,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-04",
           "number": 4,
           "title": "收银单和杯签对得上吗",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "柜台的菜单还没有更新。林替两个人下单，两人的口味不同。 本课聚焦：收银单和杯签对得上吗。",
           "speakingFocus": "本课要会用：פעמיים תה（两份茶）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（收银单和杯签对得上吗）。",
@@ -493,10 +500,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "זה הכול. עכשיו ההזמנה נכונה.",
-              "unpointed": "זה הכול. עכשיו ההזמנה נכונה.",
-              "meaningZh": "就这些，现在单子对了。",
-              "hint": "זה הכול.…"
+              "hebrew": "זה הכול, תודה.",
+              "unpointed": "זה הכול, תודה.",
+              "meaningZh": "就这些，谢谢。",
+              "hint": "זה הכול,…"
             }
           ],
           "variantDialogueTitle": "金额没错，名字写反了",
@@ -527,12 +534,60 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אני. עכשיו אוכל לקחת את שתיהן בלי להתבלבל.",
-              "unpointed": "אני. עכשיו אוכל לקחת את שתיהן בלי להתבלבל.",
-              "meaningZh": "我。现在我可以两杯都带走，不会弄混了。"
+              "hebrew": "אני. תודה!",
+              "unpointed": "אני. תודה!",
+              "meaningZh": "我。谢谢！"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「פעמיים תה」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "收银员",
+              "isLearner": false,
+              "hebrew": "הזמנתם שני מיצים?",
+              "unpointed": "הזמנתם שני מיצים?",
+              "meaningZh": "你们点了两杯果汁？"
+            },
+            {
+              "speaker": "取餐人",
+              "isLearner": true,
+              "hebrew": "רק מיץ אחד. בשבילי תה בלי סוכר.",
+              "unpointed": "רק מיץ אחד. בשבילי תה בלי סוכר.",
+              "meaningZh": "只点了一杯。我自己要无糖茶。",
+              "hint": "רק מיץ…"
+            },
+            {
+              "speaker": "收银员",
+              "isLearner": false,
+              "hebrew": "נגמר המיץ. יש מים או תה קר.",
+              "unpointed": "נגמר המיץ. יש מים או תה קר.",
+              "meaningZh": "果汁没了，有水或冰茶。"
+            },
+            {
+              "speaker": "取餐人",
+              "isLearner": true,
+              "hebrew": "אז מים בשבילו, ותה בשבילי.",
+              "unpointed": "אז מים בשבילו, ותה בשבילי.",
+              "meaningZh": "那给他水，我要茶。",
+              "hint": "אז מים…"
+            },
+            {
+              "speaker": "收银员",
+              "isLearner": false,
+              "hebrew": "על הפתק כתוב פעמיים תה. לשנות גם את הקבלה?",
+              "unpointed": "על הפתק כתוב פעמיים תה. לשנות גם את הקבלה?",
+              "meaningZh": "便条上记了两杯茶，小票也改吗？"
+            },
+            {
+              "speaker": "取餐人",
+              "isLearner": true,
+              "hebrew": "כן. כוס מים וכוס תה בלי סוכר.",
+              "unpointed": "כן. כוס מים וכוס תה בלי סוכר.",
+              "meaningZh": "对，一杯水，一杯无糖茶。",
+              "hint": "כן. כוס…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「פעמיים תה」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「等一下，上面记了两份茶。」？",
           "challengeOptions": [
             {
@@ -551,6 +606,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "第三人只看改后的小票摆杯签，看哪杯还需标无糖。重演时店员另藏一种缺货饮料。",
           "transferTask": "顾客要两种不同饮品，店员暗选一种缺货，提出两种备选。复述两人的新订单，交换杯签与小票核对数量。",
           "transferReference": "结合变化条件说出「רגע, כתוב כאן פעמיים תה.」并核对最终安排。"
         }
@@ -599,7 +655,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "方便 נוח、推迟 לדחות、迟到 לאחר。将熟悉的词和新搭配各标出一项。"
+        "对照 השיעור מבוטל（课取消了）和 הספרייה סגורה（图书馆关门了）。听清变的是哪一件事，再看当天还能不能一起学习。"
       ],
       "unitTask": "核对两条消息，约定双方都方便的时间",
       "materialA": {
@@ -677,7 +733,7 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "可以，去咖啡馆。那里开到六点。"
             }
           ],
-          "variantDialogueTitle": "变的是活动，房间照开",
+          "variantDialogueTitle": "课取消了，图书馆还开着",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -729,6 +785,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你只知道周一图书馆开放。　乙：朋友收到“课取消，图书馆开放”的消息。",
+          "swapCheck": "用 מה מבוטל?（取消的是什么？）确认，只从日历划掉课程。",
           "transferTask": "用两种颜色标活动与地点。换成「השיעור מבוטל, הספרייה פתוחה」后，用仍然成立的信息纠正对方。",
           "transferReference": "结合变化条件说出「השיעור ביום שני מבוטל?」并核对最终安排。"
         },
@@ -792,9 +850,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "עדיף לחכות לה. אכתוב לכולם ארבע וחצי.",
-              "unpointed": "עדיף לחכות לה. אכתוב לכולם ארבע וחצי.",
-              "meaningZh": "最好等她。我通知大家四点半。"
+              "hebrew": "נחכה לה. אכתוב לכולם שנפגשים בארבע וחצי.",
+              "unpointed": "נחכה לה. אכתוב לכולם שנפגשים בארבע וחצי.",
+              "meaningZh": "等她吧。我告诉大家四点半见。"
             }
           ],
           "variantDialogueTitle": "迟到的人是带钥匙的人",
@@ -849,6 +907,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：原约四点，你要晚半小时。　乙：搭档以为你只晚一刻钟，可等到四点二十。",
+          "swapCheck": "先问 עד מתי אפשר לחכות?（能等到几点？），再商量可行时刻。",
           "transferTask": "把四点和四点一刻放到钟面上。另一个人要晚半小时，只说一次，让搭档记下新的到达时间。",
           "transferReference": "结合变化条件说出「אני אאחר ברבע שעה. אפשר להתחיל בארבע ורבע?」并核对最终安排。"
         },
@@ -921,10 +981,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "מחר הספרייה פתוחה רק בבוקר. נוכל לדחות?",
-              "unpointed": "מחר הספרייה פתוחה רק בבוקר. נוכל לדחות?",
-              "meaningZh": "明天图书馆只早上开。我们可以推迟吗？",
-              "hint": "מחר הספרייה…"
+              "hebrew": "אפשר לדחות למחר בבוקר? רק אז הספרייה פתוחה.",
+              "unpointed": "אפשר לדחות למחר בבוקר? רק אז הספרייה פתוחה.",
+              "meaningZh": "能改到明天上午吗？图书馆明天只有上午开门。",
+              "hint": "אפשר לדחות…"
             },
             {
               "speaker": "乙（对方）",
@@ -944,9 +1004,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "נכון, לכן ניפגש בבית הקפה ליד התחנה.",
-              "unpointed": "נכון, לכן ניפגש בבית הקפה ליד התחנה.",
-              "meaningZh": "对，所以我们到车站旁的咖啡馆见。"
+              "hebrew": "אז ניפגש בבית הקפה ליד התחנה.",
+              "unpointed": "אז ניפגש בבית הקפה ליד התחנה.",
+              "meaningZh": "那去车站旁边的咖啡馆见吧。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「אפשר לדחות」并在变化情境（对话二）中灵活改口。",
@@ -968,17 +1028,19 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你想明天下午在图书馆碰面。　乙：朋友知道明天图书馆只开上午，下午咖啡馆开门。",
+          "swapCheck": "先用 מתי פתוח?（几点开放？）问，收信人写下最终地点和时间。",
           "transferTask": "先用 אם 提条件，再问还缺的时段。乙把开放时间改成早上，甲必须改时间或保留当天、改地点。",
           "transferReference": "结合变化条件说出「אם נדחה למחר, נוכל לשבת בספרייה?」并核对最终安排。"
         },
         {
           "id": "a2-08",
           "number": 8,
-          "title": "发一条盖过旧消息的新安排",
-          "tag": "双对话变式",
-          "scenario": "鲁特与林约好一起复习，后来各收到一条不同的消息。 本课聚焦：发一条盖过旧消息的新安排。",
+          "title": "把新的时间和地点发给朋友",
+          "tag": "三场递进实战",
+          "scenario": "鲁特与林约好一起复习，后来各收到一条不同的消息。 本课聚焦：把新的时间和地点发给朋友。",
           "speakingFocus": "本课要会用：איזה יום זה（星期几）。",
-          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（发一条盖过旧消息的新安排）。",
+          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（把新的时间和地点发给朋友）。",
           "activeVocab": [
             {
               "hebrew": "איזה יום זה",
@@ -1030,17 +1092,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אשלח גם לרות כדי שלא תלך היום לספרייה.",
-              "unpointed": "אשלח גם לרות כדי שלא תלך היום לספרייה.",
-              "meaningZh": "我也发给鲁特，免得她今天去图书馆。"
+              "hebrew": "גם רות יודעת?",
+              "unpointed": "גם רות יודעת?",
+              "meaningZh": "鲁特也知道吗？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "מעולה. אבקש ממנה לענות שקיבלה.",
-              "unpointed": "מעולה. אבקש ממנה לענות שקיבלה.",
-              "meaningZh": "很好，我请她回复确认收到。",
-              "hint": "מעולה. אבקש…"
+              "hebrew": "עוד לא. אני כבר שולח לה.",
+              "unpointed": "עוד לא. אני כבר שולח לה.",
+              "meaningZh": "还不知道。我这就发给她。",
+              "hint": "עוד לא.…"
             }
           ],
           "variantDialogueTitle": "有人手机上只剩上一版",
@@ -1063,9 +1125,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אפשר לשלוח הכול בהודעה אחת כדי שאמחק את הישנה?",
-              "unpointed": "אפשר לשלוח הכול בהודעה אחת כדי שאמחק את הישנה?",
-              "meaningZh": "可以把信息放在同一条里发来，让我删掉旧消息吗？",
+              "hebrew": "אפשר לשלוח לי את השעה ואת המקום בהודעה אחת?",
+              "unpointed": "אפשר לשלוח לי את השעה ואת המקום בהודעה אחת?",
+              "meaningZh": "能把时间、地点一起发给我吗？",
               "hint": "אפשר לשלוח…"
             },
             {
@@ -1076,7 +1138,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "可以。「周三，17:30，车站对面的咖啡馆」。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「איזה יום זה」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "收信人",
+              "isLearner": false,
+              "hebrew": "אני מול הספרייה. איפה אתם?",
+              "unpointed": "אני מול הספרייה. איפה אתם?",
+              "meaningZh": "我在图书馆对面。你们在哪？"
+            },
+            {
+              "speaker": "邀约人",
+              "isLearner": true,
+              "hebrew": "רגע, ראית את ההודעה החדשה?",
+              "unpointed": "רגע, ראית את ההודעה החדשה?",
+              "meaningZh": "等等，你看到新消息了吗？",
+              "hint": "רגע, ראית…"
+            },
+            {
+              "speaker": "收信人",
+              "isLearner": false,
+              "hebrew": "יש לי רק ״שני בארבע״.",
+              "unpointed": "יש לי רק ״שני בארבע״.",
+              "meaningZh": "我只有“周一四点”。"
+            },
+            {
+              "speaker": "邀约人",
+              "isLearner": true,
+              "hebrew": "עברנו לבית הקפה. הפגישה ברביעי בחמש וחצי.",
+              "unpointed": "עברנו לבית הקפה. הפגישה ברביעי בחמש וחצי.",
+              "meaningZh": "改去咖啡馆了。周三五点半见。",
+              "hint": "עברנו לבית…"
+            },
+            {
+              "speaker": "收信人",
+              "isLearner": false,
+              "hebrew": "אז היום אין פגישה בספרייה?",
+              "unpointed": "אז היום אין פגישה בספרייה?",
+              "meaningZh": "所以今天不在图书馆见？"
+            },
+            {
+              "speaker": "邀约人",
+              "isLearner": true,
+              "hebrew": "נכון. אשלח שוב: רביעי, חמש וחצי, בבית הקפה.",
+              "unpointed": "נכון. אשלח שוב: רביעי, חמש וחצי, בבית הקפה.",
+              "meaningZh": "对，我重发：周三五点半，咖啡馆。",
+              "hint": "נכון. אשלח…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「איזה יום זה」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那明天五点图书馆见？」？",
           "challengeOptions": [
             {
@@ -1095,7 +1205,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "只给收信人原邀约和你写的新短信。新卡设为周三 17:30 咖啡馆，对方能将三个字段填进日历才算约成。",
+          "closedBookDrill": "让另一位同伴拿原日历，听完转述，划掉旧约，写下新安排。再演时从日期、时刻和地点里选一项改动。",
+          "transferTask": "你的新安排是周三 17:30 在咖啡馆见。把短信发给手里只有原邀约的同伴，请他在日历上写下哪天、几点、在哪儿见。",
           "transferReference": "结合变化条件说出「אז מחר בחמש בספרייה?」并核对最终安排。"
         }
       ]
@@ -1142,7 +1253,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "行李 מזוודה、换乘 להחליף、预订 הזמנה。将熟悉的词和新搭配各标出一项。"
+        "听车号时，分清在哪站 יורדים（下车）、接下来换哪辆车。看到订房单上的 עד חמישי（到周四），数一数周二入住一共住几晚。"
       ],
       "unitTask": "听简短指示，找对车次或房间并确认到达安排",
       "materialA": {
@@ -1215,12 +1326,12 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא, מול המאפייה. אל תמשיכו ברגל עד המלון.",
-              "unpointed": "לא, מול המאפייה. אל תמשיכו ברגל עד המלון.",
-              "meaningZh": "不，在面包店对面。别一直步行到旅馆。"
+              "hebrew": "לא. תחצו את הכביש. התחנה מול המאפייה.",
+              "unpointed": "לא. תחצו את הכביש. התחנה מול המאפייה.",
+              "meaningZh": "不在这一侧。过马路，车站在面包店对面。"
             }
           ],
-          "variantDialogueTitle": "直达车还在运行，但不适合这一趟",
+          "variantDialogueTitle": "直达车八点才发",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -1272,6 +1383,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你在四路车上，只知道市场要下车。　乙：司机知道今天第二段改六路。",
+          "swapCheck": "乘客问哪个站下车、换哪路，听者依口述给两张车卡排序。",
           "transferTask": "先写两段线路，再换同伴口述「קו שש מהשוק」。乘客要复述换乘点与第二趟车号。",
           "transferReference": "结合变化条件说出「הקו הזה מגיע למלון?」并核对最终安排。"
         },
@@ -1335,9 +1448,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "ליד השלט הירוק. אני עומדת עם המזוודה האדומה.",
-              "unpointed": "ליד השלט הירוק. אני עומדת עם המזוודה האדומה.",
-              "meaningZh": "绿牌子旁。我站着，手边是红箱子。"
+              "hebrew": "ליד השלט הירוק. אני עם המזוודה האדומה.",
+              "unpointed": "ליד השלט הירוק. אני עם המזוודה האדומה.",
+              "meaningZh": "绿牌子旁边。我拿着红箱子。"
             }
           ],
           "variantDialogueTitle": "两人拖了相似的箱子",
@@ -1345,10 +1458,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "רגע, המזוודה שבידך שלי?",
-              "unpointed": "רגע, המזוודה שבידך שלי?",
-              "meaningZh": "等等，你手里那只箱子是我的吗？",
-              "hint": "רגע, המזוודה…"
+              "hebrew": "רגע, אולי זאת המזוודה שלי?",
+              "unpointed": "רגע, אולי זאת המזוודה שלי?",
+              "meaningZh": "等等，这只会不会是我的箱子？",
+              "hint": "רגע, אולי…"
             },
             {
               "speaker": "乙（对方）",
@@ -1368,9 +1481,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, זה התג. ניקח כל אחד את שלו.",
-              "unpointed": "כן, זה התג. ניקח כל אחד את שלו.",
-              "meaningZh": "对，就是这个标签。我们各拿自己的吧。"
+              "hebrew": "הנה התג הכחול! המזוודה שלידך שלך.",
+              "unpointed": "הנה התג הכחול! המזוודה שלידך שלך.",
+              "meaningZh": "蓝标签在这儿！你旁边的箱子是你的。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「המזוודה איתי」并在变化情境（对话二）中灵活改口。",
@@ -1392,6 +1505,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你在市场站，以为箱子在达尼那儿。　乙：达尼知道箱子其实跟鲁特在车上，她下一站下。",
+          "swapCheck": "电话里问 אצל מי המזוודה?（箱子在谁那里？），再约定取回的站。",
           "transferTask": "把 אצלך、איתי 分别配给听者和说者。互换持箱人，乘客打电话确认跟谁、在哪一站会合。",
           "transferReference": "结合变化条件说出「המזוודה שלי אצלך?」并核对最终安排。"
         },
@@ -1433,7 +1548,7 @@ export const A2_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "יש לי הזמנה עד יום חמישי. גם חמישי בלילה כלול?",
               "unpointed": "יש לי הזמנה עד יום חמישי. גם חמישי בלילה כלול?",
-              "meaningZh": "我订到周四，也包括周四夜里吗？",
+              "meaningZh": "我订到周四，周四晚上也能住吗？",
               "hint": "יש לי…"
             },
             {
@@ -1506,22 +1621,24 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "שלום, אפשר לקבוע תור במרפאה?",
-              "meaningZh": "你好，可以约诊所的时间吗？",
+              "hebrew": "שלום, אפשר לקבוע תור?",
+              "meaningZh": "您好，我想预约看诊，可以吗？",
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：订单写周二入住、周五退房。　乙：住客想住到周五晚上。",
+          "swapCheck": "住客问 גם שישי בלילה כלול?（周五晚上也包括吗？）。前台标出已订的三晚，再问住客要不要多住一晚。",
           "transferTask": "用两个夜晚标记周二至周四。再看「עד שישי」的新订单，向前台问是否含周五夜。",
           "transferReference": "结合变化条件说出「יש לי הזמנה עד יום חמישי. גם חמישי בלילה כלול?」并核对最终安排。"
         },
         {
           "id": "a2-12",
           "number": 12,
-          "title": "在前台接上整段行程",
-          "tag": "双对话变式",
-          "scenario": "林拖着箱子赶往旅馆。路线、车站和订房日期分别在不同人手里。 本课聚焦：在前台接上整段行程。",
+          "title": "晚到旅馆，去哪儿拿钥匙",
+          "tag": "三场递进实战",
+          "scenario": "林拖着箱子赶往旅馆。路线、车站和订房日期分别在不同人手里。 本课聚焦：晚到旅馆，去哪儿拿钥匙。",
           "speakingFocus": "本课要会用：בסביבות שבע（七点左右）。",
-          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（在前台接上整段行程）。",
+          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（晚到旅馆，去哪儿拿钥匙）。",
           "activeVocab": [
             {
               "hebrew": "בסביבות שבע",
@@ -1619,7 +1736,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "在入口旁。我把你们的名字告诉值班员。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בסביבות שבע」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "אני מגיע אחריך. לקחת את קו שבע?",
+              "unpointed": "אני מגיע אחריך. לקחת את קו שבע?",
+              "meaningZh": "我比你晚到。坐七路吗？"
+            },
+            {
+              "speaker": "旅客",
+              "isLearner": true,
+              "hebrew": "בהודעה החדשה כתוב להחליף לקו חמש.",
+              "unpointed": "בהודעה החדשה כתוב להחליף לקו חמש.",
+              "meaningZh": "新通知说换五路。",
+              "hint": "בהודעה החדשה…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "בשוק, כמו קודם?",
+              "unpointed": "בשוק, כמו קודם?",
+              "meaningZh": "仍在市场换？"
+            },
+            {
+              "speaker": "旅客",
+              "isLearner": true,
+              "hebrew": "כן. האוטובוס מגיע בשמונה. הקבלה כבר תהיה סגורה.",
+              "unpointed": "כן. האוטובוס מגיע בשמונה. הקבלה כבר תהיה סגורה.",
+              "meaningZh": "对，车八点到。那时前台已经关了。",
+              "hint": "כן. האוטובוס…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "אז איפה אקבל את המפתח?",
+              "unpointed": "אז איפה אקבל את המפתח?",
+              "meaningZh": "那去哪里拿钥匙？"
+            },
+            {
+              "speaker": "旅客",
+              "isLearner": true,
+              "hebrew": "בכניסה. אשלח לך את המספר של מי שמחכה שם.",
+              "unpointed": "בכניסה. אשלח לך את המספר של מי שמחכה שם.",
+              "meaningZh": "入口处。我把在那里等的人的号码发给你。",
+              "hint": "בכניסה. אשלח…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בסביבות שבע」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「你们几点到？」？",
           "challengeOptions": [
             {
@@ -1633,11 +1798,12 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "איך מאייתים את שם המשפחה, ברק?",
-              "meaningZh": "姓巴拉克怎么拼？",
+              "hebrew": "ברק, עם קו״ף בסוף?",
+              "meaningZh": "巴拉克，最后一个字母是 kuf？",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "请另一位同伴当晚到的旅客，只听你的留言，在路线卡上指出哪里换哪路车，再说自己几点到、去哪儿拿钥匙。",
           "transferTask": "新卡「换五路，八点到，钥匙在入口」。乘客先确认换乘，再给同行者留言。听者凭留言说明乘哪趟车、几点到、到哪拿钥匙。",
           "transferReference": "结合变化条件说出「מתי תגיעו?」并核对最终安排。"
         }
@@ -1662,10 +1828,10 @@ export const A2_COURSE: CourseStage = {
           "meaningZh": "尺码"
         },
         {
-          "hebrew": "גדול יותר",
-          "unpointed": "גדול יותר",
-          "transliteration": "גדול יותר",
-          "meaningZh": "大一号"
+          "hebrew": "מידה גדולה יותר",
+          "unpointed": "מידה גדולה יותר",
+          "transliteration": "מידה גדולה יותר",
+          "meaningZh": "更大的尺码"
         },
         {
           "hebrew": "קבלה",
@@ -1681,13 +1847,13 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "尺码 מידה、小票 קבלה、外套 מעיל。将熟悉的词和新搭配各标出一项。"
+        "把顾客说的颜色、尺码与小票核对。听到 החזרתי（我退回了）和 קיבלתי（我拿到了）时，分别记下是哪件外套。"
       ],
       "unitTask": "告诉店员昨天买了什么，提出换货请求",
       "materialA": {
         "title": "材料甲（视角一）",
-        "hebrew": "קבלה: מעיל כחול, מידה M, יום ראשון.",
-        "unpointed": "קבלה: מעיל כחול, מידה M, יום ראשון."
+        "hebrew": "קבלה מיום ראשון: מעיל כחול במידה M וחולצה לבנה.",
+        "unpointed": "קבלה מיום ראשון: מעיל כחול במידה M וחולצה לבנה."
       },
       "materialB": {
         "title": "材料乙（视角二）",
@@ -1701,14 +1867,14 @@ export const A2_COURSE: CourseStage = {
           "title": "用过去时找对商品",
           "tag": "双对话变式",
           "scenario": "顾客想换昨天买的外套。店员看到的是一张小票，顾客知道衣服哪里不合身。 本课聚焦：用过去时找对商品。",
-          "speakingFocus": "本课要会用：קניתי אתמול（昨天买的）。",
+          "speakingFocus": "本课要会用：קניתי אתמול（我昨天买了）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（用过去时找对商品）。",
           "activeVocab": [
             {
               "hebrew": "קניתי אתמול",
               "unpointed": "קניתי אתמול",
               "transliteration": "קניתי אתמול",
-              "meaningZh": "昨天买的"
+              "meaningZh": "我昨天买了"
             }
           ],
           "receptiveVocab": [
@@ -1811,6 +1977,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你前天买了衬衫。　乙：店员持两张小票，一张是昨天的外套，一张是前天的衬衫。",
+          "swapCheck": "顾客用 קניתי（我买了）说出商品和日期，店员只凭口述选票。",
           "transferTask": "区分 קניתי 与 קנית。换成两天前买的衬衫，店员凭回答找出对应小票。",
           "transferReference": "结合变化条件说出「מה קנית אתמול?」并核对最终安排。"
         },
@@ -1820,14 +1988,14 @@ export const A2_COURSE: CourseStage = {
           "title": "解释为什么想换",
           "tag": "双对话变式",
           "scenario": "顾客想换昨天买的外套。店员看到的是一张小票，顾客知道衣服哪里不合身。 本课聚焦：解释为什么想换。",
-          "speakingFocus": "本课要会用：גדולה יותר（更大号）。",
+          "speakingFocus": "本课要会用：מידה גדולה יותר（更大的尺码）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（解释为什么想换）。",
           "activeVocab": [
             {
-              "hebrew": "גדולה יותר",
-              "unpointed": "גדולה יותר",
-              "transliteration": "גדולה יותר",
-              "meaningZh": "更大号"
+              "hebrew": "מידה גדולה יותר",
+              "unpointed": "מידה גדולה יותר",
+              "transliteration": "מידה גדולה יותר",
+              "meaningZh": "更大的尺码"
             }
           ],
           "receptiveVocab": [
@@ -1843,7 +2011,7 @@ export const A2_COURSE: CourseStage = {
               "hebrew": "קניתי אתמול",
               "unpointed": "קניתי אתמול",
               "transliteration": "קניתי אתמול",
-              "meaningZh": "昨天买的"
+              "meaningZh": "我昨天买了"
             }
           ],
           "dialogue": [
@@ -1865,17 +2033,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "יש, אבל רק בשחור. תרצי לבדוק קודם את המידה?",
-              "unpointed": "יש, אבל רק בשחור. תרצי לבדוק קודם את המידה?",
-              "meaningZh": "有，但只有黑色。想先试尺码吗？",
+              "hebrew": "יש, אבל רק בשחור. תרצי למדוד?",
+              "unpointed": "יש, אבל רק בשחור. תרצי למדוד?",
+              "meaningZh": "有，但只有黑色。想试试吗？",
               "hint": "יש, אבל…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, חשוב לי שיהיה נוח בכתפיים.",
-              "unpointed": "כן, חשוב לי שיהיה נוח בכתפיים.",
-              "meaningZh": "想，肩膀舒服比较重要。"
+              "hebrew": "כן, תודה. נראה אם הוא נוח יותר.",
+              "unpointed": "כן, תודה. נראה אם הוא נוח יותר.",
+              "meaningZh": "想，谢谢。看看这件会不会舒服点。"
             }
           ],
           "variantDialogueTitle": "尺码合适，问题出在衣长",
@@ -1906,12 +2074,12 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן. אשווה את האורך מול המראה.",
-              "unpointed": "כן. אשווה את האורך מול המראה.",
-              "meaningZh": "好。我对着镜子比较一下长度。"
+              "hebrew": "כן, תודה. איפה אפשר למדוד?",
+              "unpointed": "כן, תודה. איפה אפשר למדוד?",
+              "meaningZh": "好，谢谢。在哪儿试？"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「גדולה יותר」并在变化情境（对话二）中灵活改口。",
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「מידה גדולה יותר」并在变化情境（对话二）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「这件外套哪里不合适？」？",
           "challengeOptions": [
             {
@@ -1920,16 +2088,18 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "שלום, אפשר לקבוע תור במרפאה?",
-              "meaningZh": "你好，可以约诊所的时间吗？",
+              "hebrew": "שלום, אפשר לקבוע תור?",
+              "meaningZh": "您好，我想预约看诊，可以吗？",
               "isCorrect": false
             },
             {
-              "hebrew": "תודה. אגיע ברביעי ואביא כרטיס.",
-              "meaningZh": "谢谢。我周三到，会带卡。",
+              "hebrew": "כן, תודה. אפשר באותה הודעה?",
+              "meaningZh": "要，谢谢。能发在同一条短信里吗？",
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：顾客的袖子太短，肩部正好。　乙：店员以为肩部太紧，手里有两种袖长。",
+          "swapCheck": "顾客解释哪里合适、哪里要换；双方指向同一件再试。",
           "transferTask": "先指肩部说出原因，再换「太长／太短」的衣物卡，用 ארוך מדי 或 קצר מדי 说明。",
           "transferReference": "结合变化条件说出「מה לא מתאים במעיל?」并核对最终安排。"
         },
@@ -1959,10 +2129,10 @@ export const A2_COURSE: CourseStage = {
           ],
           "recycledVocab": [
             {
-              "hebrew": "גדולה יותר",
-              "unpointed": "גדולה יותר",
-              "transliteration": "גדולה יותר",
-              "meaningZh": "更大号"
+              "hebrew": "מידה גדולה יותר",
+              "unpointed": "מידה גדולה יותר",
+              "transliteration": "מידה גדולה יותר",
+              "meaningZh": "更大的尺码"
             }
           ],
           "dialogue": [
@@ -1997,15 +2167,15 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "舒服多了。我把蓝色的留在这儿。"
             }
           ],
-          "variantDialogueTitle": "颜色是送礼对象的硬条件",
+          "variantDialogueTitle": "想送一件蓝色外套",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "לאחותי חשוב שהמעיל יהיה כחול. יש חנות אחרת?",
-              "unpointed": "לאחותי חשוב שהמעיל יהיה כחול. יש חנות אחרת?",
-              "meaningZh": "我姐姐坚持要蓝色，有别的门店吗？",
-              "hint": "לאחותי חשוב…"
+              "hebrew": "אחותי רוצה דווקא כחול. יש בסניף אחר?",
+              "unpointed": "אחותי רוצה דווקא כחול. יש בסניף אחר?",
+              "meaningZh": "我姐姐就想要蓝色。别的分店有吗？",
+              "hint": "אחותי רוצה…"
             },
             {
               "speaker": "乙（对方）",
@@ -2025,9 +2195,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, אשאיר אותו על שם אחותך.",
-              "unpointed": "כן, אשאיר אותו על שם אחותך.",
-              "meaningZh": "好，我用你姐姐的名字预留。"
+              "hebrew": "כן. על איזה שם לשמור אותו?",
+              "unpointed": "כן. על איזה שם לשמור אותו?",
+              "meaningZh": "可以。用谁的名字留？"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「למדוד שחור」并在变化情境（对话二）中灵活改口。",
@@ -2039,8 +2209,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "איך מאייתים את שם המשפחה, ברק?",
-              "meaningZh": "姓巴拉克怎么拼？",
+              "hebrew": "ברק, עם קו״ף בסוף?",
+              "meaningZh": "巴拉克，最后一个字母是 kuf？",
               "isCorrect": false
             },
             {
@@ -2049,6 +2219,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你想保留蓝色，只能穿 M。　乙：货架仅有蓝 S 和黑 M，可查别家库存。",
+          "swapCheck": "听完选择后问 יש כחול בסניף אחר?（别家分店有蓝色吗？），由顾客决定等或换色。",
           "transferTask": "读货架标签，提出一个真有货的组合。新角色坚持保留蓝色，店员须说明哪些选项可行。",
           "transferReference": "结合变化条件说出「בכחול נשאר רק קטן. תרצי למדוד שחור?」并核对最终安排。"
         },
@@ -2056,7 +2228,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-16",
           "number": 16,
           "title": "把换货结果记清",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "顾客想换昨天买的外套。店员看到的是一张小票，顾客知道衣服哪里不合身。 本课聚焦：把换货结果记清。",
           "speakingFocus": "本课要会用：אותו מחיר（同价）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（把换货结果记清）。",
@@ -2096,8 +2268,8 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן. המחיר אותו דבר?",
-              "unpointed": "כן. המחיר אותו דבר?",
+              "hebrew": "כן. זה אותו מחיר?",
+              "unpointed": "כן. זה אותו מחיר?",
               "meaningZh": "对。价格一样吗？"
             },
             {
@@ -2174,10 +2346,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז אין יתרה לשלם?",
-              "unpointed": "אז אין יתרה לשלם?",
-              "meaningZh": "那没有差价要付了？",
-              "hint": "אז אין…"
+              "hebrew": "אז אני לא צריכה להוסיף כלום?",
+              "unpointed": "אז אני לא צריכה להוסיף כלום?",
+              "meaningZh": "那我不用再补钱了？",
+              "hint": "אז אני…"
             },
             {
               "speaker": "乙（对方）",
@@ -2187,7 +2359,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "对，「差额」旁写着零。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「אותו מחיר」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "接班店员",
+              "isLearner": false,
+              "hebrew": "בקבלה כתוב מעיל כחול. גם החדש כחול?",
+              "unpointed": "בקבלה כתוב מעיל כחול. גם החדש כחול?",
+              "meaningZh": "小票写蓝外套。新的也是蓝色？"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": true,
+              "hebrew": "לא. הכחול במידה שלי נגמר. לקחתי שחור.",
+              "unpointed": "לא. הכחול במידה שלי נגמר. לקחתי שחור.",
+              "meaningZh": "不，我要的尺码没有蓝色了，拿了黑色。",
+              "hint": "לא. הכחול…"
+            },
+            {
+              "speaker": "接班店员",
+              "isLearner": false,
+              "hebrew": "ובאיזו מידה המעיל שקיבלת?",
+              "unpointed": "ובאיזו מידה המעיל שקיבלת?",
+              "meaningZh": "拿到的是多大？"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": true,
+              "hebrew": "שחור במידה L. הכחול במידה M היה קטן.",
+              "unpointed": "שחור במידה L. הכחול במידה M היה קטן.",
+              "meaningZh": "黑色 L。蓝色 M 小了。",
+              "hint": "שחור במידה…"
+            },
+            {
+              "speaker": "接班店员",
+              "isLearner": false,
+              "hebrew": "אז לרשום שהחזרת שחור וקיבלת כחול?",
+              "unpointed": "אז לרשום שהחזרת שחור וקיבלת כחול?",
+              "meaningZh": "那记退黑色、拿蓝色？"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": true,
+              "hebrew": "להפך. החזרתי כחול, קיבלתי שחור.",
+              "unpointed": "להפך. החזרתי כחול, קיבלתי שחור.",
+              "meaningZh": "反了。退蓝色，拿黑色。",
+              "hint": "להפך. החזרתי…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「אותו מחיר」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「一样，给你新小票。」？",
           "challengeOptions": [
             {
@@ -2206,6 +2426,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "让第三人凭交接单将两张衣物卡分别放入退回、换得两栏，再查尺码。",
           "transferTask": "交换角色，用两张自己写的货架卡和小票重演。交接单要能看出原商品、换货原因、新颜色与尺码。",
           "transferReference": "结合变化条件说出「את מחזירה את הכחול ולוקחת את השחור?」并核对最终安排。"
         }
@@ -2251,7 +2472,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "预约 תור、诊所 מרפאה、前台 קבלה。将熟悉的词和新搭配各标出一项。"
+        "电话里注意 רבע 的位置。ארבע ורבע 是四点一刻，רבע לחמש 是差一刻五点。收到提醒短信，再看上面写的时间和电话里约好的一不一样。"
       ],
       "unitTask": "完成一次预约，读懂随后发来的提醒并回复",
       "materialA": {
@@ -2261,9 +2482,9 @@ export const A2_COURSE: CourseStage = {
       },
       "materialB": {
         "title": "材料乙（视角二）",
-        "hebrew": "רות בעבודה בכל בוקר. להביא כרטיס לקופה.",
-        "unpointed": "רות בעבודה בכל בוקר. להביא כרטיס לקופה.",
-        "noteZh": "课堂预约卡"
+        "hebrew": "רות בעבודה בכל בוקר. להביא כרטיס קופת חולים.",
+        "unpointed": "רות בעבודה בכל בוקר. להביא כרטיס קופת חולים.",
+        "noteZh": "鲁特的预约便条"
       },
       "lessons": [
         {
@@ -2285,10 +2506,10 @@ export const A2_COURSE: CourseStage = {
           ],
           "receptiveVocab": [
             {
-              "hebrew": "על שם",
-              "unpointed": "על שם",
-              "transliteration": "על שם",
-              "meaningZh": "以谁的名字"
+              "hebrew": "על שם מי",
+              "unpointed": "על שם מי",
+              "transliteration": "על שם מי",
+              "meaningZh": "用谁的名字"
             }
           ],
           "recycledVocab": [
@@ -2303,9 +2524,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "שלום, אפשר לקבוע תור במרפאה?",
-              "unpointed": "שלום, אפשר לקבוע תור במרפאה?",
-              "meaningZh": "你好，可以约诊所的时间吗？",
+              "hebrew": "שלום, אפשר לקבוע תור?",
+              "unpointed": "שלום, אפשר לקבוע תור?",
+              "meaningZh": "您好，我想预约看诊，可以吗？",
               "hint": "שלום, אפשר…"
             },
             {
@@ -2326,9 +2547,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "יש מקום ברביעי. אבדוק איתך את השעה.",
-              "unpointed": "יש מקום ברביעי. אבדוק איתך את השעה.",
-              "meaningZh": "周三有位。我跟你确认一下时间。"
+              "hebrew": "יש תור ברביעי בארבע ורבע. מתאים לך?",
+              "unpointed": "יש תור ברביעי בארבע ורבע. מתאים לך?",
+              "meaningZh": "周三四点一刻有个空档，你方便吗？"
             }
           ],
           "variantDialogueTitle": "替另一个人预约",
@@ -2359,22 +2580,30 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "רשמתי את שמו ואת המספר שלך.",
-              "unpointed": "רשמתי את שמו ואת המספר שלך.",
-              "meaningZh": "我记下了他的名字和你的号码。"
+              "hebrew": "בסדר. מה השם המלא שלו? לשלוח למספר שממנו את מתקשרת?",
+              "unpointed": "בסדר. מה השם המלא שלו? לשלוח למספר שממנו את מתקשרת?",
+              "meaningZh": "好。他的全名是什么？提醒发到你现在用的号码吗？"
+            },
+            {
+              "speaker": "甲（你）",
+              "isLearner": true,
+              "hebrew": "יוסי ברק. וכן, תשלחו למספר הזה.",
+              "unpointed": "יוסי ברק. וכן, תשלחו למספר הזה.",
+              "meaningZh": "约西·巴拉克。对，就发到这个号码。",
+              "hint": "יוסי ברק.…"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「לקבוע תור」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「你好，可以约诊所的时间吗？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「您好，我想预约看诊，可以吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "שלום, אפשר לקבוע תור במרפאה?",
-              "meaningZh": "你好，可以约诊所的时间吗？",
+              "hebrew": "שלום, אפשר לקבוע תור?",
+              "meaningZh": "您好，我想预约看诊，可以吗？",
               "isCorrect": true
             },
             {
-              "hebrew": "תודה. אגיע ברביעי ואביא כרטיס.",
-              "meaningZh": "谢谢。我周三到，会带卡。",
+              "hebrew": "כן, תודה. אפשר באותה הודעה?",
+              "meaningZh": "要，谢谢。能发在同一条短信里吗？",
               "isCorrect": false
             },
             {
@@ -2383,8 +2612,10 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你替父亲预约，提醒要发给你。　乙：前台只有一个预约姓名栏和一个提醒联系人栏。",
+          "swapCheck": "两人各读回一栏，用 על שם מי?（约在谁名下？）区分。",
           "transferTask": "先练 על שם，遮住答案报一个虚构名字。前台收到后复述，而来电者只纠正读错的音。",
-          "transferReference": "结合变化条件说出「שלום, אפשר לקבוע תור במרפאה?」并核对最终安排。"
+          "transferReference": "结合变化条件说出「שלום, אפשר לקבוע תור?」并核对最终安排。"
         },
         {
           "id": "a2-18",
@@ -2439,58 +2670,58 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כתבתי קו״ף בסוף. זה השם שמופיע בכרטיס?",
-              "unpointed": "כתבתי קו״ף בסוף. זה השם שמופיע בכרטיס?",
-              "meaningZh": "我把末尾写成 kuf。卡上是这个名字吗？",
-              "hint": "כתבתי קו״ף…"
+              "hebrew": "ברק, עם קו״ף בסוף?",
+              "unpointed": "ברק, עם קו״ף בסוף?",
+              "meaningZh": "巴拉克，最后一个字母是 kuf？",
+              "hint": "ברק, עם…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "בדיוק. עכשיו אפשר לקבוע שעה.",
-              "unpointed": "בדיוק. עכשיו אפשר לקבוע שעה.",
-              "meaningZh": "正是。现在可以定时间了。"
+              "hebrew": "נכון, ככה כתוב בכרטיס שלי.",
+              "unpointed": "נכון, ככה כתוב בכרטיס שלי.",
+              "meaningZh": "对，我卡上就是这样写的。"
             }
           ],
-          "variantDialogueTitle": "字母答对了，词尾形仍写错",
+          "variantDialogueTitle": "姓氏最后一个字母怎么写",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כתבתי רמ. מה חסר?",
-              "unpointed": "כתבתי רמ. מה חסר?",
-              "meaningZh": "我写成 רמ，哪里不对？",
-              "hint": "כתבתי רמ.…"
+              "hebrew": "אמרת ״רם״? איך מאייתים את זה?",
+              "unpointed": "אמרת ״רם״? איך מאייתים את זה?",
+              "meaningZh": "你说你的姓是 Ram？怎么拼？",
+              "hint": "אמרת ״רם״?…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "שומעים מ״ם, אבל בסוף השם כותבים ם סופית.",
-              "unpointed": "שומעים מ״ם, אבל בסוף השם כותבים ם סופית.",
-              "meaningZh": "听到的是 mem，但名字末尾要写词尾形 ם。"
+              "hebrew": "רי״ש, מ״ם.",
+              "unpointed": "רי״ש, מ״ם.",
+              "meaningZh": "先写 resh，再写 mem。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז רם, בשתי אותיות?",
-              "unpointed": "אז רם, בשתי אותיות?",
-              "meaningZh": "所以是 רם，两个字母？",
-              "hint": "אז רם,…"
+              "hebrew": "בסוף כותבים מ״ם רגילה או מ״ם סופית?",
+              "unpointed": "בסוף כותבים מ״ם רגילה או מ״ם סופית?",
+              "meaningZh": "最后写普通的 mem，还是词尾的 mem？",
+              "hint": "בסוף כותבים…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "נכון, ככה הוא מופיע בכרטיס שלי.",
-              "unpointed": "נכון, ככה הוא מופיע בכרטיס שלי.",
-              "meaningZh": "对，我的卡上就是这样写的。"
+              "hebrew": "מ״ם סופית.",
+              "unpointed": "מ״ם סופית.",
+              "meaningZh": "写词尾形。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「איך מאייתים」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「姓巴拉克怎么拼？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「巴拉克，最后一个字母是 kuf？」？",
           "challengeOptions": [
             {
-              "hebrew": "איך מאייתים את שם המשפחה, ברק?",
-              "meaningZh": "姓巴拉克怎么拼？",
+              "hebrew": "ברק, עם קו״ף בסוף?",
+              "meaningZh": "巴拉克，最后一个字母是 kuf？",
               "isCorrect": true
             },
             {
@@ -2504,7 +2735,9 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "先用字母卡排 ברק。换成 רם（resh、mem）时只听字母名，写出末尾形并回读。",
+          "splitRoleCard": "甲：你的姓是 רם。　乙：你在前台登记，听清了读音，还想确认末尾的字母写成什么样。",
+          "swapCheck": "两人背对背。前台说出自己写的是 מ״ם רגילה 还是 מ״ם סופית，让来电人纠正或确认。通话结束后再对照两人的拼写。",
+          "transferTask": "先用字母卡排 ברק。换成 רם 时，听搭档报字母名，自己写下这个姓，再报给对方听，最后一个字母要说清是词尾形。",
           "transferReference": "结合变化条件说出「איך מאייתים את שם המשפחה, ברק?」并核对最终安排。"
         },
         {
@@ -2571,22 +2804,22 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "可以。我现在也把时间写给你。"
             }
           ],
-          "variantDialogueTitle": "号码听清了，上午下午没听清",
+          "variantDialogueTitle": "几点听清了，是上午还是下午？",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "שמעתי ״רבע לעשר״. זה הערב?",
-              "unpointed": "שמעתי ״רבע לעשר״. זה הערב?",
-              "meaningZh": "我听到「差一刻十点」。是今晚吗？",
+              "hebrew": "שמעתי ״רבע לעשר״. בבוקר או בערב?",
+              "unpointed": "שמעתי ״רבע לעשר״. בבוקר או בערב?",
+              "meaningZh": "我听到「差一刻十点」。是上午还是晚上？",
               "hint": "שמעתי ״רבע…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא, מחר בבוקר, בתשע ארבעים וחמש.",
-              "unpointed": "לא, מחר בבוקר, בתשע ארבעים וחמש.",
-              "meaningZh": "不是，是明天上午九点四十五。"
+              "hebrew": "מחר בבוקר, בתשע ארבעים וחמש.",
+              "unpointed": "מחר בבוקר, בתשע ארבעים וחמש.",
+              "meaningZh": "明天上午，九点四十五。"
             },
             {
               "speaker": "甲（你）",
@@ -2623,6 +2856,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你周三下午有空，上午不能去。　乙：前台先报周三 16:45，也可另给周一 09:15。",
+          "swapCheck": "用 רבע לחמש?（差一刻五点吗？）核对，把十六点四十五填入日历。",
           "transferTask": "根据上班卡选时段，只重问不清楚的一项。让前台换成周三 16:45，再用数字写入日历。",
           "transferReference": "结合变化条件说出「אמרת ארבע וחצי?」并核对最终安排。"
         },
@@ -2630,7 +2865,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-20",
           "number": 20,
           "title": "提醒短信和电话不一样",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "打电话时看不见屏幕。前台有两个空档，鲁特只能去其中一个。 本课聚焦：提醒短信和电话不一样。",
           "speakingFocus": "本课要会用：קבענו לרביעי（我们约的是周三）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（提醒短信和电话不一样）。",
@@ -2677,25 +2912,25 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "תודה. אגיע ברביעי ואביא כרטיס.",
-              "unpointed": "תודה. אגיע ברביעי ואביא כרטיס.",
-              "meaningZh": "谢谢。我周三到，会带卡。",
-              "hint": "תודה. אגיע…"
+              "hebrew": "תודה. צריך להביא משהו חוץ מכרטיס קופת החולים?",
+              "unpointed": "תודה. צריך להביא משהו חוץ מכרטיס קופת החולים?",
+              "meaningZh": "谢谢。除了医保卡，还要带什么吗？",
+              "hint": "תודה. צריך…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "נכון, הכרטיס מספיק. תרצי שאשלח גם את הכתובת?",
-              "unpointed": "נכון, הכרטיס מספיק. תרצי שאשלח גם את הכתובת?",
-              "meaningZh": "对，带卡就够。需要我把地址也发过去吗？"
+              "hebrew": "הכרטיס מספיק. לשלוח לך גם את הכתובת?",
+              "unpointed": "הכרטיס מספיק. לשלוח לך גם את הכתובת?",
+              "meaningZh": "带卡就够了。要把地址也发给你吗？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן, אשמח לקבל את הכתובת יחד עם השעה.",
-              "unpointed": "כן, אשמח לקבל את הכתובת יחד עם השעה.",
-              "meaningZh": "需要，请把地址和时刻一起发给我。",
-              "hint": "כן, אשמח…"
+              "hebrew": "כן, תודה. אפשר באותה הודעה?",
+              "unpointed": "כן, תודה. אפשר באותה הודעה?",
+              "meaningZh": "要，谢谢。能发在同一条短信里吗？",
+              "hint": "כן, תודה.…"
             }
           ],
           "variantDialogueTitle": "时刻正确，地址是旧的",
@@ -2731,12 +2966,60 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "我这就把地址和时间一起发给你。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「קבענו לרביעי」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「谢谢。我周三到，会带卡。」？",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "来电人",
+              "isLearner": true,
+              "hebrew": "קבעתי לרביעי אחר הצהריים, ובהודעה כתוב שני בבוקר.",
+              "unpointed": "קבעתי לרביעי אחר הצהריים, ובהודעה כתוב שני בבוקר.",
+              "meaningZh": "我约周三下午，消息却写周一上午。",
+              "hint": "קבעתי לרביעי…"
+            },
+            {
+              "speaker": "前台",
+              "isLearner": false,
+              "hebrew": "אבדוק. על איזה שם התור?",
+              "unpointed": "אבדוק. על איזה שם התור?",
+              "meaningZh": "我查一下。约的是谁？"
+            },
+            {
+              "speaker": "来电人",
+              "isLearner": true,
+              "hebrew": "רות ברק. אני בעבודה ביום שני בבוקר.",
+              "unpointed": "רות ברק. אני בעבודה ביום שני בבוקר.",
+              "meaningZh": "鲁特·巴拉克。我周一早上上班。",
+              "hint": "רות ברק.…"
+            },
+            {
+              "speaker": "前台",
+              "isLearner": false,
+              "hebrew": "מצאתי: רביעי בארבע ורבע. אשלח תיקון.",
+              "unpointed": "מצאתי: רביעי בארבע ורבע. אשלח תיקון.",
+              "meaningZh": "查到了，周三四点一刻。我发更正。"
+            },
+            {
+              "speaker": "来电人",
+              "isLearner": true,
+              "hebrew": "צריך להביא משהו?",
+              "unpointed": "צריך להביא משהו?",
+              "meaningZh": "要带什么吗？",
+              "hint": "צריך להביא…"
+            },
+            {
+              "speaker": "前台",
+              "isLearner": false,
+              "hebrew": "כן, את כרטיס קופת החולים שלך.",
+              "unpointed": "כן, את כרטיס קופת החולים שלך.",
+              "meaningZh": "要，带上你的医保卡。"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「קבענו לרביעי」并在变化情境（对话二与第三场）中灵活改口。",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「要，谢谢。能发在同一条短信里吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "תודה. אגיע ברביעי ואביא כרטיס.",
-              "meaningZh": "谢谢。我周三到，会带卡。",
+              "hebrew": "כן, תודה. אפשר באותה הודעה?",
+              "meaningZh": "要，谢谢。能发在同一条短信里吗？",
               "isCorrect": true
             },
             {
@@ -2750,6 +3033,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "新同行者只看学员写的更正短信，在日历填时刻，在包里放一张物品卡。",
           "transferTask": "前台暗改星期或时间，发一条带一处错误的提醒。来电人指出差异，回信落实日期、时间和要带的物品。",
           "transferReference": "结合变化条件说出「בהודעה כתוב יום שני בבוקר. קבענו לרביעי, נכון?」并核对最终安排。"
         }
@@ -2793,7 +3077,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "水龙头 ברז、楼层 קומה、维修师傅 טכנאי。将熟悉的词和新搭配各标出一项。"
+        "没有水时会听到 אין מים，龙头关不严会听到 הברז מטפטף。把停水时段和住户回家的时间写在一起，找出师傅既能进门又能试水的时间。"
       ],
       "unitTask": "为漏水的水龙头约一次上门维修",
       "materialA": {
@@ -2854,7 +3138,7 @@ export const A2_COURSE: CourseStage = {
               "isLearner": false,
               "hebrew": "מה בדיוק לא עובד?",
               "unpointed": "מה בדיוק לא עובד?",
-              "meaningZh": "具体哪个地方不好用？"
+              "meaningZh": "是什么坏了？"
             },
             {
               "speaker": "甲（你）",
@@ -2867,20 +3151,20 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "מאיזה ברז במטבח?",
-              "unpointed": "מאיזה ברז במטבח?",
-              "meaningZh": "厨房哪个龙头？"
+              "hebrew": "איזה ברז במטבח?",
+              "unpointed": "איזה ברז במטבח?",
+              "meaningZh": "厨房里的哪个龙头？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "מהברז ליד החלון. שמתי תחתיו קערה.",
-              "unpointed": "מהברז ליד החלון. שמתי תחתיו קערה.",
+              "hebrew": "זה שליד החלון. שמתי קערה מתחתיו.",
+              "unpointed": "זה שליד החלון. שמתי קערה מתחתיו.",
               "meaningZh": "窗边那个。我在下面放了个碗。",
-              "hint": "מהברז ליד…"
+              "hint": "זה שליד…"
             }
           ],
-          "variantDialogueTitle": "房客分不清停水还是单处故障",
+          "variantDialogueTitle": "只有浴室没水",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -2900,9 +3184,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז אכתוב לטכנאי על המקלחת בלבד.",
-              "unpointed": "אז אכתוב לטכנאי על המקלחת בלבד.",
-              "meaningZh": "那我只向师傅报告浴室。",
+              "hebrew": "אז אכתוב לטכנאי שאין מים במקלחת.",
+              "unpointed": "אז אכתוב לטכנאי שאין מים במקלחת.",
+              "meaningZh": "那我给师傅发消息，说浴室没水。",
               "hint": "אז אכתוב…"
             },
             {
@@ -2927,11 +3211,13 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "ומתי מעבירים לצלחת?",
-              "meaningZh": "什么时候盛盘？",
+              "hebrew": "הלביבה כבר מוכנה? להעביר לצלחת?",
+              "meaningZh": "这张饼煎好了吗？可以盛出来吗？",
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：厨房有水，浴室水龙头滴水。　乙：维修员只听说“和水有关”，手里有“没水／滴水”两栏。",
+          "swapCheck": "维修员追问 באיזה חדר?（哪个房间？），再读回位置和故障。",
           "transferTask": "复用房间名，从「厨房／浴室」暗选一处，描述「ברז מטפטף」或「אין מים」，让维修员写准故障。",
           "transferReference": "结合变化条件说出「יש בעיה במטבח.」并核对最终安排。"
         },
@@ -3000,14 +3286,14 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "可以，前提是按时来水。"
             }
           ],
-          "variantDialogueTitle": "同一通知有两个楼层范围",
+          "variantDialogueTitle": "一楼也停水吗",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "גם בקומה הראשונה יפסיקו מים?",
-              "unpointed": "גם בקומה הראשונה יפסיקו מים?",
-              "meaningZh": "一楼也停水吗？",
+              "hebrew": "גם בקומה הראשונה לא יהיו מים?",
+              "unpointed": "גם בקומה הראשונה לא יהיו מים?",
+              "meaningZh": "一楼也会停水吗？",
               "hint": "גם בקומה…"
             },
             {
@@ -3028,9 +3314,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן. רק תספיקי לפני שאת יוצאת.",
-              "unpointed": "כן. רק תספיקי לפני שאת יוצאת.",
-              "meaningZh": "可以，赶在出门前去就行。"
+              "hebrew": "כן, היא בקומה הראשונה.",
+              "unpointed": "כן, היא בקומה הראשונה.",
+              "meaningZh": "可以，她住一楼。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בין תשע לעשר」并在变化情境（对话二）中灵活改口。",
@@ -3052,17 +3338,19 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：原通知写九点至十点停水。　乙：楼管收到更新，恢复供水改到十一点。",
+          "swapCheck": "问 עד איזו שעה?（到几点？），在钟面标出十点半还能不能试水。",
           "transferTask": "画出停水起止。新条写「עד אחת עשרה」，搭档只听口头更新，划出不能测试水龙头的时段。",
           "transferReference": "结合变化条件说出「כל היום אין מים?」并核对最终安排。"
         },
         {
           "id": "a2-23",
           "number": 23,
-          "title": "约一个人在家的时间",
+          "title": "约个你在家的时间",
           "tag": "双对话变式",
-          "scenario": "新公寓水龙头滴水，维修员有地址却找不到门。 本课聚焦：约一个人在家的时间。",
+          "scenario": "新公寓水龙头滴水，维修员有地址却找不到门。 本课聚焦：约个你在家的时间。",
           "speakingFocus": "本课要会用：אהיה בבית（我会在家）。",
-          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（约一个人在家的时间）。",
+          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（约个你在家的时间）。",
           "activeVocab": [
             {
               "hebrew": "אהיה בבית",
@@ -3099,9 +3387,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "באחת עשרה או בשלוש. איזה זמן נוח לך?",
-              "unpointed": "באחת עשרה או בשלוש. איזה זמן נוח לך?",
-              "meaningZh": "十一点或三点。你方便哪一个？"
+              "hebrew": "באחת עשרה או בשלוש. איזו שעה נוחה לך?",
+              "unpointed": "באחת עשרה או בשלוש. איזו שעה נוחה לך?",
+              "meaningZh": "十一点或三点。你几点方便？"
             },
             {
               "speaker": "甲（你）",
@@ -3127,7 +3415,7 @@ export const A2_COURSE: CourseStage = {
               "hint": "כן, אהיה…"
             }
           ],
-          "variantDialogueTitle": "人和师傅同一时刻到不了",
+          "variantDialogueTitle": "明天师傅来时家里没人",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -3147,17 +3435,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז נחליף לחמישי בחמש. אותה כתובת.",
-              "unpointed": "אז נחליף לחמישי בחמש. אותה כתובת.",
-              "meaningZh": "那换成周四五点，地址不变。",
-              "hint": "אז נחליף…"
+              "hebrew": "אז אפשר להעביר את הביקור לחמישי בחמש?",
+              "unpointed": "אז אפשר להעביר את הביקור לחמישי בחמש?",
+              "meaningZh": "那能把上门时间改到周四五点吗？",
+              "hint": "אז אפשר…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "רשמתי, אבטל את הביקור של מחר.",
-              "unpointed": "רשמתי, אבטל את הביקור של מחר.",
-              "meaningZh": "记下了，我取消明天的上门。"
+              "hebrew": "כן. רשמתי חמישי בחמש וביטלתי את הביקור של מחר.",
+              "unpointed": "כן. רשמתי חמישי בחמש וביטלתי את הביקור של מחר.",
+              "meaningZh": "可以。已经改约周四五点，明天那趟取消了。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「אהיה בבית」并在变化情境（对话二）中灵活改口。",
@@ -3174,19 +3462,21 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "ארוחת השבת בשבת בצהריים?",
-              "meaningZh": "这顿安息日晚餐在周六中午吗？",
+              "hebrew": "למי צריך להודיע מראש?",
+              "meaningZh": "哪一边得提前说一声？",
               "isCorrect": false
             }
           ],
-          "transferTask": "依据两张卡选交集。将住户下班时间改成四点，新的答复必须提出另一天。",
+          "splitRoleCard": "甲：住户明天下午四点才回。　乙：师傅明天只能十一点或十五点，后天十七点有空。",
+          "swapCheck": "问 יש שעה אחרת?（有别的时间吗？），约到双方都在的那天。",
+          "transferTask": "把住户在家的时间和师傅能来的时间对一对。要是住户明天四点才回家，就问师傅另一天能不能来。",
           "transferReference": "结合变化条件说出「מתי הטכנאי יכול להגיע?」并核对最终安排。"
         },
         {
           "id": "a2-24",
           "number": 24,
           "title": "门铃没人应怎么办",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "新公寓水龙头滴水，维修员有地址却找不到门。 本课聚焦：门铃没人应怎么办。",
           "speakingFocus": "本课要会用：תתקשר אליי（给我打电话）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（门铃没人应怎么办）。",
@@ -3226,9 +3516,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "הדירה בקומה השלישית. תתקשר אליי ליד הדלת.",
-              "unpointed": "הדירה בקומה השלישית. תתקשר אליי ליד הדלת.",
-              "meaningZh": "公寓在三楼。到门口给我打电话。"
+              "hebrew": "אני בקומה השלישית. תעלה עוד קומה.",
+              "unpointed": "אני בקומה השלישית. תעלה עוד קומה.",
+              "meaningZh": "我住三楼。你再上一层。"
             },
             {
               "speaker": "甲（你）",
@@ -3241,12 +3531,12 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לוי. אחכה לך ליד המעלית.",
-              "unpointed": "לוי. אחכה לך ליד המעלית.",
-              "meaningZh": "莱维。我在电梯旁等你。"
+              "hebrew": "לוי. אם אין תשובה, תתקשר אליי.",
+              "unpointed": "לוי. אם אין תשובה, תתקשר אליי.",
+              "meaningZh": "莱维。如果没人应门，就给我打电话。"
             }
           ],
-          "variantDialogueTitle": "新来电把「停水」误听成「不能上门」。",
+          "variantDialogueTitle": "师傅以为今天不能来",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -3274,12 +3564,60 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "קומה שלישית. אתקשר אליך כשהדלת פתוחה.",
-              "unpointed": "קומה שלישית. אתקשר אליך כשהדלת פתוחה.",
-              "meaningZh": "三楼。门开时我给您打电话。"
+              "hebrew": "תתקשר אליי כשתגיע. אפתח לך את הדלת למטה.",
+              "unpointed": "תתקשר אליי כשתגיע. אפתח לך את הדלת למטה.",
+              "meaningZh": "您到了给我打电话，我给您开楼下的门。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「תתקשר אליי」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "维修员",
+              "isLearner": false,
+              "hebrew": "כבר שלוש, אני בכניסה. על איזה פעמון ללחוץ?",
+              "unpointed": "כבר שלוש, אני בכניסה. על איזה פעמון ללחוץ?",
+              "meaningZh": "三点了，我到楼门口了。按哪家门铃？"
+            },
+            {
+              "speaker": "住户",
+              "isLearner": true,
+              "hebrew": "על הפעמון כתוב ״ברק״. אני בקומה השנייה.",
+              "unpointed": "על הפעמון כתוב ״ברק״. אני בקומה השנייה.",
+              "meaningZh": "门铃上写着「巴拉克」。我住二楼。",
+              "hint": "על הפעמון…"
+            },
+            {
+              "speaker": "维修员",
+              "isLearner": false,
+              "hebrew": "לחצתי ואין תשובה. לעלות בכל זאת?",
+              "unpointed": "לחצתי ואין תשובה. לעלות בכל זאת?",
+              "meaningZh": "按了没回应，还是上去吗？"
+            },
+            {
+              "speaker": "住户",
+              "isLearner": true,
+              "hebrew": "רגע, אני לא מצליחה לפתוח מכאן.",
+              "unpointed": "רגע, אני לא מצליחה לפתוח מכאן.",
+              "meaningZh": "等等，我从家里开不了楼门。",
+              "hint": "רגע, אני…"
+            },
+            {
+              "speaker": "维修员",
+              "isLearner": false,
+              "hebrew": "אז לחכות בכניסה לבניין?",
+              "unpointed": "אז לחכות בכניסה לבניין?",
+              "meaningZh": "那在楼门口等？"
+            },
+            {
+              "speaker": "住户",
+              "isLearner": true,
+              "hebrew": "כן, אני כבר יורדת.",
+              "unpointed": "כן, אני כבר יורדת.",
+              "meaningZh": "对，我这就下来。",
+              "hint": "כן, אני…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「תתקשר אליי」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「门上写着什么名字？」？",
           "challengeOptions": [
             {
@@ -3288,8 +3626,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "ומתי מעבירים לצלחת?",
-              "meaningZh": "什么时候盛盘？",
+              "hebrew": "הלביבה כבר מוכנה? להעביר לצלחת?",
+              "meaningZh": "这张饼煎好了吗？可以盛出来吗？",
               "isCorrect": false
             },
             {
@@ -3298,6 +3636,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把维修任务转给没见过住户的师傅，只给一张便条，让他按时间、楼层和失联时的办法走一遍。",
           "transferTask": "住户留一条含时间、楼层和联络方式的便条。换楼层和门铃姓名后重演，维修员凭消息找到门。",
           "transferReference": "结合变化条件说出「אני בקומה השנייה, אבל הפעמון לא עובד.」并核对最终安排。"
         }
@@ -3343,7 +3682,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "面粉 קמח、鸡蛋 ביצה、搅拌 לערבב。将熟悉的词和新搭配各标出一项。"
+        "菜谱写 שתי ביצים，家里有 ביצה אחת。听到 עוד ביצה 时，只把还缺的那个蛋写进购物单。"
       ],
       "unitTask": "看简短菜谱列购物单，再确认同伴能吃什么",
       "materialA": {
@@ -3473,6 +3812,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你要做十二张饼，手里只有一个蛋。　乙：搭档掌握六张需两个蛋的配方。",
+          "swapCheck": "先问 לכמה לביבות?（做几张？），分开报总用量四个和需买三个。",
           "transferTask": "看配料再盖住，写缺项。把份数翻倍、库存不变，重新确认要买几只蛋。",
           "transferReference": "结合变化条件说出「יש מספיק ביצים לשש לביבות?」并核对最终安排。"
         },
@@ -3482,14 +3823,14 @@ export const A2_COURSE: CourseStage = {
           "title": "客人能吃哪一种",
           "tag": "双对话变式",
           "scenario": "三位同学要做六张小薄饼，诺娅不喝牛奶。 本课聚焦：客人能吃哪一种。",
-          "speakingFocus": "本课要会用：יש בזה חלב（里面有奶吗）。",
+          "speakingFocus": "本课要会用：יש בזה חלב?（里面有奶吗？）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（客人能吃哪一种）。",
           "activeVocab": [
             {
-              "hebrew": "יש בזה חלב",
-              "unpointed": "יש בזה חלב",
-              "transliteration": "יש בזה חלב",
-              "meaningZh": "里面有奶吗"
+              "hebrew": "יש בזה חלב?",
+              "unpointed": "יש בזה חלב?",
+              "transliteration": "יש בזה חלב?",
+              "meaningZh": "里面有奶吗？"
             }
           ],
           "receptiveVocab": [
@@ -3560,20 +3901,20 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן, אז אציע לך סלט ולחם. זה מתאים?",
-              "unpointed": "כן, אז אציע לך סלט ולחם. זה מתאים?",
-              "meaningZh": "有，那我给你沙拉和面包，行吗？",
-              "hint": "כן, אז…"
+              "hebrew": "כן. רוצה סלט ולחם במקום?",
+              "unpointed": "כן. רוצה סלט ולחם במקום?",
+              "meaningZh": "有。那你要沙拉和面包吗？",
+              "hint": "כן. רוצה…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, תודה ששאלת לפני שהגשת.",
-              "unpointed": "כן, תודה ששאלת לפני שהגשת.",
-              "meaningZh": "行，谢谢你上菜前先问过。"
+              "hebrew": "כן, בשמחה. תודה!",
+              "unpointed": "כן, בשמחה. תודה!",
+              "meaningZh": "好啊，谢谢！"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「יש בזה חלב」并在变化情境（对话二）中灵活改口。",
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「יש בזה חלב?」并在变化情境（对话二）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「嗯，鸡蛋我吃。沙拉呢？」？",
           "challengeOptions": [
             {
@@ -3582,8 +3923,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "ארוחת השבת בשבת בצהריים?",
-              "meaningZh": "这顿安息日晚餐在周六中午吗？",
+              "hebrew": "למי צריך להודיע מראש?",
+              "meaningZh": "哪一边得提前说一声？",
               "isCorrect": false
             },
             {
@@ -3592,7 +3933,9 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "搭档只拿偏好卡，先问 יש בזה 再选。换成不吃蛋的来客，说明哪道菜还需另备。",
+          "splitRoleCard": "甲：客人不吃蛋，可以吃奶制品。　乙：厨师只准备了含蛋的饼和不含蛋的沙拉。",
+          "swapCheck": "用 יש בזה ביצים?（这里面有蛋吗？）询问，客人听完自行选菜。",
+          "transferTask": "客人只看自己的饮食偏好，问 יש בזה ביצים? 厨师按菜谱回答。客人选一道能吃的菜，厨师把它盛给客人。",
           "transferReference": "结合变化条件说出「יש בזה חלב?」并核对最终安排。"
         },
         {
@@ -3621,10 +3964,10 @@ export const A2_COURSE: CourseStage = {
           ],
           "recycledVocab": [
             {
-              "hebrew": "יש בזה חלב",
-              "unpointed": "יש בזה חלב",
-              "transliteration": "יש בזה חלב",
-              "meaningZh": "里面有奶吗"
+              "hebrew": "יש בזה חלב?",
+              "unpointed": "יש בזה חלב?",
+              "transliteration": "יש בזה חלב?",
+              "meaningZh": "里面有奶吗？"
             }
           ],
           "dialogue": [
@@ -3646,17 +3989,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "ומתי מעבירים לצלחת?",
-              "unpointed": "ומתי מעבירים לצלחת?",
-              "meaningZh": "什么时候盛盘？",
-              "hint": "ומתי מעבירים…"
+              "hebrew": "הלביבה כבר מוכנה? להעביר לצלחת?",
+              "unpointed": "הלביבה כבר מוכנה? להעביר לצלחת?",
+              "meaningZh": "这张饼煎好了吗？可以盛出来吗？",
+              "hint": "הלביבה כבר…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "רק אחרי הטיגון, כשהלביבות מוכנות.",
-              "unpointed": "רק אחרי הטיגון, כשהלביבות מוכנות.",
-              "meaningZh": "煎好以后，饼熟了再盛。"
+              "hebrew": "עוד רגע. הצד השני עוד לא מוכן.",
+              "unpointed": "עוד רגע. הצד השני עוד לא מוכן.",
+              "meaningZh": "再等一下，另一面还没熟。"
             }
           ],
           "variantDialogueTitle": "另一位同学把备料顺序听反了",
@@ -3693,11 +4036,11 @@ export const A2_COURSE: CourseStage = {
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「קודם מערבבים」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「什么时候盛盘？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「这张饼煎好了吗？可以盛出来吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "ומתי מעבירים לצלחת?",
-              "meaningZh": "什么时候盛盘？",
+              "hebrew": "הלביבה כבר מוכנה? להעביר לצלחת?",
+              "meaningZh": "这张饼煎好了吗？可以盛出来吗？",
               "isCorrect": true
             },
             {
@@ -3711,6 +4054,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你没读过三步菜谱，准备先把食物放盘里。　乙：厨师知道顺序为搅拌、煎、装盘。",
+          "swapCheck": "用 ומה אחר כך?（然后呢？）问漏的一步，按口述排列动作。",
           "transferTask": "读后打乱两张步骤卡。加入「לשים בצלחת」上盘，由搭档听三步并复原。",
           "transferReference": "结合变化条件说出「לטגן עכשיו?」并核对最终安排。"
         },
@@ -3718,7 +4063,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-28",
           "number": 28,
           "title": "把两个人的购物单合在一起",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "三位同学要做六张小薄饼，诺娅不喝牛奶。 本课聚焦：把两个人的购物单合在一起。",
           "speakingFocus": "本课要会用：מי מביא（谁带来）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（把两个人的购物单合在一起）。",
@@ -3780,10 +4125,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אני כבר במטבח. יש אחת, אז אעדכן את הרשימה.",
-              "unpointed": "אני כבר במטבח. יש אחת, אז אעדכן את הרשימה.",
-              "meaningZh": "我已经在厨房了。还有一个，我更新清单。",
-              "hint": "אני כבר…"
+              "hebrew": "אני במטבח. נשארה ביצה אחת. אקנה עוד אחת.",
+              "unpointed": "אני במטבח. נשארה ביצה אחת. אקנה עוד אחת.",
+              "meaningZh": "我在厨房，还剩一个蛋。我再买一个。",
+              "hint": "אני במטבח.…"
             }
           ],
           "variantDialogueTitle": "再来三位客人，需要把原食谱翻倍。",
@@ -3819,7 +4164,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "对，也看看有没有两杯面粉。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「מי מביא」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "采购人",
+              "isLearner": false,
+              "hebrew": "לשש לביבות או לשתים עשרה?",
+              "unpointed": "לשש לביבות או לשתים עשרה?",
+              "meaningZh": "做六张还是十二张饼？"
+            },
+            {
+              "speaker": "下厨者",
+              "isLearner": true,
+              "hebrew": "לשתים עשרה. יש בבית ביצה אחת וכוס קמח.",
+              "unpointed": "לשתים עשרה. יש בבית ביצה אחת וכוס קמח.",
+              "meaningZh": "十二张。家里有一个蛋和一杯面粉。",
+              "hint": "לשתים עשרה.…"
+            },
+            {
+              "speaker": "采购人",
+              "isLearner": false,
+              "hebrew": "אז לקנות ארבע ביצים?",
+              "unpointed": "אז לקנות ארבע ביצים?",
+              "meaningZh": "那买四个蛋？"
+            },
+            {
+              "speaker": "下厨者",
+              "isLearner": true,
+              "hebrew": "צריך ארבע בסך הכול. קנה רק שלוש.",
+              "unpointed": "צריך ארבע בסך הכול. קנה רק שלוש.",
+              "meaningZh": "一共需四个，只买三个。",
+              "hint": "צריך ארבע…"
+            },
+            {
+              "speaker": "采购人",
+              "isLearner": false,
+              "hebrew": "ועוד כוס קמח. להוסיף חלב?",
+              "unpointed": "ועוד כוס קמח. להוסיף חלב?",
+              "meaningZh": "还要一杯面粉。加牛奶吗？"
+            },
+            {
+              "speaker": "下厨者",
+              "isLearner": true,
+              "hebrew": "לא, במתכון יש מים. אשאל את נועה אם זה מתאים לה.",
+              "unpointed": "לא, במתכון יש מים. אשאל את נועה אם זה מתאים לה.",
+              "meaningZh": "不用，菜谱用水。我问问诺娅合不合适。",
+              "hint": "לא, במתכון…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「מי מביא」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我去买鸡蛋。你带什么？」？",
           "challengeOptions": [
             {
@@ -3838,6 +4231,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把购物单交给没看过菜谱的同伴，请他报出要买几个蛋、多少面粉。再请一位同伴当客人，问问她吃不吃蛋。",
           "transferTask": "改为十二张饼，家中只有一杯面粉和一个蛋。写出购买量（另需一杯面粉、三个蛋），给客人发一句核实偏好的话。",
           "transferReference": "结合变化条件说出「אני אקנה ביצים. מה את מביאה?」并核对最终安排。"
         }
@@ -3885,7 +4279,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "节日 חג、客人 אורח、聚餐 ארוחה。将熟悉的词和新搭配各标出一项。"
+        "两场饭都在周末。听到 אצל רות，在邀请上找鲁特家的晚餐时间。听到 במרכז，再看社区午餐最迟哪天要报人数。"
       ],
       "unitTask": "从两张活动卡选择一场，用两句短信落实安排",
       "materialA": {
@@ -3938,7 +4332,7 @@ export const A2_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "ארוחת השבת בשבת בצהריים?",
               "unpointed": "ארוחת השבת בשבת בצהריים?",
-              "meaningZh": "这顿安息日晚餐在周六中午吗？",
+              "meaningZh": "这顿安息日聚餐是周六中午吗？",
               "hint": "ארוחת השבת…"
             },
             {
@@ -3951,17 +4345,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "איזו מהן דורשת תשובה מראש?",
-              "unpointed": "איזו מהן דורשת תשובה מראש?",
-              "meaningZh": "哪一场要事先答复？",
-              "hint": "איזו מהן…"
+              "hebrew": "למי צריך להודיע מראש?",
+              "unpointed": "למי צריך להודיע מראש?",
+              "meaningZh": "哪一边得提前说一声？",
+              "hint": "למי צריך…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "הארוחה במרכז. כתוב להודיע עד חמישי.",
-              "unpointed": "הארוחה במרכז. כתוב להודיע עד חמישי.",
-              "meaningZh": "中心的那场，上面写周四前通知。"
+              "hebrew": "למרכז. כתוב להודיע עד חמישי.",
+              "unpointed": "למרכז. כתוב להודיע עד חמישי.",
+              "meaningZh": "社区中心。上面写最迟周四告诉他们。"
             }
           ],
           "variantDialogueTitle": "两张卡的地址相同却不是同一场",
@@ -3969,40 +4363,40 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "שתי הארוחות במרכז השנה. אז לא משנה מתי נבוא?",
-              "unpointed": "שתי הארוחות במרכז השנה. אז לא משנה מתי נבוא?",
-              "meaningZh": "今年两场饭都在中心，所以什么时候来都行？",
-              "hint": "שתי הארוחות…"
+              "hebrew": "גם הארוחה של רות במרכז השנה?",
+              "unpointed": "גם הארוחה של רות במרכז השנה?",
+              "meaningZh": "今年鲁特家的聚餐也在社区中心吗？",
+              "hint": "גם הארוחה…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "משנה. המשפחתית בשישי בערב, והפתוחה לקהל בשבת בצהריים.",
-              "unpointed": "משנה. המשפחתית בשישי בערב, והפתוחה לקהל בשבת בצהריים.",
-              "meaningZh": "时间有区别。家庭聚餐周五晚，公众聚餐周六中午。"
+              "hebrew": "כן, בשישי בערב. ארוחת החג בשבת בצהריים.",
+              "unpointed": "כן, בשישי בערב. ארוחת החג בשבת בצהריים.",
+              "meaningZh": "对，周五晚上。节日午餐是周六中午。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אני רשום רק לארוחה הפתוחה.",
-              "unpointed": "אני רשום רק לארוחה הפתוחה.",
-              "meaningZh": "我只报了公众那场。",
+              "hebrew": "אני רשום רק לארוחת החג.",
+              "unpointed": "אני רשום רק לארוחת החג.",
+              "meaningZh": "我只报了节日午餐那场。",
               "hint": "אני רשום…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אז תגיע בשבת, לא בשישי.",
-              "unpointed": "אז תגיע בשבת, לא בשישי.",
-              "meaningZh": "那你周六来，别周五来。"
+              "hebrew": "אז נתראה בשבת!",
+              "unpointed": "אז נתראה בשבת!",
+              "meaningZh": "那周六见！"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בשישי בערב」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「这顿安息日晚餐在周六中午吗？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「哪一边得提前说一声？」？",
           "challengeOptions": [
             {
-              "hebrew": "ארוחת השבת בשבת בצהריים?",
-              "meaningZh": "这顿安息日晚餐在周六中午吗？",
+              "hebrew": "למי צריך להודיע מראש?",
+              "meaningZh": "哪一边得提前说一声？",
               "isCorrect": true
             },
             {
@@ -4016,6 +4410,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你要去鲁特家，手里却拿着中心午餐卡。　乙：朋友知道两份邀请的时间地点。",
+          "swapCheck": "先问 אצל מי?（在谁家？），按地点把周五晚餐和周六午餐分别填进日历。",
           "transferTask": "把两张卡配入日历，听同伴读场地，回答星期和钟点。换场地测试是否仍分得清。",
           "transferReference": "结合变化条件说出「ארוחת השבת בשבת בצהריים?」并核对最终安排。"
         },
@@ -4136,6 +4532,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你周五晚上有事，周六中午有空。　乙：主人先邀周五的晚餐，随后可邀请去周六午餐。",
+          "swapCheck": "先婉拒并说明一个原因，再决定是否接受第二个邀请。",
           "transferTask": "先遮住理由，自己选一个真实可说的原因；换到能出席的午餐，改用 בשמחה 接受。",
           "transferReference": "结合变化条件说出「תבוא לארוחה בשישי?」并核对最终安排。"
         },
@@ -4160,7 +4558,7 @@ export const A2_COURSE: CourseStage = {
               "hebrew": "עד חמישי",
               "unpointed": "עד חמישי",
               "transliteration": "עד חמישי",
-              "meaningZh": "周四前"
+              "meaningZh": "最迟周四"
             }
           ],
           "recycledVocab": [
@@ -4185,7 +4583,7 @@ export const A2_COURSE: CourseStage = {
               "isLearner": false,
               "hebrew": "כן. רק תכתבו עד חמישי כמה אנשים באים.",
               "unpointed": "כן. רק תכתבו עד חמישי כמה אנשים באים.",
-              "meaningZh": "可以。请在周四前告诉我们来几个人。"
+              "meaningZh": "可以，最迟周四告诉我们来几个人。"
             },
             {
               "speaker": "甲（你）",
@@ -4208,32 +4606,32 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אפשר לצרף עוד אורח? עכשיו יום שישי.",
-              "unpointed": "אפשר לצרף עוד אורח? עכשיו יום שישי.",
-              "meaningZh": "还能加一个人吗？今天周五了。",
-              "hint": "אפשר לצרף…"
+              "hebrew": "אני יודעת שההרשמה נסגרה אתמול. נשאר אולי מקום לעוד אורח?",
+              "unpointed": "אני יודעת שההרשמה נסגרה אתמול. נשאר אולי מקום לעוד אורח?",
+              "meaningZh": "我知道昨天就截止报名了。还有空位多来一个人吗？",
+              "hint": "אני יודעת…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "הרשימה סגורה, אבל אפשר לשאול אם מישהו ביטל.",
-              "unpointed": "הרשימה סגורה, אבל אפשר לשאול אם מישהו ביטל.",
-              "meaningZh": "名单截止了，但可以问有没有人取消。"
+              "hebrew": "כרגע הכול מלא. אבדוק אם מישהו ביטל.",
+              "unpointed": "כרגע הכול מלא. אבדוק אם מישהו ביטל.",
+              "meaningZh": "现在都满了。我看看有没有人取消。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז בינתיים לא אגיד לו שיש מקום.",
-              "unpointed": "אז בינתיים לא אגיד לו שיש מקום.",
-              "meaningZh": "那我暂时不告诉他有位子。",
-              "hint": "אז בינתיים…"
+              "hebrew": "תודה. תכתבי לי אם יתפנה מקום?",
+              "unpointed": "תודה. תכתבי לי אם יתפנה מקום?",
+              "meaningZh": "谢谢。如果有位子，你给我发条消息好吗？",
+              "hint": "תודה. תכתבי…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "נכון. אשלח תשובה כשיתפנה מקום.",
-              "unpointed": "נכון. אשלח תשובה כשיתפנה מקום.",
-              "meaningZh": "对，等空出位子我再回你。"
+              "hebrew": "בטח.",
+              "unpointed": "בטח.",
+              "meaningZh": "没问题。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「כמה אורחים」并在变化情境（对话二）中灵活改口。",
@@ -4255,6 +4653,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你想多带一位朋友，还没给他报名。　乙：报名截止到周四，当天也可以报。今天是周四上午。",
+          "swapCheck": "问 עד מתי להירשם?（最迟什么时候登记？），登记后读回总人数。",
           "transferTask": "先写人数，再辨清 עד 是最晚答复时间。新卡规定「רק בהרשמה」，先登记朋友再确认。",
           "transferReference": "结合变化条件说出「אפשר להביא חברה למרכז?」并核对最终安排。"
         },
@@ -4262,7 +4662,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-32",
           "number": 32,
           "title": "让主办方能摆对餐具",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "一张是周五晚餐邀请，一张是节日社区午餐。林周五晚上工作。 本课聚焦：让主办方能摆对餐具。",
           "speakingFocus": "本课要会用：לשמור מקום（留位）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（让主办方能摆对餐具）。",
@@ -4330,70 +4730,100 @@ export const A2_COURSE: CourseStage = {
               "hint": "מעולה, ואם…"
             }
           ],
-          "variantDialogueTitle": "朋友不能同时出席，主办方却留了两个位置。",
+          "variantDialogueTitle": "原先留了两个位子，朋友临时要上班",
           "variantDialogue": [
             {
-              "speaker": "甲（你）",
-              "isLearner": true,
+              "speaker": "主办人",
+              "isLearner": false,
               "hebrew": "שמרתי לכם שני מקומות.",
               "unpointed": "שמרתי לכם שני מקומות.",
-              "meaningZh": "给你们留了两个位子。",
-              "hint": "שמרתי לכם…"
+              "meaningZh": "给你们留了两个位子。"
             },
             {
-              "speaker": "乙（对方）",
+              "speaker": "参加者",
               "isLearner": false,
               "hebrew": "תודה, אבל רק אני מגיע. החברה שלי עובדת בשבת.",
               "unpointed": "תודה, אבל רק אני מגיע. החברה שלי עובדת בשבת.",
-              "meaningZh": "谢谢，但只有我来。我朋友周六上班。"
+              "meaningZh": "谢谢，不过只有我来。我朋友周六要上班。"
             },
             {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "אז מקום אחד. עדיין בשתים עשרה וחצי?",
-              "unpointed": "אז מקום אחד. עדיין בשתים עשרה וחצי?",
-              "meaningZh": "那一个位子。还是十二点半？",
-              "hint": "אז מקום…"
-            },
-            {
-              "speaker": "乙（对方）",
+              "speaker": "主办人",
               "isLearner": false,
-              "hebrew": "כן, ואביא שתייה.",
-              "unpointed": "כן, ואביא שתייה.",
-              "meaningZh": "是，我带饮品。"
+              "hebrew": "אז אשמור לך מקום אחד. נתראה בשתים עשרה וחצי?",
+              "unpointed": "אז אשמור לך מקום אחד. נתראה בשתים עשרה וחצי?",
+              "meaningZh": "那给你留一个位子。十二点半见？"
             },
             {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "ואם החברה שלי תסיים מוקדם, אפשר פשוט להגיע איתה?",
-              "unpointed": "ואם החברה שלי תסיים מוקדם, אפשר פשוט להגיע איתה?",
-              "meaningZh": "如果我朋友提早下班，能直接带她来吗？",
-              "hint": "ואם החברה…"
-            },
-            {
-              "speaker": "乙（对方）",
+              "speaker": "参加者",
               "isLearner": false,
-              "hebrew": "תתקשר קודם. בינתיים שחררתי את המקום השני למישהו שמחכה.",
-              "unpointed": "תתקשר קודם. בינתיים שחררתי את המקום השני למישהו שמחכה.",
-              "meaningZh": "先来个电话，第二个位子我已让给候补的人。"
+              "hebrew": "כן, ואביא שתייה. ואם היא תסיים מוקדם, היא תוכל להצטרף?",
+              "unpointed": "כן, ואביא שתייה. ואם היא תסיים מוקדם, היא תוכל להצטרף?",
+              "meaningZh": "对，我带饮料。她要是提早下班，还能来吗？"
             },
             {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "הבנתי, אגיד לה שבינתיים רק אני רשום.",
-              "unpointed": "הבנתי, אגיד לה שבינתיים רק אני רשום.",
-              "meaningZh": "明白，我告诉她眼下只有我已登记。",
-              "hint": "הבנתי, אגיד…"
-            },
-            {
-              "speaker": "乙（对方）",
+              "speaker": "主办人",
               "isLearner": false,
-              "hebrew": "בדיוק. אם יתפנה מקום, אכתוב לך.",
-              "unpointed": "בדיוק. אם יתפנה מקום, אכתוב לך.",
-              "meaningZh": "对，如果空出位子，我再写给你。"
+              "hebrew": "תתקשר אליי קודם. יש עוד מישהו שמחכה למקום.",
+              "unpointed": "תתקשר אליי קודם. יש עוד מישהו שמחכה למקום.",
+              "meaningZh": "到时候先给我打个电话。还有人在等位子。"
+            },
+            {
+              "speaker": "参加者",
+              "isLearner": false,
+              "hebrew": "בסדר, תודה.",
+              "unpointed": "בסדר, תודה.",
+              "meaningZh": "好，谢谢。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「לשמור מקום」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "主办人",
+              "isLearner": false,
+              "hebrew": "כתבת ״אנחנו באים״. כמה מקומות לשמור?",
+              "unpointed": "כתבת ״אנחנו באים״. כמה מקומות לשמור?",
+              "meaningZh": "你写“我们来”，留几个位？"
+            },
+            {
+              "speaker": "参加者",
+              "isLearner": true,
+              "hebrew": "שניים, לי ולחבר. זה בשישי בערב אצל רות?",
+              "unpointed": "שניים, לי ולחבר. זה בשישי בערב אצל רות?",
+              "meaningZh": "两个，我和朋友。是周五晚上去鲁特家吗？",
+              "hint": "שניים, לי…"
+            },
+            {
+              "speaker": "主办人",
+              "isLearner": false,
+              "hebrew": "כן, בשבע. אתם מביאים משהו?",
+              "unpointed": "כן, בשבע. אתם מביאים משהו?",
+              "meaningZh": "对，七点。你们带东西吗？"
+            },
+            {
+              "speaker": "参加者",
+              "isLearner": true,
+              "hebrew": "נביא סלט. רגע, החבר יוכל לבוא רק בשמונה.",
+              "unpointed": "נביא סלט. רגע, החבר יוכל לבוא רק בשמונה.",
+              "meaningZh": "带沙拉。等等，朋友八点才能来。",
+              "hint": "נביא סלט.…"
+            },
+            {
+              "speaker": "主办人",
+              "isLearner": false,
+              "hebrew": "אין בעיה. נשמור לו מקום.",
+              "unpointed": "אין בעיה. נשמור לו מקום.",
+              "meaningZh": "没问题，我们给他留个位子。"
+            },
+            {
+              "speaker": "参加者",
+              "isLearner": true,
+              "hebrew": "תודה. אכתוב לו: שישי בשמונה אצל רות.",
+              "unpointed": "תודה. אכתוב לו: שישי בשמונה אצל רות.",
+              "meaningZh": "谢谢，我给他写：周五八点到鲁特家。",
+              "hint": "תודה. אכתוב…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「לשמור מקום」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那周六为你们留两个位子？」？",
           "challengeOptions": [
             {
@@ -4407,11 +4837,12 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "בשלוש. המספר בשש כבר לא שלי.",
-              "meaningZh": "三。末位是六的号码已经不用了。",
+              "hebrew": "לא קיבלתי הודעה. אפשר לשלוח שוב?",
+              "meaningZh": "我没收到消息，能再发一次吗？",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "一人当主办人摆餐具，一人当晚到的朋友查自己的到场时刻。再换另一张邀约卡。",
           "transferTask": "任选一张和自己日程相容的活动，写两句应邀短信，交给只拿座位表的伙伴。核对时间、人数和物品。",
           "transferReference": "结合变化条件说出「אז לשמור לכם שני מקומות בשבת?」并核对最终安排。"
         }
@@ -4446,18 +4877,18 @@ export const A2_COURSE: CourseStage = {
           "hebrew": "אישור",
           "unpointed": "אישור",
           "transliteration": "Ishur",
-          "meaningZh": "确认",
+          "meaningZh": "批准",
           "wordId": "ishur"
         },
         {
           "hebrew": "עד מתי",
           "unpointed": "עד מתי",
           "transliteration": "עד מתי",
-          "meaningZh": "最晚何时"
+          "meaningZh": "最迟什么时候"
         }
       ],
       "keyExpressions": [
-        "班次 משמרת、提交 להגיש、教室 כיתה。将熟悉的词和新搭配各标出一项。"
+        "通知写着 בכיתה 12 במקום 21。听同伴从头念一遍，只记今天要去的教室。读班表时，找出谁上周二晚班、谁能批准换班。"
       ],
       "unitTask": "从通知找到新教室，或给同事发一条换班请求",
       "materialA": {
@@ -4549,24 +4980,24 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "באיזה בניין אתה? עברנו לבניין ב, גם שם חדר 12.",
-              "unpointed": "באיזה בניין אתה? עברנו לבניין ב, גם שם חדר 12.",
-              "meaningZh": "你在哪栋楼？换到乙楼了，那边也是十二号。"
+              "hebrew": "באיזה בניין אתה? היום אנחנו בבניין ב׳, בחדר 12.",
+              "unpointed": "באיזה בניין אתה? היום אנחנו בבניין ב׳, בחדר 12.",
+              "meaningZh": "你在哪栋楼？今天在 B 楼十二号教室。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז הטעות היא בבניין, לא במספר החדר.",
-              "unpointed": "אז הטעות היא בבניין, לא במספר החדר.",
-              "meaningZh": "那我错在楼栋，不是房号。",
-              "hint": "אז הטעות…"
+              "hebrew": "אה, אני בבניין א׳. אני בא.",
+              "unpointed": "אה, אני בבניין א׳. אני בא.",
+              "meaningZh": "啊，我在 A 楼。这就过来。",
+              "hint": "אה, אני…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "בדיוק. אחכה לך בכניסה לבניין ב.",
-              "unpointed": "בדיוק. אחכה לך בכניסה לבניין ב.",
-              "meaningZh": "对，我在乙楼入口等你。"
+              "hebrew": "אחכה לך בכניסה לבניין ב׳.",
+              "unpointed": "אחכה לך בכניסה לבניין ב׳.",
+              "meaningZh": "我在 B 楼入口等你。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「מכיתה」并在变化情境（对话二）中灵活改口。",
@@ -4588,17 +5019,19 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你按旧消息走到十二号教室。　乙：同学有反向通知，今天从十二改到二十一。",
+          "swapCheck": "用 לאיזו כיתה עוברים?（要换到哪间教室？）问，对方只凭新消息移动教室卡。",
           "transferTask": "分别写 מ־ 和 ל־ 下的房号。新通知把原址、目的地对调，同伴只听方向走到新教室。",
           "transferReference": "结合变化条件说出「עברנו לכיתה עשרים ואחת?」并核对最终安排。"
         },
         {
           "id": "a2-34",
           "number": 34,
-          "title": "先交哪张作业",
+          "title": "周四交作业，书哪天还",
           "tag": "双对话变式",
-          "scenario": "教室、作业和兼职班次挤在同一天。 本课聚焦：先交哪张作业。",
+          "scenario": "教室、作业和兼职班次挤在同一天。 本课聚焦：周四交作业，书哪天还。",
           "speakingFocus": "本课要会用：עד מתי（最晚何时）。",
-          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（先交哪张作业）。",
+          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（周四交作业，书哪天还）。",
           "activeVocab": [
             {
               "hebrew": "עד מתי",
@@ -4677,15 +5110,15 @@ export const A2_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "גם אותו עד חמישי?",
               "unpointed": "גם אותו עד חמישי?",
-              "meaningZh": "书也周四前还？",
+              "meaningZh": "书也最迟周四还？",
               "hint": "גם אותו…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא, הספר עד ראשון. עכשיו תגיש רק את הדף.",
-              "unpointed": "לא, הספר עד ראשון. עכשיו תגיש רק את הדף.",
-              "meaningZh": "不，书周日前还。现在先交作业纸。"
+              "hebrew": "לא, עד יום ראשון. את הדף תשאיר אצל המורה.",
+              "unpointed": "לא, עד יום ראשון. את הדף תשאיר אצל המורה.",
+              "meaningZh": "不，书最迟周日还。作业纸留给老师就行。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「עד מתי」并在变化情境（对话二）中灵活改口。",
@@ -4707,6 +5140,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "今天是周一。甲：你以为作业纸和书都可以周四再交。　乙：你收到通知，书明天就要还，作业纸还是周四交。",
+          "swapCheck": "给缺席的同学写条消息，先说哪天还书，再说哪天交作业。请对方把两个日期分别记进日历。",
           "transferTask": "将 צריך 和 אפשר 配给两件事。换成「הספר עד מחר」，把最紧迫的一项发给缺席者。",
           "transferReference": "结合变化条件说出「עד מתי צריך להגיש את הדף?」并核对最终安排。"
         },
@@ -4769,9 +5204,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אני אכתוב לה ששנינו מסכימים ואחכה לתשובה.",
-              "unpointed": "אני אכתוב לה ששנינו מסכימים ואחכה לתשובה.",
-              "meaningZh": "我写信说两个人都同意了，再等她回复。"
+              "hebrew": "אני אכתוב לה. אעדכן אותך כשהיא תענה.",
+              "unpointed": "אני אכתוב לה. אעדכן אותך כשהיא תענה.",
+              "meaningZh": "我给她发消息。她回了我再告诉你。"
             }
           ],
           "variantDialogueTitle": "同伴只能顶半班",
@@ -4816,8 +5251,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "בשלוש. המספר בשש כבר לא שלי.",
-              "meaningZh": "三。末位是六的号码已经不用了。",
+              "hebrew": "לא קיבלתי הודעה. אפשר לשלוח שוב?",
+              "meaningZh": "我没收到消息，能再发一次吗？",
               "isCorrect": false
             },
             {
@@ -4826,14 +5261,16 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "把 במקומי 换作 במקומך，分别复述谁顶谁的班。对方若周三上午上课，须另提人选或时间。",
+          "splitRoleCard": "甲：你需要人顶周二的晚班，可以替对方上周三上午的班。　乙：你周二晚上要上课，最多只能帮到七点。塔玛尔可能有空顶后半班。",
+          "swapCheck": "问 מי יכול לעבוד במקומי?（谁能代我的班？），没有可行人选时写“待确认”。",
+          "transferTask": "用 במקומי 或 במקומך 说清谁替谁。问清对方最晚能帮到几点，再给塔玛尔写一句话，请她接后半班。",
           "transferReference": "结合变化条件说出「אני לא יכול להגיע בשלישי בערב. נוכל להחליף?」并核对最终安排。"
         },
         {
           "id": "a2-36",
           "number": 36,
           "title": "谁还需要确认",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "教室、作业和兼职班次挤在同一天。 本课聚焦：谁还需要确认。",
           "speakingFocus": "本课要会用：צריך אישור（需要批准）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（谁还需要确认）。",
@@ -4888,20 +5325,12 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "ומה נעשה עד שמאיה תענה?",
-              "unpointed": "ומה נעשה עד שמאיה תענה?",
-              "meaningZh": "玛雅答复前怎么办？"
-            },
-            {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "נשאיר את הלוח כמו שהוא ולא נבטל שום משמרת.",
-              "unpointed": "נשאיר את הלוח כמו שהוא ולא נבטל שום משמרת.",
-              "meaningZh": "先留着原表，不取消任何班。",
-              "hint": "נשאיר את…"
+              "hebrew": "אז בינתיים אני משאיר את הלוח כמו שהוא.",
+              "unpointed": "אז בינתיים אני משאיר את הלוח כמו שהוא.",
+              "meaningZh": "那我先不动班表。"
             }
           ],
-          "variantDialogueTitle": "同事同意换班，主管暂时不能批准。",
+          "variantDialogueTitle": "同事同意了，主管还没回复",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
@@ -4934,7 +5363,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "写给玛雅，也写清周二谁上班。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「צריך אישור」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "同事",
+              "isLearner": true,
+              "hebrew": "דני הסכים להחליף איתי. לשנות את הלוח?",
+              "unpointed": "דני הסכים להחליף איתי. לשנות את הלוח?",
+              "meaningZh": "达尼同意跟我换班了。改班表吗？",
+              "hint": "דני הסכים…"
+            },
+            {
+              "speaker": "排班员",
+              "isLearner": false,
+              "hebrew": "מי אישר את השינוי?",
+              "unpointed": "מי אישר את השינוי?",
+              "meaningZh": "谁批准的变更？"
+            },
+            {
+              "speaker": "同事",
+              "isLearner": true,
+              "hebrew": "רק דני ענה. מאיה עוד לא ראתה.",
+              "unpointed": "רק דני ענה. מאיה עוד לא ראתה.",
+              "meaningZh": "只有达尼回了，玛雅还没看。",
+              "hint": "רק דני…"
+            },
+            {
+              "speaker": "排班员",
+              "isLearner": false,
+              "hebrew": "אז בקשי ממנה אישור לשתי המשמרות.",
+              "unpointed": "אז בקשי ממנה אישור לשתי המשמרות.",
+              "meaningZh": "那请她确认两个班次。"
+            },
+            {
+              "speaker": "同事",
+              "isLearner": true,
+              "hebrew": "הנה, עכשיו כתבה ״מאושר״. אני בראשון ודני בחמישי?",
+              "unpointed": "הנה, עכשיו כתבה ״מאושר״. אני בראשון ודני בחמישי?",
+              "meaningZh": "看，她刚写“已批准”。我周日、达尼周四？",
+              "hint": "הנה, עכשיו…"
+            },
+            {
+              "speaker": "排班员",
+              "isLearner": false,
+              "hebrew": "כן. נשלח לשניכם את הלוח החדש.",
+              "unpointed": "כן. נשלח לשניכם את הלוח החדש.",
+              "meaningZh": "对，给你们俩发新表。"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「צריך אישור」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我写给她，告诉她每班由谁上。」？",
           "challengeOptions": [
             {
@@ -4953,6 +5430,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "让审批人暗选批准或待定；两人展示日历，只有收到批准才能交换日期。",
           "transferTask": "班表换为周日与周四，只给一人审批条件。写换班申请，收到「מאושר」后才改两人的日历。",
           "transferReference": "结合变化条件说出「דני מסכים. כבר שינית את הלוח?」并核对最终安排。"
         }
@@ -4999,7 +5477,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "密码 סיסמה、包裹 חבילה、地址 כתובת。将熟悉的词和新搭配各标出一项。"
+        "看到 סיסמה 要填密码，看到 קוד 才去看短信。到了取件地址那一栏，在 הרצל 8, חיפה 里找出街名、门牌和城市。"
       ],
       "unitTask": "请人重发消息，再填写一个取件地址",
       "materialA": {
@@ -5083,32 +5561,32 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כבר יש לי קוד. להכניס אותו במקום הכתובת?",
-              "unpointed": "כבר יש לי קוד. להכניס אותו במקום הכתובת?",
-              "meaningZh": "我已有验证码，填在地址栏吗？",
-              "hint": "כבר יש…"
+              "hebrew": "קיבלתי קוד, אבל אני לא רואה איפה להקליד אותו.",
+              "unpointed": "קיבלתי קוד, אבל אני לא רואה איפה להקליד אותו.",
+              "meaningZh": "收到验证码了，可我没看到在哪儿填。",
+              "hint": "קיבלתי קוד,…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא. המסך הזה שואל לאן לשלוח את החבילה.",
-              "unpointed": "לא. המסך הזה שואל לאן לשלוח את החבילה.",
-              "meaningZh": "不，这一页问包裹寄去哪。"
+              "hebrew": "מה כתוב על המסך?",
+              "unpointed": "מה כתוב על המסך?",
+              "meaningZh": "屏幕上写着什么？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "אז אמלא רחוב ועיר. מתי אשתמש בקוד?",
-              "unpointed": "אז אמלא רחוב ועיר. מתי אשתמש בקוד?",
-              "meaningZh": "那我填街道和城市。何时用验证码？",
-              "hint": "אז אמלא…"
+              "hebrew": "״כתובת למשלוח״.",
+              "unpointed": "״כתובת למשלוח״.",
+              "meaningZh": "「收件地址」。",
+              "hint": "״כתובת…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כשתעברי למסך האישור, תופיע משבצת נפרדת.",
-              "unpointed": "כשתעברי למסך האישור, תופיע משבצת נפרדת.",
-              "meaningZh": "到确认页会另有一栏。"
+              "hebrew": "אז קודם תמלאי את הכתובת. את הקוד תקלידי במסך הבא.",
+              "unpointed": "אז קודם תמלאי את הכתובת. את הקוד תקלידי במסך הבא.",
+              "meaningZh": "那先填地址。到下一页再输验证码。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「להקליד סיסמה」并在变化情境（对话二）中灵活改口。",
@@ -5130,6 +5608,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你看屏幕上的两个空框，不知道当前要填什么。　乙：搭档可看到本轮先要练习码、后要密码的纸卡。",
+          "swapCheck": "用 מה להקליד עכשיו?（现在输入什么？）确认步骤，只指纸框，无须提供真实凭据。",
           "transferTask": "用两个空框分开密码和练习码。调换提示的先后次序，听提示指出当下应填的框。",
           "transferReference": "结合变化条件说出「כבר כתבתי את הסיסמה. למה לא נכנסתי?」并核对最终安排。"
         },
@@ -5151,10 +5631,10 @@ export const A2_COURSE: CourseStage = {
           ],
           "receptiveVocab": [
             {
-              "hebrew": "נגמר ב־",
-              "unpointed": "נגמר ב",
-              "transliteration": "נגמר ב",
-              "meaningZh": "末位是"
+              "hebrew": "מסתיים ב־",
+              "unpointed": "מסתיים ב",
+              "transliteration": "מסתיים ב",
+              "meaningZh": "以……结尾"
             }
           ],
           "recycledVocab": [
@@ -5177,24 +5657,24 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן. המספר נגמר בשלוש או בשש?",
-              "unpointed": "כן. המספר נגמר בשלוש או בשש?",
-              "meaningZh": "可以。号码末位是三还是六？"
+              "hebrew": "שלחתי למספר שמסתיים בשש. זה המספר שלך?",
+              "unpointed": "שלחתי למספר שמסתיים בשש. זה המספר שלך?",
+              "meaningZh": "我发到了尾号是六的号码。是你的号码吗？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "בשלוש. המספר בשש כבר לא שלי.",
-              "unpointed": "בשלוש. המספר בשש כבר לא שלי.",
-              "meaningZh": "三。末位是六的号码已经不用了。",
-              "hint": "בשלוש. המספר…"
+              "hebrew": "זה המספר הישן שלי. המספר החדש מסתיים בשלוש.",
+              "unpointed": "זה המספר הישן שלי. המספר החדש מסתיים בשלוש.",
+              "meaningZh": "那是我的旧号码。新号码的尾号是三。",
+              "hint": "זה המספר…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "עדכנתי את המספר. הנה ההודעה החדשה.",
-              "unpointed": "עדכנתי את המספר. הנה ההודעה החדשה.",
-              "meaningZh": "号码改好了。新消息发出了。"
+              "hebrew": "מצאתי את המספר החדש. אשלח אליו שוב.",
+              "unpointed": "מצאתי את המספר החדש. אשלח אליו שוב.",
+              "meaningZh": "找到新号码了，我再往这个号发一次。"
             }
           ],
           "variantDialogueTitle": "新旧两条消息同时到达",
@@ -5231,11 +5711,11 @@ export const A2_COURSE: CourseStage = {
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「לשלוח שוב」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「三。末位是六的号码已经不用了。」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我没收到消息，能再发一次吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "בשלוש. המספר בשש כבר לא שלי.",
-              "meaningZh": "三。末位是六的号码已经不用了。",
+              "hebrew": "לא קיבלתי הודעה. אפשר לשלוח שוב?",
+              "meaningZh": "我没收到消息，能再发一次吗？",
               "isCorrect": true
             },
             {
@@ -5249,6 +5729,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你在等练习短信，虚构号码末四位 0385。　乙：客服记录的尾号是旧的 0375。",
+          "swapCheck": "两个号码都以 5 结尾。客服读出最后四位，来电人纠正和新号码不同的那一位，再问「אפשר לשלוח שוב?」（可以再发一次吗？）。收到短信后告诉对方。",
           "transferTask": "用虚构尾号确认发送对象。搭档透露是旧号码时，先纠正，再请求重发。",
           "transferReference": "结合变化条件说出「לא קיבלתי הודעה. אפשר לשלוח שוב?」并核对最终安排。"
         },
@@ -5336,10 +5818,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "על המסרון כתוב עכו.",
-              "unpointed": "על המסרון כתוב עכו.",
-              "meaningZh": "短信写阿卡。",
-              "hint": "על המסרון…"
+              "hebrew": "בהודעה כתוב עכו.",
+              "unpointed": "בהודעה כתוב עכו.",
+              "meaningZh": "短信里写的是阿卡。",
+              "hint": "בהודעה כתוב…"
             },
             {
               "speaker": "乙（对方）",
@@ -5368,6 +5850,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你只听到城市 עכו 和数字八。　乙：寄件人卡上是 דרך הים 18, עכו。",
+          "swapCheck": "没听清街名就问街名，没听清门牌就问门牌。把街道、门牌和城市写进相应的栏，再读一遍完整地址。",
           "transferTask": "将三项分栏写。新卡「דרך הים 18, עכו」，同伴读、学员填，核对 8 与 18。",
           "transferReference": "结合变化条件说出「חיפה היא שם הרחוב?」并核对最终安排。"
         },
@@ -5375,7 +5859,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-40",
           "number": 40,
           "title": "将取件点发给代领人",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "林想改包裹取件点，账号验证码却发到了旧手机号。 本课聚焦：将取件点发给代领人。",
           "speakingFocus": "本课要会用：נקודת איסוף（取件点）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（将取件点发给代领人）。",
@@ -5437,10 +5921,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן, כדי שלא אכנס לחנות השכנה בטעות.",
-              "unpointed": "כן, כדי שלא אכנס לחנות השכנה בטעות.",
-              "meaningZh": "需要，免得走错进隔壁店。",
-              "hint": "כן, כדי…"
+              "hebrew": "כן, תודה. יש שם שתי חנויות.",
+              "unpointed": "כן, תודה. יש שם שתי חנויות.",
+              "meaningZh": "好，谢谢。那儿有两家店。",
+              "hint": "כן, תודה.…"
             }
           ],
           "variantDialogueTitle": "代领人听见八号，实际新地址是十八号。",
@@ -5476,7 +5960,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "对，海法。我再发一次完整地址。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「נקודת איסוף」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "代领人",
+              "isLearner": false,
+              "hebrew": "אני ליד הרצל שמונה בחיפה. איפה החבילה?",
+              "unpointed": "אני ליד הרצל שמונה בחיפה. איפה החבילה?",
+              "meaningZh": "我在海法赫茨尔街八号。包裹呢？"
+            },
+            {
+              "speaker": "委托人",
+              "isLearner": true,
+              "hebrew": "זה המקום הישן. שלחו כתובת חדשה.",
+              "unpointed": "זה המקום הישן. שלחו כתובת חדשה.",
+              "meaningZh": "那是旧点，发了新地址。",
+              "hint": "זה המקום…"
+            },
+            {
+              "speaker": "代领人",
+              "isLearner": false,
+              "hebrew": "שמעתי ״שמונה״. אפשר שוב, רק המספר?",
+              "unpointed": "שמעתי ״שמונה״. אפשר שוב, רק המספר?",
+              "meaningZh": "我听成了八。能再说一下，只说号码吗？"
+            },
+            {
+              "speaker": "委托人",
+              "isLearner": true,
+              "hebrew": "שמונה עשרה. אותו רחוב ואותה עיר.",
+              "unpointed": "שמונה עשרה. אותו רחוב ואותה עיר.",
+              "meaningZh": "十八。同一条街，同一座城。",
+              "hint": "שמונה עשרה.…"
+            },
+            {
+              "speaker": "代领人",
+              "isLearner": false,
+              "hebrew": "אז הרצל שמונה עשרה, חיפה?",
+              "unpointed": "אז הרצל שמונה עשרה, חיפה?",
+              "meaningZh": "就是海法赫茨尔街十八号？"
+            },
+            {
+              "speaker": "委托人",
+              "isLearner": true,
+              "hebrew": "נכון. אשלח לך את ההודעה החדשה.",
+              "unpointed": "נכון. אשלח לך את ההודעה החדשה.",
+              "meaningZh": "对。我把新消息转给你。",
+              "hint": "נכון. אשלח…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「נקודת איסוף」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「包裹送到家吗？」？",
           "challengeOptions": [
             {
@@ -5490,11 +6022,12 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "מה כתוב על הכרטיס?",
-              "meaningZh": "卡上写什么？",
+              "hebrew": "איך נראה הארנק שלך?",
+              "meaningZh": "你的钱包长什么样？",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "第三人扮店员，只给委托人新地址；代领人只能听留言选门牌。第二轮保留门牌、改街名。",
           "transferTask": "甲有新取件地址，乙只有旧短信。请求重发后填写完整地址，请乙复述门牌，检查会不会走到旧点。",
           "transferReference": "结合变化条件说出「החבילה מגיעה הביתה?」并核对最终安排。"
         }
@@ -5541,7 +6074,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "海滩 חוף、路线 מסלול、帽子 כובע。将熟悉的词和新搭配各标出一项。"
+        "海滩和公园旁边写的都是单程用时。听到 הלוך וחזור（往返），就把回程也算进去。再看预报里的 בבוקר 和 אחר הצהריים，选出发时段。"
       ],
       "unitTask": "看天气图决定去海边还是公园，提醒同伴带一样东西",
       "materialA": {
@@ -5615,9 +6148,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "זה מסלול אחר. נבדוק מתי האוטובוס יוצא לפני שנחליט.",
-              "unpointed": "זה מסלול אחר. נבדוק מתי האוטובוס יוצא לפני שנחליט.",
-              "meaningZh": "那是另一条路线，决定前要查发车时间。"
+              "hebrew": "אולי נספיק. מתי יוצא האוטובוס?",
+              "unpointed": "אולי נספיק. מתי יוצא האוטובוס?",
+              "meaningZh": "也许来得及。公交车几点发？"
             }
           ],
           "variantDialogueTitle": "时间够，体力有限",
@@ -5672,17 +6205,19 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "先圈出 שעה 与 חצי שעה。换成可用七十分钟，再比较两个目的地。",
+          "splitRoleCard": "甲：你有七十分钟，打算走到目的地再原路回来。　乙：搭档持单程卡，海滩六十分钟、公园二十分钟。",
+          "swapCheck": "先问 זה לכיוון אחד?（这是单程吗？），给能往返的地点留出实际时长。",
+          "transferTask": "同伴问「只有七十分钟，够来回吗？」用路线卡选一个目的地，告诉他走到那里再回来要多久。",
           "transferReference": "结合变化条件说出「יש לנו רק חצי שעה. נספיק ללכת לחוף?」并核对最终安排。"
         },
         {
           "id": "a2-42",
           "number": 42,
-          "title": "提醒同伴少带一样也行吗",
+          "title": "包里只剩一点地方，带什么",
           "tag": "双对话变式",
-          "scenario": "同学们周末去郊外。两条路线的路程、天气和装备要求不同。 本课聚焦：提醒同伴少带一样也行吗。",
+          "scenario": "同学们周末去郊外。两条路线的路程、天气和装备要求不同。 本课聚焦：包里只剩一点地方，带什么。",
           "speakingFocus": "本课要会用：כדאי להביא（最好带）。",
-          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（提醒同伴少带一样也行吗）。",
+          "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（包里只剩一点地方，带什么）。",
           "activeVocab": [
             {
               "hebrew": "כדאי להביא",
@@ -5791,7 +6326,9 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "把 כדאי 与 צריך 分别说给打包者。把路线卡换成全程无阴凉，给出带物理由。",
+          "splitRoleCard": "甲：同行人想少带一件东西。　乙：向导知道本轮路线全程无阴凉，集合处有水。",
+          "swapCheck": "分别用 כדאי（建议）和 צריך（需要）给建议，让同行人自己报最终带什么。",
+          "transferTask": "再走一次有树荫的路线，这次沿途没有补水处。向打包的人说一句建议，看他会给水瓶留位置还是给帽子留位置。",
           "transferReference": "结合变化条件说出「צריך כובע גם בפארק?」并核对最终安排。"
         },
         {
@@ -5858,22 +6395,22 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "八点看看外面情况，在群里统一发消息。"
             }
           ],
-          "variantDialogueTitle": "雨只持续到早晨",
+          "variantDialogueTitle": "预报改了，上午有雨，下午放晴",
           "variantDialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "ירד גשם בבוקר, אז לבטל את כל הטיול?",
-              "unpointed": "ירד גשם בבוקר, אז לבטל את כל הטיול?",
-              "meaningZh": "上午有雨，就取消整个行程？",
-              "hint": "ירד גשם…"
+              "hebrew": "מחר בבוקר צפוי גשם. לבטל את הטיול?",
+              "unpointed": "מחר בבוקר צפוי גשם. לבטל את הטיול?",
+              "meaningZh": "明早预计有雨，要取消出游吗？",
+              "hint": "מחר בבוקר…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא בהכרח. אחר הצהריים צפוי להיות יבש.",
-              "unpointed": "לא בהכרח. אחר הצהריים צפוי להיות יבש.",
-              "meaningZh": "未必，下午预计会干爽。"
+              "hebrew": "חכה, אחר הצהריים כבר לא צפוי גשם.",
+              "unpointed": "חכה, אחר הצהריים כבר לא צפוי גשם.",
+              "meaningZh": "等等，预报说下午就没雨了。"
             },
             {
               "speaker": "甲（你）",
@@ -5900,16 +6437,18 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "מה כתוב על הכרטיס?",
-              "meaningZh": "卡上写什么？",
+              "hebrew": "איך נראה הארנק שלך?",
+              "meaningZh": "你的钱包长什么样？",
               "isCorrect": false
             },
             {
-              "hebrew": "יש שתי כוסות מיץ תפוזים?",
-              "meaningZh": "有两杯橙汁吗？",
+              "hebrew": "אפשר שתי כוסות מיץ תפוזים?",
+              "meaningZh": "可以来两杯橙汁吗？",
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你想周六晚出门。　乙：搭档暗选“很热”或“下午下雨”，手上另有清早的短路线。",
+          "swapCheck": "用 אם（如果）说出条件，等对方确认天气后再发最终时段。",
           "transferTask": "将条件与结果两半配对。另抽「יהיה חם מאוד」，讨论改早出发或走短线。",
           "transferReference": "结合变化条件说出「מה נעשה אם ירד גשם כבר בבוקר?」并核对最终安排。"
         },
@@ -5917,7 +6456,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-44",
           "number": 44,
           "title": "发出能照做的出行通知",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "同学们周末去郊外。两条路线的路程、天气和装备要求不同。 本课聚焦：发出能照做的出行通知。",
           "speakingFocus": "本课要会用：נחכה בכניסה（在入口等）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（发出能照做的出行通知）。",
@@ -5979,10 +6518,10 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן, אחכה שם בתשע עם המים והכובע.",
-              "unpointed": "כן, אחכה שם בתשע עם המים והכובע.",
-              "meaningZh": "方便。我九点会带水和帽子在那儿等。",
-              "hint": "כן, אחכה…"
+              "hebrew": "כן, נתראה שם בתשע!",
+              "unpointed": "כן, נתראה שם בתשע!",
+              "meaningZh": "方便，那就在那个入口九点见！",
+              "hint": "כן, נתראה…"
             }
           ],
           "variantDialogueTitle": "集合时间不能改，但路线可以改。",
@@ -6018,7 +6557,55 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "带，也带帽子。门边见。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「נחכה בכניסה」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "בהודעה הישנה כתוב ״שבת בבוקר בחוף״. יוצאים?",
+              "unpointed": "בהודעה הישנה כתוב ״שבת בבוקר בחוף״. יוצאים?",
+              "meaningZh": "旧消息写“周六早上海边”。还去吗？"
+            },
+            {
+              "speaker": "发起人",
+              "isLearner": true,
+              "hebrew": "בבוקר צפוי גשם. אחר הצהריים יהיה בהיר.",
+              "unpointed": "בבוקר צפוי גשם. אחר הצהריים יהיה בהיר.",
+              "meaningZh": "早上预计有雨，下午晴。",
+              "hint": "בבוקר צפוי…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "בכל זאת לחוף? זו שעה הליכה.",
+              "unpointed": "בכל זאת לחוף? זו שעה הליכה.",
+              "meaningZh": "还去海边？要走一小时。"
+            },
+            {
+              "speaker": "发起人",
+              "isLearner": true,
+              "hebrew": "נלך לפארק. עשרים דקות ברגל.",
+              "unpointed": "נלך לפארק. עשרים דקות ברגל.",
+              "meaningZh": "去公园吧，步行二十分钟。",
+              "hint": "נלך לפארק.…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "מתי ואיפה נפגשים? מה להביא?",
+              "unpointed": "מתי ואיפה נפגשים? מה להביא?",
+              "meaningZh": "几点在哪里见，带什么？"
+            },
+            {
+              "speaker": "发起人",
+              "isLearner": true,
+              "hebrew": "בשלוש בכניסה לפארק. תביא מים.",
+              "unpointed": "בשלוש בכניסה לפארק. תביא מים.",
+              "meaningZh": "三点在公园入口，带水。",
+              "hint": "בשלוש בכניסה…"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「נחכה בכניסה」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「所以明天去海滩？」？",
           "challengeOptions": [
             {
@@ -6032,11 +6619,12 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "כן. אפשר לכתוב ״רות״ על המים?",
-              "meaningZh": "对。可以在水杯上写「鲁特」吗？",
+              "hebrew": "כן. אפשר לכתוב ״רות״ על הכוס שלה?",
+              "meaningZh": "对。可以在她的杯子上写「鲁特」吗？",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "另一位同伴只用新消息选路线并收拾包；若听见的时段与天气图不合，由他追问。",
           "transferTask": "新天气卡改为早雨晚晴。学员选一条路线，告知集合时地和装备，收件人查预报说明能否成行。",
           "transferReference": "结合变化条件说出「אז מחר יוצאים לחוף?」并核对最终安排。"
         }
@@ -6080,7 +6668,7 @@ export const A2_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "钱包 ארנק、丢失 לאבד、找到 למצוא。将熟悉的词和新搭配各标出一项。"
+        "两份登记都写着 ארנק שחור。哪一个是从市场站送来的？听对方描述里面装着什么，再决定去不去柜台。"
       ],
       "unitTask": "向失物处描述物品，听出何时何地去取",
       "materialA": {
@@ -6100,17 +6688,9 @@ export const A2_COURSE: CourseStage = {
           "title": "最后一次见到钱包",
           "tag": "双对话变式",
           "scenario": "林下车后发现钱包不见了。失物处有两个外观相似的钱包。 本课聚焦：最后一次见到钱包。",
-          "speakingFocus": "本课要会用：ראיתי לאחרונה（最近一次看见）。",
+          "speakingFocus": "本课要会用：בפעם האחרונה（最后一次）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（最后一次见到钱包）。",
           "activeVocab": [
-            {
-              "hebrew": "ראיתי לאחרונה",
-              "unpointed": "ראיתי לאחרונה",
-              "transliteration": "ראיתי לאחרונה",
-              "meaningZh": "最近一次看见"
-            }
-          ],
-          "receptiveVocab": [
             {
               "hebrew": "בפעם האחרונה",
               "unpointed": "בפעם האחרונה",
@@ -6118,12 +6698,20 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "最后一次"
             }
           ],
+          "receptiveVocab": [
+            {
+              "hebrew": "לפני שירדתי",
+              "unpointed": "לפני שירדתי",
+              "transliteration": "לפני שירדתי",
+              "meaningZh": "下车之前"
+            }
+          ],
           "recycledVocab": [
             {
-              "hebrew": "איפה התיק",
-              "unpointed": "איפה התיק",
-              "transliteration": "איפה התיק",
-              "meaningZh": "包在哪"
+              "hebrew": "איפה התיק?",
+              "unpointed": "איפה התיק?",
+              "transliteration": "איפה התיק?",
+              "meaningZh": "包在哪儿？"
             }
           ],
           "dialogue": [
@@ -6132,15 +6720,15 @@ export const A2_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "איפה ראית את הארנק בפעם האחרונה?",
               "unpointed": "איפה ראית את הארנק בפעם האחרונה?",
-              "meaningZh": "最后一次看到钱包是在哪里？",
+              "meaningZh": "你最后一次看见钱包是在哪儿？",
               "hint": "איפה ראית…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "באוטובוס, לפני שירדתי בשוק.",
-              "unpointed": "באוטובוס, לפני שירדתי בשוק.",
-              "meaningZh": "在公交车上，在市场下车之前。"
+              "hebrew": "בפעם האחרונה ראיתי אותו באוטובוס, לפני שירדתי בשוק.",
+              "unpointed": "בפעם האחרונה ראיתי אותו באוטובוס, לפני שירדתי בשוק.",
+              "meaningZh": "最后一次是在公交车上。我那时还没在市场站下车。"
             },
             {
               "speaker": "甲（你）",
@@ -6165,15 +6753,15 @@ export const A2_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "מתי בדיוק מצאת את הארנק?",
               "unpointed": "מתי בדיוק מצאת את הארנק?",
-              "meaningZh": "你到底几点捡到钱包？",
+              "meaningZh": "你具体是什么时候捡到钱包的？",
               "hint": "מתי בדיוק…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אני זוכר את הספסל ליד התחנה, אבל לא את השעה.",
-              "unpointed": "אני זוכר את הספסל ליד התחנה, אבל לא את השעה.",
-              "meaningZh": "我记得车站旁的长椅，但不记得几点。"
+              "hebrew": "אני זוכר את הספסל ליד התחנה, אבל לא את השעה המדויקת.",
+              "unpointed": "אני זוכר את הספסל ליד התחנה, אבל לא את השעה המדויקת.",
+              "meaningZh": "我记得是在车站旁的长椅上，具体几点记不清了。"
             },
             {
               "speaker": "甲（你）",
@@ -6186,12 +6774,12 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "אחרי שירדתי. הכרטיס שלי מראה שירדתי אחרי שלוש.",
-              "unpointed": "אחרי שירדתי. הכרטיס שלי מראה שירדתי אחרי שלוש.",
-              "meaningZh": "下车后。我的票显示三点以后下的车。"
+              "hebrew": "אחרי שירדתי. זה היה קצת אחרי שלוש.",
+              "unpointed": "אחרי שירדתי. זה היה קצת אחרי שלוש.",
+              "meaningZh": "下车以后。那时候刚过三点。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「ראיתי לאחרונה」并在变化情境（对话二）中灵活改口。",
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「בפעם האחרונה」并在变化情境（对话二）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「下车以后看过包吗？」？",
           "challengeOptions": [
             {
@@ -6210,7 +6798,9 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "以 לפני ש־ 标明先后。另选「下车后才在长椅上见过」，记录可查找的地点。",
+          "splitRoleCard": "甲：你下车后才在长椅上看到钱包。　乙：职员原来只登记了“可能掉在车上”。",
+          "swapCheck": "追问 לפני או אחרי שירדת?（下车前还是后？），只按最后一次确实见到的地点更新记录。",
+          "transferTask": "这次改成下车前最后看见钱包。听到 לפני שירדתי 或 אחרי שירדתי 后，职员记下该去车上还是长椅旁找。",
           "transferReference": "结合变化条件说出「איפה ראית את הארנק בפעם האחרונה?」并核对最终安排。"
         },
         {
@@ -6239,20 +6829,20 @@ export const A2_COURSE: CourseStage = {
           ],
           "recycledVocab": [
             {
-              "hebrew": "ראיתי לאחרונה",
-              "unpointed": "ראיתי לאחרונה",
-              "transliteration": "ראיתי לאחרונה",
-              "meaningZh": "最近一次看见"
+              "hebrew": "בפעם האחרונה",
+              "unpointed": "בפעם האחרונה",
+              "transliteration": "בפעם האחרונה",
+              "meaningZh": "最后一次"
             }
           ],
           "dialogue": [
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "איזה גודל הוא?",
-              "unpointed": "איזה גודל הוא?",
-              "meaningZh": "它有多大？",
-              "hint": "איזה גודל…"
+              "hebrew": "איך נראה הארנק שלך?",
+              "unpointed": "איך נראה הארנק שלך?",
+              "meaningZh": "你的钱包长什么样？",
+              "hint": "איך נראה…"
             },
             {
               "speaker": "乙（对方）",
@@ -6272,9 +6862,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "השם שלי. אוכל לומר אותו בדלפק כשתבדקו.",
-              "unpointed": "השם שלי. אוכל לומר אותו בדלפק כשתבדקו.",
-              "meaningZh": "我的名字。柜台核实时我可以告诉你们。"
+              "hebrew": "השם שלי, לין.",
+              "unpointed": "השם שלי, לין.",
+              "meaningZh": "我的名字，林。"
             }
           ],
           "variantDialogueTitle": "外面都一样，拉链不同",
@@ -6305,22 +6895,22 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כן, חפשו שם מפתח אחד, בלי מחזיק.",
-              "unpointed": "כן, חפשו שם מפתח אחד, בלי מחזיק.",
-              "meaningZh": "请找找看，应该有一把没挂钥匙扣的钥匙。"
+              "hebrew": "כן, צריך להיות שם מפתח אחד, בלי מחזיק מפתחות.",
+              "unpointed": "כן, צריך להיות שם מפתח אחד, בלי מחזיק מפתחות.",
+              "meaningZh": "好，里面应该有一把钥匙，没挂钥匙扣。"
             }
           ],
           "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「קטן ושחור」并在变化情境（对话二）中灵活改口。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「卡上写什么？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「你的钱包长什么样？」？",
           "challengeOptions": [
             {
-              "hebrew": "מה כתוב על הכרטיס?",
-              "meaningZh": "卡上写什么？",
+              "hebrew": "איך נראה הארנק שלך?",
+              "meaningZh": "你的钱包长什么样？",
               "isCorrect": true
             },
             {
-              "hebrew": "יש שתי כוסות מיץ תפוזים?",
-              "meaningZh": "有两杯橙汁吗？",
+              "hebrew": "אפשר שתי כוסות מיץ תפוזים?",
+              "meaningZh": "可以来两杯橙汁吗？",
               "isCorrect": false
             },
             {
@@ -6329,8 +6919,10 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你丢的小黑钱包里有借书证。　乙：职员拿着两个小黑钱包，只有一个有借书证。",
+          "swapCheck": "职员先问 מה יש בפנים?（里面有什么？）。等失主自己说出一样东西，再对照两份登记找钱包。",
           "transferTask": "先读登记表，遮住后描述外观与内物；新物品只有外观相同，须问内部特征再认领。",
-          "transferReference": "结合变化条件说出「איזה גודל הוא?」并核对最终安排。"
+          "transferReference": "结合变化条件说出「איך נראה הארנק שלך?」并核对最终安排。"
         },
         {
           "id": "a2-47",
@@ -6377,16 +6969,16 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "יש ארנק דומה. אפשר לרשום את השם שלך עד שנבדוק?",
-              "unpointed": "יש ארנק דומה. אפשר לרשום את השם שלך עד שנבדוק?",
-              "meaningZh": "有个相似的。我们核对时可以先登记你的名字吗？"
+              "hebrew": "יש ארנק דומה. אפשר לרשום את השם שלך? נבדוק אם זה שלך.",
+              "unpointed": "יש ארנק דומה. אפשר לרשום את השם שלך? נבדוק אם זה שלך.",
+              "meaningZh": "有一个很像。我可以先记下你的名字吗？我们查一下是不是你的。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן. למי לפנות אם לא תקבלו תשובה היום?",
-              "unpointed": "כן. למי לפנות אם לא תקבלו תשובה היום?",
-              "meaningZh": "可以。如果今天没有消息，该找谁？",
+              "hebrew": "כן. למי לפנות אם לא אקבל תשובה היום?",
+              "unpointed": "כן. למי לפנות אם לא אקבל תשובה היום?",
+              "meaningZh": "可以。要是我今天没收到回复，该找谁？",
               "hint": "כן. למי…"
             },
             {
@@ -6402,17 +6994,17 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "התקשרתם על ארנק שחור. אפשר לסגור את הבקשה שלי.",
-              "unpointed": "התקשרתם על ארנק שחור. אפשר לסגור את הבקשה שלי.",
-              "meaningZh": "你们来电问黑钱包，可以结束我的登记了。",
-              "hint": "התקשרתם על…"
+              "hebrew": "שלום, התקשרתם אליי בקשר לארנק שחור. כבר מצאתי את שלי.",
+              "unpointed": "שלום, התקשרתם אליי בקשר לארנק שחור. כבר מצאתי את שלי.",
+              "meaningZh": "你好，你们之前打过电话，问起一个黑色钱包。我自己的已经找到了。",
+              "hint": "שלום, התקשרתם…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "מצאת אותו? איפה הוא היה?",
-              "unpointed": "מצאת אותו? איפה הוא היה?",
-              "meaningZh": "找到了？在哪里？"
+              "hebrew": "יופי! איפה הוא היה?",
+              "unpointed": "יופי! איפה הוא היה?",
+              "meaningZh": "太好了！在哪儿找到的？"
             },
             {
               "speaker": "甲（你）",
@@ -6439,8 +7031,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "כן. אפשר לכתוב ״רות״ על המים?",
-              "meaningZh": "对。可以在水杯上写「鲁特」吗？",
+              "hebrew": "כן. אפשר לכתוב ״רות״ על הכוס שלה?",
+              "meaningZh": "对。可以在她的杯子上写「鲁特」吗？",
               "isCorrect": false
             },
             {
@@ -6449,6 +7041,8 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "splitRoleCard": "甲：你只听说柜台有个钱包和你的很像。　乙：你在柜台。选一种情况告诉失主——借书卡上的名字已经对上了，或者你还没来得及查。",
+          "swapCheck": "问 אפשר כבר לבוא לקחת אותו?（现在就可以去取了吗？），由答复决定出门还是等消息。",
           "transferTask": "比较 דומה 与 זה שלי。让职员暗选「已核实／待核实」，失主根据答复决定是否去取。",
           "transferReference": "结合变化条件说出「כבר מצאתם אותו?」并核对最终安排。"
         },
@@ -6456,7 +7050,7 @@ export const A2_COURSE: CourseStage = {
           "id": "a2-48",
           "number": 48,
           "title": "别在柜台关门后赶到",
-          "tag": "双对话变式",
+          "tag": "三场递进实战",
           "scenario": "林下车后发现钱包不见了。失物处有两个外观相似的钱包。 本课聚焦：别在柜台关门后赶到。",
           "speakingFocus": "本课要会用：עד חמש（五点前）。",
           "listenQuestion": "先读本单元「材料甲 / 材料乙」，听第一遍记下哪项条件发生了变化（别在柜台关门后赶到）。",
@@ -6511,43 +7105,50 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "כשתגיע, תוכל להגיד לנו איזה שם מופיע בכרטיס הספרייה?",
-              "unpointed": "כשתגיע, תוכל להגיד לנו איזה שם מופיע בכרטיס הספרייה?",
-              "meaningZh": "你到柜台时能告诉我们借书卡上写着什么名字吗？"
+              "hebrew": "רגע, מה השם שמופיע על כרטיס הספרייה?",
+              "unpointed": "רגע, מה השם שמופיע על כרטיס הספרייה?",
+              "meaningZh": "等一下，借书卡上写的是什么名字？"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן, הכרטיס בתוך הארנק. אומר לכם את השם ותוכלו לבדוק.",
-              "unpointed": "כן, הכרטיס בתוך הארנק. אומר לכם את השם ותוכלו לבדוק.",
-              "meaningZh": "能，卡在钱包里。我报名字，你们就能核实。",
-              "hint": "כן, הכרטיס…"
-            }
-          ],
-          "variantDialogueTitle": "柜台来电：特征相同，但内部物件不符。",
-          "variantDialogue": [
-            {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "בתוך הארנק שמצאנו יש כרטיס אוטובוס.",
-              "unpointed": "בתוך הארנק שמצאנו יש כרטיס אוטובוס.",
-              "meaningZh": "我们找到的钱包里有公交卡。",
-              "hint": "בתוך הארנק…"
+              "hebrew": "לין.",
+              "unpointed": "לין.",
+              "meaningZh": "林。",
+              "hint": "לין.…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "בשלי יש כרטיס ספרייה. אולי זה ארנק אחר?",
-              "unpointed": "בשלי יש כרטיס ספרייה. אולי זה ארנק אחר?",
-              "meaningZh": "我的里面有借书卡。也许是别的钱包？"
+              "hebrew": "נכון, זה מה שכתוב. נתראה בארבע וחצי.",
+              "unpointed": "נכון, זה מה שכתוב. נתראה בארבע וחצי.",
+              "meaningZh": "对，卡上写的是这个名字。四点半见。"
+            }
+          ],
+          "variantDialogueTitle": "找到的钱包里放着别人的卡",
+          "variantDialogue": [
+            {
+              "speaker": "甲（你）",
+              "isLearner": true,
+              "hebrew": "בארנק שמצאנו יש רק כרטיס אוטובוס.",
+              "unpointed": "בארנק שמצאנו יש רק כרטיס אוטובוס.",
+              "meaningZh": "我们找到的钱包里只有一张公交卡。",
+              "hint": "בארנק שמצאנו…"
+            },
+            {
+              "speaker": "乙（对方）",
+              "isLearner": false,
+              "hebrew": "אז הוא לא שלי. בשלי יש כרטיס ספרייה.",
+              "unpointed": "אז הוא לא שלי. בשלי יש כרטיס ספרייה.",
+              "meaningZh": "那就不是我的。我钱包里有借书卡。"
             },
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "יכול להיות. נשאיר את הבקשה פתוחה.",
-              "unpointed": "יכול להיות. נשאיר את הבקשה פתוחה.",
-              "meaningZh": "有可能。我们保留这条查找记录。",
-              "hint": "יכול להיות.…"
+              "hebrew": "טוב, נמשיך לחפש.",
+              "unpointed": "טוב, נמשיך לחפש.",
+              "meaningZh": "好，我们接着找。",
+              "hint": "טוב, נמשיך…"
             },
             {
               "speaker": "乙（对方）",
@@ -6559,35 +7160,68 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "甲（你）",
               "isLearner": true,
-              "hebrew": "כן. ומה לעשות אם כבר קבעת להגיע היום?",
-              "unpointed": "כן. ומה לעשות אם כבר קבעת להגיע היום?",
-              "meaningZh": "可以。如果你本来定好今天来，要怎么办？",
-              "hint": "כן. ומה…"
+              "hebrew": "כן. אין צורך להגיע היום. נתקשר אליך.",
+              "unpointed": "כן. אין צורך להגיע היום. נתקשר אליך.",
+              "meaningZh": "可以，今天不用特地过来了。我们会给你打电话。",
+              "hint": "כן. אין…"
             },
             {
               "speaker": "乙（对方）",
               "isLearner": false,
-              "hebrew": "לא אגיע בשביל הארנק הזה. אחכה שתאשרו שגם הכרטיס מתאים.",
-              "unpointed": "לא אגיע בשביל הארנק הזה. אחכה שתאשרו שגם הכרטיס מתאים.",
-              "meaningZh": "我不为这个钱包过去，会等你们核实卡也吻合再去。"
-            },
-            {
-              "speaker": "甲（你）",
-              "isLearner": true,
-              "hebrew": "טוב, אכתוב בבקשה מה צריך לבדוק לפני שמתקשרים.",
-              "unpointed": "טוב, אכתוב בבקשה מה צריך לבדוק לפני שמתקשרים.",
-              "meaningZh": "好，我在登记上记明联系你前该查什么。",
-              "hint": "טוב, אכתוב…"
-            },
-            {
-              "speaker": "乙（对方）",
-              "isLearner": false,
-              "hebrew": "תודה. כך לא אסע שוב בשביל ארנק אחר.",
-              "unpointed": "תודה. כך לא אסע שוב בשביל ארנק אחר.",
-              "meaningZh": "谢谢。这样我就不会为了别人的钱包再跑一趟。"
+              "hebrew": "בסדר, תודה.",
+              "unpointed": "בסדר, תודה.",
+              "meaningZh": "好，谢谢。"
             }
           ],
-          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「עד חמש」并在变化情境（对话二）中灵活改口。",
+          "thirdDialogueTitle": "办完再交给下一人",
+          "thirdDialogue": [
+            {
+              "speaker": "失主",
+              "isLearner": true,
+              "hebrew": "כתבתם שמצאתם תיק כחול. יש בו ספר?",
+              "unpointed": "כתבתם שמצאתם תיק כחול. יש בו ספר?",
+              "meaningZh": "你们发消息说捡到了一个蓝包，里面有书吗？",
+              "hint": "כתבתם שמצאתם…"
+            },
+            {
+              "speaker": "失物处职员",
+              "isLearner": false,
+              "hebrew": "כן. איפה איבדת את התיק?",
+              "unpointed": "כן. איפה איבדת את התיק?",
+              "meaningZh": "有。你在哪儿丢的包？"
+            },
+            {
+              "speaker": "失主",
+              "isLearner": true,
+              "hebrew": "בתחנת השוק. חבר שלי יבוא לקחת אותו.",
+              "unpointed": "בתחנת השוק. חבר שלי יבוא לקחת אותו.",
+              "meaningZh": "市场站。朋友会来领。",
+              "hint": "בתחנת השוק.…"
+            },
+            {
+              "speaker": "失物处职员",
+              "isLearner": false,
+              "hebrew": "היום הדלפק בכניסה פתוח עד חמש.",
+              "unpointed": "היום הדלפק בכניסה פתוח עד חמש.",
+              "meaningZh": "今天入口柜台开到五点。"
+            },
+            {
+              "speaker": "失主",
+              "isLearner": true,
+              "hebrew": "הוא מגיע בחמש ועשרה. אפשר מחר?",
+              "unpointed": "הוא מגיע בחמש ועשרה. אפשר מחר?",
+              "meaningZh": "他五点十分才到。明天可以吗？",
+              "hint": "הוא מגיע…"
+            },
+            {
+              "speaker": "失物处职员",
+              "isLearner": false,
+              "hebrew": "כן, מחר בתשע באותו דלפק.",
+              "unpointed": "כן, מחר בתשע באותו דלפק.",
+              "meaningZh": "可以，明天九点还是这个柜台。"
+            }
+          ],
+          "grammarNote": "A2 日常熟词默认采用无元音点阅读；重点复用「עד חמש」并在变化情境（对话二与第三场）中灵活改口。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我四点半到，谢谢。」？",
           "challengeOptions": [
             {
@@ -6606,6 +7240,7 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把新安排说给没听电话的朋友，等他说明今晚能否领取、何时去哪个柜台，再对照职员私卡。",
           "transferTask": "改成蓝色包，领取点和截止时间由职员私定。失主描述、核实、把领取安排转告同伴；同伴只看留言判断赶不赶得上。",
           "transferReference": "结合变化条件说出「איפה ומתי אפשר לאסוף אותו?」并核对最终安排。"
         }
@@ -6623,8 +7258,8 @@ export const A2_COURSE: CourseStage = {
   "capstoneCards": [
     {
       "roleTitle": "主任务 · 预约变动改期与转告",
-      "goal": "原预约「周一 5月11日 10:00，2号房，带笔记本」被取消；听工作人员口头告知新时段（周二下午四点、5号房、加带书），发消息给同行者。",
-      "checklist": "回复「יום שלישי, 12 במאי, בארבע מתאים לי. באיזה חדר?」，同行者凭消息准确记下日期、时间、房间和携带物。"
+      "goal": "原预约「周一 5月11日 10:00，学习中心2号房，带笔记本」改期；你12日上午上班、下午有空，听工作人员给的时段后选周二下午四点、问清房间与携带物，再发消息给同行者。",
+      "checklist": "回复「ביום שלישי בארבע אני פנויה. באיזה חדר נפגשים?」与「מה צריך להביא?」，同行者日历记下5月12日周二16:00、五号房、本子和书。"
     },
     {
       "roleTitle": "换题复测 · 维修时间变动转告",

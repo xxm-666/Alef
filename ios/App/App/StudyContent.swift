@@ -1024,9 +1024,14 @@ struct StudyCourseLesson: Decodable, Identifiable, Hashable {
     let dialogue: [StudyCourseDialogueLine]
     let variantDialogueTitle: String?
     let variantDialogue: [StudyCourseDialogueLine]?
+    let thirdDialogueTitle: String?
+    let thirdDialogue: [StudyCourseDialogueLine]?
     let grammarNote: String
     let challengePrompt: String
     let challengeOptions: [StudyCourseChallengeOption]
+    let splitRoleCard: String?
+    let swapCheck: String?
+    let closedBookDrill: String?
     let transferTask: String
     let transferReference: String
     let coachingTip: String?

@@ -298,9 +298,14 @@ export interface CourseLesson {
   dialogue: CourseDialogueLine[];
   variantDialogueTitle?: string;
   variantDialogue?: CourseDialogueLine[];
+  thirdDialogueTitle?: string;
+  thirdDialogue?: CourseDialogueLine[];
   grammarNote: string;
   challengePrompt: string;
   challengeOptions: CourseChallengeOption[];
+  splitRoleCard?: string;
+  swapCheck?: string;
+  closedBookDrill?: string;
   transferTask: string;
   transferReference: string;
   coachingTip?: string;

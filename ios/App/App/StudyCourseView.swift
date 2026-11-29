@@ -903,7 +903,7 @@ struct StudyCourseLessonView: View {
     @State private var slowAudio = false
     @State private var dialogueMode: DialogueMode = .roleplay
     @State private var showModeSheet = false
-    @State private var showingVariantDialogue = false
+    @State private var dialogueIndex = 0
     @State private var visibleDialogueCount = 1
     @State private var partnerTyping = false
     @State private var replyInputMode: ReplyInputMode = .choose
@@ -919,8 +919,27 @@ struct StudyCourseLessonView: View {
         slowAudio ? 0.68 : progress.speechRate
     }
 
+    private var dialogueVariants: [(label: String, subtitle: String?, lines: [StudyCourseDialogueLine])] {
+        var list: [(String, String?, [StudyCourseDialogueLine])] = [
+            ("对话 1", nil, lesson.dialogue)
+        ]
+        if let variant = lesson.variantDialogue, !variant.isEmpty {
+            list.append(("对话 2", lesson.variantDialogueTitle, variant))
+        }
+        if let third = lesson.thirdDialogue, !third.isEmpty {
+            list.append(("第三场", lesson.thirdDialogueTitle, third))
+        }
+        return list
+    }
+
+    private var currentDialogueVariant: (label: String, subtitle: String?, lines: [StudyCourseDialogueLine]) {
+        let variants = dialogueVariants
+        let safeIndex = min(max(0, dialogueIndex), variants.count - 1)
+        return variants[safeIndex]
+    }
+
     private var activeDialogueLines: [StudyCourseDialogueLine] {
-        (showingVariantDialogue ? lesson.variantDialogue : nil) ?? lesson.dialogue
+        currentDialogueVariant.lines
     }
 
     var body: some View {
@@ -1228,12 +1247,13 @@ struct StudyCourseLessonView: View {
 
                 Spacer(minLength: 0)
 
-                if let variant = lesson.variantDialogue, !variant.isEmpty {
+                let variants = dialogueVariants
+                if variants.count > 1 {
                     Button {
-                        showingVariantDialogue.toggle()
+                        dialogueIndex = (dialogueIndex + 1) % variants.count
                         resetDialogueProgress()
                     } label: {
-                        Text(showingVariantDialogue ? "对话 2/2 ⇄" : "对话 1/2 ⇄")
+                        Text("\(currentDialogueVariant.label)/\(variants.count) ⇄")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(progress.theme.accent)
                             .padding(.horizontal, 10)
@@ -1258,8 +1278,13 @@ struct StudyCourseLessonView: View {
                 }
             }
 
-            if showingVariantDialogue, let variantTitle = lesson.variantDialogueTitle {
-                StudyNotice(title: "变化情境", symbol: "arrow.triangle.branch", note: variantTitle, reminder: true)
+            if dialogueIndex > 0, let variantTitle = currentDialogueVariant.subtitle {
+                StudyNotice(
+                    title: dialogueIndex == 2 ? "第三场递进" : "变化情境",
+                    symbol: dialogueIndex == 2 ? "arrow.right.arrow.left.circle" : "arrow.triangle.branch",
+                    note: variantTitle,
+                    reminder: true
+                )
             }
 
             // Completed turns chat feed directly on canvas
@@ -1618,9 +1643,62 @@ struct StudyCourseLessonView: View {
                 }
             }
 
+            if lesson.splitRoleCard != nil || lesson.swapCheck != nil || lesson.closedBookDrill != nil {
+                StudyCard(padding: 14, spacing: 10) {
+                    Text("阶段 2 · 合卷与分角色核对")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(progress.theme.accent)
+
+                    if let splitCard = lesson.splitRoleCard {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label("分开看卡", systemImage: "rectangle.split.2x1")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Text(splitCard)
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    if let swapCheck = lesson.swapCheck {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label("换手核对", systemImage: "arrow.left.arrow.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Text(swapCheck)
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+
+                    if let closedBook = lesson.closedBookDrill {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Label("合上课稿", systemImage: "book.closed")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Text(closedBook)
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+            }
+
             StudyCard(highlighted: true, padding: 14, spacing: 10) {
                 HStack {
-                    Text("阶段 2 · 换条件独立演练")
+                    Text(lesson.splitRoleCard != nil || lesson.swapCheck != nil || lesson.closedBookDrill != nil ? "阶段 3 · 换条件独立演练" : "阶段 2 · 换条件独立演练")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.accent)
                     Spacer()

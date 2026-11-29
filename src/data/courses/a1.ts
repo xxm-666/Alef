@@ -68,7 +68,7 @@ export const A1_COURSE: CourseStage = {
           "title": "名字相同，城市不同",
           "tag": "日常问答",
           "scenario": "签到桌上有两位「林」。诺娅只能再问一个问题来选卡。注意 אֵיפֹה（在哪里）和地点前的 בְּ־。",
-          "speakingFocus": "复用「叫法 קוראים לי」。住处说法 אני גר/גרה ב…。把第二个地名遮住，听完选一张卡。",
+          "speakingFocus": "会说 קוראים לי（我叫……）以后，再加上 אני גר/גרה ב…（我住在……）。两张名牌上哪个地名和你听到的一样？",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（名字相同，城市不同）。",
           "activeVocab": [
             {
@@ -155,7 +155,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "לִין, חֵיפָה.…"
             }
           ],
-          "grammarNote": "复用「叫法 קוראים לי」。住处说法 אני גר/גרה ב…。把第二个地名遮住，听完选一张卡。 אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "接待员",
+              "isLearner": false,
+              "hebrew": "לִין, עַכּוֹ?",
+              "unpointed": "לין, עכו?",
+              "meaningZh": "林，阿卡？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "לֹא, חֵיפָה.",
+              "unpointed": "לא, חיפה.",
+              "meaningZh": "不是，海法。",
+              "hint": "לֹא,…"
+            },
+            {
+              "speaker": "接待员",
+              "isLearner": false,
+              "hebrew": "זֶה הַכַּרְטִיס שֶׁלְּךָ?",
+              "unpointed": "זה הכרטיס שלך?",
+              "meaningZh": "这是你的卡吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן, תּוֹדָה.",
+              "unpointed": "כן, תודה.",
+              "meaningZh": "对，谢谢。",
+              "hint": "כֵּן,…"
+            }
+          ],
+          "grammarNote": "会说 קוראים לי（我叫……）以后，再加上 אני גר/גרה ב…（我住在……）。两张名牌上哪个地名和你听到的一样？ אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我叫林。」？",
           "challengeOptions": [
             {
@@ -174,9 +207,10 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "一人藏起自己的名牌，另一人可以故意递错一张。听到纠正再递卡，最后翻牌核对。",
           "transferTask": "给接待员两张卡「לין · חיפה」「לין · עכו」，学员暗选一张。交换角色后，由学员主动问城市并把卡递对。",
           "transferReference": "复现本课关键句「קוֹרְאִים לִי לִין.」，替换具体信息独立完成。",
-          "coachingTip": "1. **先选卡。** 摆出两张「林」的名牌。一张写 חיפה，另一张写 עכו。老师只读前两句，请学员试着递卡。他会发现光听名字还决定不了。 2. **再听关键词。** 读到第四句就停。学员先指城市，再听林说「וְאַתְּ?」。暂停，让扮演诺娅的人用自己的角色资料回答。 3. **轮到学员发问。** 遮住第三句，只留下 אֵיפֹה（哪里）。等学员自己问出住处。需要时给句首 אֵיפֹה אַתָּה…，等他补上 גָּר，再完整说一遍。 4. **换卡验收。** 对方改住阿卡，再做一轮。接待员能主动提问、把阿卡的卡交给对的人，就进入下一课。若递错卡，只重听带城市的那一句。"
+          "coachingTip": "1. **先选卡。** 摆出两张「林」的名牌。一张写 חיפה，另一张写 עכו。老师只读前两句，请学员试着递卡。他会发现光听名字还决定不了。 2. **再听关键词。** 读到第四句就停。学员先指城市，再听林说「וְאַתְּ?」。暂停，让扮演诺娅的人用自己的角色资料回答。 3. **轮到学员发问。** 遮住第三句，只留下 אֵיפֹה（哪里）。等学员自己问出住处。需要时给句首 אֵיפֹה אַתָּה…，等他补上 גָּר，再完整说一遍。 4. **换张名牌。** 这次来的人住在阿卡。等接待员问出城市，再把名牌交给对方。如果递错了，重听带地名的那一句。"
         },
         {
           "id": "a1-02",
@@ -271,6 +305,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "对。那你来自哪里？"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "登记员",
+              "isLearner": false,
+              "hebrew": "אַתְּ מֵחֵיפָה?",
+              "unpointed": "את מחיפה?",
+              "meaningZh": "你来自海法？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כֵּן.",
+              "unpointed": "כן.",
+              "meaningZh": "对。",
+              "hint": "כֵּן.…"
+            },
+            {
+              "speaker": "登记员",
+              "isLearner": false,
+              "hebrew": "וְאַתְּ גָּרָה בְּחֵיפָה?",
+              "unpointed": "ואת גרה בחיפה?",
+              "meaningZh": "你也住在海法？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "לֹא, אֲנִי גָּרָה בְּעַכּוֹ.",
+              "unpointed": "לא, אני גרה בעכו.",
+              "meaningZh": "不，我住在阿卡。",
+              "hint": "לֹא, אֲנִי…"
+            }
+          ],
           "grammarNote": "复用「城市前的 ב־」。问来源用 מאיפה。先指来源、住处两栏，再遮掉栏名各问一次。 אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「你住在海法吗？」？",
           "challengeOptions": [
@@ -285,11 +352,12 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "לֹא, אֲנִי עוֹבֵד עַד שֵׁשׁ.",
-              "meaningZh": "没有，我工作到六点。",
+              "hebrew": "יֹפִי, נִתְרָאֶה בְּשֶׁבַע.",
+              "meaningZh": "好，那七点见。",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把两栏先都填上海法。遮住对话，问本人后只改填错的一栏，再换城市重做。",
           "transferTask": "表格只写「מאיפה? 来自哪里」和「עיר מגורים 居住城市」。各自暗选两个相同或不同的城市，互问互填，再请本人核对两栏。",
           "transferReference": "复现本课关键句「מֵאֵיפֹה אַתְּ?」，替换具体信息独立完成。"
         },
@@ -299,7 +367,7 @@ export const A1_COURSE: CourseStage = {
           "title": "找一位能和新同学交谈的搭档",
           "tag": "日常问答",
           "scenario": "活动需要找会说中文的搭档。会读一点某种语言，也可能还说不流利。听懂 מְדַבֵּר（说话，阳性）和 קְצָת（一点）。",
-          "speakingFocus": "复用「一点点 קצת」。说与读分开问。先按「说／读」举卡，再只听回答选搭档。",
+          "speakingFocus": "קצת 是「一点」。听见 קורא קצת（能读一点）时，能确定这个人也会说吗？选搭档前可以再问一句。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（找一位能和新同学交谈的搭档）。",
           "activeVocab": [
             {
@@ -386,7 +454,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "יֹפִי, אֲנִי…"
             }
           ],
-          "grammarNote": "复用「一点点 קצת」。说与读分开问。先按「说／读」举卡，再只听回答选搭档。 אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "אַתָּה מְדַבֵּר אַנְגְּלִית?",
+              "unpointed": "אתה מדבר אנגלית?",
+              "meaningZh": "你说英语吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "אֲנִי קוֹרֵא קְצָת.",
+              "unpointed": "אני קורא קצת.",
+              "meaningZh": "我能读一点。",
+              "hint": "אֲנִי קוֹרֵא…"
+            },
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "וְסִינִית?",
+              "unpointed": "וסינית?",
+              "meaningZh": "中文呢？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן, אֲנִי מְדַבֵּר סִינִית.",
+              "unpointed": "כן, אני מדבר סינית.",
+              "meaningZh": "会，我说中文。",
+              "hint": "כֵּן, אֲנִי…"
+            }
+          ],
+          "grammarNote": "קצת 是「一点」。听见 קורא קצת（能读一点）时，能确定这个人也会说吗？选搭档前可以再问一句。 אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我能读一点。怎么了？」？",
           "challengeOptions": [
             {
@@ -405,6 +506,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "新同学要找能用中文聊天的人。只听不看卡，在“能说”栏圈语言，再换手。",
           "transferTask": "搭档卡分别标「会说／能读」及语言。为新同学选人，写下名字和共同语言；如果只有阅读语言相同，要再问另一人。",
           "transferReference": "复现本课关键句「כֵּן. אֲנִי מְדַבֵּר סִינִית וּקְצָת עִבְרִית.」，替换具体信息独立完成。"
         },
@@ -482,7 +584,7 @@ export const A1_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "בְּעַכּוֹ. אָח שֶׁלָּהּ גָּר בְּחֵיפָה.",
               "unpointed": "בעכו. אח שלה גר בחיפה.",
-              "meaningZh": "在阿卡。她兄弟住在海法。",
+              "meaningZh": "在阿卡。她有个兄弟住在海法。",
               "hint": "בְּעַכּוֹ. אָח…"
             },
             {
@@ -499,6 +601,39 @@ export const A1_COURSE: CourseStage = {
               "unpointed": "בדיוק. זה הכרטיס שלה.",
               "meaningZh": "对。这是她的卡。",
               "hint": "בְּדִיּוּק. זֶה…"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "接待员",
+              "isLearner": false,
+              "hebrew": "זֶה אָח שֶׁלָּךְ?",
+              "unpointed": "זה אח שלך?",
+              "meaningZh": "这是你兄弟吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כֵּן, זֶה דָּנִי.",
+              "unpointed": "כן, זה דני.",
+              "meaningZh": "对，这是达尼。",
+              "hint": "כֵּן, זֶה…"
+            },
+            {
+              "speaker": "接待员",
+              "isLearner": false,
+              "hebrew": "הוּא גָּר פֹּה?",
+              "unpointed": "הוא גר פה?",
+              "meaningZh": "他住这儿吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "לֹא, הוּא גָּר בְּחֵיפָה.",
+              "unpointed": "לא, הוא גר בחיפה.",
+              "meaningZh": "不，他住海法。",
+              "hint": "לֹא, הוּא…"
             }
           ],
           "grammarNote": "复用「他 הוא、她 היא」。用第三人称转述住处。先指照片介绍，再背对照片报姓名和城市。 אני גר / אני גרה 都是「我住」。根据说话人选择形式。问女学员用 אֵיפֹה אַתְּ גָּרָה?，问男学员用 אֵיפֹה אַתָּה גָּר?。",
@@ -520,6 +655,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "为照片另选一个城市，听者把城市写在被介绍的人名下，再请本人核对。",
           "transferTask": "用虚构资料介绍一位亲友。接待员把名字与城市写成卡，第三人凭卡配照片。卡上若出现兄弟的城市，让学员指出是哪一句导致混淆。",
           "transferReference": "复现本课关键句「זֹאת נוֹעָה, חֲבֵרָה שֶׁלִּי.」，替换具体信息独立完成。"
         }
@@ -529,7 +665,7 @@ export const A1_COURSE: CourseStage = {
       "id": "a1-u02",
       "number": 2,
       "title": "我的一天",
-      "summary": "交换作息、读课表、确认整点，把「我什么时候有空」落实到纸面。首次听数字可以看钟面，再撤掉数字提示。",
+      "summary": "和同伴交换课表，把两人都有空的时间圈出来。头一遍听数字可以看钟面，第二遍试着自己记。",
       "coreWords": [
         {
           "hebrew": "בֹּקֶר",
@@ -668,6 +804,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "אָז נְדַבֵּר…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "אַתָּה לוֹמֵד בַּבֹּקֶר?",
+              "unpointed": "אתה לומד בבקר?",
+              "meaningZh": "你早上学习？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "לֹא, אֲנִי עוֹבֵד בַּבֹּקֶר.",
+              "unpointed": "לא, אני עובד בבקר.",
+              "meaningZh": "不，我早上工作。",
+              "hint": "לֹא, אֲנִי…"
+            },
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "וּבָעֶרֶב?",
+              "unpointed": "ובערב?",
+              "meaningZh": "晚上呢？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "בָּעֶרֶב אֲנִי לוֹמֵד.",
+              "unpointed": "בערב אני לומד.",
+              "meaningZh": "晚上我学习。",
+              "hint": "בָּעֶרֶב אֲנִי…"
+            }
+          ],
           "grammarNote": "复用「我学习 אני לומד/לומדת」。用 בבוקר、בערב 给动作加时间。先按图排序，再用自己的作息答。 מָתַי 问「什么时候」，可以回答「晚上」。要精确到钟点，问 בְּאֵיזוֹ שָׁעָה?，答 בְּשֶׁבַע（七点）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我早上工作。」？",
           "challengeOptions": [
@@ -677,8 +846,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "לֹא, אֲנִי עוֹבֵד עַד שֵׁשׁ.",
-              "meaningZh": "没有，我工作到六点。",
+              "hebrew": "יֹפִי, נִתְרָאֶה בְּשֶׁבַע.",
+              "meaningZh": "好，那七点见。",
               "isCorrect": false
             },
             {
@@ -687,7 +856,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "把一方的早晚对调。各画两个时段，听完填「工作／学习」，指出何时可以开口约对方。",
+          "closedBookDrill": "调换早晚，只靠回答把工作和学习卡放进日程。",
+          "transferTask": "把一方的早晚对调。各画两个时段，听完填「工作／学习」，再问对方什么时候方便聊一会儿。",
           "transferReference": "复现本课关键句「אֲנִי עוֹבֵד בַּבֹּקֶר.」，替换具体信息独立完成。"
         },
         {
@@ -782,6 +952,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "כֵּן,…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "הַיּוֹם יֵשׁ עִבְרִית?",
+              "unpointed": "היום יש עברית?",
+              "meaningZh": "今天有希伯来语课？",
+              "hint": "הַיּוֹם יֵשׁ…"
+            },
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "כֵּן, וְגַם מָחָר.",
+              "unpointed": "כן, וגם מחר.",
+              "meaningZh": "对，明天也有。"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "וּבְיוֹם רְבִיעִי?",
+              "unpointed": "וביום רביעי?",
+              "meaningZh": "周三呢？",
+              "hint": "וּבְיוֹם…"
+            },
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "בְּיוֹם רְבִיעִי יֵשׁ מוּזִיקָה.",
+              "unpointed": "ביום רביעי יש מוזיקה.",
+              "meaningZh": "周三有音乐课。"
+            }
+          ],
           "grammarNote": "复用「今天 היום」。换成 מחר 时，课名也可能变化。先指日历再回答，第二遍合上日历回忆。 מָתַי 问「什么时候」，可以回答「晚上」。要精确到钟点，问 בְּאֵיזוֹ שָׁעָה?，答 בְּשֶׁבַע（七点）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「今天星期几？」？",
           "challengeOptions": [
@@ -801,6 +1004,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把一张课卡换位置，让同桌自己问出哪天变了。",
           "transferTask": "搭档只看新课表「שני עברית / שלישי עברית / רביעי מוזיקה」。假定今天周一，学员问今天、明天和周三上什么课，在空周历上圈出两堂希伯来语课。",
           "transferReference": "复现本课关键句「אֵיזֶה יוֹם הַיּוֹם?」，替换具体信息独立完成。"
         },
@@ -896,6 +1100,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "对，咖啡馆已经开了。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "הַשִּׁעוּר בְּתֵשַׁע?",
+              "unpointed": "השעור בתשע?",
+              "meaningZh": "九点上课吗？"
+            },
+            {
+              "speaker": "前台",
+              "isLearner": true,
+              "hebrew": "לֹא, פָּתוּחַ מִתֵּשַׁע.",
+              "unpointed": "לא, פתוח מתשע.",
+              "meaningZh": "不，九点起开门。",
+              "hint": "לֹא, פָּתוּחַ…"
+            },
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "אָז מָתַי הַשִּׁעוּר?",
+              "unpointed": "אז מתי השעור?",
+              "meaningZh": "那何时上课？"
+            },
+            {
+              "speaker": "前台",
+              "isLearner": true,
+              "hebrew": "בְּעֶשֶׂר.",
+              "unpointed": "בעשר.",
+              "meaningZh": "十点。",
+              "hint": "בְּעֶשֶׂר.…"
+            }
+          ],
           "grammarNote": "复用「几点 באיזו שעה」。把 פותחים（开门）和 מתחיל（开始）配到不同钟面，再遮住钟面报时。 מָתַי 问「什么时候」，可以回答「晚上」。要精确到钟点，问 בְּאֵיזוֹ שָׁעָה?，答 בְּשֶׁבַע（七点）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「所以我有一小时？」？",
           "challengeOptions": [
@@ -915,17 +1152,18 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "老师更换开门与上课时间。学员写「פתוח 开门」和「שיעור 上课」两条日程，再告诉搭档该何时到。",
+          "closedBookDrill": "分别写下能进门与开始上课的时间，给对方检查两格。",
+          "transferTask": "老师更换开门与上课时间。学员在「פותחים（开门）」「השיעור מתחיל（开始上课）」旁写下钟点，再告诉搭档该何时到。",
           "transferReference": "复现本课关键句「בְּאֵיזוֹ שָׁעָה הַשִּׁעוּר?」，替换具体信息独立完成。"
         },
         {
           "id": "a1-08",
           "number": 8,
-          "title": "写一条自己能遵守的安排",
+          "title": "下班后几点能见面",
           "tag": "日常问答",
-          "scenario": "两人想找共同空档，一人只拿工作表，一人只拿课表。用 לִפְנֵי（之前）和 אַחֲרֵי（之后）协商。",
+          "scenario": "林和诺娅想见面。林六点下班，诺娅晚上还有课。听听从下班到上课之间，他们几点都有空。",
           "speakingFocus": "复用「上课和下班的时间」。听到 עד（直到）再决定约几点。先划掉冲突时段，再口头提议。",
-          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（写一条自己能遵守的安排）。",
+          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（下班后几点能见面）。",
           "activeVocab": [
             {
               "hebrew": "בֹּקֶר",
@@ -976,7 +1214,7 @@ export const A1_COURSE: CourseStage = {
               "isLearner": true,
               "hebrew": "לֹא, אֲנִי עוֹבֵד עַד שֵׁשׁ.",
               "unpointed": "לא, אני עובד עד שש.",
-              "meaningZh": "没有，我工作到六点。",
+              "meaningZh": "六点不行，我工作到六点。",
               "hint": "לֹא, אֲנִי…"
             },
             {
@@ -1004,18 +1242,51 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "אֲנִי כּוֹתֵב ״הַיּוֹם בְּשֶׁבַע, עִם נוֹעָה״.",
-              "unpointed": "אני כותב ״היום בשבע, עם נועה״.",
-              "meaningZh": "我记下了：「今天七点，和诺娅见面」。",
-              "hint": "אֲנִי כּוֹתֵב…"
+              "hebrew": "יֹפִי, נִתְרָאֶה בְּשֶׁבַע.",
+              "unpointed": "יפי, נתראה בשבע.",
+              "meaningZh": "好，那七点见。",
+              "hint": "יֹפִי, נִתְרָאֶה…"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "נִפָּגֵשׁ בְּאַרְבַּע?",
+              "unpointed": "נפגש בארבע?",
+              "meaningZh": "四点见吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "בְּאַרְבַּע אֲנִי עוֹבֵד.",
+              "unpointed": "בארבע אני עובד.",
+              "meaningZh": "四点我工作。",
+              "hint": "בְּאַרְבַּע אֲנִי…"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "אָז בְּחָמֵשׁ?",
+              "unpointed": "אז בחמש?",
+              "meaningZh": "那五点？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן, בְּחָמֵשׁ אֲנִי פָּנוּי.",
+              "unpointed": "כן, בחמש אני פנוי.",
+              "meaningZh": "好，五点我有空。",
+              "hint": "כֵּן, בְּחָמֵשׁ…"
             }
           ],
           "grammarNote": "复用「上课和下班的时间」。听到 עד（直到）再决定约几点。先划掉冲突时段，再口头提议。 מָתַי 问「什么时候」，可以回答「晚上」。要精确到钟点，问 בְּאֵיזוֹ שָׁעָה?，答 בְּשֶׁבַע（七点）。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「没有，我工作到六点。」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「好，那七点见。」？",
           "challengeOptions": [
             {
-              "hebrew": "לֹא, אֲנִי עוֹבֵד עַד שֵׁשׁ.",
-              "meaningZh": "没有，我工作到六点。",
+              "hebrew": "יֹפִי, נִתְרָאֶה בְּשֶׁבַע.",
+              "meaningZh": "好，那七点见。",
               "isCorrect": true
             },
             {
@@ -1029,6 +1300,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "各自圈出能见面的时间，再打开两张日程，看看圈的是不是同一个钟点。",
           "transferTask": "两张表各藏一个冲突时段。互问后各写一句可行安排；交换纸条，检查没有约在对方的工作或上课时间。",
           "transferReference": "复现本课关键句「לֹא, אֲנִי עוֹבֵד עַד שֵׁשׁ.」，替换具体信息独立完成。"
         }
@@ -1038,7 +1310,7 @@ export const A1_COURSE: CourseStage = {
       "id": "a1-u03",
       "number": 3,
       "title": "我在哪里",
-      "summary": "两人分别看路牌和地图，把话里的地点落实到一个位置。用同一地名练「在」与「去」。",
+      "summary": "你看地图，同伴看路牌。听听他已经到了哪里、接下来要去哪里，在图上指出这两处。",
       "coreWords": [
         {
           "hebrew": "תַּחֲנָה",
@@ -1184,6 +1456,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "对，在那边右手边。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "旅客",
+              "isLearner": false,
+              "hebrew": "אֵיפֹה הַתַּחֲנָה?",
+              "unpointed": "איפה התחנה?",
+              "meaningZh": "车站在哪儿？"
+            },
+            {
+              "speaker": "路人",
+              "isLearner": true,
+              "hebrew": "שֶׁל הָרַכֶּבֶת?",
+              "unpointed": "של הרכבת?",
+              "meaningZh": "火车站？",
+              "hint": "שֶׁל…"
+            },
+            {
+              "speaker": "旅客",
+              "isLearner": false,
+              "hebrew": "לֹא, שֶׁל הָאוֹטוֹבּוּס.",
+              "unpointed": "לא, של האוטובוס.",
+              "meaningZh": "不，公交站。"
+            },
+            {
+              "speaker": "路人",
+              "isLearner": true,
+              "hebrew": "הִיא שָׁם, לְיַד הַבַּנְק.",
+              "unpointed": "היא שם, ליד הבנק.",
+              "meaningZh": "在那边，银行旁。",
+              "hint": "הִיא שָׁם,…"
+            }
+          ],
           "grammarNote": "复用「在哪里 איפה」。把 תחנה 扩成带交通工具的名称。先选车站图标，再独立问路。 把同一个市场说两遍。אֲנִי בַּשּׁוּק 是「我在市场」，אֲנִי הוֹלֵךְ לַשּׁוּק 是「我要去市场」（男性说）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「不是，火车站。」？",
           "challengeOptions": [
@@ -1203,6 +1508,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把火车站和公交站画在两处，请问路人依据回答指站。",
           "transferTask": "换成要搭公交的旅客。地图上放两个站，学员要说出交通工具，才能把路线画到正确终点。",
           "transferReference": "复现本课关键句「סְלִיחָה, אֵיפֹה הַתַּחֲנָה?」，替换具体信息独立完成。"
         },
@@ -1212,7 +1518,7 @@ export const A1_COURSE: CourseStage = {
           "title": "站在店内还是店旁",
           "tag": "日常问答",
           "scenario": "两人互相看不见。一人等在店里，一人在入口外。辨认 בַּחֲנוּת 与 לְיַד הַחֲנוּת。",
-          "speakingFocus": "复用「在…… ב־」。对照 בתוך（在里面）与 ליד（在旁边）。先摆纸人，再背对图描述位置。",
+          "speakingFocus": "听 בַּחֲנוּת（在店里）和 לְיַד הַחֲנוּת（在店旁）。把两个纸人放到相应的位置，再背对图告诉同伴自己在哪儿。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（站在店内还是店旁）。",
           "activeVocab": [
             {
@@ -1301,7 +1607,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "יֹפִי, אֲנִי…"
             }
           ],
-          "grammarNote": "复用「在…… ב־」。对照 בתוך（在里面）与 ליד（在旁边）。先摆纸人，再背对图描述位置。 把同一个市场说两遍。אֲנִי בַּשּׁוּק 是「我在市场」，אֲנִי הוֹלֵךְ לַשּׁוּק 是「我要去市场」（男性说）。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "אַתְּ בַּחֲנוּת?",
+              "unpointed": "את בחנות?",
+              "meaningZh": "你在店里吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "לֹא, לְיַד הַחֲנוּת.",
+              "unpointed": "לא, ליד החנות.",
+              "meaningZh": "不，在店旁。",
+              "hint": "לֹא, לְיַד…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "לְיַד הַדֶּלֶת?",
+              "unpointed": "ליד הדלת?",
+              "meaningZh": "门旁吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כֵּן, אֲנִי פֹּה.",
+              "unpointed": "כן, אני פה.",
+              "meaningZh": "对，我在这里。",
+              "hint": "כֵּן, אֲנִי…"
+            }
+          ],
+          "grammarNote": "听 בַּחֲנוּת（在店里）和 לְיַד הַחֲנוּת（在店旁）。把两个纸人放到相应的位置，再背对图告诉同伴自己在哪儿。 把同一个市场说两遍。אֲנִי בַּשּׁוּק 是「我在市场」，אֲנִי הוֹלֵךְ לַשּׁוּק 是「我要去市场」（男性说）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「太好了，我这就进去。」？",
           "challengeOptions": [
             {
@@ -1320,6 +1659,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把人物卡任选藏在店里或门旁。找到后用一句话确认。",
           "transferTask": "换成店内收银台和店外长椅。用「在……里面／旁边」说到双方地图上的点重合，再写下最后的位置。",
           "transferReference": "复现本课关键句「אֲנִי לְיַד הַחֲנוּת, בַּחוּץ.」，替换具体信息独立完成。"
         },
@@ -1412,10 +1752,43 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": true,
-              "hebrew": "מְעוּלֶה, אֲנִי רוֹאָה אֶת הַשֶּׁלֶט.",
-              "unpointed": "מעולה, אני רואה את השלט.",
+              "hebrew": "מְעֻלֶּה, אֲנִי רוֹאָה אֶת הַשֶּׁלֶט.",
+              "unpointed": "מעלה, אני רואה את השלט.",
               "meaningZh": "太好了，我看见牌子了。",
-              "hint": "מְעוּלֶה, אֲנִי…"
+              "hint": "מְעֻלֶּה, אֲנִי…"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "旅客",
+              "isLearner": false,
+              "hebrew": "פֹּה יָמִינָה?",
+              "unpointed": "פה ימינה?",
+              "meaningZh": "这里右转？"
+            },
+            {
+              "speaker": "向导",
+              "isLearner": true,
+              "hebrew": "עוֹד לֹא. יָשָׁר עַד הַפִּנָּה.",
+              "unpointed": "עוד לא. ישר עד הפנה.",
+              "meaningZh": "还不，直走到街角。",
+              "hint": "עוֹד לֹא.…"
+            },
+            {
+              "speaker": "旅客",
+              "isLearner": false,
+              "hebrew": "וּבַפִּנָּה יָמִינָה?",
+              "unpointed": "ובפנה ימינה?",
+              "meaningZh": "到街角再右转？"
+            },
+            {
+              "speaker": "向导",
+              "isLearner": true,
+              "hebrew": "כֵּן, שָׁם.",
+              "unpointed": "כן, שם.",
+              "meaningZh": "对，在那里。",
+              "hint": "כֵּן,…"
             }
           ],
           "grammarNote": "复用「左右方向词」。听到 שמאלה 向左转，听到 ישר 继续直走。用手比一次，再只用声音指路。 把同一个市场说两遍。אֲנִי בַּשּׁוּק 是「我在市场」，אֲנִי הוֹלֵךְ לַשּׁוּק 是「我要去市场」（男性说）。",
@@ -1432,11 +1805,12 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "כן, אני פנוי אחר הצהריים.",
-              "meaningZh": "可以，我下午有空。",
+              "hebrew": "כן, באיזו שעה?",
+              "meaningZh": "好，几点？",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "一人移动纸人，另一人只用口头提示纠正过早转弯。",
           "transferTask": "在纸上摆出街角、银行和车站；换起点后由学员指路。听者走错时，请他先复述刚听到的方向。",
           "transferReference": "复现本课关键句「בַּפִּנָּה, לְיַד הַבַּנְק.」，替换具体信息独立完成。"
         },
@@ -1445,7 +1819,7 @@ export const A1_COURSE: CourseStage = {
           "number": 12,
           "title": "给后来的人留路线",
           "tag": "日常问答",
-          "scenario": "鲁特只知道要去图书馆，还不知道林现在在哪里。听出 בַּשּׁוּק（在市场）和 לַסִּפְרִיָּה（去图书馆）。",
+          "scenario": "鲁特要去图书馆。达尼随后从市场出发，她得替他问清楚在哪儿转弯。",
           "speakingFocus": "复用「问车站的句型」。把目的地换成图书馆，区分 ב־ 和 ל־。先画箭头，再将箭头转成便条。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（给后来的人留路线）。",
           "activeVocab": [
@@ -1515,24 +1889,57 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "鲁特",
               "isLearner": false,
-              "hebrew": "וְאֵיךְ מַגִּיעִים מִשָּׁם?",
-              "unpointed": "ואיך מגיעים משם?",
-              "meaningZh": "那从市场怎么过去？"
+              "hebrew": "גַּם דָּנִי בַּשּׁוּק. אֵיךְ מַגִּיעִים מִשָּׁם?",
+              "unpointed": "גם דני בשוק. איך מגיעים משם?",
+              "meaningZh": "达尼也在市场。从那儿怎么去图书馆？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "יָשָׁר, וְאָז יָמִינָה.",
-              "unpointed": "ישר, ואז ימינה.",
-              "meaningZh": "直走，然后向右。",
-              "hint": "יָשָׁר, וְאָז…"
+              "hebrew": "יָשָׁר עַד הַבַּנְק, וְשָׁם יָמִינָה.",
+              "unpointed": "ישר עד הבנק, ושם ימינה.",
+              "meaningZh": "直走到银行，在那儿右转。",
+              "hint": "יָשָׁר עַד…"
             },
             {
               "speaker": "鲁特",
               "isLearner": false,
-              "hebrew": "תּוֹדָה, אֲנִי כּוֹתֶבֶת אֶת זֶה לְדָנִי.",
-              "unpointed": "תודה, אני כותבת את זה לדני.",
-              "meaningZh": "谢谢，我把这写给达尼。"
+              "hebrew": "תּוֹדָה, אֲנִי כּוֹתֶבֶת לוֹ.",
+              "unpointed": "תודה, אני כותבת לו.",
+              "meaningZh": "谢谢，我发给他。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "מֵאֵיפֹה לָלֶכֶת?",
+              "unpointed": "מאיפה ללכת?",
+              "meaningZh": "从哪儿走？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "מֵהַבַּנְק.",
+              "unpointed": "מהבנק.",
+              "meaningZh": "从银行。",
+              "hint": "מֵהַבַּנְק.…"
+            },
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "יָמִינָה בַּפִּנָּה?",
+              "unpointed": "ימינה בפנה?",
+              "meaningZh": "街角右转？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן. הַתַּחֲנָה שָׁם.",
+              "unpointed": "כן. התחנה שם.",
+              "meaningZh": "对，车站在那里。",
+              "hint": "כֵּן. הַתַּחֲנָה…"
             }
           ],
           "grammarNote": "复用「问车站的句型」。把目的地换成图书馆，区分 ב־ 和 ל־。先画箭头，再将箭头转成便条。 把同一个市场说两遍。אֲנִי בַּשּׁוּק 是「我在市场」，אֲנִי הוֹלֵךְ לַשּׁוּק 是「我要去市场」（男性说）。",
@@ -1554,6 +1961,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "给只收到“右转”的同伴补起点和目的地，让他画出整条线。",
           "transferTask": "每人写一条含起点、转向和目的地的便条。第三人读后画线；如果只写了「向右」，须追问从哪里出发。",
           "transferReference": "复现本课关键句「אַתְּ הוֹלֶכֶת לַסִּפְרִיָּה?」，替换具体信息独立完成。"
         }
@@ -1624,7 +2032,7 @@ export const A1_COURSE: CourseStage = {
           "number": 13,
           "title": "先选饮品，再选大小",
           "tag": "日常问答",
-          "scenario": "店内有两种杯型。店员只有听到饮品和杯型才记单。",
+          "scenario": "店里有大小两种杯子。林想喝咖啡，打算问过价钱再决定要哪一杯。",
           "speakingFocus": "复用「请 בבקשה」。用 קטן 或 גדול 选杯型。先指杯作答，再把大小说进订单。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（先选饮品，再选大小）。",
           "activeVocab": [
@@ -1712,6 +2120,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "אָז קָפֶה…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "כַּמָּה עוֹלֶה קָפֶה גָּדוֹל?",
+              "unpointed": "כמה עולה קפה גדול?",
+              "meaningZh": "大杯咖啡多少钱？"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "שְׁנֵים עָשָׂר שְׁקָלִים.",
+              "unpointed": "שנים עשר שקלים.",
+              "meaningZh": "十二谢克尔。",
+              "hint": "שְׁנֵים עָשָׂר…"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "אָז קָטָן, בְּבַקָּשָׁה.",
+              "unpointed": "אז קטן, בבקשה.",
+              "meaningZh": "那要小杯，谢谢。"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "קָטָן. תִּשְׁעָה שְׁקָלִים.",
+              "unpointed": "קטן. תשעה שקלים.",
+              "meaningZh": "小杯，九谢克尔。",
+              "hint": "קָטָן. תִּשְׁעָה…"
+            }
+          ],
           "grammarNote": "复用「请 בבקשה」。用 קטן 或 גדול 选杯型。先指杯作答，再把大小说进订单。 把自己的口味说成一对短语，如 עִם חָלָב、בְּלִי סֻכָּר。店员把其中一项说反时，只纠正那一项即可。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「大杯咖啡多少钱？」？",
           "challengeOptions": [
@@ -1731,6 +2172,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "顾客给自己留十或十三谢克尔。问清价格、选好杯型后，请店员贴上杯签。",
           "transferTask": "菜单写「קטן 9 / גדול 12」。学员有十谢克尔，自己问价、做选择。交换角色后把预算改成十三。",
           "transferReference": "复现本课关键句「אֲנִי רוֹצֶה קָפֶה, בְּבַקָּשָׁה.」，替换具体信息独立完成。"
         },
@@ -1827,6 +2269,31 @@ export const A1_COURSE: CourseStage = {
               "hint": "בְּסֵדֶר. קָפֶה…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "店员",
+              "isLearner": false,
+              "hebrew": "עִם חָלָב וְסֻכָּר?",
+              "unpointed": "עם חלב וסכר?",
+              "meaningZh": "加奶加糖？"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": true,
+              "hebrew": "עִם חָלָב, בְּלִי סֻכָּר.",
+              "unpointed": "עם חלב, בלי סכר.",
+              "meaningZh": "加奶，不加糖。",
+              "hint": "עִם חָלָב,…"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": false,
+              "hebrew": "בְּסֵדֶר.",
+              "unpointed": "בסדר.",
+              "meaningZh": "好的。"
+            }
+          ],
           "grammarNote": "复用「咖啡的大小」。把 עם 与 בלי 放在配料前。先勾选奶和糖，再合上表说完整偏好。 把自己的口味说成一对短语，如 עִם חָלָב、בְּלִי סֻכָּר。店员把其中一项说反时，只纠正那一项即可。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「加奶吗？」？",
           "challengeOptions": [
@@ -1836,8 +2303,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "כן, אני פנוי אחר הצהריים.",
-              "meaningZh": "可以，我下午有空。",
+              "hebrew": "כן, באיזו שעה?",
+              "meaningZh": "好，几点？",
               "isCorrect": false
             },
             {
@@ -1846,6 +2313,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "顾客翻一张配料卡，店员听完勾选两项，再核对。",
           "transferTask": "学员自选是否加奶和糖，店员只看空白订单。记完复述，点单人确认或纠正。换角色再说一次 רוצה。",
           "transferReference": "复现本课关键句「עִם חָלָב?」，替换具体信息独立完成。"
         },
@@ -1942,6 +2410,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "תּוֹדָה, אֲנִי…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "店员",
+              "isLearner": false,
+              "hebrew": "תֵּה לְנוֹעָה?",
+              "unpointed": "תה לנועה?",
+              "meaningZh": "诺娅的茶？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "לֹא, הַתֵּה שֶׁל לִין.",
+              "unpointed": "לא, התה של לין.",
+              "meaningZh": "不，茶是林的。",
+              "hint": "לֹא, הַתֵּה…"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": false,
+              "hebrew": "וְהַקָּפֶה?",
+              "unpointed": "והקפה?",
+              "meaningZh": "咖啡呢？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "הַקָּפֶה שֶׁלִּי.",
+              "unpointed": "הקפה שלי.",
+              "meaningZh": "咖啡是我的。",
+              "hint": "הַקָּפֶה…"
+            }
+          ],
           "grammarNote": "复用「名字前的 ל־」。辨认 מוכן（好了）和 עוד רגע（再等一下）。先指已好的一杯，再告诉同伴哪杯要等。 把自己的口味说成一对短语，如 עִם חָלָב、בְּלִי סֻכָּר。店员把其中一项说反时，只纠正那一项即可。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对。那杯也好了吗？」？",
           "challengeOptions": [
@@ -1961,6 +2462,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "交换杯签的名字。只有名字和饮品都对上，才把杯子交出去。",
           "transferTask": "摆两张取杯签「לין · תה」「נועה · קפה」。店员自行决定哪杯先好。取杯人先核实名字与饮品，再告诉同伴还缺什么。",
           "transferReference": "复现本课关键句「תּוֹדָה. וְהַתֵּה לְנוֹעָה?」，替换具体信息独立完成。"
         },
@@ -2057,6 +2559,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "כֵּן,…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "שְׁנֵי קָפֶה? רָצִיתִי אֶחָד.",
+              "unpointed": "שני קפה? רציתי אחד.",
+              "meaningZh": "两杯咖啡？我要的是一杯。"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "נָכוֹן, קָפֶה אֶחָד.",
+              "unpointed": "נכון, קפה אחד.",
+              "meaningZh": "对，一杯咖啡。",
+              "hint": "נָכוֹן, קָפֶה…"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "כַּמָּה זֶה?",
+              "unpointed": "כמה זה?",
+              "meaningZh": "多少钱？"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "שְׁנֵים עָשָׂר שְׁקָלִים.",
+              "unpointed": "שנים עשר שקלים.",
+              "meaningZh": "十二谢克尔。",
+              "hint": "שְׁנֵים עָשָׂר…"
+            }
+          ],
           "grammarNote": "复用「多少钱 כמה עולה」。用 רק（只）纠正数量。先对数字，再遮住中文要求结账。 把自己的口味说成一对短语，如 עִם חָלָב、בְּלִי סֻכָּר。店员把其中一项说反时，只纠正那一项即可。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「可以，当然。」？",
           "challengeOptions": [
@@ -2071,11 +2606,12 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "איזה תיק? יש שם שניים.",
-              "meaningZh": "哪个包？那儿有两个。",
+              "hebrew": "בתיק שלי, ליד הדלת.",
+              "meaningZh": "我包里，就在门边。",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "按小票纠正多收的一杯，另一人擦掉一项后重报总额。",
           "transferTask": "独立点单。菜单「תה 10 / קפה 12」。点单人选饮品、答一次追问，店员自行决定小票是否多记一杯；双方以数量和金额相符结束。",
           "transferReference": "复现本课关键句「כֵּן. שְׁתֵּי כּוֹסוֹת תֵּה, עֶשְׂרִים שְׁקָלִים.」，替换具体信息独立完成。"
         }
@@ -2140,7 +2676,7 @@ export const A1_COURSE: CourseStage = {
           "title": "邀请中少了哪一项",
           "tag": "日常问答",
           "scenario": "诺娅只提到日期和地点。林要在日历上落笔，还缺一项信息。",
-          "speakingFocus": "复用「星期和整点」。问 באיזו שעה 补全邀请。先圈缺的字段，再合上日历回消息。",
+          "speakingFocus": "已经知道约在哪天、在哪儿，还差几点。试着用 באיזו שעה? 追问，把听到的时间记进日历。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（邀请中少了哪一项）。",
           "activeVocab": [
             {
@@ -2206,33 +2742,51 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "כן, אני פנוי אחר הצהריים.",
-              "unpointed": "כן, אני פנוי אחר הצהריים.",
-              "meaningZh": "可以，我下午有空。",
+              "hebrew": "כן, אני פנוי אחר הצהריים. נתראה שם!",
+              "unpointed": "כן, אני פנוי אחר הצהריים. נתראה שם!",
+              "meaningZh": "可以，我下午有空。到时候见！",
               "hint": "כן, אני…"
-            },
-            {
-              "speaker": "诺娅",
-              "isLearner": false,
-              "hebrew": "יופי, אז ביום שישי בארבע.",
-              "unpointed": "יופי, אז ביום שישי בארבע.",
-              "meaningZh": "太好了，那就星期五四点。"
-            },
-            {
-              "speaker": "林",
-              "isLearner": true,
-              "hebrew": "בסדר, נתראה שם.",
-              "unpointed": "בסדר, נתראה שם.",
-              "meaningZh": "好，到时候那儿见。",
-              "hint": "בסדר, נתראה…"
             }
           ],
-          "grammarNote": "复用「星期和整点」。问 באיזו שעה 补全邀请。先圈缺的字段，再合上日历回消息。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「可以，我下午有空。」？",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "受邀者",
+              "isLearner": false,
+              "hebrew": "בַּסִּפְרִיָּה בְּיוֹם שֵׁנִי?",
+              "unpointed": "בספריה ביום שני?",
+              "meaningZh": "周一在图书馆？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "כֵּן.",
+              "unpointed": "כן.",
+              "meaningZh": "对。",
+              "hint": "כֵּן.…"
+            },
+            {
+              "speaker": "受邀者",
+              "isLearner": false,
+              "hebrew": "בְּאֵיזוֹ שָׁעָה?",
+              "unpointed": "באיזו שעה?",
+              "meaningZh": "几点？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "בְּאַרְבַּע.",
+              "unpointed": "בארבע.",
+              "meaningZh": "四点。",
+              "hint": "בְּאַרְבַּע.…"
+            }
+          ],
+          "grammarNote": "已经知道约在哪天、在哪儿，还差几点。试着用 באיזו שעה? 追问，把听到的时间记进日历。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「好，几点？」？",
           "challengeOptions": [
             {
-              "hebrew": "כן, אני פנוי אחר הצהריים.",
-              "meaningZh": "可以，我下午有空。",
+              "hebrew": "כן, באיזו שעה?",
+              "meaningZh": "好，几点？",
               "isCorrect": true
             },
             {
@@ -2246,6 +2800,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "发件人先藏起钟点，让对方主动问齐日历最后一格。",
           "transferTask": "读「ניפגש ביום שני בספרייה?」。盖住示范，写一句补问，再按同伴给的时间填好日历。",
           "transferReference": "复现本课关键句「כן, באיזו שעה?」，替换具体信息独立完成。"
         },
@@ -2255,7 +2810,7 @@ export const A1_COURSE: CourseStage = {
           "title": "四点赶不及",
           "tag": "日常问答",
           "scenario": "一方知道下班时间，另一方知道自己最晚几点离开。协商时用 אֲבָל（但是）。",
-          "speakingFocus": "复用「下班时间 עד…」。用 אפשר ב…? 提出替代时间。先摆时间卡，再只凭对方的回复确定交集。",
+          "speakingFocus": "听到对方四点还在上班，就用 אפשר ב…? 另约一个钟点。看看两人能在一起待多久。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（四点赶不及）。",
           "activeVocab": [
             {
@@ -2342,7 +2897,40 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "太好了，星期一见。"
             }
           ],
-          "grammarNote": "复用「下班时间 עד…」。用 אפשר ב…? 提出替代时间。先摆时间卡，再只凭对方的回复确定交集。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "אַרְבַּע מַתְאִים?",
+              "unpointed": "ארבע מתאים?",
+              "meaningZh": "四点合适吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "אֲנִי יָכוֹל רַק מֵאַרְבַּע וָחֵצִי.",
+              "unpointed": "אני יכול רק מארבע וחצי.",
+              "meaningZh": "我四点半起才有空。",
+              "hint": "אֲנִי יָכוֹל…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "אָז בְּאַרְבַּע וָחֵצִי?",
+              "unpointed": "אז בארבע וחצי?",
+              "meaningZh": "那四点半？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "מַתְאִים.",
+              "unpointed": "מתאים.",
+              "meaningZh": "合适。",
+              "hint": "מַתְאִים.…"
+            }
+          ],
+          "grammarNote": "听到对方四点还在上班，就用 אפשר ב…? 另约一个钟点。看看两人能在一起待多久。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「你星期一四点有空吗？」？",
           "challengeOptions": [
             {
@@ -2361,6 +2949,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "各自选一个最早能到的时间，两人读回同一时刻。",
           "transferTask": "甲只看「16:00–17:00 有空」，乙只看「16:30 起有空」。约一个双方都能到的时间；允许用 וחצי 表达半点。",
           "transferReference": "复现本课关键句「את פנויה ביום שני בארבע?」，替换具体信息独立完成。"
         },
@@ -2457,6 +3046,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "בסדר, אני…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "אַתָּה לְיַד הַכְּנִיסָה?",
+              "unpointed": "אתה ליד הכניסה?",
+              "meaningZh": "你在入口旁？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן. אֵיזוֹ כְּנִיסָה?",
+              "unpointed": "כן. איזו כניסה?",
+              "meaningZh": "对。哪个入口？",
+              "hint": "כֵּן. אֵיזוֹ…"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "הַכְּנִיסָה לְיַד הַבַּנְק.",
+              "unpointed": "הכניסה ליד הבנק.",
+              "meaningZh": "银行旁的入口。"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "גַּם אֲנִי פֹּה!",
+              "unpointed": "גם אני פה!",
+              "meaningZh": "我也在这儿！",
+              "hint": "גַּם אֲנִי…"
+            }
+          ],
           "grammarNote": "复用「地点旁边 ליד」。用 מול（对面）缩小范围。先在图上找入口，再用声音描述它。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「在学校旁边吗？」？",
           "challengeOptions": [
@@ -2466,8 +3088,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "איזה תיק? יש שם שניים.",
-              "meaningZh": "哪个包？那儿有两个。",
+              "hebrew": "בתיק שלי, ליד הדלת.",
+              "meaningZh": "我包里，就在门边。",
               "isCorrect": false
             },
             {
@@ -2476,6 +3098,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "在简图上给两个入口各加一个地标。听到具体地标才放下人物卡。",
           "transferTask": "画出两个入口。两人暗选起点，交换消息后用笔标出最终会合处。若已在同一处，直接确认即可。",
           "transferReference": "复现本课关键句「ליד בית הספר?」，替换具体信息独立完成。"
         },
@@ -2572,6 +3195,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "没错。到时见！"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "נִפָּגֵשׁ בִּשְׁמוֹנֶה?",
+              "unpointed": "נפגש בשמונה?",
+              "meaningZh": "八点见？",
+              "hint": "נִפָּגֵשׁ…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "אֶפְשָׁר בְּתֵשַׁע?",
+              "unpointed": "אפשר בתשע?",
+              "meaningZh": "九点可以吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כֵּן. לְיַד הַתַּחֲנָה?",
+              "unpointed": "כן. ליד התחנה?",
+              "meaningZh": "可以，在车站旁？",
+              "hint": "כֵּן. לְיַד…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "כֵּן, בְּיוֹם שְׁלִישִׁי בְּתֵשַׁע.",
+              "unpointed": "כן, ביום שלישי בתשע.",
+              "meaningZh": "对，周二九点。"
+            }
+          ],
           "grammarNote": "复用「地点与整点」。听到 הפעם（这次）重新确认约定。先划掉旧时间，再从记忆写最新安排。 נִפָּגֵשׁ בְּ…?（我们在……见好吗？）先整句使用。接时间可以说 בְּאַרְבַּע，接地点可以说 בַּפַּארְק。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「和往常一样，星期五十点吗？」？",
           "challengeOptions": [
@@ -2591,6 +3247,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "向没听见改约的朋友说一句话，让他把星期、最后约定的时刻和地点填进日历。",
           "transferTask": "收到「ניפגש בשלישי בשמונה ליד התחנה?」。你九点才有空。写出新提议，搭档只读你们的消息填写星期、时间、地点。",
           "transferReference": "复现本课关键句「יום שישי בעשר, כמו תמיד?」，替换具体信息独立完成。"
         }
@@ -2740,6 +3397,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "太好了，可以出门了。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "找钥匙的人",
+              "isLearner": false,
+              "hebrew": "הַמַּפְתֵּחַ עַל הַשֻּׁלְחָן?",
+              "unpointed": "המפתח על השלחן?",
+              "meaningZh": "钥匙在桌上？"
+            },
+            {
+              "speaker": "室友",
+              "isLearner": true,
+              "hebrew": "לֹא, בַּמְּגֵרָה.",
+              "unpointed": "לא, במגרה.",
+              "meaningZh": "不，在抽屉。",
+              "hint": "לֹא,…"
+            },
+            {
+              "speaker": "找钥匙的人",
+              "isLearner": false,
+              "hebrew": "בַּמְּגֵרָה הַזֹּאת?",
+              "unpointed": "במגרה הזאת?",
+              "meaningZh": "这个抽屉？"
+            },
+            {
+              "speaker": "室友",
+              "isLearner": true,
+              "hebrew": "כֵּן, הִנֵּה הוּא.",
+              "unpointed": "כן, הנה הוא.",
+              "meaningZh": "对，在这儿。",
+              "hint": "כֵּן, הִנֵּה…"
+            }
+          ],
           "grammarNote": "复用「在哪里 איפה」。同一物品分别配 על 和 ב־。先把钥匙卡摆进去，再让同伴凭话寻找。 同一把钥匙可以 עַל הַשֻּׁלְחָן（在桌上），也可以 בַּמְּגֵרָה（在抽屉里）。先选关系词，再加地点。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我的钥匙在哪儿？」？",
           "challengeOptions": [
@@ -2759,6 +3449,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "先查一个空位置，再问第二处，找对才揭底。",
           "transferTask": "用一张桌面图和一只抽屉藏纸钥匙。找的人先说明已经看过哪里，再照第二条提示指出位置。",
           "transferReference": "复现本课关键句「איפה המפתח שלי?」，替换具体信息独立完成。"
         },
@@ -2768,7 +3459,7 @@ export const A1_COURSE: CourseStage = {
           "title": "哪一个包是你的",
           "tag": "生活实战",
           "scenario": "门边有两个包，诺娅要把书放进正确的包里。辨认 שֶׁלִּי（我的）和颜色。",
-          "speakingFocus": "复用「我的 שלי」。用颜色指认物主。先指两种颜色，再合上颜色卡描述。",
+          "speakingFocus": "有人问 איזה תיק?（哪个包？）时，用颜色回答。说 שלי כחול（我的是蓝色的），就能省掉已经提过的 תיק。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（哪一个包是你的）。",
           "activeVocab": [
             {
@@ -2811,24 +3502,24 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "התיק ליד הדלת שלך?",
-              "unpointed": "התיק ליד הדלת שלך?",
-              "meaningZh": "门旁的包是你的吗？"
+              "hebrew": "לין, איפה לשים את הספר שלך?",
+              "unpointed": "לין, איפה לשים את הספר שלך?",
+              "meaningZh": "林，你的书放哪儿？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "איזה תיק? יש שם שניים.",
-              "unpointed": "איזה תיק? יש שם שניים.",
-              "meaningZh": "哪个包？那儿有两个。",
-              "hint": "איזה תיק?…"
+              "hebrew": "בתיק שלי, ליד הדלת.",
+              "unpointed": "בתיק שלי, ליד הדלת.",
+              "meaningZh": "我包里，就在门边。",
+              "hint": "בתיק שלי,…"
             },
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "התיק השחור.",
-              "unpointed": "התיק השחור.",
-              "meaningZh": "黑色的那个。"
+              "hebrew": "איזה תיק? השחור?",
+              "unpointed": "איזה תיק? השחור?",
+              "meaningZh": "哪个包？黑色的吗？"
             },
             {
               "speaker": "林",
@@ -2841,25 +3532,50 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "אז הספר שלך בתיק הכחול.",
-              "unpointed": "אז הספר שלך בתיק הכחול.",
-              "meaningZh": "那你的书在蓝色包里。"
+              "hebrew": "טוב, אני שמה אותו בתיק הכחול.",
+              "unpointed": "טוב, אני שמה אותו בתיק הכחול.",
+              "meaningZh": "好，我把书放进蓝包里。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "הַתִּיק הַכָּחֹל שֶׁלְּךָ?",
+              "unpointed": "התיק הכחל שלך?",
+              "meaningZh": "蓝包是你的？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "תודה, עכשיו אני יודע איפה הוא.",
-              "unpointed": "תודה, עכשיו אני יודע איפה הוא.",
-              "meaningZh": "谢谢，现在我知道书在哪儿了。",
-              "hint": "תודה, עכשיו…"
+              "hebrew": "לֹא, הַשָּׁחֹר שֶׁלִּי.",
+              "unpointed": "לא, השחר שלי.",
+              "meaningZh": "不，黑的是我的。",
+              "hint": "לֹא, הַשָּׁחֹר…"
+            },
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "וְהַסֵּפֶר?",
+              "unpointed": "והספר?",
+              "meaningZh": "书呢？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "בַּתִּיק שֶׁלִּי.",
+              "unpointed": "בתיק שלי.",
+              "meaningZh": "在我的包里。",
+              "hint": "בַּתִּיק…"
             }
           ],
-          "grammarNote": "复用「我的 שלי」。用颜色指认物主。先指两种颜色，再合上颜色卡描述。 同一把钥匙可以 עַל הַשֻּׁלְחָן（在桌上），也可以 בַּמְּגֵרָה（在抽屉里）。先选关系词，再加地点。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「哪个包？那儿有两个。」？",
+          "grammarNote": "有人问 איזה תיק?（哪个包？）时，用颜色回答。说 שלי כחול（我的是蓝色的），就能省掉已经提过的 תיק。 同一把钥匙可以 עַל הַשֻּׁלְחָן（在桌上），也可以 בַּמְּגֵרָה（在抽屉里）。先选关系词，再加地点。",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我包里，就在门边。」？",
           "challengeOptions": [
             {
-              "hebrew": "איזה תיק? יש שם שניים.",
-              "meaningZh": "哪个包？那儿有两个。",
+              "hebrew": "בתיק שלי, ליד הדלת.",
+              "meaningZh": "我包里，就在门边。",
               "isCorrect": true
             },
             {
@@ -2873,8 +3589,9 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "轮流换包的颜色和主人，让听者把书塞进对的包。",
           "transferTask": "给两只包着色，把归属对调。说明颜色、主人和书的位置，听的人将书卡放进对应的包。",
-          "transferReference": "复现本课关键句「איזה תיק? יש שם שניים.」，替换具体信息独立完成。"
+          "transferReference": "复现本课关键句「בתיק שלי, ליד הדלת.」，替换具体信息独立完成。"
         },
         {
           "id": "a1-23",
@@ -2955,17 +3672,50 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "טוב, הכיסא עכשיו ליד החלון.",
-              "unpointed": "טוב, הכיסא עכשיו ליד החלון.",
-              "meaningZh": "好，椅子现在在窗边。",
-              "hint": "טוב, הכיסא…"
+              "hebrew": "כאן טוב?",
+              "unpointed": "כאן טוב?",
+              "meaningZh": "放这儿行吗？",
+              "hint": "כאן…"
             },
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "תודה. אני יכולה לקרוא כאן.",
-              "unpointed": "תודה. אני יכולה לקרוא כאן.",
-              "meaningZh": "谢谢。我可以在这儿看书了。"
+              "hebrew": "כן, תודה!",
+              "unpointed": "כן, תודה!",
+              "meaningZh": "行，谢谢！"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "搬椅者",
+              "isLearner": false,
+              "hebrew": "לָשִׂים אֶת הַכִּסֵּא לְיַד הַדֶּלֶת?",
+              "unpointed": "לשים את הכסא ליד הדלת?",
+              "meaningZh": "把椅子放门旁吗？"
+            },
+            {
+              "speaker": "室友",
+              "isLearner": true,
+              "hebrew": "לְיַד הַחַלּוֹן, בְּבַקָּשָׁה.",
+              "unpointed": "ליד החלון, בבקשה.",
+              "meaningZh": "请放窗旁。",
+              "hint": "לְיַד הַחַלּוֹן,…"
+            },
+            {
+              "speaker": "搬椅者",
+              "isLearner": false,
+              "hebrew": "פֹּה?",
+              "unpointed": "פה?",
+              "meaningZh": "这里？"
+            },
+            {
+              "speaker": "室友",
+              "isLearner": true,
+              "hebrew": "כֵּן, פֹּה אֲנִי קוֹרֵאת.",
+              "unpointed": "כן, פה אני קוראת.",
+              "meaningZh": "对，我在这里读书。",
+              "hint": "כֵּן, פֹּה…"
             }
           ],
           "grammarNote": "复用「地点旁边 ליד」。问 איפה לשים…? 确认放置点。先按指令挪动，再换角色发指令。 同一把钥匙可以 עַל הַשֻּׁלְחָן（在桌上），也可以 בַּמְּגֵרָה（在抽屉里）。先选关系词，再加地点。",
@@ -2987,6 +3737,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "按说话人想做的事摆椅子，再换成等人开门。",
           "transferTask": "在简图上标门和窗。甲选读书或等人开门，乙用希伯来语问椅子放哪儿并移动椅子卡。",
           "transferReference": "复现本课关键句「איפה לשים את הכיסא?」，替换具体信息独立完成。"
         },
@@ -3072,14 +3823,39 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "בטח. ״המפתח במגירה במטבח״.",
               "unpointed": "בטח. ״המפתח במגירה במטבח״.",
               "meaningZh": "当然。「钥匙在厨房抽屉里。」"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "读条人",
+              "isLearner": false,
+              "hebrew": "הַסֵּפֶר בַּמִּטְבָּח?",
+              "unpointed": "הספר במטבח?",
+              "meaningZh": "书在厨房？"
             },
             {
-              "speaker": "林",
+              "speaker": "留条人",
               "isLearner": true,
-              "hebrew": "תודה, ככה קל למצוא אותו.",
-              "unpointed": "תודה, ככה קל למצוא אותו.",
-              "meaningZh": "谢谢，这样就容易找到了。",
-              "hint": "תודה, ככה…"
+              "hebrew": "לֹא, בַּחֶדֶר.",
+              "unpointed": "לא, בחדר.",
+              "meaningZh": "不，在房间。",
+              "hint": "לֹא,…"
+            },
+            {
+              "speaker": "读条人",
+              "isLearner": false,
+              "hebrew": "עַל הַכִּסֵּא?",
+              "unpointed": "על הכסא?",
+              "meaningZh": "椅子上？"
+            },
+            {
+              "speaker": "留条人",
+              "isLearner": true,
+              "hebrew": "כֵּן, עַל הַכִּסֵּא.",
+              "unpointed": "כן, על הכסא.",
+              "meaningZh": "对，在椅子上。",
+              "hint": "כֵּן, עַל…"
             }
           ],
           "grammarNote": "复用「物品及房间名」。用 עכשיו（现在）标记新位置。先说旧位置，再只写新位置。 同一把钥匙可以 עַל הַשֻּׁלְחָן（在桌上），也可以 בַּמְּגֵרָה（在抽屉里）。先选关系词，再加地点。",
@@ -3101,6 +3877,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "改用无点便条写房间和摆放处，请朋友独自找书。",
           "transferTask": "一人把书卡或钥匙卡移到两个房间之一，留一条无点便条后盖住图。另一人只读纸条，在空图上标物品，再揭图核对。",
           "transferReference": "复现本课关键句「כן. הוא עדיין בתיק?」，替换具体信息独立完成。"
         }
@@ -3110,7 +3887,7 @@ export const A1_COURSE: CourseStage = {
       "id": "a1-u07",
       "number": 7,
       "title": "去市场买菜",
-      "summary": "同一张采购单走过问路、称重、询价和找零，最后换一个摊位独立完成。价格按课堂价签计算，数字既要会听也要会核对。",
+      "summary": "带着同一张购物单，从问路练到结账。最后换个摊位，自己问价、决定买多少，也看看摊主找回的钱对不对。",
       "coreWords": [
         {
           "hebrew": "דּוּכָן",
@@ -3152,7 +3929,7 @@ export const A1_COURSE: CourseStage = {
         }
       ],
       "keyExpressions": [
-        "שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。"
+        "שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。"
       ],
       "unitTask": "独立买两样东西，核对重量、金额和找零。",
       "literacyTip": "כ/ך、מ/ם、נ/ן、פ/ף、צ/ץ：从 איך、מים、כן、כסף、מיץ 圈出词尾形，配对同一字母的普通形。遮住范字写下「水、钱、果汁」三个词，再核对最后一笔。",
@@ -3163,7 +3940,7 @@ export const A1_COURSE: CourseStage = {
           "title": "找到摊位",
           "tag": "生活实战",
           "scenario": "林看到的是水果，清单上先要买番茄。先打听有无，再凭地标找摊位。",
-          "speakingFocus": "复用「市场 שוק」。用 איפה דוכן הפירות? 找水果摊。先看 פירות/ירקות，再遮住摊名询问。",
+          "speakingFocus": "打听有没有番茄，可以问「יש פה עגבניות?」。要知道哪里有蔬菜，再问「איפה יש ירקות?」。换角色时把蔬菜换成水果。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（找到摊位）。",
           "activeVocab": [
             {
@@ -3249,7 +4026,40 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "对。那儿还有黄瓜。"
             }
           ],
-          "grammarNote": "复用「市场 שוק」。用 איפה דוכן הפירות? 找水果摊。先看 פירות/ירקות，再遮住摊名询问。 שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "יֵשׁ פֹּה תַּפּוּחִים?",
+              "unpointed": "יש פה תפוחים?",
+              "meaningZh": "这里有苹果吗？"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "לֹא, פֹּה יְרָקוֹת.",
+              "unpointed": "לא, פה ירקות.",
+              "meaningZh": "不，这里卖蔬菜。",
+              "hint": "לֹא, פֹּה…"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "אֵיפֹה הַפֵּרוֹת?",
+              "unpointed": "איפה הפרות?",
+              "meaningZh": "水果在哪里？"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "לְיַד הַמַּאֲפִיָּה.",
+              "unpointed": "ליד המאפיה.",
+              "meaningZh": "面包店旁。",
+              "hint": "לְיַד…"
+            }
+          ],
+          "grammarNote": "打听有没有番茄，可以问「יש פה עגבניות?」。要知道哪里有蔬菜，再问「איפה יש ירקות?」。换角色时把蔬菜换成水果。 שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「打扰一下，这儿有番茄吗？」？",
           "challengeOptions": [
             {
@@ -3268,6 +4078,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "摆错一次摊位牌，让顾客问清再指对新位置。",
           "transferTask": "两张牌写「פירות」「ירקות」，旁边画面包店。换成要买苹果的人，由他发问，最后指向正确的摊位。",
           "transferReference": "复现本课关键句「סליחה, יש פה עגבניות?」，替换具体信息独立完成。"
         },
@@ -3276,7 +4087,7 @@ export const A1_COURSE: CourseStage = {
           "number": 26,
           "title": "要哪样、要多少",
           "tag": "生活实战",
-          "scenario": "秤旁有两种菜。听到公斤先别收袋，确认它说的是哪样菜。",
+          "scenario": "清单上有番茄和黄瓜。摊主复述重量时，留心要半公斤的是哪一样。",
           "speakingFocus": "复用「请给我…… בבקשה」。把 חצי 放在 קילו 前。先看重量卡说，再只凭购物清单下单。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（要哪样、要多少）。",
           "activeVocab": [
@@ -3363,7 +4174,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "נכון,…"
             }
           ],
-          "grammarNote": "复用「请给我…… בבקשה」。把 חצי 放在 קילו 前。先看重量卡说，再只凭购物清单下单。 שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "摊主",
+              "isLearner": false,
+              "hebrew": "קִילוֹ עַגְבָנִיּוֹת?",
+              "unpointed": "קילו עגבניות?",
+              "meaningZh": "一公斤番茄？"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": true,
+              "hebrew": "חֲצִי קִילוֹ, בְּבַקָּשָׁה.",
+              "unpointed": "חצי קילו, בבקשה.",
+              "meaningZh": "半公斤，谢谢。",
+              "hint": "חֲצִי קִילוֹ,…"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": false,
+              "hebrew": "וּמְלָפְפוֹנִים?",
+              "unpointed": "ומלפפונים?",
+              "meaningZh": "黄瓜呢？"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": true,
+              "hebrew": "קִילוֹ אֶחָד.",
+              "unpointed": "קילו אחד.",
+              "meaningZh": "一公斤。",
+              "hint": "קִילוֹ…"
+            }
+          ],
+          "grammarNote": "复用「请给我…… בבקשה」。把 חצי 放在 קילו 前。先看重量卡说，再只凭购物清单下单。 שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「还要半公斤黄瓜。」？",
           "challengeOptions": [
             {
@@ -3382,6 +4226,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "只让买家看重量，把同伴复述错的一项纠正回来。",
           "transferTask": "买家看「番茄 ½ 公斤，黄瓜 1 公斤」，卖家看空秤单。买家说完，卖家复述两项，请买家核准重量。",
           "transferReference": "复现本课关键句「קילו עגבניות, בבקשה.」，替换具体信息独立完成。"
         },
@@ -3464,20 +4309,53 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "אז הכול ביחד ארבעה עשר שקלים?",
-              "unpointed": "אז הכול ביחד ארבעה עשר שקלים?",
-              "meaningZh": "那一共十四谢克尔吗？",
-              "hint": "אז הכול…"
+              "hebrew": "אז כמה זה בסך הכול?",
+              "unpointed": "אז כמה זה בסך הכול?",
+              "meaningZh": "那一共多少钱？",
+              "hint": "אז כמה…"
             },
             {
               "speaker": "摊主",
               "isLearner": false,
-              "hebrew": "בדיוק. שמונה ועוד שישה.",
-              "unpointed": "בדיוק. שמונה ועוד שישה.",
-              "meaningZh": "正好。八加六。"
+              "hebrew": "ארבעה עשר שקלים.",
+              "unpointed": "ארבעה עשר שקלים.",
+              "meaningZh": "十四谢克尔。"
             }
           ],
-          "grammarNote": "复用「咖啡馆问价」。用 כמה זה בסך הכול? 问总额。先分别读单价和重量，再不看算式报总价。 שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "买家",
+              "isLearner": false,
+              "hebrew": "אַרְבָּעָה שְׁקָלִים לַכֹּל?",
+              "unpointed": "ארבעה שקלים לכל?",
+              "meaningZh": "一共四谢克尔？"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "לֹא, רַק לָעַגְבָנִיּוֹת.",
+              "unpointed": "לא, רק לעגבניות.",
+              "meaningZh": "不，只是番茄。",
+              "hint": "לֹא, רַק…"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": false,
+              "hebrew": "אָז כַּמָּה הַכֹּל?",
+              "unpointed": "אז כמה הכל?",
+              "meaningZh": "那一共多少？"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "שִׁשָּׁה עָשָׂר שְׁקָלִים.",
+              "unpointed": "ששה עשר שקלים.",
+              "meaningZh": "十六谢克尔。",
+              "hint": "שִׁשָּׁה עָשָׂר…"
+            }
+          ],
+          "grammarNote": "复用「咖啡馆问价」。用 כמה זה בסך הכול? 问总额。先分别读单价和重量，再不看算式报总价。 שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「一公斤番茄多少钱？」？",
           "challengeOptions": [
             {
@@ -3496,17 +4374,18 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "摆两张小计，顾客要听到全单金额才付款。",
           "transferTask": "沿用上一课练习的反向重量，按今日价签算出 4＋12，再向卖家核对。听见的是单价时，还要追问应付多少。",
           "transferReference": "复现本课关键句「כמה עולה קילו עגבניות?」，替换具体信息独立完成。"
         },
         {
           "id": "a1-28",
           "number": 28,
-          "title": "付款和收尾",
+          "title": "付现金，看看找回多少",
           "tag": "生活实战",
           "scenario": "应付十四，林给二十。两人各看一面钱卡，先把金额说出来。",
-          "speakingFocus": "复用「刷卡 בכרטיס」。换成 במזומן（用现金），练听 צריך שקית?。先看金额找零，再只听报数结账。",
-          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（付款和收尾）。",
+          "speakingFocus": "把 בכרטיס（刷卡）换成 במזומן（用现金）。听到 עודף（找零）时，算算找回的钱对不对。还需要袋子，可以问 אפשר גם שקית?。",
+          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（付现金，看看找回多少）。",
           "activeVocab": [
             {
               "hebrew": "דּוּכָן",
@@ -3591,7 +4470,40 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "可以，给你。祝你今天愉快！"
             }
           ],
-          "grammarNote": "复用「刷卡 בכרטיס」。换成 במזומן（用现金），练听 צריך שקית?。先看金额找零，再只听报数结账。 שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "买家",
+              "isLearner": false,
+              "hebrew": "הִנֵּה עֶשְׂרִים.",
+              "unpointed": "הנה עשרים.",
+              "meaningZh": "给你二十。"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "תּוֹדָה. הִנֵּה שִׁשָּׁה שְׁקָלִים.",
+              "unpointed": "תודה. הנה ששה שקלים.",
+              "meaningZh": "谢谢，找你六谢克尔。",
+              "hint": "תּוֹדָה. הִנֵּה…"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": false,
+              "hebrew": "רֶגַע, זֶה שִׁשָּׁה עָשָׂר. הָעֹדֶף אַרְבָּעָה.",
+              "unpointed": "רגע, זה ששה עשר. העדף ארבעה.",
+              "meaningZh": "等一下，一共十六，应该找我四谢克尔。"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": true,
+              "hebrew": "נָכוֹן, אַרְבָּעָה. תּוֹדָה!",
+              "unpointed": "נכון, ארבעה. תודה!",
+              "meaningZh": "对，四谢克尔。谢谢！",
+              "hint": "נָכוֹן, אַרְבָּעָה.…"
+            }
+          ],
+          "grammarNote": "把 בכרטיס（刷卡）换成 במזומן（用现金）。听到 עודף（找零）时，算算找回的钱对不对。还需要袋子，可以问 אפשר גם שקית?。 שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「可以付现金吗？」？",
           "challengeOptions": [
             {
@@ -3610,7 +4522,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "应付改成十六，仍付二十。卖家任选找四元或六元，买家要说出实付与应找金额，然后道别。",
+          "closedBookDrill": "一人摆零钱，另一人重算并确认。",
+          "transferTask": "应付十六谢克尔，买家递二十。卖家自行决定找四谢克尔还是六谢克尔。买家看一眼零钱，如果金额不对，就告诉卖家应该找多少。",
           "transferReference": "复现本课关键句「אפשר לשלם במזומן?」，替换具体信息独立完成。"
         },
         {
@@ -3619,7 +4532,7 @@ export const A1_COURSE: CourseStage = {
           "title": "换摊位独立买一次",
           "tag": "生活实战",
           "scenario": "水果摊按公斤卖。诺娅只有十谢克尔，她得问价后自己决定重量。",
-          "speakingFocus": "复用「半公斤与总价」。用 אפשר קבלה? 要小票。先看示范对一次物品和金额，换角色后各自只看自己的卡。",
+          "speakingFocus": "报上重量前，先问 כמה עולה קילו?（一公斤多少钱？）。听清回答再决定要半公斤还是一公斤。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（换摊位独立买一次）。",
           "activeVocab": [
             {
@@ -3705,7 +4618,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "הנה שמונה…"
             }
           ],
-          "grammarNote": "复用「半公斤与总价」。用 אפשר קבלה? 要小票。先看示范对一次物品和金额，换角色后各自只看自己的卡。 שְׁקָלִים 是「谢克尔」的复数形式。用「重量＋品名」直接点菜，如 חֲצִי קִילוֹ תַּפּוּחִים。先用熟悉的组合听价、报价。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "摊主",
+              "isLearner": false,
+              "hebrew": "חֲצִי קִילוֹ תַּפּוּחִים. וּמָה עוֹד?",
+              "unpointed": "חצי קילו תפוחים. ומה עוד?",
+              "meaningZh": "半公斤苹果，还要什么？"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": true,
+              "hebrew": "גַּם חֲצִי קִילוֹ עַגְבָנִיּוֹת.",
+              "unpointed": "גם חצי קילו עגבניות.",
+              "meaningZh": "再要半公斤番茄。",
+              "hint": "גַּם חֲצִי…"
+            },
+            {
+              "speaker": "摊主",
+              "isLearner": false,
+              "hebrew": "שְׁלוֹשָׁה עָשָׂר שְׁקָלִים.",
+              "unpointed": "שלושה עשר שקלים.",
+              "meaningZh": "十三谢克尔。"
+            },
+            {
+              "speaker": "买家",
+              "isLearner": true,
+              "hebrew": "הִנֵּה עֶשְׂרִים.",
+              "unpointed": "הנה עשרים.",
+              "meaningZh": "给你二十。",
+              "hint": "הִנֵּה…"
+            }
+          ],
+          "grammarNote": "报上重量前，先问 כמה עולה קילו?（一公斤多少钱？）。听清回答再决定要半公斤还是一公斤。 שְׁקָלִים 是「谢克尔」的复数形式。买菜时可以先说重量，再说品名，如 חֲצִי קִילוֹ תַּפּוּחִים（半公斤苹果）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那就请给我半公斤。」？",
           "challengeOptions": [
             {
@@ -3724,6 +4670,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "买家递出二十谢克尔后，摊主接着说，边数零钱边告诉买家找多少。",
           "transferTask": "分开看卡。买家要用 20 ₪ 买苹果和番茄各半公斤；卖家看「תפוחים 18 / עגבניות 8」每公斤价签。走完询问、称重、确认、付款，最后打开两张卡核对 13 ₪、找零 7 ₪。",
           "transferReference": "复现本课关键句「כמה עולה קילו?」，替换具体信息独立完成。"
         }
@@ -3850,7 +4797,7 @@ export const A1_COURSE: CourseStage = {
               "isLearner": false,
               "hebrew": "לא, עדיין קר.",
               "unpointed": "לא, עדיין קר.",
-              "meaningZh": "没有，还很冷。"
+              "meaningZh": "不热，外面还冷。"
             },
             {
               "speaker": "林",
@@ -3883,6 +4830,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "嗯，中午可以脱掉。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "קר בבוקר?",
+              "unpointed": "קר בבוקר?",
+              "meaningZh": "早上冷吗？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "לא, בבוקר חם.",
+              "unpointed": "לא, בבוקר חם.",
+              "meaningZh": "不，早上热。",
+              "hint": "לא, בבוקר…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "ובערב?",
+              "unpointed": "ובערב?",
+              "meaningZh": "晚上呢？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "בערב קר. קח מעיל.",
+              "unpointed": "בערב קר. קח מעיל.",
+              "meaningZh": "晚上冷，带外套。",
+              "hint": "בערב קר.…"
+            }
+          ],
           "grammarNote": "复用「早上和晚上」。听 קר/חם，再认时段词。先排早晚卡，再用一句话描述想穿的衣物。 谈环境用 חַם הַיּוֹם（今天热）。指某样衣物则说 הַמְּעִיל חַם（外套暖和）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那我现在需要毛衣吗？」？",
           "challengeOptions": [
@@ -3902,6 +4882,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "同伴换出门时段，听者只拿那个时段要用的衣物。",
           "transferTask": "听同伴读「בבוקר חם, בערב קר」。分别给早晚配衣物，并说出自己几点出门、那时冷还是热。",
           "transferReference": "复现本课关键句「יש שמש. חם בחוץ?」，替换具体信息独立完成。"
         },
@@ -3999,6 +4980,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "נכון, והמטרייה…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "היום צריך מטרייה?",
+              "unpointed": "היום צריך מטרייה?",
+              "meaningZh": "今天需要伞吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כן, היום גשם.",
+              "unpointed": "כן, היום גשם.",
+              "meaningZh": "对，今天下雨。",
+              "hint": "כן, היום…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "ומחר?",
+              "unpointed": "ומחר?",
+              "meaningZh": "明天呢？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "מחר שמש.",
+              "unpointed": "מחר שמש.",
+              "meaningZh": "明天晴。",
+              "hint": "מחר…"
+            }
+          ],
           "grammarNote": "复用「今天、明天」。用 היום 或 מחר 给天气定位。先指天气卡，再只听时间选伞或太阳镜。 谈环境用 חַם הַיּוֹם（今天热）。指某样衣物则说 הַמְּעִיל חַם（外套暖和）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对，伞留到明天。」？",
           "challengeOptions": [
@@ -4018,6 +5032,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "交换天气图，只凭口述给两个日子各配一件物品。",
           "transferTask": "读两行「היום — גשם / מחר — שמש」。邀请方自己决定今天还是明天出发，听的人选物品，再用一句话解释。",
           "transferReference": "复现本课关键句「כן, כתוב שיש גשם.」，替换具体信息独立完成。"
         },
@@ -4102,17 +5117,57 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "店员",
               "isLearner": false,
-              "hebrew": "בטח. הוא נוח?",
-              "unpointed": "בטח. הוא נוח?",
-              "meaningZh": "当然。穿着舒服吗？"
+              "hebrew": "בטח, בבקשה.",
+              "unpointed": "בטח, בבקשה.",
+              "meaningZh": "当然，给你。"
             },
             {
-              "speaker": "诺娅",
+              "speaker": "诺娅（试穿后）",
               "isLearner": true,
-              "hebrew": "כן, הוא נוח וחם.",
-              "unpointed": "כן, הוא נוח וחם.",
-              "meaningZh": "舒服，也暖和。",
-              "hint": "כן, הוא…"
+              "hebrew": "הוא נוח וחם. כמה הוא עולה?",
+              "unpointed": "הוא נוח וחם. כמה הוא עולה?",
+              "meaningZh": "穿着舒服，也暖和。多少钱？",
+              "hint": "הוא נוח…"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": false,
+              "hebrew": "מאה שקלים.",
+              "unpointed": "מאה שקלים.",
+              "meaningZh": "一百谢克尔。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "אפשר למדוד את המעיל הזה?",
+              "unpointed": "אפשר למדוד את המעיל הזה?",
+              "meaningZh": "可以试这件外套吗？"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "את הדק?",
+              "unpointed": "את הדק?",
+              "meaningZh": "薄的？",
+              "hint": "את…"
+            },
+            {
+              "speaker": "顾客",
+              "isLearner": false,
+              "hebrew": "לא, את העבה. קר בערב.",
+              "unpointed": "לא, את העבה. קר בערב.",
+              "meaningZh": "不，厚的。晚上冷。"
+            },
+            {
+              "speaker": "店员",
+              "isLearner": true,
+              "hebrew": "בבקשה.",
+              "unpointed": "בבקשה.",
+              "meaningZh": "给你。",
+              "hint": "בבקשה.…"
             }
           ],
           "grammarNote": "复用「小杯、大杯的形容词」。用 דק/עבה 描述厚薄。先摸或指衣物，再自己提出试穿哪件。 谈环境用 חַם הַיּוֹם（今天热）。指某样衣物则说 הַמְּעִיל חַם（外套暖和）。",
@@ -4134,6 +5189,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "秘密选择穿衣时段，店员根据要求递衣物。",
           "transferTask": "买家抽「暖和的下午／寒冷的夜晚」。卖家展示标有 דק 和 עבה 的衣物卡。买家挑一件，并复用「אפשר למדוד…?」。",
           "transferReference": "复现本课关键句「כן, לערב. קר בחוץ.」，替换具体信息独立完成。"
         },
@@ -4231,6 +5287,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "好，外套已经在包里了。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "收信人",
+              "isLearner": false,
+              "hebrew": "מחר יהיה חם?",
+              "unpointed": "מחר יהיה חם?",
+              "meaningZh": "明天会热吗？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "בבוקר כן, אבל בערב יש גשם ורוח.",
+              "unpointed": "בבוקר כן, אבל בערב יש גשם ורוח.",
+              "meaningZh": "早上会热，不过晚上有风有雨。",
+              "hint": "בבוקר כן,…"
+            },
+            {
+              "speaker": "收信人",
+              "isLearner": false,
+              "hebrew": "אז לקחת מעיל?",
+              "unpointed": "אז לקחת מעיל?",
+              "meaningZh": "那带外套？"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": true,
+              "hebrew": "כן, וגם מטרייה.",
+              "unpointed": "כן, וגם מטרייה.",
+              "meaningZh": "对，也带伞。",
+              "hint": "כן, וגם…"
+            }
+          ],
           "grammarNote": "复用「地点旁边 ליד」。用 יש רוח（有风）把天气加进留言。先说给伙伴听，再盖住词卡写。 谈环境用 חַם הַיּוֹם（今天热）。指某样衣物则说 הַמְּעִיל חַם（外套暖和）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「上面写着海边有风，天气冷。」？",
           "challengeOptions": [
@@ -4250,6 +5339,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "把天气改掉，再发一句消息让收件人重新装包。",
           "transferTask": "独立读「בערב גשם ורוח」。包里只有太阳镜、伞和外套三样可选。写一条给同行人的消息，提到天气和至少一样该带的物品。",
           "transferReference": "复现本课关键句「מחר בבוקר נלך לים?」，替换具体信息独立完成。"
         }
@@ -4259,7 +5349,7 @@ export const A1_COURSE: CourseStage = {
       "id": "a1-u09",
       "number": 9,
       "title": "说说我的爱好",
-      "summary": "找到双方都愿意做的一件事，再落实到一项活动。听清「看比赛」与「上场踢球」，复用约时间的句子。",
+      "summary": "同样是喜欢足球，一个人可能想看比赛，另一个人想上场踢。问出对方喜欢怎么过周末，再约着一起做件事。",
       "coreWords": [
         {
           "hebrew": "אוֹהֵב / אוֹהֶבֶת",
@@ -4399,6 +5489,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "כן, במיוחד…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "את אוהבת לקרוא?",
+              "unpointed": "את אוהבת לקרוא?",
+              "meaningZh": "你喜欢读书吗？",
+              "hint": "את אוהבת…"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "כן, וגם מוזיקה.",
+              "unpointed": "כן, וגם מוזיקה.",
+              "meaningZh": "喜欢，也喜欢音乐。"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "איזו מוזיקה?",
+              "unpointed": "איזו מוזיקה?",
+              "meaningZh": "哪种音乐？",
+              "hint": "איזו…"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": false,
+              "hebrew": "אני אוהבת מוזיקה שקטה.",
+              "unpointed": "אני אוהבת מוזיקה שקטה.",
+              "meaningZh": "我喜欢安静的音乐。"
+            }
+          ],
           "grammarNote": "复用「个人信息后的 ואת/ואתה」。用 אוהב/אוהבת 加动作。先模仿一种兴趣，再问同伴喜欢什么。 男学员说 אֲנִי אוֹהֵב לִקְרוֹא，女学员说 אֲנִי אוֹהֶבֶת לִקְרוֹא。「喜欢」随说话人变化，后面的「读」都用 לִקְרוֹא。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我喜欢看书。你呢？」？",
           "challengeOptions": [
@@ -4413,11 +5536,12 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "יש מקום לשבת כאן לידנו?",
-              "meaningZh": "我们附近有能坐的地方吗？",
+              "hebrew": "מצוין, אני רוצה לנוח שם.",
+              "meaningZh": "太好了，我想在那儿休息。",
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "一人只说兴趣，另一人主动追问一个细节再记下。",
           "transferTask": "各暗选「阅读／音乐／两者」和一个细节。先交换兴趣，至少再问一题，把共同点或不同处写下来。",
           "transferReference": "复现本课关键句「אני אוהב לקרוא. ואת?」，替换具体信息独立完成。"
         },
@@ -4513,6 +5637,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "好啊。在你家还是我家？"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "נשחק כדורגל?",
+              "unpointed": "נשחק כדורגל?",
+              "meaningZh": "踢足球吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "אני אוהב לראות כדורגל.",
+              "unpointed": "אני אוהב לראות כדורגל.",
+              "meaningZh": "我喜欢看足球。",
+              "hint": "אני אוהב…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "לראות יחד?",
+              "unpointed": "לראות יחד?",
+              "meaningZh": "一起看？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כן, בשמחה.",
+              "unpointed": "כן, בשמחה.",
+              "meaningZh": "好啊。",
+              "hint": "כן,…"
+            }
+          ],
           "grammarNote": "复用「喜欢一个动作」。比较 לראות 和 לשחק。先分两张活动卡，再不看卡约朋友。 男学员说 אֲנִי אוֹהֵב לִקְרוֹא，女学员说 אֲנִי אוֹהֶבֶת לִקְרוֹא。「喜欢」随说话人变化，后面的「读」都用 לִקְרוֹא。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那我们星期五一起看场比赛吗？」？",
           "challengeOptions": [
@@ -4532,6 +5689,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "遮住活动卡，最后指向两人都想做的事。",
           "transferTask": "一人只喜欢看球，一人两样都喜欢。区分 לראות 与 לשחק，定好两人都愿意参加的活动，并回答最后一句。",
           "transferReference": "复现本课关键句「אתה אוהב כדורגל?」，替换具体信息独立完成。"
         },
@@ -4541,7 +5699,7 @@ export const A1_COURSE: CourseStage = {
           "title": "要找哪一类书",
           "tag": "综合交流",
           "scenario": "书架按读者和语言分类。诺娅要选一本能读给妹妹听的书。",
-          "speakingFocus": "复用「寻找地点 איפה」。用 ספר על… 说明书的主题。先看书名配兴趣，再只看兴趣选书。",
+          "speakingFocus": "用 ספר על… 说书讲什么，用 בעברית 或 באנגלית 说这本书用什么语言写。挑书时，两样都要问清楚。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（要找哪一类书）。",
           "activeVocab": [
             {
@@ -4627,7 +5785,40 @@ export const A1_COURSE: CourseStage = {
               "hint": "כן, יש…"
             }
           ],
-          "grammarNote": "复用「寻找地点 איפה」。用 ספר על… 说明书的主题。先看书名配兴趣，再只看兴趣选书。 男学员说 אֲנִי אוֹהֵב לִקְרוֹא，女学员说 אֲנִי אוֹהֶבֶת לִקְרוֹא。「喜欢」随说话人变化，后面的「读」都用 לִקְרוֹא。",
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "买书人",
+              "isLearner": false,
+              "hebrew": "ספר על כדורגל?",
+              "unpointed": "ספר על כדורגל?",
+              "meaningZh": "那本讲足球的书怎么样？"
+            },
+            {
+              "speaker": "同伴",
+              "isLearner": true,
+              "hebrew": "היא אוהבת חתולים.",
+              "unpointed": "היא אוהבת חתולים.",
+              "meaningZh": "她喜欢猫。",
+              "hint": "היא אוהבת…"
+            },
+            {
+              "speaker": "买书人",
+              "isLearner": false,
+              "hebrew": "אז הספר על החתול?",
+              "unpointed": "אז הספר על החתול?",
+              "meaningZh": "那本讲猫的？"
+            },
+            {
+              "speaker": "同伴",
+              "isLearner": true,
+              "hebrew": "כן, בעברית.",
+              "unpointed": "כן, בעברית.",
+              "meaningZh": "对，要希伯来语的。",
+              "hint": "כן,…"
+            }
+          ],
+          "grammarNote": "用 ספר על… 说书讲什么，用 בעברית 或 באנגלית 说这本书用什么语言写。挑书时，两样都要问清楚。 男学员说 אֲנִי אוֹהֵב לִקְרוֹא，女学员说 אֲנִי אוֹהֶבֶת לִקְרוֹא。「喜欢」随说话人变化，后面的「读」都用 לִקְרוֹא。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「可以，窗边有椅子。」？",
           "challengeOptions": [
             {
@@ -4641,12 +5832,13 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             },
             {
-              "hebrew": "בסדר, מצאתי אותה.",
-              "meaningZh": "好，我找到了。",
+              "hebrew": "לקרוא את השאלה?",
+              "meaningZh": "要读题目吗？",
               "isCorrect": false
             }
           ],
-          "transferTask": "桌上放「ספר על חתול / ספר על כדורגל」。一人只说收书人的兴趣和语言，另一人选书，用一句话说明哪本合适。",
+          "closedBookDrill": "你只知道她喜欢猫，架上却有两本都讲猫。再问一句，弄清她想读哪种语言。",
+          "transferTask": "摆出四张书卡「ספר על חתול בעברית」「ספר על חתול באנגלית」「ספר על כדורגל בעברית」「ספר על כדורגל באנגלית」。送书人暗选一张，先说收书人喜欢什么。图书管理员问清要哪种语言，再递书。换角色后先说语言，让对方来问主题。",
           "transferReference": "复现本课关键句「כאן. את מחפשת ספר בעברית?」，替换具体信息独立完成。"
         },
         {
@@ -4741,6 +5933,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "好，到时见！"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "נלך לראות כדורגל?",
+              "unpointed": "נלך לראות כדורגל?",
+              "meaningZh": "去看足球吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "אני מעדיפה מוזיקה.",
+              "unpointed": "אני מעדיפה מוזיקה.",
+              "meaningZh": "我更喜欢音乐。",
+              "hint": "אני מעדיפה…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "נשמע מוזיקה בערב?",
+              "unpointed": "נשמע מוזיקה בערב?",
+              "meaningZh": "晚上听音乐？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כן, בשבע.",
+              "unpointed": "כן, בשבע.",
+              "meaningZh": "好，七点。",
+              "hint": "כן,…"
+            }
+          ],
           "grammarNote": "复用「约时间 ניפגש」。用 גם אני（我也……）接住共同兴趣。先定活动，再一起读时间并发邀请。 男学员说 אֲנִי אוֹהֵב לִקְרוֹא，女学员说 אֲנִי אוֹהֶבֶת לִקְרוֹא。「喜欢」随说话人变化，后面的「读」都用 לִקְרוֹא。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「那我们六点四十五在入口见好吗？」？",
           "challengeOptions": [
@@ -4750,17 +5975,18 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "יש מקום לשבת כאן לידנו?",
-              "meaningZh": "我们附近有能坐的地方吗？",
+              "hebrew": "מצוין, אני רוצה לנוח שם.",
+              "meaningZh": "太好了，我想在那儿休息。",
               "isCorrect": false
             },
             {
-              "hebrew": "כתבתי ״אני גרה בחיפה״.",
-              "meaningZh": "我写好了「我住在海法」。",
+              "hebrew": "לכתוב אותו עכשיו?",
+              "meaningZh": "现在就写吗？",
               "isCorrect": false
             }
           ],
-          "transferTask": "两人各写两种愿意做的活动，再互问。若没有交集，就提出第三项。达成一致后写一条包含共同活动和时间的邀请。",
+          "closedBookDrill": "各自给一个选择，写下最终共同活动和时间。",
+          "transferTask": "各写两件周末想做的事，问问对方愿不愿一起去。如果彼此都不感兴趣，就再提一件。约好以后，把做什么、几点见写成一条邀请。",
           "transferReference": "复现本课关键句「בשבת יש משחק ויש הופעה. מה את מעדיפה?」，替换具体信息独立完成。"
         }
       ]
@@ -4902,14 +6128,39 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "לא, רק את החלון, תודה.",
               "unpointed": "לא, רק את החלון, תודה.",
               "meaningZh": "不用，只关窗，谢谢。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同伴",
+              "isLearner": false,
+              "hebrew": "נעים לך פה?",
+              "unpointed": "נעים לך פה?",
+              "meaningZh": "你坐这儿舒服吗？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "בסדר, עכשיו החלון סגור.",
-              "unpointed": "בסדר, עכשיו החלון סגור.",
-              "meaningZh": "好，现在窗户关上了。",
-              "hint": "בסדר, עכשיו…"
+              "hebrew": "קצת קר לי.",
+              "unpointed": "קצת קר לי.",
+              "meaningZh": "我有点冷。",
+              "hint": "קצת קר…"
+            },
+            {
+              "speaker": "同伴",
+              "isLearner": false,
+              "hebrew": "לסגור את החלון?",
+              "unpointed": "לסגור את החלון?",
+              "meaningZh": "要关窗吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כן, בבקשה.",
+              "unpointed": "כן, בבקשה.",
+              "meaningZh": "对，谢谢。",
+              "hint": "כן,…"
             }
           ],
           "grammarNote": "复用「天气冷 קר」。加 לי 说自己的感觉。先比较两张冷热图，再说自己想开窗还是关窗。 כּוֹאֵב לִי הָרֹאשׁ（我头疼），כּוֹאֶבֶת לִי הַבֶּטֶן（我肚子疼）。形式跟疼的部位搭配，两种句子男女学员都可以说。",
@@ -4931,6 +6182,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "换抽热或冷的卡，让同伴按你说的动作开关。",
           "transferTask": "抽取「热，想开窗」或「冷，想关窗」。同伴先问清诉求再行动。说话人确认最后该开或该关的是什么。",
           "transferReference": "复现本课关键句「את רוצה לשבת ליד הדלת?」，替换具体信息独立完成。"
         },
@@ -4993,17 +6245,17 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "בטח. כואבת לך הבטן?",
-              "unpointed": "בטח. כואבת לך הבטן?",
-              "meaningZh": "当然。你肚子疼吗？"
+              "hebrew": "בטח. מה קרה?",
+              "unpointed": "בטח. מה קרה?",
+              "meaningZh": "当然。怎么了？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "לא, כואב לי הראש.",
-              "unpointed": "לא, כואב לי הראש.",
-              "meaningZh": "不，我头疼。",
-              "hint": "לא, כואב…"
+              "hebrew": "כואב לי הראש.",
+              "unpointed": "כואב לי הראש.",
+              "meaningZh": "我头疼。",
+              "hint": "כואב לי…"
             },
             {
               "speaker": "诺娅",
@@ -5028,6 +6280,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "好，我们就在这儿坐。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "כואבת לך הרגל?",
+              "unpointed": "כואבת לך הרגל?",
+              "meaningZh": "你腿疼？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "לא, כואבת לי הבטן.",
+              "unpointed": "לא, כואבת לי הבטן.",
+              "meaningZh": "不，我肚子疼。",
+              "hint": "לא, כואבת…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "את רוצה לשבת?",
+              "unpointed": "את רוצה לשבת?",
+              "meaningZh": "想坐吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כן, תודה.",
+              "unpointed": "כן, תודה.",
+              "meaningZh": "想，谢谢。",
+              "hint": "כן,…"
+            }
+          ],
           "grammarNote": "复用「我感觉…… לי」。听 הראש 或 הבטן 认部位。先指给搭档，再只说症状和需要。 כּוֹאֵב לִי הָרֹאשׁ（我头疼），כּוֹאֶבֶת לִי הַבֶּטֶן（我肚子疼）。形式跟疼的部位搭配，两种句子男女学员都可以说。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「想，也想安静一会儿。」？",
           "challengeOptions": [
@@ -5037,8 +6322,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": true
             },
             {
-              "hebrew": "בסדר, מצאתי אותה.",
-              "meaningZh": "好，我找到了。",
+              "hebrew": "לקרוא את השאלה?",
+              "meaningZh": "要读题目吗？",
               "isCorrect": false
             },
             {
@@ -5047,6 +6332,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "换一张身体部位卡。对方猜错时，告诉他哪里疼。对方提议帮忙时，说说你想不想坐下或喝水。",
           "transferTask": "换一张身体部位卡，用「כואבת לי הבטן」或「כואבת לי הרגל」纠正对方的猜测，再说一项需要的帮助。",
           "transferReference": "复现本课关键句「אפשר לשבת רגע?」，替换具体信息独立完成。"
         },
@@ -5123,10 +6409,10 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": true,
-              "hebrew": "יש מקום לשבת כאן לידנו?",
-              "unpointed": "יש מקום לשבת כאן לידנו?",
-              "meaningZh": "我们附近有能坐的地方吗？",
-              "hint": "יש מקום…"
+              "hebrew": "יש פה מקום לשבת?",
+              "unpointed": "יש פה מקום לשבת?",
+              "meaningZh": "这附近有地方坐吗？",
+              "hint": "יש פה…"
             },
             {
               "speaker": "达尼",
@@ -5144,17 +6430,50 @@ export const A1_COURSE: CourseStage = {
               "hint": "מצוין, אני…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "נלך לבית הקפה?",
+              "unpointed": "נלך לבית הקפה?",
+              "meaningZh": "去咖啡馆？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "זה רחוק? אני עייף.",
+              "unpointed": "זה רחוק? אני עייף.",
+              "meaningZh": "远吗？我累了。",
+              "hint": "זה רחוק?…"
+            },
+            {
+              "speaker": "同行人",
+              "isLearner": false,
+              "hebrew": "יש ספסל קרוב.",
+              "unpointed": "יש ספסל קרוב.",
+              "meaningZh": "附近有长椅。"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "אז נשב פה.",
+              "unpointed": "אז נשב פה.",
+              "meaningZh": "那我们在这里坐。",
+              "hint": "אז נשב…"
+            }
+          ],
           "grammarNote": "复用「地点远近」。用 עוד עשר דקות 说明还要多久。先看两处距离，再根据同伴的体力选择。 כּוֹאֵב לִי הָרֹאשׁ（我头疼），כּוֹאֶבֶת לִי הַבֶּטֶן（我肚子疼）。形式跟疼的部位搭配，两种句子男女学员都可以说。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我们附近有能坐的地方吗？」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「太好了，我想在那儿休息。」？",
           "challengeOptions": [
             {
-              "hebrew": "יש מקום לשבת כאן לידנו?",
-              "meaningZh": "我们附近有能坐的地方吗？",
+              "hebrew": "מצוין, אני רוצה לנוח שם.",
+              "meaningZh": "太好了，我想在那儿休息。",
               "isCorrect": true
             },
             {
-              "hebrew": "כתבתי ״אני גרה בחיפה״.",
-              "meaningZh": "我写好了「我住在海法」。",
+              "hebrew": "לכתוב אותו עכשיו?",
+              "meaningZh": "现在就写吗？",
               "isCorrect": false
             },
             {
@@ -5163,6 +6482,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "在图上调换远近，让听者选一个符合需要的地方。",
           "transferTask": "替换「近处长椅／远处咖啡馆」其中一个地点。听者只能根据同伴口述的距离和需要来指路。",
           "transferReference": "复现本课关键句「אני עייפה. זה רחוק?」，替换具体信息独立完成。"
         },
@@ -5260,6 +6580,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "כן, בדיוק.…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "להביא לך מים?",
+              "unpointed": "להביא לך מים?",
+              "meaningZh": "给你拿水吗？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "תודה, קר לי. אפשר את המעיל?",
+              "unpointed": "תודה, קר לי. אפשר את המעיל?",
+              "meaningZh": "谢谢，我冷。能把外套给我吗？",
+              "hint": "תודה, קר…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "המעיל על הכיסא?",
+              "unpointed": "המעיל על הכיסא?",
+              "meaningZh": "在椅子上的外套？"
+            },
+            {
+              "speaker": "诺娅",
+              "isLearner": true,
+              "hebrew": "כן, זה המעיל שלי.",
+              "unpointed": "כן, זה המעיל שלי.",
+              "meaningZh": "对，那是我的。",
+              "hint": "כן, זה…"
+            }
+          ],
           "grammarNote": "复用「物品在包里 בתיק」。用 להביא לך…? 问是否需要拿东西。先从两样中选，再由学员自己提出请求。 כּוֹאֵב לִי הָרֹאשׁ（我头疼），כּוֹאֶבֶת לִי הַבֶּטֶן（我肚子疼）。形式跟疼的部位搭配，两种句子男女学员都可以说。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对，就是那个。谢谢你帮忙。」？",
           "challengeOptions": [
@@ -5279,6 +6632,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "只描述需要与位置，请对方实际递对物品。",
           "transferTask": "学员暗选「觉得冷，外套在椅子上」或「口渴，水瓶在桌上」。同伴不知道是哪项，只能听描述和追问，再在房间图上找出正确物品。",
           "transferReference": "复现本课关键句「אני קצת עייף. אני רוצה לנוח.」，替换具体信息独立完成。"
         }
@@ -5345,7 +6699,7 @@ export const A1_COURSE: CourseStage = {
           "number": 42,
           "title": "打开哪一页",
           "tag": "综合交流",
-          "scenario": "林听清了末尾的数字，却可能翻错页。只追问没听清的页码，再确认题号。",
+          "scenario": "林没听清老师说的是第二页还是第十二页。他翻书前先问清页码，再听要做哪道题。",
           "speakingFocus": "复用「一到二十的数字」。把 עמוד 和 תרגיל 分开听。先用手指两栏，再只听口令写两个数。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（打开哪一页）。",
           "activeVocab": [
@@ -5421,22 +6775,47 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "כן, רק את השאלה הראשונה.",
               "unpointed": "כן, רק את השאלה הראשונה.",
               "meaningZh": "对，只读第一个问题。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "עמוד שמונה?",
+              "unpointed": "עמוד שמונה?",
+              "meaningZh": "第八页？"
             },
             {
-              "speaker": "林",
+              "speaker": "老师",
               "isLearner": true,
-              "hebrew": "בסדר, מצאתי אותה.",
-              "unpointed": "בסדר, מצאתי אותה.",
-              "meaningZh": "好，我找到了。",
-              "hint": "בסדר, מצאתי…"
+              "hebrew": "כן, עמוד שמונה. איזה תרגיל כתבת?",
+              "unpointed": "כן, עמוד שמונה. איזה תרגיל כתבת?",
+              "meaningZh": "对，第八页。你记的是第几题？",
+              "hint": "כן, עמוד…"
+            },
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "עמוד שמונה, תרגיל שתיים?",
+              "unpointed": "עמוד שמונה, תרגיל שתיים?",
+              "meaningZh": "第八页第二题？"
+            },
+            {
+              "speaker": "老师",
+              "isLearner": true,
+              "hebrew": "נכון.",
+              "unpointed": "נכון.",
+              "meaningZh": "对。",
+              "hint": "נכון.…"
             }
           ],
           "grammarNote": "复用「一到二十的数字」。把 עמוד 和 תרגיל 分开听。先用手指两栏，再只听口令写两个数。 课堂上老师对全班说 פִּתְחוּ（请打开）。回应时只确认易混部分，如 עַמּוּד שְׁתַּיִם?（第二页吗？）。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「好，我找到了。」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「要读题目吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "בסדר, מצאתי אותה.",
-              "meaningZh": "好，我找到了。",
+              "hebrew": "לקרוא את השאלה?",
+              "meaningZh": "要读题目吗？",
               "isCorrect": true
             },
             {
@@ -5450,6 +6829,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "换页码或题号，只重问没听清的一项，再翻到正确处。",
           "transferTask": "师生各画「עמוד __ / תרגיל __」。老师另选页码 8 或 18、题号 1 或 2，学员可以请求重说，再把两个数字填到正确栏。",
           "transferReference": "复现本课关键句「סליחה, עמוד שתיים או שתים עשרה?」，替换具体信息独立完成。"
         },
@@ -5534,22 +6914,47 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "במחברת. המשפט הוא ״אני גרה בחיפה״.",
               "unpointed": "במחברת. המשפט הוא ״אני גרה בחיפה״.",
               "meaningZh": "写在本子上。这句话是「我住在海法」。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "קודם לכתוב?",
+              "unpointed": "קודם לכתוב?",
+              "meaningZh": "先写？"
             },
             {
-              "speaker": "诺娅",
+              "speaker": "老师",
               "isLearner": true,
-              "hebrew": "כתבתי ״אני גרה בחיפה״.",
-              "unpointed": "כתבתי ״אני גרה בחיפה״.",
-              "meaningZh": "我写好了「我住在海法」。",
-              "hint": "כתבתי ״אני…"
+              "hebrew": "קודם לקרוא.",
+              "unpointed": "קודם לקרוא.",
+              "meaningZh": "先读。",
+              "hint": "קודם…"
+            },
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "ואחר כך לכתוב?",
+              "unpointed": "ואחר כך לכתוב?",
+              "meaningZh": "再写？"
+            },
+            {
+              "speaker": "老师",
+              "isLearner": true,
+              "hebrew": "כן, משפט אחד.",
+              "unpointed": "כן, משפט אחד.",
+              "meaningZh": "对，写一句。",
+              "hint": "כן, משפט…"
             }
           ],
           "grammarNote": "复用「读 לקרוא、写 לכתוב」。用 קודם 和 אחר כך 标动作顺序。先摆箭头，再依口令做。 课堂上老师对全班说 פִּתְחוּ（请打开）。回应时只确认易混部分，如 עַמּוּד שְׁתַּיִם?（第二页吗？）。",
-          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「我写好了「我住在海法」。」？",
+          "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「现在就写吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "כתבתי ״אני גרה בחיפה״.",
-              "meaningZh": "我写好了「我住在海法」。",
+              "hebrew": "לכתוב אותו עכשיו?",
+              "meaningZh": "现在就写吗？",
               "isCorrect": true
             },
             {
@@ -5563,6 +6968,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "交换师生，把两张行动卡按听到的顺序排好并照做。",
           "transferTask": "搭档把顺序换成「קודם תקראו, אחר כך תכתבו」。给出一句本班熟悉的短句，学员按顺序先朗读再抄写，最后交换角色。",
           "transferReference": "复现本课关键句「לכתוב אותו עכשיו?」，替换具体信息独立完成。"
         },
@@ -5657,6 +7063,39 @@ export const A1_COURSE: CourseStage = {
               "meaningZh": "对。现在你把这个词写下来吧。"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "אפשר לאיית שוב?",
+              "unpointed": "אפשר לאיית שוב?",
+              "meaningZh": "可以再拼一次吗？"
+            },
+            {
+              "speaker": "老师",
+              "isLearner": true,
+              "hebrew": "דלת, למד, תו.",
+              "unpointed": "דלת, למד, תו.",
+              "meaningZh": "达莱特、拉梅德、塔夫。",
+              "hint": "דלת, למד,…"
+            },
+            {
+              "speaker": "学员",
+              "isLearner": false,
+              "hebrew": "למד באמצע?",
+              "unpointed": "למד באמצע?",
+              "meaningZh": "中间是拉梅德？"
+            },
+            {
+              "speaker": "老师",
+              "isLearner": true,
+              "hebrew": "כן. דלת.",
+              "unpointed": "כן. דלת.",
+              "meaningZh": "对。这个词是“门”。",
+              "hint": "כן.…"
+            }
+          ],
           "grammarNote": "复用「请再说一次 אפשר שוב」。用 בסוף（在末尾）定位不确定的字母。先看字母卡，再听写整词。 课堂上老师对全班说 פִּתְחוּ（请打开）。回应时只确认易混部分，如 עַמּוּד שְׁתַּיִם?（第二页吗？）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「能再慢一点说一遍吗？」？",
           "challengeOptions": [
@@ -5676,6 +7115,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "老师另选 ספר，只报字母名；学员写完向老师核对中间字母。",
           "transferTask": "老师暗选 ספר（ס、פ、ר）或 דלת（ד、ל、ת），只念字母名。学员从右往左写，圈出不确定的字母并追问，最后揭词核对。",
           "transferReference": "复现本课关键句「איך כותבים ״רחוב״?」，替换具体信息独立完成。"
         },
@@ -5770,6 +7210,39 @@ export const A1_COURSE: CourseStage = {
               "hint": "כן, נקרא…"
             }
           ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "לכתוב שני משפטים?",
+              "unpointed": "לכתוב שני משפטים?",
+              "meaningZh": "写两句？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "רק משפט אחד.",
+              "unpointed": "רק משפט אחד.",
+              "meaningZh": "只写一句。",
+              "hint": "רק משפט…"
+            },
+            {
+              "speaker": "同桌",
+              "isLearner": false,
+              "hebrew": "זה למחר?",
+              "unpointed": "זה למחר?",
+              "meaningZh": "明天交吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "לא, ליום שני.",
+              "unpointed": "לא, ליום שני.",
+              "meaningZh": "不，星期一交。",
+              "hint": "לא, ליום…"
+            }
+          ],
           "grammarNote": "复用「星期和页码」。听 משפט אחד（一个句子）与 שני משפטים（两个句子）。先填记录格，再口述整项作业。 课堂上老师对全班说 פִּתְחוּ（请打开）。回应时只确认易混部分，如 עַמּוּד שְׁתַּיִם?（第二页吗？）。",
           "challengePrompt": "根据本课情境，下面哪一句希伯来语可以表达「对，明天我们一起读。」？",
           "challengeOptions": [
@@ -5789,6 +7262,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "交换作业条，听者写下数量和日期再读回。",
           "transferTask": "独立听同伴读「ליום שני, עמוד עשר, תרגיל שתיים. תכתבו משפט אחד」。只凭听写记录星期、页、题和句数；允许只追问一项，再据记录写一个自我介绍句。",
           "transferReference": "复现本课关键句「תרגיל שלוש בעמוד עשרים.」，替换具体信息独立完成。"
         }
@@ -5850,7 +7324,7 @@ export const A1_COURSE: CourseStage = {
           "number": 46,
           "title": "通讯录里有两个诺娅",
           "tag": "综合交流",
-          "scenario": "两位同名者分别来自教室和办公室。先问是哪一位，再输入能区分她们的备注。",
+          "scenario": "林有两位朋友都叫诺娅，一位和他上希伯来语课，一位是同事。他想问作业，消息要发给哪一位？",
           "speakingFocus": "复用「名字和工作、班级」。从 מהכיתה 或 מהעבודה 听出联系人身份。先看标签选择，再自己输入备注。",
           "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（通讯录里有两个诺娅）。",
           "activeVocab": [
@@ -5931,9 +7405,42 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "达尼",
               "isLearner": false,
-              "hebrew": "כן, עכשיו קל למצוא אותה.",
-              "unpointed": "כן, עכשיו קל למצוא אותה.",
-              "meaningZh": "对，现在就容易找到她了。"
+              "hebrew": "כן, בדיוק.",
+              "unpointed": "כן, בדיוק.",
+              "meaningZh": "对，这样就行。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "לשלוח לדני מהעבודה?",
+              "unpointed": "לשלוח לדני מהעבודה?",
+              "meaningZh": "发给工作上的达尼？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "זה על השיעור.",
+              "unpointed": "זה על השיעור.",
+              "meaningZh": "是关于课的。",
+              "hint": "זה על…"
+            },
+            {
+              "speaker": "朋友",
+              "isLearner": false,
+              "hebrew": "אז לדני מהשיעור?",
+              "unpointed": "אז לדני מהשיעור?",
+              "meaningZh": "那发给跟你一起上课的达尼？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כן, בדיוק.",
+              "unpointed": "כן, בדיוק.",
+              "meaningZh": "对。",
+              "hint": "כן,…"
             }
           ],
           "grammarNote": "复用「名字和工作、班级」。从 מהכיתה 或 מהעבודה 听出联系人身份。先看标签选择，再自己输入备注。 自报身份时，林可以写 זֶה לִין，诺娅可以写 זֹאת נוֹעָה。联系人已有同名者时，再补 מֵהַכִּתָּה（班上的）。",
@@ -5955,6 +7462,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "按消息用途在同名联系人中选一位，请同伴查收件人。",
           "transferTask": "在两张写有 דני 的联系人卡上分别加「עבודה / עברית」。搭档说要问作业或上班时间，学员点出该选谁并说明原因。",
           "transferReference": "复现本课关键句「יש לי שתי נועות בטלפון.」，替换具体信息独立完成。"
         },
@@ -6036,17 +7544,50 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "עכשיו יש לי אפס שלוש שבע חמש.",
-              "unpointed": "עכשיו יש לי אפס שלוש שבע חמש.",
-              "meaningZh": "现在我记的是零三七五。"
+              "hebrew": "אפס שלוש, שבע חמש?",
+              "unpointed": "אפס שלוש, שבע חמש?",
+              "meaningZh": "零三、七五？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "נכון, זה המספר שלי.",
-              "unpointed": "נכון, זה המספר שלי.",
-              "meaningZh": "对，这是我的号码。",
-              "hint": "נכון, זה…"
+              "hebrew": "כן, בדיוק.",
+              "unpointed": "כן, בדיוק.",
+              "meaningZh": "对，没错。",
+              "hint": "כן,…"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "听写人",
+              "isLearner": false,
+              "hebrew": "בסוף שלוש, שבע, חמש?",
+              "unpointed": "בסוף שלוש, שבע, חמש?",
+              "meaningZh": "末尾三七五？"
+            },
+            {
+              "speaker": "报号人",
+              "isLearner": true,
+              "hebrew": "לא, שלוש, שמונה, חמש.",
+              "unpointed": "לא, שלוש, שמונה, חמש.",
+              "meaningZh": "不，三八五。",
+              "hint": "לא, שלוש,…"
+            },
+            {
+              "speaker": "听写人",
+              "isLearner": false,
+              "hebrew": "אפס, שלוש, שמונה, חמש?",
+              "unpointed": "אפס, שלוש, שמונה, חמש?",
+              "meaningZh": "零三八五？"
+            },
+            {
+              "speaker": "报号人",
+              "isLearner": true,
+              "hebrew": "נכון.",
+              "unpointed": "נכון.",
+              "meaningZh": "对。",
+              "hint": "נכון.…"
             }
           ],
           "grammarNote": "复用「听数字、请慢说」。电话号码逐位读，零也占一位。先每两位停一次，再按完整号码分组听写。 自报身份时，林可以写 זֶה לִין，诺娅可以写 זֹאת נוֹעָה。联系人已有同名者时，再补 מֵהַכִּתָּה（班上的）。",
@@ -6068,6 +7609,7 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "只改变最后四位中的一位，重问这一组再核完整号码。",
           "transferTask": "先只看练习卡 052–000–0375 或 052–000–0385，逐位、分组念完整串。另一人输入十位数字，只重问不确定的一组，再连同前导零逐位核对。",
           "transferReference": "复现本课关键句「אפס, שלוש, שבע, חמש.」，替换具体信息独立完成。"
         },
@@ -6149,17 +7691,50 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "כן. אפשר לשאול אותך על שיעורי הבית?",
-              "unpointed": "כן. אפשר לשאול אותך על שיעורי הבית?",
-              "meaningZh": "是的。可以问你作业的事吗？",
-              "hint": "כן. אפשר…"
+              "hebrew": "כן. איזה תרגיל יש למחר?",
+              "unpointed": "כן. איזה תרגיל יש למחר?",
+              "meaningZh": "对。明天要做哪道题？",
+              "hint": "כן. איזה…"
             },
             {
               "speaker": "诺娅",
               "isLearner": false,
-              "hebrew": "בטח, מה השאלה?",
-              "unpointed": "בטח, מה השאלה?",
-              "meaningZh": "当然，你想问什么？"
+              "hebrew": "תרגיל שלוש בעמוד עשרים.",
+              "unpointed": "תרגיל שלוש בעמוד עשרים.",
+              "meaningZh": "第二十页第三题。"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "שלום, מי זה?",
+              "unpointed": "שלום, מי זה?",
+              "meaningZh": "你好，你是哪位？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "זה לין מהשיעור.",
+              "unpointed": "זה לין מהשיעור.",
+              "meaningZh": "我是班上的林。",
+              "hint": "זה לין…"
+            },
+            {
+              "speaker": "新同学",
+              "isLearner": false,
+              "hebrew": "היי, לין! באיזו שעה נפגשים?",
+              "unpointed": "היי, לין! באיזו שעה נפגשים?",
+              "meaningZh": "嗨，林！几点见？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "בחמש, ליד הכיתה.",
+              "unpointed": "בחמש, ליד הכיתה.",
+              "meaningZh": "五点，教室旁。",
+              "hint": "בחמש, ליד…"
             }
           ],
           "grammarNote": "复用「自我介绍」。在 זה לין / זאת נועה 后加共同上课的日期。先补署名，再独立写问候和问题。 自报身份时，林可以写 זֶה לִין，诺娅可以写 זֹאת נוֹעָה。联系人已有同名者时，再补 מֵהַכִּתָּה（班上的）。",
@@ -6181,17 +7756,18 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
+          "closedBookDrill": "换一个名字和问题写给搭档，他要能辨认发件人并直接答复。",
           "transferTask": "遮住示范，给角色卡上的新同学写第一条消息。把问候、自己的名字和一个具体问题写进去。收件人要能据此直接回复。",
           "transferReference": "复现本课关键句「שלום, זאת נועה מהכיתה?」，替换具体信息独立完成。"
         },
         {
           "id": "a1-49",
           "number": 49,
-          "title": "用一则留言完成交接",
+          "title": "见面地点改了",
           "tag": "综合交流",
-          "scenario": "诺娅发来的会面地点有变。林要确认自己收到了最新版，对方才放心出门。",
+          "scenario": "林原本以为要在图书馆旁边等诺娅。读完她的消息，你会去哪里等？还要带上什么？",
           "speakingFocus": "复用「改约时保留的信息」。收到新地点后用自己的话复述。先圈消息里改变的词，再盖住原文回复。",
-          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（用一则留言完成交接）。",
+          "listenQuestion": "第一遍听：遮住中文听完对话，听出决定下一步的关键信息（见面地点改了）。",
           "activeVocab": [
             {
               "hebrew": "אִישׁ קֶשֶׁר",
@@ -6269,10 +7845,43 @@ export const A1_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "בסדר. מחר בארבע בבית הקפה, עם הספר. לין",
-              "unpointed": "בסדר. מחר בארבע בבית הקפה, עם הספר. לין",
-              "meaningZh": "好。明天四点咖啡馆见，我带书。林",
-              "hint": "בסדר. מחר…"
+              "hebrew": "בסדר, אביא את הספר. נתראה מחר בארבע בבית הקפה מול הספרייה.",
+              "unpointed": "בסדר, אביא את הספר. נתראה מחר בארבע בבית הקפה מול הספרייה.",
+              "meaningZh": "好，我带书。明天四点，图书馆对面的咖啡馆见。",
+              "hint": "בסדר, אביא…"
+            }
+          ],
+          "variantDialogueTitle": "换角再说",
+          "variantDialogue": [
+            {
+              "speaker": "鲁特",
+              "isLearner": false,
+              "hebrew": "ניפגש בחמש בפארק?",
+              "unpointed": "ניפגש בחמש בפארק?",
+              "meaningZh": "五点公园见？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "אפשר בשש?",
+              "unpointed": "אפשר בשש?",
+              "meaningZh": "六点可以吗？",
+              "hint": "אפשר…"
+            },
+            {
+              "speaker": "鲁特",
+              "isLearner": false,
+              "hebrew": "כן. תביא את הכדור?",
+              "unpointed": "כן. תביא את הכדור?",
+              "meaningZh": "好。你带球吗？"
+            },
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "כן, בשש בפארק עם הכדור.",
+              "unpointed": "כן, בשש בפארק עם הכדור.",
+              "meaningZh": "好，六点在公园，我带球。",
+              "hint": "כן, בשש…"
             }
           ],
           "grammarNote": "复用「改约时保留的信息」。收到新地点后用自己的话复述。先圈消息里改变的词，再盖住原文回复。 自报身份时，林可以写 זֶה לִין，诺娅可以写 זֹאת נוֹעָה。联系人已有同名者时，再补 מֵהַכִּתָּה（班上的）。",
@@ -6294,7 +7903,8 @@ export const A1_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "transferTask": "换一则留言「היי, זאת רות. ניפגש ביום שני בחמש בפארק? תוכל להביא את הכדור?」。收件人自选接受或改约，用希伯来语答复时间、地点和带球请求并署名。发件人只看回复填日历和物品栏。",
+          "closedBookDrill": "各自记录改后的时间和带球人，最后打开日历比较。",
+          "transferTask": "鲁特发来「היי, זאת רות. ניפגש ביום שני בחמש בפארק? תוכל להביא את הכדור?」。你要用新号码回复她。接受或另约时间，告诉她在哪儿见、球由谁带，最后留下自己的名字。鲁特读完，把约好的事记进日历。",
           "transferReference": "复现本课关键句「כן. בארבע ליד הספרייה?」，替换具体信息独立完成。"
         }
       ]
@@ -6302,28 +7912,28 @@ export const A1_COURSE: CourseStage = {
   ],
   "surprises": [
     {
-      "fromLesson": "第一站 · 邀约地点变动",
-      "twist": "对方同意改到五点半，但告知银行对面的咖啡馆关门了，改去车站旁边的咖啡馆。",
-      "learnerResponses": "确认新地点并署名回复：בסדר, ביום חמישי בחמש וחצי בבית הקפה ליד התחנה.",
-      "partnerFollowUp": "若只收到「好」，同伴会继续追问具体地点直到确认一致。"
+      "fromLesson": "加练 · 咖啡馆关门了",
+      "twist": "诺娅到店才发现关门了，发来「בית הקפה סגור. ניפגש בבית הקפה ליד התחנה?」。",
+      "learnerResponses": "回复确认改去车站旁的咖啡馆，并更新日历中的地点。",
+      "partnerFollowUp": "核对日历最终地点是否已改为车站旁的咖啡馆。"
     },
     {
-      "fromLesson": "第二站 · 小票杯型开错",
-      "twist": "店员递来一张写着「קפה גדול 15 ₪」的小票，超出预算 12 ₪。",
-      "learnerResponses": "指出杯型错误：רגע, קפה קטן, לא גדול.",
-      "partnerFollowUp": "店员道歉并重新开出 11 ₪ 小杯小票。"
+      "fromLesson": "加练 · 小票开错了",
+      "twist": "店员误开了「קפה גדול 15 ₪」，超出预算 12 ₪。",
+      "learnerResponses": "指出杯型错误：רגע, ביקשתי קפה קטן.",
+      "partnerFollowUp": "店员道歉并将小票改为「קפה קטן 11 ₪」。"
     }
   ],
   "capstoneCards": [
     {
       "roleTitle": "第一站 · 看懂新邀约并赴约",
-      "goal": "读懂诺娅发来的周四五点邀约，用希伯来语提出改到五点半并确认改后的碰面地点。",
-      "checklist": "回复可行新时间（בחמש וחצי）并确认最终地点（车站旁咖啡馆），把日期时间地点记入日历。"
+      "goal": "读懂诺娅发来的周四五点邀约（银行对面咖啡馆），提议改到五点半并确认碰面地点，把约定记进日历。",
+      "checklist": "回复「בחמש אני לא פנויה. אפשר בחמש וחצי בבית הקפה מול הבנק?」，并在日历记下周四 17:30、银行对面咖啡馆。"
     },
     {
       "roleTitle": "第二站 · 到店后听问、选择并结账",
-      "goal": "手握 12 ₪ 从菜单点小杯加奶不加糖咖啡，听懂店员追问，并指出 15 ₪ 大杯小票错误。",
-      "checklist": "准确表达 עם חלב / בלי סוכר，发现价格与杯型错误后用 רגע, קפה קטן, לא גדול 纠正。"
+      "goal": "手握 12 ₪ 从菜单点小杯加奶不加糖咖啡（11 ₪），听懂店员追问口味并核对小票价格。",
+      "checklist": "准确点出 קפה קטן，听懂奶/糖追问后答出 עם חלב 与 בלי סוכר，核对应付 11 ₪。"
     },
     {
       "roleTitle": "第三站 · 六选一生活场景实战",
