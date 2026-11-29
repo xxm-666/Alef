@@ -1057,10 +1057,17 @@ struct StudyReviewBatch: Codable, Hashable {
         courseEvaluations[lessonId]
     }
 
-    func setCourseEvaluation(_ evaluation: CourseLessonEvaluation, for lesson: StudyCourseLesson, date: Date = .now) {
+    func setCourseEvaluation(_ evaluation: CourseLessonEvaluation, for lesson: StudyCourseLesson,
+                             recordsNewAttempt: Bool = false, date: Date = .now) {
         var map = courseEvaluations
-        map[lesson.id] = evaluation
-        write(map, for: Self.courseEvaluationsKey)
+        let previous = map[lesson.id]
+        if previous != evaluation {
+            map[lesson.id] = evaluation
+            write(map, for: Self.courseEvaluationsKey)
+        }
+
+        // A correction edits the lesson result, not reviews already recorded in the word queue.
+        guard previous == nil || recordsNewAttempt else { return }
 
         let grade: ReviewGrade = switch evaluation {
         case .independent: .good

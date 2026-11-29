@@ -1755,6 +1755,46 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertNotNil(a2.allLessons.first?.variantDialogue)
     }
 
+    func testCourseRatingEditsDoNotRecordAnotherWordReview() throws {
+        let content = try StudyContent.load()
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))
+        let lesson = try XCTUnwrap(stage.allLessons.first)
+        let first = makeDate(year: 2026, month: 11, day: 29)
+        let later = makeDate(year: 2026, month: 11, day: 30)
+        let linkedWords = Set(lesson.activeVocab.compactMap(\.wordId))
+        XCTAssertTrue(linkedWords.contains("shalom"))
+
+        let initialReviewCount = progress.statistics.totalReviews
+        progress.setCourseEvaluation(.independent, for: lesson, date: first)
+        let schedule = progress.schedule
+        let statistics = progress.statistics
+        let mistakes = progress.wordMistakes
+        XCTAssertEqual(statistics.totalReviews, initialReviewCount + linkedWords.count)
+        XCTAssertNotNil(schedule["shalom"])
+
+        progress.setCourseEvaluation(.independent, for: lesson, date: later)
+        XCTAssertEqual(progress.courseEvaluation(for: lesson.id), .independent)
+        XCTAssertEqual(progress.schedule, schedule)
+        XCTAssertEqual(progress.statistics, statistics)
+
+        progress.setCourseEvaluation(.repractice, for: lesson, date: later)
+        XCTAssertEqual(progress.courseEvaluation(for: lesson.id), .repractice)
+        XCTAssertEqual(progress.schedule, schedule)
+        XCTAssertEqual(progress.statistics, statistics)
+        XCTAssertEqual(progress.wordMistakes, mistakes)
+
+        progress.setCourseEvaluation(.repractice, for: lesson, recordsNewAttempt: true, date: later)
+        XCTAssertEqual(progress.courseEvaluation(for: lesson.id), .repractice)
+        XCTAssertNotEqual(progress.schedule["shalom"], schedule["shalom"])
+        XCTAssertEqual(progress.statistics.totalReviews, statistics.totalReviews + linkedWords.count)
+
+        let retrySchedule = progress.schedule
+        let retryStatistics = progress.statistics
+        progress.setCourseEvaluation(.repractice, for: lesson, date: later)
+        XCTAssertEqual(progress.schedule, retrySchedule)
+        XCTAssertEqual(progress.statistics, retryStatistics)
+    }
+
     func testDailyVocabularyInitialSpellingSetsLearningAndCrossGroupCombo() throws {
         let words = (1...10).map { makeWord(id: "w\($0)", hebrew: "שָׁלוֹם", unpointed: "שלום") }
         let today = makeDate(year: 2026, month: 11, day: 1)

@@ -914,6 +914,7 @@ struct StudyCourseLessonView: View {
     @State private var pickedChallengeIndex: Int?
     @State private var showTransferReference = false
     @State private var replyTask: Task<Void, Never>?
+    @State private var isRepeatingLesson = false
 
     private var effectiveRate: Double {
         slowAudio ? 0.68 : progress.speechRate
@@ -1770,20 +1771,25 @@ struct StudyCourseLessonView: View {
     // MARK: - Act 4: Wrap-up & SRS Sync
     private var wrapupSection: some View {
         let saved = progress.courseEvaluation(for: lesson.id)
+        let pendingReview = saved == nil || isRepeatingLesson
         return VStack(alignment: .leading, spacing: 12) {
             StudyCard(padding: 14, spacing: 10) {
                 Text("记录本课表现并安排复习")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
-                Text("按照《课程总纲》三档评价记录本课实际完成情况，主动词汇会自动同步到「今日到期复习（SM-2）」。")
+                Text(pendingReview
+                     ? "提交本次练习的评价后，主动词汇会同步到间隔复习。"
+                     : "可以更正评价，不会重复安排复习。想再记录一次练习，请先选择「重新练习本课」。")
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
 
                 ForEach(CourseLessonEvaluation.allCases) { evaluation in
-                    let isSelected = saved == evaluation
+                    let isSelected = !pendingReview && saved == evaluation
                     Button {
-                        progress.setCourseEvaluation(evaluation, for: lesson)
+                        progress.setCourseEvaluation(evaluation, for: lesson,
+                                                     recordsNewAttempt: isRepeatingLesson)
+                        isRepeatingLesson = false
                         audio.playFeedback(.correct)
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
@@ -1817,15 +1823,29 @@ struct StudyCourseLessonView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .disabled(isSelected)
                 }
             }
 
-            if let saved {
+            if let saved, !pendingReview {
                 StudyNotice(
                     title: "已记录：\(saved.title)",
                     symbol: "checkmark.seal.fill",
-                    note: "本课关联的主动词汇已同步进入 SM-2 间隔复习队列。"
+                    note: "更正评价只更新本课结果，不改写已记录的单词复习。"
                 )
+
+                Button {
+                    isRepeatingLesson = true
+                    dialogueIndex = 0
+                    resetDialogueProgress()
+                    pickedChallengeIndex = nil
+                    showTransferReference = false
+                    act = .warmup
+                } label: {
+                    Label("重新练习本课", systemImage: "arrow.clockwise")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle())
             }
         }
     }
