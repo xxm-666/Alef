@@ -715,7 +715,7 @@ struct StudyCourseUnitView: View {
                                         .font(.caption2)
                                         .foregroundStyle(progress.theme.accent)
                                 }
-                                Text("\(item.transliteration) · \(item.meaningZh)")
+                                Text(item.transliteration.isEmpty ? item.meaningZh : "\(item.transliteration) · \(item.meaningZh)")
                                     .font(.caption2)
                                     .foregroundStyle(progress.theme.mutedInk)
                             }
@@ -1188,9 +1188,11 @@ struct StudyCourseLessonView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
                                     HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 19)
-                                    Text(item.transliteration)
-                                        .font(.caption2)
-                                        .foregroundStyle(progress.theme.mutedInk)
+                                    if !item.transliteration.isEmpty {
+                                        Text(item.transliteration)
+                                            .font(.caption2)
+                                            .foregroundStyle(progress.theme.mutedInk)
+                                    }
                                 }
                                 Text(item.meaningZh)
                                     .font(.caption)
