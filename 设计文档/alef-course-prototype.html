@@ -699,16 +699,25 @@
     tab: 'words', // 'grid' | 'words' | 'flashcards' | 'rules' | 'settings'
     pinnedPackIds: ['course_pre_a1', 'pack_top1000', 'pack_phrases', 'pack_readings'],
     selectedContentPackId: 'course_pre_a1',
-    routeStack: [], // { name: 'packManager' | 'courseHome' | 'unitStudio' | 'classroom', params }
+    routeStack: [
+      { name: 'packManager' },
+      { name: 'courseHome', params: { stageId: 'pre-a1' } },
+      { name: 'classroom', params: { lessonId: 'pre-a1-l1' } }
+    ],
     activeStageId: 'pre-a1',
     activeUnitId: 'pre-a1-u1',
-    activeLessonId: 'pre-a1-l2',
+    activeLessonId: 'pre-a1-l1',
     materialTab: 'A', // 'A' | 'B' | 'both'
-    classroomAct: 1,  // 1..4
+    classroomAct: 2,  // 1..4 (defaults to Act 2 to preview the redesigned Dialogue Theater)
     showNiqqud: true,
     showTranslit: true,
     slowAudio: false,
     dialogueMode: 'roleplay', // 'blind' | 'roleplay' | 'full'
+    showVariantDialogue: false,
+    visibleDialogueCount: 1,  // starts with partner's opening line; learner's action drives plot forward
+    partnerTyping: false,
+    responseMode: 'choose',   // 'choose' (pick Hebrew reply) | 'speak' (say aloud & confirm)
+    wrongReplyIdx: null,
     revealedLines: {},
     peekedHints: {},
     isRecordingLine: null,
@@ -755,6 +764,7 @@
     const lid = LESSONS[lessonId] ? lessonId : 'pre-a1-l2';
     state.activeLessonId = lid;
     state.classroomAct = 1;
+    state.visibleDialogueCount = initialDialogueCount(LESSONS[lid], state.dialogueMode);
     state.revealedLines = {};
     state.peekedHints = {};
     state.isRecordingLine = null;
@@ -762,6 +772,30 @@
     state.transferFlipped = false;
     state.showNiqqud = !(lid.startsWith('a2') || lid.startsWith('b1') || lid.startsWith('c1'));
     pushRoute('classroom', { lessonId: lid });
+  }
+
+  function initialDialogueCount(lesson, mode) {
+    if (!lesson || !lesson.dialogue.length) return 0;
+    // Start with partner's opening turn (if partner speaks first), otherwise 0 so learner opens
+    return lesson.dialogue[0].side === 'me' ? 0 : 1;
+  }
+
+  function getReplyOptionsForLine(lesson, targetIdx) {
+    const target = lesson.dialogue[targetIdx];
+    if (!target) return [];
+    const pool = lesson.dialogue
+      .filter((l, idx) => idx !== targetIdx && l.he !== target.he)
+      .map(l => ({ he: l.he, un: l.un, zh: l.zh, ok: false }));
+    // Deterministic stable shuffle by targetIdx so choices don't jump around on re-render
+    const distractors = [];
+    for (let i = 0; i < pool.length && distractors.length < 2; i++) {
+      const cand = pool[(targetIdx + i * 2) % pool.length];
+      if (!distractors.some(d => d.he === cand.he)) distractors.push(cand);
+    }
+    const opts = [{ he: target.he, un: target.un, zh: target.zh, ok: true }, ...distractors];
+    // Rotate deterministically so correct answer isn't always first
+    const shift = targetIdx % opts.length;
+    return [...opts.slice(shift), ...opts.slice(0, shift)];
   }
 
   // =========================================================================
@@ -1316,56 +1350,155 @@
         ` : ''}
       `;
     } else if (act === 2) {
-      // ACT 2: Interactive Dialogue Theater (Blind / Roleplay Mask / Full + Peek First Word + Inline Grammar Pop)
+      // ACT 2: Action-Driven Interactive Dialogue Theater (Learner's response drives plot forward!)
+      const modeMeta = {
+        blind: { icon: '🎧', label: '盲听闯关', desc: '听懂当前句意思后才解锁下一句' },
+        roleplay: { icon: '🎭', label: '角色回应', desc: '选出或说出正确希伯来语回应，推动对方接话' },
+        full: { icon: '📖', label: '双语精读', desc: '完整展示全文，适合自由朗读复习' }
+      };
+      const curMode = modeMeta[state.dialogueMode] || modeMeta.roleplay;
+      const totalLines = lesson.dialogue.length;
+      const shownCount = state.dialogueMode === 'full'
+        ? totalLines
+        : Math.min(totalLines, Math.max(0, state.visibleDialogueCount));
+      const visibleLines = lesson.dialogue.slice(0, shownCount);
+      const isFinished = shownCount >= totalLines;
+      const nextLine = !isFinished ? lesson.dialogue[shownCount] : null;
+
       bodyHtml = `
-        <div class="alef-card p-3 space-y-3">
-          <div class="p-1 rounded-2xl grid grid-cols-3 gap-1 text-[11px]" style="background:var(--p-inset);">
-            <button data-dlg-mode="blind" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'blind' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">盲听抓意</button>
-            <button data-dlg-mode="roleplay" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'roleplay' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">遮行演练</button>
-            <button data-dlg-mode="full" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'full' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">双语精读</button>
+        <!-- Single Lightweight Utility Strip -->
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <button data-open-mode-sheet="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold spring-tap shadow-sm" style="background:var(--p-surface); border:1px solid var(--p-border); color:var(--p-ink);">
+            <span>${curMode.icon}</span>
+            <span>${curMode.label}</span>
+            <span class="text-[10px] opacity-60">▾</span>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            ${lesson.stageId === 'a2' ? `
+              <button data-toggle-variant="true" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold spring-tap" style="background:var(--p-inset); color:${pack.color};">
+                ${state.showVariantDialogue ? '对话 2/2 ⇄' : '对话 1/2 ⇄'}
+              </button>
+            ` : ''}
+            ${state.dialogueMode !== 'full' ? `
+              <button data-reset-dialogue="true" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold spring-tap" style="background:var(--p-inset); color:var(--p-muted);">
+                ↺ 重演 (${shownCount}/${totalLines})
+              </button>
+            ` : ''}
           </div>
+        </div>
 
-          <div class="space-y-3">
-            ${lesson.dialogue.map((line, i) => {
-              const isMe = line.side === 'me';
-              const revealed = state.dialogueMode === 'full' || (state.dialogueMode === 'roleplay' && !isMe) || state.revealedLines[i];
-              const peeked = state.peekedHints[i];
-              const recording = state.isRecordingLine === i;
+        <!-- Clean Chat Feed (Only completed turns live here) -->
+        <div id="dialogue-feed" class="space-y-3 pt-1">
+          ${visibleLines.map((line, i) => {
+            const isMe = line.side === 'me';
+            const isLatest = i === shownCount - 1;
+            const isBlindHidden = state.dialogueMode === 'blind' && !state.revealedLines[i];
 
-              return `
-                <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                  <span class="text-[10px] font-bold mb-1 px-1" style="color:var(--p-muted);">${line.who}</span>
-                  <div class="max-w-[92%] rounded-[20px] p-3 space-y-1.5 ${isMe ? 'rounded-tr-sm' : 'rounded-tl-sm'}" style="${isMe ? `background:${pack.color}16; border:1px solid ${pack.color}38;` : 'background:var(--p-inset);'}">
-                    ${revealed ? `
-                      <div class="flex items-start justify-between gap-2">
-                        <div class="hebrew-print text-[17px] font-bold leading-snug">${state.showNiqqud ? line.he : line.un}</div>
-                        <button data-speak="${line.he}" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs bg-white/85 shadow-sm" style="color:${pack.color};">🔊</button>
-                      </div>
-                      ${state.showTranslit ? `<div class="text-[11px] font-mono" style="color:var(--p-muted);">${line.tr}</div>` : ''}
-                      <div class="text-xs flex items-center justify-between gap-2">
-                        <span>${line.zh}</span>
-                        ${line.note ? `<button data-open-note="${i}" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${pack.color}22; color:${pack.color};">💡 语言点</button>` : ''}
-                      </div>
-                    ` : `
-                      <div class="space-y-2">
-                        <div class="text-xs font-bold">${state.dialogueMode === 'blind' ? '🎧 盲听此句（原文已遮盖）' : '🎤 轮到你开口说这一句'}</div>
-                        ${peeked && line.hint ? `<div class="hebrew-print text-sm font-bold px-2 py-1 rounded-lg bg-white/70">${line.hint}</div>` : ''}
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          ${state.dialogueMode === 'roleplay' ? `
-                            <button data-record-line="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full text-white spring-tap" style="background:${recording ? 'var(--p-error)' : pack.color};">${recording ? '⏹ 停止试说' : '🎙️ 开口试说'}</button>
-                            ${line.hint ? `<button data-peek-hint="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--p-surface);">偷看首词</button>` : ''}
-                          ` : `
-                            <button data-speak="${line.he}" class="text-[11px] font-bold px-2.5 py-1 rounded-full text-white" style="background:${pack.color};">🔊 播放原音</button>
-                          `}
-                          <button data-reveal-line="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--p-surface); color:var(--p-ink);">揭开核对</button>
-                        </div>
-                      </div>
-                    `}
-                  </div>
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} ${isLatest ? 'view-enter' : ''}">
+                <span class="text-[10px] font-semibold mb-1 px-1.5" style="color:var(--p-muted);">${line.who}</span>
+                <div class="max-w-[90%] rounded-[22px] p-3.5 space-y-1.5 shadow-sm ${isMe ? 'rounded-tr-md' : 'rounded-tl-md'}" style="${isMe ? `background:${pack.color}16; border:1px solid ${pack.color}32;` : 'background:var(--p-surface); border:1px solid var(--p-border);'}">
+                  ${isBlindHidden ? `
+                    <div class="flex items-center gap-2.5">
+                      <button data-speak="${line.he}" class="px-3 py-1.5 rounded-full text-xs font-bold text-white spring-tap" style="background:${pack.color};">🔊 播放语音</button>
+                      <span class="text-[11px]" style="color:var(--p-muted);">听懂后在下方选出意思</span>
+                    </div>
+                  ` : `
+                    <div class="flex items-start justify-between gap-2.5">
+                      <div class="hebrew-print text-[18px] font-bold leading-snug">${state.showNiqqud ? line.he : line.un}</div>
+                      <button data-speak="${line.he}" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs spring-tap" style="background:var(--p-inset); color:${pack.color};">🔊</button>
+                    </div>
+                    ${state.showTranslit ? `<div class="text-[11px] font-mono" style="color:var(--p-muted);">${line.tr}</div>` : ''}
+                    <div class="text-xs flex items-center justify-between gap-2 pt-0.5">
+                      <span>${line.zh}</span>
+                      ${line.note ? `<button data-open-note="${i}" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${pack.color}20; color:${pack.color};">💡 语言点</button>` : ''}
+                    </div>
+                  `}
                 </div>
-              `;
-            }).join('')}
-          </div>
+              </div>
+            `;
+          }).join('')}
+
+          ${state.partnerTyping ? `
+            <div class="flex flex-col items-start view-enter">
+              <span class="text-[10px] font-semibold mb-1 px-1.5" style="color:var(--p-muted);">${nextLine?.who || '对方'}</span>
+              <div class="rounded-[20px] rounded-tl-md px-4 py-3 flex items-center gap-2" style="background:var(--p-surface); border:1px solid var(--p-border);">
+                <span class="flex items-end gap-[3px] h-3" style="color:${pack.color};">
+                  <span class="w-[3px] h-3 bg-current rounded-full eq-bar"></span>
+                  <span class="w-[3px] h-3 bg-current rounded-full eq-bar"></span>
+                  <span class="w-[3px] h-3 bg-current rounded-full eq-bar"></span>
+                </span>
+                <span class="text-xs font-medium" style="color:var(--p-muted);">正在回应…</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- ACTIVE ACTION DECK: Learner MUST act to drive the plot! -->
+          ${!state.partnerTyping && state.dialogueMode === 'roleplay' && nextLine && nextLine.side === 'me' ? (() => {
+            const opts = getReplyOptionsForLine(lesson, shownCount);
+            const peeked = state.peekedHints[shownCount];
+            const recording = state.isRecordingLine === shownCount;
+            return `
+              <div class="alef-card p-3.5 space-y-2.5 view-enter border-2" style="border-color:${pack.color}44;">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold" style="color:${pack.color};">🎯 轮到你回应：${nextLine.zh}</div>
+                  <button data-toggle-reply-mode="true" class="text-[10px] font-bold px-2 py-1 rounded-full shrink-0" style="background:var(--p-inset); color:var(--p-muted);">
+                    ${state.responseMode === 'choose' ? '切到开口说 🎙️' : '切到选句回应 👆'}
+                  </button>
+                </div>
+
+                ${state.responseMode === 'choose' ? `
+                  <div class="space-y-1.5">
+                    ${opts.map((opt, idx) => {
+                      const isWrong = state.wrongReplyIdx === idx;
+                      return `
+                        <button data-send-reply="${idx}" class="w-full p-3 rounded-2xl text-right spring-tap border" style="${isWrong ? 'background:var(--p-error-bg); border-color:var(--p-error); color:var(--p-error);' : 'background:var(--p-inset); border-color:transparent;'}">
+                          <div class="hebrew-print text-[17px] font-bold">${state.showNiqqud ? opt.he : opt.un}</div>
+                          ${isWrong ? `<div class="text-[11px] font-semibold mt-1 text-left">× 这句意思是「${opt.zh}」，再选一句</div>` : ''}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    ${peeked && nextLine.hint ? `<div class="hebrew-print text-base font-bold px-3 py-1.5 rounded-xl" style="background:var(--p-inset);">提示首词：${nextLine.hint}</div>` : ''}
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button data-record-line="${shownCount}" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white spring-tap" style="background:${recording ? 'var(--p-error)' : pack.color};">${recording ? '⏹ 说完了，核对发送' : '🎙️ 按住开口说出这句'}</button>
+                      ${nextLine.hint && !peeked ? `<button data-peek-hint="${shownCount}" class="px-3 py-2.5 rounded-xl text-xs font-bold spring-tap" style="background:var(--p-inset); color:${pack.color};">偷看首词</button>` : ''}
+                    </div>
+                  </div>
+                `}
+              </div>
+            `;
+          })() : ''}
+
+          ${!state.partnerTyping && state.dialogueMode === 'blind' && shownCount > 0 && !state.revealedLines[shownCount - 1] ? (() => {
+            const targetIdx = shownCount - 1;
+            const opts = getReplyOptionsForLine(lesson, targetIdx);
+            return `
+              <div class="alef-card p-3.5 space-y-2.5 view-enter border-2" style="border-color:${pack.color}44;">
+                <div class="text-xs font-bold" style="color:${pack.color};">🎧 听懂上面那句了吗？选出它的意思推进剧情：</div>
+                <div class="space-y-1.5">
+                  ${opts.map((opt, idx) => {
+                    const isWrong = state.wrongReplyIdx === idx;
+                    return `
+                      <button data-blind-pick="${idx}" class="w-full p-2.5 rounded-2xl text-left text-xs font-semibold spring-tap border" style="${isWrong ? 'background:var(--p-error-bg); border-color:var(--p-error); color:var(--p-error);' : 'background:var(--p-inset); border-color:transparent;'}">
+                        ${isWrong ? '× 不太对，再听一遍试试：' : ''}${opt.zh}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          })() : ''}
+
+          ${isFinished && !state.partnerTyping ? `
+            <div class="alef-card p-3.5 text-center space-y-1 view-enter" style="background:var(--p-success-bg); color:var(--p-success); border-color:transparent;">
+              <div class="text-xs font-bold">🎉 本段对话交互完成！</div>
+              <div class="text-[11px] opacity-90">你已独立完成全部回应，点击右下角进入实战验收</div>
+            </div>
+          ` : ''}
         </div>
       `;
     } else if (act === 3) {
@@ -1436,36 +1569,31 @@
       `;
     }
 
+    const actNames = ['情景热身', '对话剧场', '实战验收', '小结沉淀'];
     return `
       <div class="view-enter space-y-3">
-        <!-- Minimal Classroom Top Bar -->
+        <!-- Minimal Classroom Top Bar with 4-Segment Story Progress (Replaces 4 bulky pills) -->
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button data-back="true" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">✕</button>
-          <div class="flex-1 h-1.5 rounded-full overflow-hidden mx-1" style="background:var(--p-inset);">
-            <div class="h-full rounded-full transition-all duration-300" style="width:${act * 25}%; background:${pack.color};"></div>
+          <button data-back="true" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold spring-tap shrink-0" style="background:var(--p-surface); border:1px solid var(--p-border);">✕</button>
+          <div class="flex-1 grid grid-cols-4 gap-1.5 mx-1">
+            ${[1, 2, 3, 4].map(n => `
+              <button data-jump-act="${n}" title="第 ${n} 幕 · ${actNames[n - 1]}" class="py-2 -my-1.5 flex items-center spring-tap">
+                <span class="w-full h-1.5 rounded-full transition-all duration-300" style="background:${n <= act ? pack.color : 'var(--p-inset)'}; opacity:${n === act ? 1 : n < act ? 0.55 : 1};"></span>
+              </button>
+            `).join('')}
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button data-toggle-niqqud="true" class="text-[10px] font-bold px-2 py-1 rounded-full" style="background:${state.showNiqqud ? pack.color : 'var(--p-inset)'}; color:${state.showNiqqud ? '#fff' : 'var(--p-muted)'};">点</button>
             <button data-toggle-slow="true" class="text-[10px] font-bold px-2 py-1 rounded-full" style="background:${state.slowAudio ? 'var(--p-warn-bg)' : 'var(--p-inset)'}; color:${state.slowAudio ? 'var(--p-warn)' : 'var(--p-muted)'};">0.68×</button>
           </div>
         </div>
 
-        <!-- Compact Lesson Title + 4-Act Pills -->
-        <div class="px-0.5">
-          <div class="text-[10px] font-bold" style="color:${pack.color};">${lesson.code} · ${lesson.unitTitle}</div>
-          <h2 class="text-base font-bold leading-snug">${lesson.title}</h2>
-        </div>
-
-        <div class="grid grid-cols-4 gap-1">
-          ${acts.map((label, idx) => {
-            const n = idx + 1;
-            const active = act === n;
-            return `
-              <button data-jump-act="${n}" class="py-1.5 rounded-xl text-[10px] font-bold spring-tap" style="${active ? `background:${pack.color}; color:#fff;` : n < act ? 'background:var(--p-success-bg); color:var(--p-success);' : 'background:var(--p-inset); color:var(--p-muted);'}">
-                ${label}
-              </button>
-            `;
-          }).join('')}
+        <!-- Clean Single-Line Lesson Context -->
+        <div class="px-0.5 flex items-baseline justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold" style="color:${pack.color};">${lesson.code} · ${lesson.unitTitle} · ${actNames[act - 1]}</div>
+            <h2 class="text-[17px] font-bold leading-snug mt-0.5">${lesson.title}</h2>
+          </div>
         </div>
 
         ${bodyHtml}
@@ -1513,12 +1641,14 @@
 
     if (route && route.name === 'classroom') {
       const act = state.classroomAct;
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      const dialogueComplete = state.dialogueMode === 'full' || state.visibleDialogueCount >= lesson.dialogue.length;
       dock.innerHTML = `
         <div class="pointer-events-auto liquid-glass rounded-[28px] p-2 flex items-center justify-between gap-2 w-full max-w-[356px]">
           <button data-act-delta="-1" ${act <= 1 ? 'disabled' : ''} class="px-4 py-2 rounded-[20px] text-xs font-bold spring-tap ${act <= 1 ? 'opacity-40' : ''}" style="background:var(--p-inset);">上一幕</button>
-          <span class="text-[11px] font-bold tabular-nums" style="color:var(--p-muted);">第 ${act} / 4 幕</span>
+          <span class="text-[11px] font-bold tabular-nums" style="color:var(--p-muted);">${act === 2 && state.dialogueMode !== 'full' ? `剧情 ${Math.min(state.visibleDialogueCount, lesson.dialogue.length)}/${lesson.dialogue.length}` : `第 ${act} / 4 幕`}</span>
           ${act < 4
-            ? `<button data-act-delta="1" class="px-5 py-2 rounded-[20px] text-xs font-bold text-white spring-tap" style="background:var(--p-accent);">下一幕 ›</button>`
+            ? `<button data-act-delta="1" class="px-5 py-2 rounded-[20px] text-xs font-bold text-white spring-tap ${act === 2 && !dialogueComplete ? 'opacity-50' : ''}" style="background:var(--p-accent);">${act === 2 && !dialogueComplete ? '先完成对话' : '下一幕 ›'}</button>`
             : `<button data-back="true" class="px-5 py-2 rounded-[20px] text-xs font-bold text-white spring-tap" style="background:var(--p-success);">完成下课</button>`
           }
         </div>
@@ -1736,13 +1866,164 @@
     phone.querySelectorAll('[data-toggle-slow]').forEach(b => b.addEventListener('click', () => { state.slowAudio = !state.slowAudio; renderAll(false); }));
     phone.querySelectorAll('[data-jump-act]').forEach(b => b.addEventListener('click', () => { state.classroomAct = Number(b.getAttribute('data-jump-act')); renderAll(true); }));
     phone.querySelectorAll('[data-dlg-mode]').forEach(b => b.addEventListener('click', () => { state.dialogueMode = b.getAttribute('data-dlg-mode'); state.revealedLines = {}; renderAll(false); }));
+    phone.querySelectorAll('[data-open-mode-sheet]').forEach(b => b.addEventListener('click', () => {
+      const modes = [
+        { id: 'blind', icon: '🎧', title: '盲听抓意', desc: '隐藏所有原文与中文，先听整段抓关键信息' },
+        { id: 'roleplay', icon: '🎭', title: '遮行演练（推荐）', desc: '自动遮住你的台词，看到上一句先开口，支持偷看首词与揭开核对' },
+        { id: 'full', icon: '📖', title: '双语精读', desc: '完整展开希伯来原文、音译与中文对照，适合逐句跟读' }
+      ];
+      openSheet(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">选择对话练习方式</h3>
+            <button data-close-sheet="true" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">关闭</button>
+          </div>
+          <div class="space-y-2">
+            ${modes.map(m => {
+              const active = state.dialogueMode === m.id;
+              return `
+                <button data-pick-dlg-mode="${m.id}" class="w-full p-3.5 rounded-2xl text-left flex items-start justify-between gap-3 spring-tap border" style="${active ? 'background:rgba(15,118,130,0.12); border-color:var(--p-accent);' : 'background:var(--p-inset); border-color:transparent;'}">
+                  <div class="flex items-start gap-2.5">
+                    <span class="text-lg leading-none mt-0.5">${m.icon}</span>
+                    <div>
+                      <div class="text-xs font-bold">${m.title}</div>
+                      <div class="text-[11px] mt-0.5 leading-relaxed" style="color:var(--p-muted);">${m.desc}</div>
+                    </div>
+                  </div>
+                  ${active ? `<span class="text-xs font-bold shrink-0" style="color:var(--p-accent);">✓</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `);
+      document.querySelectorAll('[data-pick-dlg-mode]').forEach(btn => btn.addEventListener('click', () => {
+        const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+        state.dialogueMode = btn.getAttribute('data-pick-dlg-mode');
+        state.visibleDialogueCount = initialDialogueCount(lesson, state.dialogueMode);
+        state.revealedLines = {};
+        state.peekedHints = {};
+        document.getElementById('phone-sheet').classList.add('hidden');
+        renderAll(false);
+      }));
+    }));
+    const scrollChatBottom = () => {
+      const sc = document.getElementById('phone-scroll');
+      if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+    };
+
+    const triggerPartnerAutoReplies = () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      if (state.visibleDialogueCount >= lesson.dialogue.length) return;
+      const next = lesson.dialogue[state.visibleDialogueCount];
+      if (!next || next.side === 'me') return;
+
+      state.partnerTyping = true;
+      renderAll(false);
+      scrollChatBottom();
+
+      setTimeout(() => {
+        state.partnerTyping = false;
+        state.visibleDialogueCount += 1;
+        speakHebrew(next.he, next.who);
+        renderAll(false);
+        scrollChatBottom();
+        // If partner speaks twice in a row, chain naturally
+        const following = lesson.dialogue[state.visibleDialogueCount];
+        if (following && following.side !== 'me') {
+          setTimeout(triggerPartnerAutoReplies, 900);
+        }
+      }, 650);
+    };
+
+    const completeLearnerTurn = () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      const myLine = lesson.dialogue[state.visibleDialogueCount];
+      if (!myLine) return;
+      state.wrongReplyIdx = null;
+      state.isRecordingLine = null;
+      state.visibleDialogueCount += 1;
+      speakHebrew(myLine.he, '回应正确 ✓');
+      renderAll(false);
+      scrollChatBottom();
+      setTimeout(triggerPartnerAutoReplies, 550);
+    };
+
+    phone.querySelectorAll('[data-send-reply]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      const idx = Number(b.getAttribute('data-send-reply'));
+      const opts = getReplyOptionsForLine(lesson, state.visibleDialogueCount);
+      if (opts[idx]?.ok) {
+        completeLearnerTurn();
+      } else {
+        state.wrongReplyIdx = idx;
+        playTone(230, 0.14);
+        renderAll(false);
+      }
+    }));
+
+    phone.querySelectorAll('[data-blind-pick]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      const targetIdx = state.visibleDialogueCount - 1;
+      const idx = Number(b.getAttribute('data-blind-pick'));
+      const opts = getReplyOptionsForLine(lesson, targetIdx);
+      if (opts[idx]?.ok) {
+        state.wrongReplyIdx = null;
+        state.revealedLines[targetIdx] = true;
+        playTone(680, 0.09);
+        renderAll(false);
+        scrollChatBottom();
+        if (state.visibleDialogueCount < lesson.dialogue.length) {
+          setTimeout(() => {
+            state.visibleDialogueCount += 1;
+            const nextLine = lesson.dialogue[state.visibleDialogueCount - 1];
+            if (nextLine) speakHebrew(nextLine.he, '听下一句');
+            renderAll(false);
+            scrollChatBottom();
+          }, 700);
+        }
+      } else {
+        state.wrongReplyIdx = idx;
+        playTone(230, 0.14);
+        renderAll(false);
+      }
+    }));
+
+    phone.querySelectorAll('[data-toggle-reply-mode]').forEach(b => b.addEventListener('click', () => {
+      state.responseMode = state.responseMode === 'choose' ? 'speak' : 'choose';
+      state.wrongReplyIdx = null;
+      renderAll(false);
+    }));
+
+    phone.querySelectorAll('[data-reset-dialogue]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      state.visibleDialogueCount = initialDialogueCount(lesson, state.dialogueMode);
+      state.revealedLines = {};
+      state.peekedHints = {};
+      state.wrongReplyIdx = null;
+      state.partnerTyping = false;
+      renderAll(false);
+    }));
+
+    phone.querySelectorAll('[data-toggle-variant]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
+      state.showVariantDialogue = !state.showVariantDialogue;
+      state.visibleDialogueCount = initialDialogueCount(lesson, state.dialogueMode);
+      state.revealedLines = {};
+      state.wrongReplyIdx = null;
+      renderAll(false);
+    }));
     phone.querySelectorAll('[data-reveal-line]').forEach(b => b.addEventListener('click', () => { state.revealedLines[b.getAttribute('data-reveal-line')] = true; renderAll(false); }));
     phone.querySelectorAll('[data-peek-hint]').forEach(b => b.addEventListener('click', () => { state.peekedHints[b.getAttribute('data-peek-hint')] = true; renderAll(false); }));
     phone.querySelectorAll('[data-record-line]').forEach(b => b.addEventListener('click', () => {
       const idx = Number(b.getAttribute('data-record-line'));
-      state.isRecordingLine = state.isRecordingLine === idx ? null : idx;
-      playTone(state.isRecordingLine !== null ? 520 : 700, 0.09);
-      renderAll(false);
+      if (state.isRecordingLine === idx) {
+        completeLearnerTurn();
+      } else {
+        state.isRecordingLine = idx;
+        playTone(520, 0.09);
+        renderAll(false);
+      }
     }));
     phone.querySelectorAll('[data-open-note]').forEach(b => b.addEventListener('click', () => {
       const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l2'];

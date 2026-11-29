@@ -837,18 +837,56 @@ struct StudyCourseLessonView: View {
         case practice = 3
         case wrapup = 4
 
-        var title: String {
+        var fullTitle: String {
             switch self {
-            case .warmup: "1. 热身"
-            case .dialogue: "2. 对话"
-            case .practice: "3. 验收"
-            case .wrapup: "4. 结算"
+            case .warmup: "情景热身"
+            case .dialogue: "对话剧场"
+            case .practice: "实战验收"
+            case .wrapup: "小结沉淀"
             }
         }
     }
 
-    private enum DialogueMode: String, Hashable {
-        case blind, roleplay, full
+    private enum DialogueMode: String, CaseIterable, Identifiable, Hashable {
+        case roleplay, blind, full
+
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .roleplay: "角色回应"
+            case .blind: "盲听闯关"
+            case .full: "双语精读"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .roleplay: "theatermasks.fill"
+            case .blind: "headphones"
+            case .full: "book.fill"
+            }
+        }
+
+        var subtitle: String {
+            switch self {
+            case .roleplay: "选出或说出正确希伯来语回应，推动对方自动接话"
+            case .blind: "隐藏原文与中文，听懂并选对意思后推进下一句"
+            case .full: "完整展开双语原文与音译，适合自由通读与跟读"
+            }
+        }
+    }
+
+    private enum ReplyInputMode: Hashable {
+        case choose, speak
+    }
+
+    private struct ReplyOption: Identifiable {
+        let id: String
+        let hebrew: String
+        let unpointed: String
+        let meaningZh: String
+        let isCorrect: Bool
     }
 
     @Environment(StudyProgress.self) private var progress
@@ -864,32 +902,52 @@ struct StudyCourseLessonView: View {
     @State private var showNiqqud = true
     @State private var slowAudio = false
     @State private var dialogueMode: DialogueMode = .roleplay
+    @State private var showModeSheet = false
     @State private var showingVariantDialogue = false
+    @State private var visibleDialogueCount = 1
+    @State private var partnerTyping = false
+    @State private var replyInputMode: ReplyInputMode = .choose
+    @State private var wrongReplyIndex: Int?
     @State private var revealedLineIndices: Set<Int> = []
     @State private var peekedHintIndices: Set<Int> = []
     @State private var selectedNoteLine: StudyCourseDialogueLine?
     @State private var pickedChallengeIndex: Int?
     @State private var showTransferReference = false
+    @State private var replyTask: Task<Void, Never>?
 
     private var effectiveRate: Double {
         slowAudio ? 0.68 : progress.speechRate
     }
 
+    private var activeDialogueLines: [StudyCourseDialogueLine] {
+        (showingVariantDialogue ? lesson.variantDialogue : nil) ?? lesson.dialogue
+    }
+
     var body: some View {
         StudyPage {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(stage.code) · 单元 \(String(format: "%02d", unit.number)) · 第 \(String(format: "%02d", lesson.number)) 课")
+                HStack(spacing: 6) {
+                    ForEach(ClassroomAct.allCases, id: \.self) { step in
+                        Button {
+                            act = step
+                        } label: {
+                            Capsule()
+                                .fill(step.rawValue <= act.rawValue ? progress.theme.accent : progress.theme.insetSurface)
+                                .opacity(step == act ? 1.0 : (step.rawValue < act.rawValue ? 0.55 : 1.0))
+                                .frame(height: 5)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("第 \(step.rawValue) 幕：\(step.fullTitle)")
+                    }
+                }
+
+                Text("\(stage.code) · 单元 \(String(format: "%02d", unit.number)) · \(act.fullTitle)")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(progress.theme.accent)
                 Text(lesson.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
-                StudySegments(
-                    title: "课堂幕次",
-                    options: ClassroomAct.allCases.map { ($0, $0.title) },
-                    selection: $act,
-                    compact: true
-                )
             }
 
             switch act {
@@ -900,6 +958,12 @@ struct StudyCourseLessonView: View {
             }
         }
         .studyDetail("第 \(String(format: "%02d", lesson.number)) 课", showsTabBar: false)
+        .onAppear {
+            resetDialogueProgress()
+        }
+        .onDisappear {
+            replyTask?.cancel()
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
@@ -920,6 +984,7 @@ struct StudyCourseLessonView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
+            let dialogueComplete = dialogueMode == .full || visibleDialogueCount >= activeDialogueLines.count
             StudyActionBar {
                 HStack(spacing: 10) {
                     Button {
@@ -937,10 +1002,10 @@ struct StudyCourseLessonView: View {
                         Button {
                             act = next
                         } label: {
-                            Label("下一幕", systemImage: "arrow.right")
+                            Label(act == .dialogue && !dialogueComplete ? "跳过进入下一幕" : "下一幕", systemImage: "arrow.right")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(StudyButtonStyle(prominent: true))
+                        .buttonStyle(StudyButtonStyle(prominent: !(act == .dialogue && !dialogueComplete)))
                     } else {
                         Button {
                             dismiss()
@@ -952,6 +1017,60 @@ struct StudyCourseLessonView: View {
                     }
                 }
             }
+        }
+        .sheet(isPresented: $showModeSheet) {
+            NavigationStack {
+                StudyPage {
+                    ForEach(DialogueMode.allCases) { mode in
+                        let isSelected = dialogueMode == mode
+                        Button {
+                            dialogueMode = mode
+                            resetDialogueProgress()
+                            showModeSheet = false
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: mode.symbol)
+                                    .font(.title3)
+                                    .foregroundStyle(progress.theme.accent)
+                                    .frame(width: 30)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(mode.title)
+                                        .font(.subheadline.weight(.bold))
+                                        .foregroundStyle(progress.theme.ink)
+                                    Text(mode.subtitle)
+                                        .font(.caption)
+                                        .foregroundStyle(progress.theme.mutedInk)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                                if isSelected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(progress.theme.accent)
+                                }
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                isSelected ? progress.theme.highlightedSurface : progress.theme.cardSurface,
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            )
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .strokeBorder(isSelected ? progress.theme.accent : progress.theme.outline, lineWidth: isSelected ? 1.5 : 1)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .studyDetail("选择对话练习方式")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("关闭") { showModeSheet = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
         .sheet(item: $selectedNoteLine) { line in
             NavigationStack {
@@ -1072,66 +1191,121 @@ struct StudyCourseLessonView: View {
         }
     }
 
-    // MARK: - Act 2: Interactive Dialogue Theater
+    // MARK: - Act 2: Action-Driven Interactive Dialogue Theater
     private var dialogueSection: some View {
-        let activeLines = (showingVariantDialogue ? lesson.variantDialogue : nil) ?? lesson.dialogue
+        let lines = activeDialogueLines
+        let total = lines.count
+        let shownCount = dialogueMode == .full ? total : min(total, max(0, visibleDialogueCount))
+        let visibleLines = Array(lines.prefix(shownCount))
+        let isFinished = shownCount >= total
+        let nextLine = !isFinished ? lines[shownCount] : nil
+
         return VStack(alignment: .leading, spacing: 12) {
-            if let variant = lesson.variantDialogue, !variant.isEmpty {
-                StudySegments(
-                    title: "选择对话",
-                    options: [(false, "对话一 · 基础"), (true, "对话二 · 变式")],
-                    selection: $showingVariantDialogue,
-                    compact: true
+            // Single lightweight utility row (no double-stacked segmented controls)
+            HStack(spacing: 8) {
+                Button {
+                    showModeSheet = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: dialogueMode.symbol)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(progress.theme.accent)
+                        Text(dialogueMode.title)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(progress.theme.cardSurface, in: Capsule())
+                    .overlay {
+                        Capsule().strokeBorder(progress.theme.outline, lineWidth: 1)
+                    }
+                }
+                .buttonStyle(.plain)
+
+                Spacer(minLength: 0)
+
+                if let variant = lesson.variantDialogue, !variant.isEmpty {
+                    Button {
+                        showingVariantDialogue.toggle()
+                        resetDialogueProgress()
+                    } label: {
+                        Text(showingVariantDialogue ? "对话 2/2 ⇄" : "对话 1/2 ⇄")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(progress.theme.accent)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(progress.theme.highlightedSurface, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if dialogueMode != .full {
+                    Button {
+                        resetDialogueProgress()
+                    } label: {
+                        Text("↺ 重演 (\(shownCount)/\(total))")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(progress.theme.insetSurface, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if showingVariantDialogue, let variantTitle = lesson.variantDialogueTitle {
+                StudyNotice(title: "变化情境", symbol: "arrow.triangle.branch", note: variantTitle, reminder: true)
+            }
+
+            // Completed turns chat feed directly on canvas
+            ForEach(Array(visibleLines.enumerated()), id: \.offset) { idx, line in
+                completedDialogueBubble(index: idx, line: line)
+            }
+
+            if partnerTyping {
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("\(nextLine?.speaker ?? "对方")正在回应…")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .strokeBorder(progress.theme.outline, lineWidth: 1)
+                }
+            }
+
+            // Active turn interactive deck (roleplay)
+            if !partnerTyping, dialogueMode == .roleplay, let nextLine, nextLine.isLearner {
+                roleplayActionCard(targetIndex: shownCount, line: nextLine, allLines: lines)
+            }
+
+            // Active turn blind listening check
+            if !partnerTyping, dialogueMode == .blind, shownCount > 0, !revealedLineIndices.contains(shownCount - 1) {
+                blindActionCard(targetIndex: shownCount - 1, allLines: lines)
+            }
+
+            if isFinished && !partnerTyping && dialogueMode != .full {
+                StudyNotice(
+                    title: "本段对话交互完成",
+                    symbol: "checkmark.seal.fill",
+                    note: "你已完成全部回合回应，点击右下角「下一幕」进入实战验收。"
                 )
-                .onChange(of: showingVariantDialogue) { _, _ in
-                    revealedLineIndices.removeAll()
-                    peekedHintIndices.removeAll()
-                }
-                if showingVariantDialogue, let variantTitle = lesson.variantDialogueTitle {
-                    StudyNotice(title: "变化情境", symbol: "arrow.triangle.branch", note: variantTitle, reminder: true)
-                }
-            }
-
-            StudySegments(
-                title: "对话模式",
-                options: [
-                    (.blind, "盲听抓意"),
-                    (.roleplay, "遮行演练"),
-                    (.full, "双语精读"),
-                ],
-                selection: $dialogueMode,
-                compact: true
-            )
-            .onChange(of: dialogueMode) { _, _ in
-                revealedLineIndices.removeAll()
-                peekedHintIndices.removeAll()
-            }
-
-            Text(dialogueModeHint)
-                .font(.caption)
-                .foregroundStyle(progress.theme.mutedInk)
-                .padding(.horizontal, 4)
-
-            ForEach(Array(activeLines.enumerated()), id: \.offset) { idx, line in
-                dialogueBubble(index: idx, line: line)
             }
         }
     }
 
-    private var dialogueModeHint: String {
-        switch dialogueMode {
-        case .blind: "盲听模式：先不看原文与中文，逐句播放抓出核心信息，再点「揭开核对」。"
-        case .roleplay: "独学遮行法：自动遮住你的台词！看到上一句就先开口说，卡住可「偷看首词」，再「揭开核对」。"
-        case .full: "全文对照：完整展示希伯来原文、音译与中文，点击小喇叭可逐句跟读。"
-        }
-    }
-
-    private func dialogueBubble(index: Int, line: StudyCourseDialogueLine) -> some View {
-        let isRevealed = dialogueMode == .full
-            || (dialogueMode == .roleplay && !line.isLearner)
-            || revealedLineIndices.contains(index)
-        let isPeeked = peekedHintIndices.contains(index)
-
+    private func completedDialogueBubble(index: Int, line: StudyCourseDialogueLine) -> some View {
+        let isBlindHidden = dialogueMode == .blind && !revealedLineIndices.contains(index)
         return VStack(alignment: line.isLearner ? .trailing : .leading, spacing: 4) {
             Text(line.speaker)
                 .font(.caption2.weight(.semibold))
@@ -1139,7 +1313,24 @@ struct StudyCourseLessonView: View {
                 .padding(.horizontal, 4)
 
             VStack(alignment: .leading, spacing: 8) {
-                if isRevealed {
+                if isBlindHidden {
+                    HStack(spacing: 10) {
+                        Button {
+                            audio.speak(line.hebrew, rate: effectiveRate)
+                        } label: {
+                            Label("播放语音", systemImage: "speaker.wave.2.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(progress.theme.primaryButton, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        Text("听懂后在下方选出意思")
+                            .font(.caption2)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                } else {
                     HStack(alignment: .top, spacing: 8) {
                         HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1169,55 +1360,6 @@ struct StudyCourseLessonView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                } else {
-                    Text(dialogueMode == .blind ? "盲听此句（原文已遮盖）" : "轮到你开口说这一句")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(progress.theme.ink)
-                    if isPeeked, let hint = line.hint {
-                        HebrewText(text: hint, size: 18)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
-                    HStack(spacing: 8) {
-                        Button {
-                            audio.speak(line.hebrew, rate: effectiveRate)
-                        } label: {
-                            Label(dialogueMode == .blind ? "听原音" : "听示范", systemImage: "speaker.wave.2.fill")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(Color.white)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(progress.theme.primaryButton, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        if dialogueMode == .roleplay, line.hint != nil, !isPeeked {
-                            Button {
-                                peekedHintIndices.insert(index)
-                            } label: {
-                                Text("偷看首词")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(progress.theme.accent)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(progress.theme.cardSurface, in: Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        Button {
-                            revealedLineIndices.insert(index)
-                        } label: {
-                            Text("揭开核对")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(progress.theme.ink)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(progress.theme.cardSurface, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
                 }
             }
             .padding(12)
@@ -1231,6 +1373,203 @@ struct StudyCourseLessonView: View {
                     .strokeBorder(line.isLearner ? progress.theme.accent.opacity(0.35) : progress.theme.outline, lineWidth: 1)
             }
             .padding(line.isLearner ? .leading : .trailing, 22)
+        }
+    }
+
+    private func roleplayActionCard(targetIndex: Int, line: StudyCourseDialogueLine, allLines: [StudyCourseDialogueLine]) -> some View {
+        let options = replyOptions(for: targetIndex, in: allLines)
+        let isPeeked = peekedHintIndices.contains(targetIndex)
+
+        return StudyCard(highlighted: true, padding: 14, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                Text("轮到你回应：\(line.meaningZh)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(progress.theme.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Button {
+                    replyInputMode = replyInputMode == .choose ? .speak : .choose
+                    wrongReplyIndex = nil
+                } label: {
+                    Text(replyInputMode == .choose ? "切到开口说" : "切到选句回应")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(progress.theme.insetSurface, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if replyInputMode == .choose {
+                ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
+                    let isWrong = wrongReplyIndex == idx
+                    Button {
+                        if option.isCorrect {
+                            completeLearnerTurn(in: allLines)
+                        } else {
+                            wrongReplyIndex = idx
+                            audio.playFeedback(.wrong)
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HebrewText(text: showNiqqud ? option.hebrew : option.unpointed, size: 19)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            if isWrong {
+                                Text("× 这句意思是「\(option.meaningZh)」，再选一句")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(progress.theme.error)
+                            }
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            isWrong ? progress.theme.errorSurface : progress.theme.insetSurface,
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(isWrong ? progress.theme.error : .clear, lineWidth: 1)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            } else {
+                if isPeeked, let hint = line.hint {
+                    HebrewText(text: hint, size: 18)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(10)
+                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                HStack(spacing: 8) {
+                    Button {
+                        completeLearnerTurn(in: allLines)
+                    } label: {
+                        Label("已说出，核对并继续", systemImage: "mic.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(StudyButtonStyle(prominent: true))
+
+                    if line.hint != nil && !isPeeked {
+                        Button {
+                            peekedHintIndices.insert(targetIndex)
+                        } label: {
+                            Text("偷看首词")
+                        }
+                        .buttonStyle(StudyButtonStyle())
+                    }
+                }
+            }
+        }
+    }
+
+    private func blindActionCard(targetIndex: Int, allLines: [StudyCourseDialogueLine]) -> some View {
+        let options = replyOptions(for: targetIndex, in: allLines)
+        return StudyCard(highlighted: true, padding: 14, spacing: 10) {
+            Text("听懂上面那句了吗？选出意思推进剧情：")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(progress.theme.accent)
+            ForEach(Array(options.enumerated()), id: \.offset) { idx, option in
+                let isWrong = wrongReplyIndex == idx
+                Button {
+                    if option.isCorrect {
+                        wrongReplyIndex = nil
+                        revealedLineIndices.insert(targetIndex)
+                        audio.playFeedback(.correct)
+                        if visibleDialogueCount < allLines.count {
+                            replyTask?.cancel()
+                            replyTask = Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(650))
+                                guard !Task.isCancelled else { return }
+                                visibleDialogueCount += 1
+                                if visibleDialogueCount - 1 < allLines.count {
+                                    audio.speak(allLines[visibleDialogueCount - 1].hebrew, rate: effectiveRate)
+                                }
+                            }
+                        }
+                    } else {
+                        wrongReplyIndex = idx
+                        audio.playFeedback(.wrong)
+                    }
+                } label: {
+                    Text((isWrong ? "× 再听一遍试试：" : "") + option.meaningZh)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isWrong ? progress.theme.error : progress.theme.ink)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            isWrong ? progress.theme.errorSurface : progress.theme.insetSurface,
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func replyOptions(for targetIndex: Int, in lines: [StudyCourseDialogueLine]) -> [ReplyOption] {
+        guard targetIndex >= 0 && targetIndex < lines.count else { return [] }
+        let target = lines[targetIndex]
+        let pool = lines.enumerated().compactMap { idx, line -> ReplyOption? in
+            guard idx != targetIndex && line.hebrew != target.hebrew else { return nil }
+            return ReplyOption(id: "\(idx)-\(line.hebrew)", hebrew: line.hebrew, unpointed: line.unpointed, meaningZh: line.meaningZh, isCorrect: false)
+        }
+        var distractors: [ReplyOption] = []
+        if !pool.isEmpty {
+            for i in 0..<pool.count where distractors.count < 2 {
+                let candidate = pool[(targetIndex + i * 2) % pool.count]
+                if !distractors.contains(where: { $0.hebrew == candidate.hebrew }) {
+                    distractors.append(candidate)
+                }
+            }
+        }
+        let all = [ReplyOption(id: "correct-\(targetIndex)", hebrew: target.hebrew, unpointed: target.unpointed, meaningZh: target.meaningZh, isCorrect: true)] + distractors
+        let shift = targetIndex % max(1, all.count)
+        return Array(all[shift...] + all[..<shift])
+    }
+
+    private func resetDialogueProgress() {
+        replyTask?.cancel()
+        partnerTyping = false
+        wrongReplyIndex = nil
+        revealedLineIndices.removeAll()
+        peekedHintIndices.removeAll()
+        let lines = activeDialogueLines
+        if dialogueMode == .full {
+            visibleDialogueCount = lines.count
+        } else if let first = lines.first {
+            visibleDialogueCount = first.isLearner && dialogueMode == .roleplay ? 0 : 1
+        } else {
+            visibleDialogueCount = 0
+        }
+    }
+
+    private func completeLearnerTurn(in lines: [StudyCourseDialogueLine]) {
+        guard visibleDialogueCount < lines.count else { return }
+        let myLine = lines[visibleDialogueCount]
+        wrongReplyIndex = nil
+        visibleDialogueCount += 1
+        audio.playFeedback(.correct)
+        audio.speak(myLine.hebrew, rate: effectiveRate)
+        schedulePartnerReplies(in: lines)
+    }
+
+    private func schedulePartnerReplies(in lines: [StudyCourseDialogueLine]) {
+        replyTask?.cancel()
+        replyTask = Task { @MainActor in
+            while visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
+                partnerTyping = true
+                try? await Task.sleep(for: .milliseconds(650))
+                guard !Task.isCancelled else { return }
+                partnerTyping = false
+                let reply = lines[visibleDialogueCount]
+                visibleDialogueCount += 1
+                audio.speak(reply.hebrew, rate: effectiveRate)
+                if visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
+                    try? await Task.sleep(for: .milliseconds(800))
+                    guard !Task.isCancelled else { return }
+                }
+            }
         }
     }
 
