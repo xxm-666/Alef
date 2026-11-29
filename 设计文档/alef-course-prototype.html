@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alef · 课程原型 V2（包管理入口 + 全新沉浸式课程空间）</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    #phone-screen {
+      --p-canvas: #F5F7FA;
+      --p-surface: #FFFFFF;
+      --p-inset: #EBF0F5;
+      --p-ink: #112430;
+      --p-muted: #5A707C;
+      --p-border: rgba(17, 36, 48, 0.09);
+      --p-accent: #0F7682;
+      --p-accent-2: #2563EB;
+      --p-hero-from: #0E7490;
+      --p-hero-to: #2563EB;
+      --p-ambient: radial-gradient(circle at 18% 0%, rgba(14, 165, 233, 0.20), transparent 55%),
+                   radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.14), transparent 48%);
+      --p-success: #0F766E;
+      --p-success-bg: #CCFBF1;
+      --p-warn: #B45309;
+      --p-warn-bg: #FEF3C7;
+      --p-error: #BE123C;
+      --p-error-bg: #FFE4E6;
+      --p-card-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.05);
+
+      --glass-alpha: 0.68;
+      --glass-blur: 22px;
+      --glass-bg: rgba(255, 255, 255, var(--glass-alpha));
+      --glass-pill-bg: rgba(255, 255, 255, calc(var(--glass-alpha) + 0.18));
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-edge: rgba(15, 23, 42, 0.10);
+      --glass-specular: rgba(255, 255, 255, 0.85);
+      --glass-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    #phone-screen[data-theme="white"] {
+      --p-canvas: #F9FBFA; --p-surface: #FFFFFF; --p-inset: #EFF3F2;
+      --p-accent: #17686D; --p-accent-2: #0D9488;
+      --p-hero-from: #155E75; --p-hero-to: #0D9488;
+    }
+
+    #phone-screen[data-theme="parchment"] {
+      --p-canvas: #F7F0E3; --p-surface: #FFFBF3; --p-inset: #EFE4D1;
+      --p-ink: #2C2216; --p-muted: #705F4B; --p-border: rgba(74, 53, 30, 0.10);
+      --p-accent: #17686D; --p-accent-2: #B45309;
+      --p-hero-from: #0F766E; --p-hero-to: #B45309;
+      --glass-bg: rgba(255, 249, 238, var(--glass-alpha));
+      --glass-pill-bg: rgba(255, 251, 243, calc(var(--glass-alpha) + 0.18));
+    }
+
+    #phone-screen[data-theme="rose"] {
+      --p-canvas: #FBF1F4; --p-surface: #FFFAFC; --p-inset: #F6E5EC;
+      --p-ink: #311724; --p-muted: #795466; --p-border: rgba(137, 59, 88, 0.12);
+      --p-accent: #9D174D; --p-accent-2: #DB2777;
+      --p-hero-from: #9D174D; --p-hero-to: #E11D48;
+      --glass-bg: rgba(255, 245, 248, var(--glass-alpha));
+    }
+
+    #phone-screen[data-theme="violet"] {
+      --p-canvas: #F4F1FA; --p-surface: #FDFAFF; --p-inset: #EAE3F6;
+      --p-ink: #22193A; --p-muted: #625582; --p-border: rgba(93, 70, 133, 0.12);
+      --p-accent: #5B21B6; --p-accent-2: #6366F1;
+      --p-hero-from: #5B21B6; --p-hero-to: #4F46E5;
+      --glass-bg: rgba(249, 245, 255, var(--glass-alpha));
+    }
+
+    #phone-screen[data-theme="dark"] {
+      --p-canvas: #0D1B22; --p-surface: #152832; --p-inset: #1D3542;
+      --p-ink: #EDF6F8; --p-muted: #98B4BF; --p-border: rgba(148, 210, 218, 0.14);
+      --p-accent: #5EEAD4; --p-accent-2: #60A5FA;
+      --p-hero-from: #0F766E; --p-hero-to: #1D4ED8;
+      --p-success: #5EEAD4; --p-success-bg: rgba(20, 184, 166, 0.20);
+      --p-warn: #FCD34D; --p-warn-bg: rgba(245, 158, 11, 0.20);
+      --p-error: #FDA4AF; --p-error-bg: rgba(244, 63, 94, 0.22);
+      --p-card-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
+      --glass-bg: rgba(22, 42, 52, var(--glass-alpha));
+      --glass-pill-bg: rgba(34, 62, 76, calc(var(--glass-alpha) + 0.16));
+      --glass-border: rgba(255, 255, 255, 0.24);
+      --glass-edge: rgba(0, 0, 0, 0.45);
+      --glass-specular: rgba(255, 255, 255, 0.22);
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(185%);
+      border: 1px solid var(--glass-edge);
+      box-shadow: inset 0 1px 0 var(--glass-specular), inset 0 0 0 0.5px var(--glass-border), var(--glass-shadow);
+    }
+
+    .liquid-pill-active {
+      background: var(--glass-pill-bg);
+      box-shadow: inset 0 1px 0 var(--glass-specular), 0 4px 12px -2px rgba(15, 23, 42, 0.14);
+    }
+
+    .alef-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      box-shadow: var(--p-card-shadow);
+      border-radius: 20px;
+    }
+
+    .alef-hero {
+      background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to));
+      box-shadow: 0 14px 30px -10px rgba(14, 116, 144, 0.38);
+      border-radius: 24px;
+    }
+
+    .hebrew-print {
+      font-family: "Times New Roman", "Noto Serif Hebrew", "Frank Ruhl Libre", Georgia, serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.48;
+    }
+
+    .spring-tap {
+      transition: transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 150ms ease, background-color 160ms ease;
+    }
+    .spring-tap:active { transform: scale(0.96); }
+
+    #phone-scroll::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none; }
+    #phone-scroll, .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { animation: eqPulse 0.52s ease-in-out infinite; transform-origin: bottom; }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-enter { animation: viewEnter 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 118, 130, 0.38); }
+      50% { box-shadow: 0 0 0 7px rgba(15, 118, 130, 0); }
+    }
+    .node-pulse { animation: nodePulse 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 py-5 lg:py-6">
+    <!-- Top Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-serif text-lg font-bold">א</span>
+          <h1 class="text-lg font-bold tracking-tight">Alef · 课程系统原型 V2（包管理入口 × 沉浸式课程空间）</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">内容库包管理原生接入 · 进入后全屏重构课堂 UI</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          在「内容库 → 包管理」中新增「系统课程（Pre-A1 → C2）」分组，支持图钉固定到内容库顶部胶囊栏；点击进入课程后切换为独立的沉浸式课程空间（路径地图 → 单元双材料工作台 → 4 幕剧场课堂）。
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-7 items-start">
+      <!-- LEFT: iPhone 17 / iOS 27 Stage -->
+      <div class="flex flex-col items-center lg:sticky lg:top-4">
+        <div class="relative w-[390px] max-w-full rounded-[54px] p-[11px] bg-gradient-to-b from-zinc-700 via-zinc-800 to-zinc-900 shadow-2xl border border-zinc-600/50">
+          <div class="absolute -left-[3px] top-28 w-[3px] h-8 bg-zinc-600 rounded-l"></div>
+          <div class="absolute -left-[3px] top-40 w-[3px] h-14 bg-zinc-600 rounded-l"></div>
+          <div class="absolute -right-[3px] top-36 w-[3px] h-20 bg-zinc-600 rounded-r"></div>
+
+          <div id="phone-screen" data-theme="system" class="relative w-full h-[786px] rounded-[44px] overflow-hidden flex flex-col select-none" style="background: var(--p-canvas); color: var(--p-ink);">
+            <div class="pointer-events-none absolute inset-0" style="background: var(--p-ambient);"></div>
+
+            <!-- Status Bar & Dynamic Island -->
+            <div class="relative z-30 flex items-center justify-between px-7 pt-3.5 pb-2 shrink-0">
+              <span class="text-[13px] font-semibold tracking-tight tabular-nums">9:41</span>
+              <div class="w-[114px] h-[30px] bg-black rounded-full flex items-center justify-between px-3 shadow-inner">
+                <span class="w-2.5 h-2.5 rounded-full bg-zinc-800 ring-1 ring-zinc-700"></span>
+                <span id="island-eq" class="hidden items-end gap-[2px] h-3">
+                  <span class="w-[2.5px] h-3 bg-teal-400 rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] h-3 bg-sky-400 rounded-full eq-bar"></span>
+                  <span class="w-[2.5px] h-3 bg-indigo-400 rounded-full eq-bar"></span>
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.8" height="4" rx="0.8"/><rect x="4.2" y="5" width="2.8" height="6" rx="0.8"/><rect x="8.4" y="2.5" width="2.8" height="8.5" rx="0.8"/><rect x="12.6" y="0" width="2.8" height="11" rx="0.8"/></svg>
+                <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.7" y="0.7" width="18" height="9.6" rx="2.6" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5"/><rect x="2.2" y="2.2" width="14.5" height="6.6" rx="1.4" fill="currentColor"/><path d="M20 3.6V7.4C20.8 7.1 21.3 6.4 21.3 5.5C21.3 4.6 20.8 3.9 20 3.6Z" fill="currentColor" fill-opacity="0.5"/></svg>
+              </div>
+            </div>
+
+            <!-- Floating Audio Toast -->
+            <div id="audio-toast" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-300">
+              <div class="liquid-glass rounded-full px-3.5 py-1.5 flex items-center gap-2.5 text-xs font-medium whitespace-nowrap">
+                <span class="flex items-end gap-[2px] h-3 text-[var(--p-accent)]">
+                  <span class="w-[2px] h-3 bg-current rounded-full eq-bar"></span>
+                  <span class="w-[2px] h-3 bg-current rounded-full eq-bar"></span>
+                  <span class="w-[2px] h-3 bg-current rounded-full eq-bar"></span>
+                </span>
+                <span id="audio-toast-hebrew" class="hebrew-print text-base font-bold"></span>
+                <span id="audio-toast-meta" class="opacity-80"></span>
+              </div>
+            </div>
+
+            <!-- Scrollable Screen Content -->
+            <div id="phone-scroll" class="relative z-10 flex-1 overflow-y-auto px-4 pt-1 pb-28 space-y-3.5"></div>
+
+            <!-- Floating Bottom Dock / Classroom Action Bar -->
+            <div id="phone-bottom-dock" class="absolute bottom-4 left-0 right-0 z-30 flex justify-center px-3 pointer-events-none"></div>
+
+            <!-- Modal Sheet -->
+            <div id="phone-sheet" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[2px] flex items-end">
+              <div id="phone-sheet-body" class="w-full rounded-t-[32px] p-5 max-h-[84%] overflow-y-auto shadow-2xl" style="background: var(--p-surface); color: var(--p-ink);"></div>
+            </div>
+
+            <div class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 w-32 h-1 rounded-full opacity-35" style="background: var(--p-ink);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Design Architecture & Live Interactive Guide -->
+      <div class="space-y-4">
+        <!-- Key Architecture Summary -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">一、V2 核心改动：包管理统一接入 + 全新沉浸式课程界面</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">贴合当前软件架构</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="font-bold">1. 入口原生归入「内容库 → 包管理」</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">
+                在 <code>StudyWordPack</code> 中新增 <code>.course</code> 类型与「系统课程」分组。用户可在包管理中用<b>图钉（Pin）</b>把当前在学阶段（如 Pre-A1 / A1）固定到内容库顶部胶囊栏，零改动现有 5 Tab 结构。
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+              <div class="font-bold">2. 进入课程后切换独立沉浸空间</div>
+              <p class="text-[var(--muted-foreground)] leading-relaxed">
+                点进任意课程包即隐藏底部 5 Tab，进入专属设计的<b>课程路径地图 → 单元双材料工作台 → 4 幕剧场式课堂</b>（含毛玻璃遮行开口、偷看首词、行内语言点弹窗与换条件翻卡）。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Jump Navigator -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">二、核心界面直达（按真实用户路径体验）</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">点击切换手机画面</span>
+          </div>
+          <div id="quick-jump-grid" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <!-- Contextual Design Inspector -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 id="inspector-title" class="text-sm font-bold">当前页面设计说明</h2>
+            <span id="inspector-badge" class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+          </div>
+          <ul id="inspector-points" class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed"></ul>
+        </div>
+
+        <!-- Theme & Glass Controls -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">三、沿用现有 6 套主题与 Liquid Glass 质感</h2>
+            <span id="glass-readout" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">68%</span>
+          </div>
+          <div id="inspector-themes" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          <input id="glass-slider" type="range" min="0.28" max="0.92" step="0.02" value="0.68" class="w-full accent-[var(--primary)] cursor-pointer" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. PACKS CATALOG (Native Alef Packs + New CEFR Course Packs)
+  // =========================================================================
+  const COURSE_PACKS = [
+    {
+      id: 'course_pre_a1', stageId: 'pre-a1', kind: 'course', group: 'courses',
+      code: 'Pre-A1', title: 'Pre-A1 初次开口', shortTitle: 'Pre-A1 课程',
+      subtitle: '零基础整句听说 · 问好、请求重复、咖啡馆点水与初识词尾',
+      unitsCount: 8, lessonsCount: 24, doneLessons: 4,
+      color: '#0E7490', grad: 'linear-gradient(135deg,#0E7490,#0284C7)',
+      entryReq: '完全零基础即可起步，不要求预先认识希伯来字母。',
+      exitTask: '用换过排列的图文菜单完成问好、报名字、听漏请求重复，并指出照写一种饮品。',
+      literacyNote: '先听懂再看字：在 שָׁלוֹם、דָּג、יוֹם 中初识元音点与词尾形 ם。'
+    },
+    {
+      id: 'course_a1', stageId: 'a1', kind: 'course', group: 'courses',
+      code: 'A1', title: 'A1 我与日常生活', shortTitle: 'A1 课程',
+      subtitle: '个人信息问答、日程、问路、市场买菜与穿插 22 字母识字',
+      unitsCount: 12, lessonsCount: 49, doneLessons: 2,
+      color: '#2563EB', grad: 'linear-gradient(135deg,#1D4ED8,#4F46E5)',
+      entryReq: '能跟随慢速示范开口，辨认少量带点熟词。',
+      exitTask: '读懂一条新邀约、回复时间地点，到店后听懂简单追问并独立点单。',
+      literacyNote: '单元 01–07 穿插覆盖 22 字母与 5 词尾形，单元 08–12 过渡到无点短句。'
+    },
+    {
+      id: 'course_a2', stageId: 'a2', kind: 'course', group: 'courses',
+      code: 'A2', title: 'A2 办好日常小事', shortTitle: 'A2 课程',
+      subtitle: '应对缺货、改约、换乘、退换货、预约维修与双视角信息差',
+      unitsCount: 12, lessonsCount: 48, doneLessons: 0,
+      color: '#B45309', grad: 'linear-gradient(135deg,#B45309,#EA580C)',
+      entryReq: '已能进行简单个人问答，读写熟悉场景短消息。',
+      exitTask: '处理一次预约时间变动，听清新安排并给同伴发去含日期地点的确认消息。',
+      literacyNote: '日常熟词默认切换为无元音点形式，生词按需点按展开提示。'
+    },
+    {
+      id: 'course_b1', stageId: 'b1', kind: 'course', group: 'courses',
+      code: 'B1', title: 'B1 独立解决问题', shortTitle: 'B1 课程',
+      subtitle: '连贯叙述经过、解释故障、比较方案、就医租房与求职表达',
+      unitsCount: 10, lessonsCount: 40, doneLessons: 0,
+      color: '#0D9488', grad: 'linear-gradient(135deg,#0F766E,#0D9488)',
+      entryReq: '已能办好可预测的生活事务。',
+      exitTask: '原定班车取消：读通知、问清缺漏信息，向同伴口头说明并写下可行新安排。',
+      literacyNote: '全程无点纯正现代希伯来语文本，结合词根家族（Shoresh）归类动词变化。'
+    },
+    {
+      id: 'course_b2', stageId: 'b2', kind: 'course', group: 'courses',
+      code: 'B2', title: 'B2 参与讨论', shortTitle: 'B2 课程',
+      subtitle: '双报道事实核对、礼貌接话与反驳、权衡成本并写出书面建议',
+      unitsCount: 10, lessonsCount: 40, doneLessons: 0,
+      color: '#7C3AED', grad: 'linear-gradient(135deg,#6D28D9,#9333EA)',
+      entryReq: '已能就熟悉话题连贯叙述、解释理由。',
+      exitTask: '阅读两方材料与访谈，参与讨论并写出有证据、回应异议的书面建议。',
+      literacyNote: '强化构造态（Smikhut）、被动语态与无点新闻标题拆解。'
+    },
+    {
+      id: 'course_c1', stageId: 'c1', kind: 'course', group: 'courses',
+      code: 'C1', title: 'C1 学习与专业交流', shortTitle: 'C1 课程',
+      subtitle: '长讲座提纲、多源证据综合、主持决策讨论与双受众写作',
+      unitsCount: 9, lessonsCount: 36, doneLessons: 0,
+      color: '#4338CA', grad: 'linear-gradient(135deg,#3730A3,#4F46E5)',
+      entryReq: '已能讨论复杂话题并形成书面论证。',
+      exitTask: '主持决策讨论，向团队交纪要并向公众解释结果，完整保留少数意见。',
+      literacyNote: '深化高阶名词化、证据强度限定词与专业/公众双语体转换。'
+    },
+    {
+      id: 'course_c2', stageId: 'c2', kind: 'course', group: 'courses',
+      code: 'C2', title: 'C2 精确而灵活地表达', shortTitle: 'C2 课程',
+      subtitle: '言外之意与反讽停顿、重建冲突叙述、即席调解与保留声音改写',
+      unitsCount: 9, lessonsCount: 36, doneLessons: 0,
+      color: '#BE185D', grad: 'linear-gradient(135deg,#9D174D,#E11D48)',
+      entryReq: '已能在专业与学习情境中自如表达。',
+      exitTask: '围绕争议议题完成署名归因综述、接受临场追问，并为两类读者改写。',
+      literacyNote: '精研文化典故、策略性模糊与细微修辞语域。'
+    }
+  ];
+
+  const EXISTING_PACKS = [
+    { id: 'pack_top1000', kind: 'words', group: 'frequency', title: '常用 Top 1000', shortTitle: 'Top 1000', subtitle: '字幕词频前 1,000 核心词', count: '680 词', mastered: '142', ratio: 0.21, tint: '#24558C', label: '分级词包', isDaily: true },
+    { id: 'pack_top1001_2000', kind: 'words', group: 'frequency', title: '进阶 Top 1001–2000', shortTitle: 'Top 2000', subtitle: '日常拓展高频词', count: '420 词', mastered: '36', ratio: 0.08, tint: '#24558C', label: '分级词包' },
+    { id: 'pack_phrases', kind: 'phrases', group: 'content', title: '情景短语', shortTitle: '情景短语', subtitle: '10 大日常场景地道表达', count: '120 句', mastered: '收藏 14', ratio: 0.3, tint: '#136762', label: '短语' },
+    { id: 'pack_readings', kind: 'readings', group: 'content', title: '分级阅读', shortTitle: '分级阅读', subtitle: '24 篇现代生活 + 14 篇经典', count: '38 篇', mastered: '含跟读', ratio: 0.25, tint: '#57439A', label: '阅读' },
+    { id: 'pack_news', kind: 'words', group: 'featured', title: '新闻与时政', shortTitle: '新闻词包', subtitle: '适配 B2–C2 报道阅读', count: '140 词', mastered: '12', ratio: 0.09, tint: '#904821', label: '进阶专题' },
+    { id: 'pack_business', kind: 'words', group: 'featured', title: '职场与商业', shortTitle: '职场商业', subtitle: '适配 B2–C1 专业讨论', count: '130 词', mastered: '8', ratio: 0.06, tint: '#904821', label: '进阶专题' }
+  ];
+
+  // =========================================================================
+  // 2. CURRICULUM UNITS & SAMPLE LESSONS
+  // =========================================================================
+  const UNITS_BY_STAGE = {
+    'pre-a1': [
+      {
+        id: 'pre-a1-u1', num: '01', title: '初次见面', status: 'current', progressDots: [1, 2, 0],
+        summary: '签到领名牌、嘈杂门口问重说、柜台要一杯水。整句听说起步，第一句就见希伯来原文。',
+        coreWords: [
+          { he: 'שָׁלוֹם', tr: 'shalom', zh: '你好' },
+          { he: 'שֵׁם', tr: 'shem', zh: '名字' },
+          { he: 'מַיִם', tr: 'mayim', zh: '水' }
+        ],
+        unitTask: '换一个说话人、一个名字和一种饮品，完成短对话',
+        linkedAsset: '联动「情景剧场 · 特拉维夫咖啡馆」第 1 幕',
+        lessons: [
+          { id: 'pre-a1-l1', num: '01', title: '领一张写着自己名字的名牌', tag: '听说纠错', goal: '听出对方叫什么，拿错名牌时用 לֹא, לִין 纠正', eval: 'independent' },
+          { id: 'pre-a1-l2', num: '02', title: '在嘈杂的门口问回一个名字', tag: '遮行开口', goal: '听漏名字时主动说 סְלִיחָה, אֶפְשָׁר שׁוּב? 请对方重复', current: true },
+          { id: 'pre-a1-l3', num: '03', title: '在柜台要水', tag: '句框复用', goal: '复用 אֶפְשָׁר 接 מַיִם，否定茶并礼貌要到水' }
+        ]
+      },
+      {
+        id: 'pre-a1-u2', num: '02', title: '读出已经会说的词', status: 'todo', progressDots: [0, 0, 0],
+        summary: '把刚听过的声音放回印刷体，从右端找首字母，在 שלום 中初识词尾形 ם。',
+        coreWords: [
+          { he: 'אַבָּא', tr: 'aba', zh: '爸爸' },
+          { he: 'דָּג', tr: 'dag', zh: '鱼' },
+          { he: 'יוֹם', tr: 'yom', zh: '日子' }
+        ],
+        unitTask: '看带点熟词选对图，并试读相同字母组成的新音节',
+        linkedAsset: '联动「8 关识字路线 · 第 1–2 关」',
+        lessons: [
+          { id: 'pre-a1-l4', num: '04', title: '给只有图的卡贴词签', tag: '音形对应', goal: '辨认 דָּג 与 אַבָּא，从词签右端找首字母' },
+          { id: 'pre-a1-l5', num: '05', title: '问候卡被遮住了一半', tag: '词尾 ם', goal: '认出词尾形 ם 并结合开头区分 שָׁלוֹם / יוֹם' },
+          { id: 'pre-a1-l6', num: '06', title: '搭档能照你读的声音拼出来吗', tag: '元音拼读', goal: '读出 דָּ、גָּ、גִּ，用 עוֹד פַּעַם 请对方重读' }
+        ]
+      },
+      {
+        id: 'pre-a1-u3', num: '03', title: '看懂身边的小卡片', status: 'todo', progressDots: [0, 0, 0],
+        summary: '认领名牌、读文字菜单（קָפֶה / תֵּה），按听到的信息填订单。',
+        coreWords: [{ he: 'קָפֶה', tr: 'kafe', zh: '咖啡' }, { he: 'תֵּה', tr: 'te', zh: '茶' }, { he: 'בְּבַקָּשָׁה', tr: 'bevakasha', zh: '请' }],
+        unitTask: '从文字菜单取对饮品并在订单抄写对应词', lessons: []
+      },
+      {
+        id: 'pre-a1-u4', num: '04', title: '身边的人', status: 'todo', progressDots: [0, 0, 0],
+        summary: '凭照片辨认家人（אִמָּא / אָח / אָחוֹת），把指人短句接回问候。',
+        coreWords: [{ he: 'אִמָּא', tr: 'ima', zh: '妈妈' }, { he: 'אָח', tr: 'ach', zh: '兄弟' }, { he: 'אָחוֹת', tr: 'achot', zh: '姐妹' }],
+        unitTask: '指对照片并介绍一位家人', lessons: []
+      }
+    ],
+    'a1': [
+      {
+        id: 'a1-u1', num: '01', title: '我和身边的人', status: 'current', progressDots: [1, 0, 0, 0],
+        summary: '从「我叫」扩展到住处、语言和家人，掌握现在时单数阴阳性（גר / גרה）与穿插识字 א ב ג ד ה。',
+        coreWords: [{ he: 'גָּר / גָּרָה', tr: 'gar / gara', zh: '住（男/女）' }, { he: 'עִיר', tr: 'ir', zh: '城市' }, { he: 'שָׂפָה', tr: 'safa', zh: '语言' }],
+        unitTask: '介绍自己也反问住处，为搭档填写姓名与城市名片',
+        linkedAsset: '联动阅读《在活动上介绍朋友》+ 字母 א ב ג ד ה',
+        lessons: [
+          { id: 'a1-l1', num: '01', title: '名字相同，城市不同', tag: '阴阳性+识字', goal: '问出住处 בְּחֵיפָה / בְּעַכּוֹ，把卡递给对的「林」', current: true },
+          { id: 'a1-l2', num: '02', title: '来自哪里，住在哪里', tag: '对比询问', goal: '区分 מֵאֵיפֹה（来自）与现在居住城市' },
+          { id: 'a1-l3', num: '03', title: '找一位能和新同学交谈的搭档', tag: '说/读区分', goal: '区分会说 מְדַבֵּר 与能读 קוֹרֵא' },
+          { id: 'a1-l4', num: '04', title: '替搭档做一张介绍卡', tag: '第三人称', goal: '用 הוּא / הִיא 转述照片里亲友的姓名与城市' }
+        ]
+      },
+      {
+        id: 'a1-u4', num: '04', title: '我想点什么', status: 'todo', progressDots: [0, 0, 0, 0],
+        summary: '重访咖啡馆：饮品、价钱、רוֹצֶה/רוֹצָה 与「加/不加奶」。',
+        coreWords: [{ he: 'חָלָב', tr: 'chalav', zh: '牛奶' }, { he: 'סֻכָּר', tr: 'sukar', zh: '糖' }, { he: 'חֶשְׁבּוֹן', tr: 'cheshbon', zh: '账单' }],
+        unitTask: '独立点单、听懂加奶追问并核对小票', lessons: []
+      },
+      {
+        id: 'a1-u7', num: '07', title: '去市场买菜', status: 'todo', progressDots: [0, 0, 0, 0, 0],
+        summary: '蔬果、重量、谢克尔与刷卡付款，穿插练习 5 个词尾形（ך ם ן ף ץ）。',
+        coreWords: [{ he: 'תַּפּוּחַ', tr: 'tapuach', zh: '苹果' }, { he: 'עַגְבָנִיָּה', tr: 'agvaniya', zh: '番茄' }, { he: 'קִילוֹ', tr: 'kilo', zh: '公斤' }],
+        unitTask: '独立买两样指定重量水果并核对总价', lessons: []
+      }
+    ],
+    'a2': [
+      {
+        id: 'a2-u1', num: '01', title: '饮品售罄了', status: 'current', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '首次引入「材料甲/乙」双视角信息差：早间菜单与厨房便条不一致，学会听懂缺货并提出替换。',
+        materialA: { role: '客人看到的 · 早间菜单 (לוח הבוקר)', he: 'תה קר, מיץ תפוזים, מרק ירקות.', zh: '冰茶、橙汁、蔬菜汤。' },
+        materialB: { role: '店员看到的 · 厨房便条 (פתק מהמטבח)', he: 'אין מיץ. נשאר מרק אחד. יש סלט.', zh: '没有果汁了。汤只剩一份。还有沙拉。' },
+        coreWords: [{ he: 'נִגְמַר', tr: 'nigmar', zh: '卖完' }, { he: 'נִשְׁאַר', tr: 'nish’ar', zh: '还剩' }, { he: 'בִּמְקוֹם', tr: 'bimkom', zh: '代替' }],
+        unitTask: '听店员解释缺货，更换替代饮品并核对杯盖标记',
+        linkedAsset: '联动现代生活阅读《今天没有蔬菜汤》',
+        lessons: [
+          { id: 'a2-l1', num: '01', title: '哪样饮料刚卖完', tag: '信息差对话', goal: '听懂 המיץ נגמר，对比菜单选出替代饮品', current: true },
+          { id: 'a2-l2', num: '02', title: '有人要甜，有人不喝甜的', tag: '人称介词', goal: '用 בשבילה / בשבילו 区分两人加糖偏好' },
+          { id: 'a2-l3', num: '03', title: '一份汤要怎样分', tag: '替换协商', goal: '用 במקום 协商第二份餐食替换' }
+        ]
+      },
+      {
+        id: 'a2-u2', num: '02', title: '时间地点改了', status: 'todo', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '区分原时间与新时间，用常用将来表达协商改约。',
+        coreWords: [{ he: 'נוֹחַ', tr: 'noach', zh: '方便' }, { he: 'לִדְחוֹת', tr: 'lidchot', zh: '推迟' }],
+        unitTask: '核对两条消息约定双方都方便的新时间', lessons: []
+      }
+    ],
+    'b1': [
+      {
+        id: 'b1-u1', num: '01', title: '讲清发生了什么', status: 'current', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '用车票、站台照片和自述还原误车时间线，用过去时连贯交代因果与下一步。',
+        materialA: { role: '材料甲 · 车票与车站抓拍', he: 'כרטיס: רציף 2, יציאה 08:10. צילום מהתחנה: 08:12.', zh: '车票：2号站台，08:10发车。车站抓拍：08:12。' },
+        materialB: { role: '材料乙 · 林的经过说明', he: 'יצאתי מוקדם, אבל חזרתי הביתה לקחת את הארנק. כשהגעתי, הרציף היה ריק.', zh: '我出门很早，但回家拿钱包。我到时站台已经空了。' },
+        coreWords: [{ he: 'כְּשֶׁהִגַּעְתִּי', tr: 'kshehigati', zh: '我到时' }, { he: 'לְפַסְפֵּס', tr: 'lefaspess', zh: '错过' }, { he: 'בַּסּוֹף', tr: 'basof', zh: '最后' }],
+        unitTask: '看行程单讲述误车经过，让听者准确还原先后顺序',
+        linkedAsset: '联动《去车站要换一次车》+ 动词词根 יצא',
+        lessons: [
+          { id: 'b1-l1', num: '01', title: '哪件事先发生', tag: '时间线还原', goal: '用 אחרי ש־ / לפני ש־ 梳理回家取钱包与上车先后顺序', current: true },
+          { id: 'b1-l2', num: '02', title: '用车票解释空站台', tag: '事实vs推测', goal: '区分计划发车时间与实际目击证据' }
+        ]
+      }
+    ],
+    'b2': [
+      {
+        id: 'b2-u1', num: '01', title: '读懂同一件事的两种报道', status: 'current', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '对照市政简报与社区报，拆解构造态新闻标题，区分共同事实与单方来源归因。',
+        materialA: { role: '材料甲 · 市政简报 (ידיעון העיר)', he: 'אולם הקריאה נפתח מחדש ביום שני לאחר תיקון החלונות. לדברי המנהלת, נוספו עשרה מקומות.', zh: '阅览室修窗后周一重开。据馆长称新增十个座位。' },
+        materialB: { role: '材料乙 · 社区报 (עיתון השכונה)', he: 'קוראים חזרו לאולם ביום שני. שני סטודנטים אמרו שהרעש מהרחוב נשאר כשהיה.', zh: '读者周一重返阅览室。两名学生称街道噪音未变。' },
+        coreWords: [{ he: 'דִּוּוּחַ', tr: 'divuach', zh: '报道' }, { he: 'מָקוֹר', tr: 'makor', zh: '来源' }, { he: 'כּוֹתֶרֶת', tr: 'koteret', zh: '标题' }],
+        unitTask: '列出两篇报道共同确认的事实，指出一处角度差异',
+        linkedAsset: '联动《新闻与时政》进阶词包',
+        lessons: [{ id: 'c1-l1', num: '01', title: '拆开无点标题（体验样板课）', tag: '新闻拆解', goal: '识别被动标题背后的决策主体', current: true }]
+      }
+    ],
+    'c1': [
+      {
+        id: 'c1-u1', num: '01', title: '跟上长讲座', status: 'current', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '听无脚本专业讲解，剥离讲者插话轶事，提炼「问题—观察—仍缺」三行主线并限定结论边界。',
+        materialA: { role: '材料甲 · 讲座实录摘录', he: 'כשהארכנו את שעות הפתיחה באחת הספריות, עלה מספר הביקורים בערב... אבל לא זה מה שביקשנו לבדוק.', zh: '延长某图书馆开放时间后晚间人次上升……但我们想检验的并非这个。' },
+        materialB: { role: '材料乙 · 听众追问与限定', he: 'לכל היותר זיהינו שינוי בשעת הביקור. טרם בדקנו אם חל שינוי בהרכב הקהל.', zh: '至多只识别了来访时段变化，尚未检验受众构成是否改变。' },
+        coreWords: [{ he: 'טִעוּן', tr: 'ti’un', zh: '论点' }, { he: 'לְהִסְתַּיֵּג', tr: 'lehistayeg', zh: '有保留限定' }, { he: 'לְכָל הַיּוֹתֵר', tr: 'lekhol hayoter', zh: '至多' }],
+        unitTask: '用希伯来语记三行提纲，向缺席者复述主线并回应追问',
+        linkedAsset: '联动《职场与商业》《新闻与时政》词包',
+        lessons: [{ id: 'c1-l1', num: '01', title: '只记足以复原主线的三行', tag: '学术提纲', goal: '辨认拉回主线的转折标志，剔除干扰轶事', current: true }]
+      }
+    ],
+    'c2': [
+      {
+        id: 'c2-u1', num: '01', title: '听出言外之意', status: 'current', progressDots: [0, 0, 0, 0], hasDualMaterials: true,
+        summary: '同一句 הקדמתם（来早了）在热情迎客与迟到会议室中的反讽语调、停顿与意图归因边界。',
+        materialA: { role: '材料甲 · 活动迎客门前', he: 'המארחת מציצה בשעון, מחייכת ומפנה כיסא: ״הקדמתם. יש לנו עוד רגע לשבת יחד״.', zh: '女主人微笑看表让座：「你们来早啦，正好一起坐一会儿。」' },
+        materialB: { role: '材料乙 · 09:25 会议室', he: 'הדוברת מביטה בשעון ב־09:25, שותקת ואז אומרת: ״הקדמתם. בפעם הבאה אולי נספיק גם להיפרד״.', zh: '主讲人 09:25 看表，沉默后说：「你们来早了。下次也许还来得及道别。」' },
+        coreWords: [{ he: 'רְמִיזָה', tr: 'remiza', zh: '暗示' }, { he: 'עֲקִיצָה', tr: 'akitza', zh: '揶揄讽刺' }, { he: 'לְשׁוֹן הַמְעָטָה', tr: 'leshon hama’ata', zh: '低调陈述' }],
+        unitTask: '指出同一句话在两个场合的用意差异并区分效果与自报意图',
+        lessons: [{ id: 'c1-l1', num: '01', title: '光看字面会误判什么（体验样板课）', tag: '语用反讽', goal: '结合时间差与沉默行为判断讽刺依据', current: true }]
+      }
+    ]
+  };
+
+  // Rich interactive 4-Act Lesson Data
+  const LESSONS = {
+    'pre-a1-l2': {
+      id: 'pre-a1-l2', stageId: 'pre-a1', code: 'Pre-A1', unitTitle: '单元 01 · 初次见面', title: '在嘈杂的门口问回一个名字',
+      mission: '门口门响没听清搭档名字，主动说「不好意思，可以再说一遍吗？」，复述确认后再报自己名字。',
+      listenGoal: '先不看原文听一遍：林用哪一句话让诺娅重说了名字？',
+      myRole: '你扮演：林（新学员）', partnerRole: '搭档：诺娅 (נוֹעָה)',
+      vocab: {
+        active: [
+          { he: 'אֶפְשָׁר שׁוּב?', un: 'אפשר שוב?', tr: 'efshar shuv?', zh: '可以再说一遍吗？' },
+          { he: 'סְלִיחָה', un: 'סליחה', tr: 'slicha', zh: '不好意思 / 劳驾' }
+        ],
+        receptive: [
+          { he: 'וְאַתָּה?', un: 'ואתה?', tr: 've-ata?', zh: '你呢？（问男性）' },
+          { he: 'נָעִים מְאוֹד', un: 'נעים מאוד', tr: 'na’im me’od', zh: '很高兴认识你' }
+        ],
+        recycled: [
+          { he: 'קוֹרְאִים לִי…', un: 'קוראים לי', tr: 'kor’im li', zh: '我叫……（第01课）' }
+        ]
+      },
+      dialogue: [
+        { who: '诺娅', side: 'partner', he: 'שָׁלוֹם! קוֹרְאִים לִי נוֹעָה.', un: 'שלום! קוראים לי נועה.', tr: 'Shalom! Kor’im li Noa.', zh: '你好！我叫诺娅。' },
+        { who: '林（你）', side: 'me', hint: 'סְלִיחָה, אֶפְשָׁר…', he: 'סְלִיחָה, אֶפְשָׁר שׁוּב?', un: 'סליחה, אפשר שוב?', tr: 'Slicha, efshar shuv?', zh: '不好意思，可以再说一遍吗？', note: '万能句框 אֶפְשָׁר（可以…吗）：本课接 שׁוּב（再一次），下课换 מַיִם（水）即可点单！' },
+        { who: '诺娅', side: 'partner', he: 'כֵּן. נוֹעָה.', un: 'כן. נועה.', tr: 'Ken. Noa.', zh: '可以。诺娅。' },
+        { who: '林（你）', side: 'me', hint: 'נוֹעָה?', he: 'נוֹעָה?', un: 'נועה?', tr: 'Noa?', zh: '诺娅？' },
+        { who: '诺娅', side: 'partner', he: 'כֵּן. וְאַתָּה?', un: 'כן. ואתה?', tr: 'Ken. Ve-ata?', zh: '对。你呢？' },
+        { who: '林（你）', side: 'me', hint: 'קוֹרְאִים לִי…', he: 'קוֹרְאִים לִי לִין.', un: 'קוראים לי לין.', tr: 'Kor’im li Lin.', zh: '我叫林。' },
+        { who: '诺娅', side: 'partner', he: 'נָעִים מְאוֹד, לִין.', un: 'נעים מאוד, לין.', tr: 'Na’im me’od, Lin.', zh: '很高兴认识你，林。' }
+      ],
+      challengeQ: '门口又响了一声，搭档报名字你没听清，撤掉范句选出正确回应：',
+      challengeOpts: [
+        { he: 'סְלִיחָה, אֶפְשָׁר שׁוּב?', zh: '不好意思，可以再说一遍吗？', ok: true },
+        { he: 'תּוֹדָה רַבָּה, דָּנִי.', zh: '非常感谢，达尼。', ok: false },
+        { he: 'זֶה דָּג.', zh: '这是一条鱼。', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：搭档暗换成了「大卫 (דָּוִד)」。先听清他报的名字，再把名字转述给第三人。',
+      transferBack: '参考回应：סְלִיחָה, אֶפְשָׁר שׁוּב? → דָּוִד? → קוֹרְאִים לוֹ דָּוִד.（他叫大卫）'
+    },
+    'pre-a1-l1': {
+      id: 'pre-a1-l1', stageId: 'pre-a1', code: 'Pre-A1', unitTitle: '单元 01 · 初次见面', title: '领一张写着自己名字的名牌',
+      mission: '桌上摆着「林 (לִין)」和「琳娜 (לִינָה)」两张卡。听达尼叫什么，拿错时纠错拿回自己的名牌。',
+      listenGoal: '第一遍听：达尼第一次举起名牌时，拿对了吗？',
+      myRole: '你扮演：林 (לִין)', partnerRole: '签到员：达尼 (דָּנִי)',
+      vocab: {
+        active: [
+          { he: 'שָׁלוֹם', un: 'שלום', tr: 'shalom', zh: '你好' },
+          { he: 'קוֹרְאִים לִי…', un: 'קוראים לי', tr: 'kor’im li', zh: '我叫……' },
+          { he: 'לֹא, לִין.', un: 'לא, לין.', tr: 'lo, Lin.', zh: '不是，林。' }
+        ],
+        receptive: [{ he: 'אֵיךְ קוֹרְאִים לְךָ?', un: 'איך קוראים לך?', tr: 'eikh kor’im lekha?', zh: '你叫什么名字？' }],
+        recycled: [{ he: 'תּוֹדָה', un: 'תודה', tr: 'toda', zh: '谢谢' }]
+      },
+      dialogue: [
+        { who: '达尼', side: 'partner', he: 'שָׁלוֹם! קוֹרְאִים לִי דָּנִי.', un: 'שלום! קוראים לי דני.', tr: 'Shalom! Kor’im li Dani.', zh: '你好！我叫达尼。' },
+        { who: '林（你）', side: 'me', hint: 'שָׁלוֹם…', he: 'שָׁלוֹם, דָּנִי.', un: 'שלום, דני.', tr: 'Shalom, Dani.', zh: '你好，达尼。' },
+        { who: '达尼', side: 'partner', he: 'אֵיךְ קוֹרְאִים לְךָ?', un: 'איך קוראים לך?', tr: 'Eikh kor’im lekha?', zh: '你叫什么名字？' },
+        { who: '林（你）', side: 'me', hint: 'קוֹרְאִים לִי…', he: 'קוֹרְאִים לִי לִין.', un: 'קוראים לי לין.', tr: 'Kor’im li Lin.', zh: '我叫林。', note: '无论男女回答「我叫…」都统一用 קוֹרְאִים לִי。' },
+        { who: '达尼（举卡）', side: 'partner', he: 'לִינָה?', un: 'לינה?', tr: 'Lina?', zh: '琳娜？' },
+        { who: '林（你）', side: 'me', hint: 'לֹא…', he: 'לֹא, לִין.', un: 'לא, לין.', tr: 'Lo, Lin.', zh: '不是，林。' },
+        { who: '达尼（换卡）', side: 'partner', he: 'לִין. הִנֵּה.', un: 'לין. הנה.', tr: 'Lin. Hine.', zh: '林。给你。' }
+      ],
+      challengeQ: '达尼举起写着「לִינָה」的卡片问你，该怎么纠错？',
+      challengeOpts: [
+        { he: 'לֹא, לִין.', zh: '不是，林。', ok: true },
+        { he: 'כֵּן, תּוֹדָה.', zh: '对，谢谢。', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：如果这次达尼第一张就拿对了你的名字，你该怎么改口？',
+      transferBack: '参考回应：כֵּן, תּוֹדָה!（对，谢谢！）并尝试代入你自己的真实姓名说一遍 קוֹרְאִים לִי…'
+    },
+    'a1-l1': {
+      id: 'a1-l1', stageId: 'a1', code: 'A1', unitTitle: '单元 01 · 我和身边的人', title: '名字相同，城市不同',
+      mission: '签到台有两张「林」的名牌（海法 / 阿卡）。再问一句住处，把卡递给对的人。',
+      listenGoal: '第一遍听：这位林住在海法 (חֵיפָה) 还是阿卡 (עַכּוֹ)？',
+      myRole: '你扮演：接待员 诺娅', partnerRole: '同学：林',
+      literacy: { letters: ['א', 'ב', 'ג', 'ד', 'ה'], tip: '本课穿插识字：听 גָּר（男）与 גָּרָה（女），在词卡中定位字母 ג。' },
+      vocab: {
+        active: [
+          { he: 'גָּר / גָּרָה', un: 'גר / גרה', tr: 'gar / gara', zh: '住（男 / 女）' },
+          { he: 'בְּחֵיפָה', un: 'בחיפה', tr: 'be-Cheifa', zh: '在海法（前缀 בְּ־）' }
+        ],
+        receptive: [{ he: 'כַּרְטִיס', un: 'כרטיס', tr: 'kartis', zh: '名牌 / 卡片' }],
+        recycled: [{ he: 'אֵיפֹה', un: 'איפה', tr: 'eifo', zh: '在哪里（Pre-A1 U07）' }]
+      },
+      dialogue: [
+        { who: '诺娅（你）', side: 'me', hint: 'יֵשׁ פֹּה… אֵיפֹה…', he: 'יֵשׁ פֹּה שְׁנֵי אֲנָשִׁים בְּשֵׁם לִין. אֵיפֹה אַתָּה גָּר?', un: 'יש פה שני אנשים בשם לין. איפה אתה גר?', tr: 'Yesh po shnei anashim beshem Lin. Eifo ata gar?', zh: '这里有两个人叫林。你住在哪里？', note: '问男性用 אֵיפֹה אַתָּה גָּר?；若问女性则改为 אֵיפֹה אַתְּ גָּרָה?。' },
+        { who: '林', side: 'partner', he: 'אֲנִי גָּר בְּחֵיפָה. וְאַתְּ?', un: 'אני גר בחיפה. ואת?', tr: 'Ani gar be-Cheifa. Ve-at?', zh: '我住在海法。你呢？' },
+        { who: '诺娅（你）', side: 'me', hint: 'אֲנִי גָּרָה בְּעַכּוֹ…', he: 'אֲנִי גָּרָה בְּעַכּוֹ. הִנֵּה הַכַּרְטִיס שֶׁלְּךָ.', un: 'אני גרה בעכו. הנה הכרטיס שלך.', tr: 'Ani gara be-Ako. Hine ha-kartis shelkha.', zh: '我住在阿卡。给，你的卡。' }
+      ],
+      challengeQ: '如果新来的是女同学，怎么问她住在哪座城市？',
+      challengeOpts: [
+        { he: 'אֵיפֹה אַתְּ גָּרָה?', zh: '你住在哪里？（问女）', ok: true },
+        { he: 'אֵיפֹה אַתָּה גָּר?', zh: '你住在哪里？（问男）', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：对方暗选了「阿卡 (עַכּוֹ)」，只保留首词 אֵיפֹה，由你提问并递对卡。',
+      transferBack: '参考流程：אֵיפֹה אַתָּה גָּר? → 听见 בְּעַכּוֹ → 递出「לין · עכו」名牌。'
+    },
+    'a2-l1': {
+      id: 'a2-l1', stageId: 'a2', code: 'A2', unitTitle: '单元 01 · 饮品售罄了', title: '哪样饮料刚卖完',
+      mission: '结合早间菜单与厨房便条信息差，听懂橙汁售罄并试喝或改点冰茶。',
+      listenGoal: '先听一遍：橙汁卖完后，店员提供了哪两种替代品？',
+      myRole: '你扮演：客人（甲）', partnerRole: '店员（乙）',
+      vocab: {
+        active: [
+          { he: 'הַמִּיץ נִגְמַר', un: 'המיץ נגמר', tr: 'ha-mitz nigmar', zh: '果汁卖完了' },
+          { he: 'אֶפְשָׁר לִטְעֹם', un: 'אפשר לטעום', tr: 'efshar lit’om', zh: '可以尝尝吗' }
+        ],
+        receptive: [{ he: 'לוּחַ הַבֹּקֶר', un: 'לוח הבוקר', tr: 'luach ha-boker', zh: '早间菜单' }],
+        recycled: [{ he: 'שְׁתֵּי כּוֹסוֹת', un: 'שתי כוסות', tr: 'shtei kosot', zh: '两杯（Pre-A1 U06）' }]
+      },
+      dialogue: [
+        { who: '客人（你）', side: 'me', hint: 'יֵשׁ שְׁתֵּי כּוֹסוֹת…', he: 'יֵשׁ שְׁתֵּי כּוֹסוֹת מִיץ תַּפּוּזִים?', un: 'יש שתי כוסות מיץ תפוזים?', tr: 'Yesh shtei kosot mitz tapuzim?', zh: '有两杯橙汁吗？' },
+        { who: '店员', side: 'partner', he: 'הַמִּיץ נִגְמַר. יֵשׁ תֵּה קַר אוֹ מַיִם.', un: 'המיץ נגמר. יש תה קר או מים.', tr: 'Ha-mitz nigmar. Yesh te kar o mayim.', zh: '果汁卖完了。有冰茶或水。', note: 'A2 起对话默认无点呈现（可点右上角开启元音点），重点区分 נגמר（卖完）与 נשאר（还剩）。' },
+        { who: '客人（你）', side: 'me', hint: 'אָז אֶפְשָׁר לִטְעֹם…', he: 'אָז אֶפְשָׁר לִטְעֹם אֶת הַתֵּה לִפְנֵי שֶׁאֶבְחַר?', un: 'אז אפשר לטעום את התה לפני שאבחר?', tr: 'Az efshar lit’om et ha-te lifnei she-evchar?', zh: '那我决定前可以尝尝茶吗？' }
+      ],
+      challengeQ: '如果冰茶也卖完了，只剩一杯苹果汁和水，该怎么改点两杯？',
+      challengeOpts: [
+        { he: 'אז כוס מיץ תפוחים וכוס מים, בבקשה.', zh: '那一杯苹果汁和一杯水，谢谢。', ok: true },
+        { he: 'שתי כוסות תה קר, בבקשה.', zh: '请给我两杯冰茶。', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：划掉菜单上的「橙汁」和「冰茶」，请店员在杯盖上标明每杯是什么。',
+      transferBack: '参考表达：אפשר לסמן מה יש בכל כוס?（可以标一下每杯是什么吗？）'
+    },
+    'b1-l1': {
+      id: 'b1-l1', stageId: 'b1', code: 'B1', unitTitle: '单元 01 · 讲清发生了什么', title: '哪件事先发生',
+      mission: '对照车票和站台抓拍，用过去时与 אחרי ש־ / לפני ש־ 讲清为何回家拿钱包而误车。',
+      listenGoal: '第一遍听：乙是在到车站之后才发现忘带钱包，还是在半路上发现的？',
+      myRole: '你扮演：乙（误车者）', partnerRole: '同伴：甲',
+      vocab: {
+        active: [{ he: 'כְּשֶׁהִגַּעְתִּי', un: 'כשהגעתי', tr: 'kshehigati', zh: '我到的时候' }],
+        receptive: [{ he: 'רָצִיף', un: 'רציף', tr: 'ratzif', zh: '站台' }],
+        recycled: [{ he: 'לִפְנֵי שֶׁ־', un: 'לפני ש־', tr: 'lifnei she-', zh: '在……之前' }]
+      },
+      dialogue: [
+        { who: '甲', side: 'partner', he: 'חָזַרְתָּ הַבַּיְתָה אַחֲרֵי שֶׁהִגַּעְתָּ לַתַּחֲנָה?', un: 'חזרת הביתה אחרי שהגעת לתחנה?', tr: 'Chazarta habayta acharei she-higata?', zh: '你是到了车站之后才回家吗？' },
+        { who: '乙（你）', side: 'me', hint: 'לֹא. כְּבָר בַּדֶּרֶךְ…', he: 'לֹא. כְּבָר בַּדֶּרֶךְ שַׂמְתִּי לֵב שֶׁאֵין לִי אַרְנָק, אָז חָזַרְתִּי.', un: 'לא. כבר בדרך שמתי לב שאין לי ארנק, אז חזרתי.', tr: 'Lo. Kvar ba-derekh samti lev...', zh: '不是。我在路上就发现没带钱包，所以回去了。', note: '用 אחרי ש־（…之后）与 לפני ש־（…之前）串起过去时时间链。' }
+      ],
+      challengeQ: '如果已经坐上公交才发现忘带卡，下面哪句顺序正确？',
+      challengeOpts: [
+        { he: 'ביקשתי לרדת. רק אחרי שירדתי התקשרתי לאחותי.', zh: '请求下车，下车后才给姐姐打电话。', ok: true },
+        { he: 'התקשרתי לאחותי לפני שיצאתי.', zh: '出门前就打了电话。', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：把遗忘物换成「车票」，隐去动词仅看时间线复述一遍。',
+      transferBack: '参考骨架：יצאתי → גיליתי → ביקשתי לרדת → התקשרתי。'
+    },
+    'c1-l1': {
+      id: 'c1-l1', stageId: 'c1', code: 'C1', unitTitle: '单元 01 · 跟上长讲座', title: '只记足以复原主线的三行',
+      mission: '听较长无脚本讲座，辨认从轶事拉回论证的转折标志，提炼「问题—观察—仍缺」三行提纲。',
+      listenGoal: '第一遍听：哪句话把听众从「馆员记住的第一本书」拉回研究主线？',
+      myRole: '你扮演：乙（做提纲者）', partnerRole: '同事：甲',
+      vocab: {
+        active: [{ he: 'מָה בִּקַּשְׁנוּ לִבְדֹּק', un: 'מה ביקשנו לבדוק', tr: 'ma bikashnu livdok', zh: '我们想检验什么' }],
+        receptive: [{ he: 'מַאֲמָר מֻסְגָּר', un: 'מאמר מוסגר', tr: 'ma’amar musgar', zh: '插话' }],
+        recycled: [{ he: 'לְפִי הַדִּוּוּחַ', un: 'לפי הדיווח', tr: 'lefi ha-divuach', zh: '据报道' }]
+      },
+      dialogue: [
+        { who: '甲', side: 'partner', he: 'אֵיזֶה סִימָן הֶחֱזִיר אוֹתָךְ מִן הָאַנֶקְדּוֹטָה אֶל הַטִּעוּן?', un: 'איזה סימן החזיר אותך מן האנקדוטה אל הטיעון?', tr: 'Eize siman hechezir otakh?', zh: '哪个标志把你从轶事带回论点？' },
+        { who: '乙（你）', side: 'me', hint: '״אבל לא זה מה…״', he: '״אֲבָל לֹא זֶה מָה שֶׁבִּקַּשְׁנוּ לִבְדֹּק״. שָׁם הַדּוֹבֶרֶת מַדְרִיכָה אֶת הַמַּאֲזִינִים.', un: '״אבל לא זה מה שביקשנו לבדוק״. שם הדוברת מדריכה את המאזינים.', tr: 'Aval lo ze ma she-bikashnu livdok.', zh: '「但我们想检验的并非这个」。讲者在此指引听众衡量例子。', note: '即使省掉 אבל，也可通过主题词反复复现定位 ציר ההרצאה（讲座主轴）。' }
+      ],
+      challengeQ: '若讲者省略了「אבל」但三次回到「原时段没法来的人」，笔记应如何调整？',
+      challengeOpts: [
+        { he: 'אעביר את הספר לשוליים ואסמן את החזרות כציר ההרצאה.', zh: '把书移至页边，将反复出现的问题标为主线。', ok: true },
+        { he: 'אסמן את שם הספר כמסקנה הראשית.', zh: '把书名标为核心结论。', ok: false }
+      ],
+      transferFront: '🔄 换条件实战卡：用「问题—观察—仍缺」三行结构向缺席同事口头复述。',
+      transferBack: '1. 问题：是否吸引到新读者？ 2. 观察：晚间人次上升。 3. 仍缺：读者身份对照日志。'
+    }
+  };
+
+  // =========================================================================
+  // 3. STATE
+  // =========================================================================
+  const THEMES = [
+    { id: 'system', name: '跟随系统', swatch: 'linear-gradient(135deg,#0E7490,#2563EB)' },
+    { id: 'white', name: '纯白', swatch: 'linear-gradient(135deg,#155E75,#0D9488)' },
+    { id: 'parchment', name: '羊皮纸', swatch: 'linear-gradient(135deg,#0F766E,#B45309)' },
+    { id: 'rose', name: '玫瑰', swatch: 'linear-gradient(135deg,#9D174D,#E11D48)' },
+    { id: 'violet', name: '紫罗兰', swatch: 'linear-gradient(135deg,#5B21B6,#4F46E5)' },
+    { id: 'dark', name: '深色', swatch: 'linear-gradient(135deg,#0F766E,#1D4ED8)' }
+  ];
+
+  const state = {
+    theme: 'system',
+    glassAlpha: 0.68,
+    tab: 'words', // 'grid' | 'words' | 'flashcards' | 'rules' | 'settings'
+    pinnedPackIds: ['course_pre_a1', 'pack_top1000', 'pack_phrases', 'pack_readings'],
+    selectedContentPackId: 'course_pre_a1',
+    routeStack: [], // { name: 'packManager' | 'courseHome' | 'unitStudio' | 'classroom', params }
+    activeStageId: 'pre-a1',
+    activeUnitId: 'pre-a1-u1',
+    activeLessonId: 'pre-a1-l2',
+    materialTab: 'A', // 'A' | 'B' | 'both'
+    classroomAct: 1,  // 1..4
+    showNiqqud: true,
+    showTranslit: true,
+    slowAudio: false,
+    dialogueMode: 'roleplay', // 'blind' | 'roleplay' | 'full'
+    revealedLines: {},
+    peekedHints: {},
+    isRecordingLine: null,
+    challengeChoice: null,
+    transferFlipped: false,
+    lessonEvals: { 'pre-a1-l1': 'independent' }
+  };
+
+  function allPacks() {
+    return [...COURSE_PACKS, ...EXISTING_PACKS];
+  }
+
+  function findPack(id) {
+    return allPacks().find(p => p.id === id);
+  }
+
+  function currentRoute() {
+    return state.routeStack.length ? state.routeStack[state.routeStack.length - 1] : null;
+  }
+
+  function pushRoute(name, params = {}) {
+    state.routeStack.push({ name, params });
+    renderAll(true);
+  }
+
+  function popRoute() {
+    state.routeStack.pop();
+    renderAll(true);
+  }
+
+  function openCourseHome(stageId) {
+    state.activeStageId = stageId;
+    pushRoute('courseHome', { stageId });
+  }
+
+  function openUnitStudio(unitId, stageId) {
+    if (stageId) state.activeStageId = stageId;
+    state.activeUnitId = unitId;
+    state.materialTab = 'A';
+    pushRoute('unitStudio', { unitId });
+  }
+
+  function openClassroom(lessonId) {
+    const lid = LESSONS[lessonId] ? lessonId : 'pre-a1-l2';
+    state.activeLessonId = lid;
+    state.classroomAct = 1;
+    state.revealedLines = {};
+    state.peekedHints = {};
+    state.isRecordingLine = null;
+    state.challengeChoice = null;
+    state.transferFlipped = false;
+    state.showNiqqud = !(lid.startsWith('a2') || lid.startsWith('b1') || lid.startsWith('c1'));
+    pushRoute('classroom', { lessonId: lid });
+  }
+
+  // =========================================================================
+  // 4. AUDIO FEEDBACK
+  // =========================================================================
+  let toastTimer = null;
+  let audioCtx = null;
+
+  function playTone(freq = 560, dur = 0.08) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function speakHebrew(he, meta = '') {
+    playTone(580, 0.07);
+    const toast = document.getElementById('audio-toast');
+    const heEl = document.getElementById('audio-toast-hebrew');
+    const metaEl = document.getElementById('audio-toast-meta');
+    const eqEl = document.getElementById('island-eq');
+    heEl.textContent = he || '';
+    metaEl.textContent = (state.slowAudio ? '0.68× · ' : '') + (meta || '希伯来语发音');
+    toast.classList.remove('opacity-0', '-translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    eqEl.classList.remove('hidden');
+    eqEl.classList.add('flex');
+
+    if ('speechSynthesis' in window && he) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(he);
+        u.lang = 'he-IL';
+        u.rate = state.slowAudio ? 0.68 : 0.92;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.add('opacity-0', '-translate-y-2');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      eqEl.classList.add('hidden');
+      eqEl.classList.remove('flex');
+    }, 2000);
+  }
+
+  // =========================================================================
+  // 5. EXISTING APP VIEWS (WordsView + StudyPackManagerView)
+  // =========================================================================
+  function renderWordsTab() {
+    const pinnedPacks = state.pinnedPackIds.map(findPack).filter(Boolean);
+    const activePack = pinnedPacks.find(p => p.id === state.selectedContentPackId) || pinnedPacks[0];
+
+    return `
+      <div class="view-enter space-y-3.5">
+        <div class="pt-1 flex items-end justify-between">
+          <div>
+            <div class="text-[10px] font-bold tracking-[0.14em] uppercase" style="color:var(--p-accent);">LIBRARY</div>
+            <h2 class="text-[24px] font-bold tracking-tight leading-tight">内容库</h2>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full font-semibold" style="background:var(--p-inset); color:var(--p-muted);">现有软件入口</span>
+        </div>
+
+        <!-- Existing frequencyTierBar (Pinned Packs + 包管理) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${pinnedPacks.map(p => {
+            const active = activePack && activePack.id === p.id;
+            const icon = p.kind === 'course' ? '🎓' : p.kind === 'phrases' ? '💬' : p.kind === 'readings' ? '📖' : '📊';
+            return `
+              <button data-select-content-pack="${p.id}" class="shrink-0 px-3 h-9 rounded-[11px] text-xs font-bold flex items-center gap-1.5 spring-tap" style="${active ? 'background:var(--p-accent); color:#fff;' : 'background:var(--p-inset); color:var(--p-ink);'}">
+                <span>${icon}</span><span>${p.shortTitle}</span>
+              </button>
+            `;
+          }).join('')}
+          <button data-open-pack-manager="true" class="shrink-0 px-3 h-9 rounded-[11px] text-xs font-bold flex items-center gap-1.5 spring-tap node-pulse" style="background:rgba(15,118,130,0.14); color:var(--p-accent);">
+            <span>⊞</span><span>包管理</span>
+          </button>
+        </div>
+
+        ${!activePack ? `
+          <div class="alef-card p-6 text-center space-y-3">
+            <div class="text-sm font-bold">还没有固定学习包</div>
+            <p class="text-xs" style="color:var(--p-muted);">前往「包管理」点按图钉即可把课程、词包、短语或阅读固定到这里。</p>
+            <button data-open-pack-manager="true" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background:var(--p-accent);">打开包管理</button>
+          </div>
+        ` : activePack.kind === 'course' ? renderPinnedCoursePreviewCard(activePack) : renderExistingPackContent(activePack)}
+      </div>
+    `;
+  }
+
+  function renderPinnedCoursePreviewCard(pack) {
+    const units = UNITS_BY_STAGE[pack.stageId] || [];
+    const curUnit = units[0];
+    const pct = Math.round((pack.doneLessons / Math.max(1, pack.lessonsCount)) * 100);
+    return `
+      <!-- Pinned Course Pack Preview inside Content Tab -->
+      <div class="rounded-[24px] p-4 text-white space-y-3.5 shadow-lg relative overflow-hidden" style="background:${pack.grad};">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25">已固定系统课程 · ${pack.code}</span>
+          <span class="text-[11px] font-semibold opacity-90">${pack.unitsCount} 单元 · ${pack.lessonsCount} 课</span>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold leading-snug">${pack.title}</h3>
+          <p class="text-xs opacity-90 mt-1 leading-relaxed">${pack.subtitle}</p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-[11px] font-semibold opacity-90">
+            <span>学习进度 ${pack.doneLessons} / ${pack.lessonsCount} 课</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-white/25 overflow-hidden">
+            <div class="h-full rounded-full bg-white" style="width:${Math.max(6, pct)}%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button data-open-course="${pack.stageId}" class="py-2.5 rounded-xl bg-white text-xs font-bold spring-tap" style="color:${pack.color};">进入课程空间 ›</button>
+          <button data-open-lesson="${curUnit?.lessons?.[1]?.id || curUnit?.lessons?.[0]?.id || 'pre-a1-l2'}" class="py-2.5 rounded-xl bg-white/20 border border-white/30 text-xs font-bold text-white spring-tap">▶ 继续上课</button>
+        </div>
+      </div>
+
+      <!-- Quick peek of units inside Content Tab -->
+      <div class="alef-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">当前学习单元速览</span>
+          <button data-open-course="${pack.stageId}" class="text-[11px] font-bold" style="color:var(--p-accent);">展开全屏课程 ›</button>
+        </div>
+        ${units.slice(0, 3).map(u => `
+          <button data-open-unit="${u.id}:${pack.stageId}" class="w-full p-2.5 rounded-xl flex items-center justify-between text-left spring-tap" style="background:var(--p-inset);">
+            <div>
+              <div class="text-xs font-bold">单元 ${u.num} · ${u.title}</div>
+              <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">${u.coreWords.map(w => w.he).join(' · ')}</div>
+            </div>
+            <span class="text-xs font-bold" style="color:var(--p-accent);">›</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <button data-open-pack-manager="true" class="w-full alef-card p-3 flex items-center justify-between text-left spring-tap">
+        <div>
+          <div class="text-xs font-bold">切换或固定其他 CEFR 阶段课程（A1 → C2）</div>
+          <div class="text-[11px]" style="color:var(--p-muted);">在「包管理」中统一管理全部 7 个课程包与词包</div>
+        </div>
+        <span class="text-xs font-bold" style="color:var(--p-accent);">包管理 ›</span>
+      </button>
+    `;
+  }
+
+  function renderExistingPackContent(pack) {
+    return `
+      <div class="alef-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold px-2 py-0.5 rounded-md" style="background:${pack.tint}1f; color:${pack.tint};">${pack.label}</span>
+          <span class="text-[11px]" style="color:var(--p-muted);">${pack.count}</span>
+        </div>
+        <div class="text-base font-bold">${pack.title}</div>
+        <p class="text-xs" style="color:var(--p-muted);">${pack.subtitle}</p>
+        <div class="space-y-2 pt-1">
+          ${[
+            { he: 'שָׁלוֹם', tr: 'shalom', zh: '你好 · 和平' },
+            { he: 'מַיִם', tr: 'mayim', zh: '水' },
+            { he: 'אֶפְשָׁר', tr: 'efshar', zh: '可以 / 可能' }
+          ].map(w => `
+            <button data-speak="${w.he}" class="w-full p-2.5 rounded-xl flex items-center justify-between spring-tap" style="background:var(--p-inset);">
+              <div class="flex items-center gap-2">
+                <span class="hebrew-print text-lg font-bold">${w.he}</span>
+                <span class="text-[11px]" style="color:var(--p-muted);">${w.tr}</span>
+              </div>
+              <span class="text-xs">${w.zh} 🔊</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderPackManagerView() {
+    const pinnedCount = state.pinnedPackIds.length;
+    const renderPackCard = (pack) => {
+      const pinned = state.pinnedPackIds.includes(pack.id);
+      const isCourse = pack.kind === 'course';
+      const tint = isCourse ? pack.color : pack.tint;
+      const badgeLabel = isCourse ? '系统课程' : pack.label;
+      const ratio = isCourse ? (pack.doneLessons / Math.max(1, pack.lessonsCount)) : (pack.ratio || 0);
+      return `
+        <div class="alef-card p-3 flex flex-col justify-between gap-2 relative" style="border-color:${tint}55;">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md truncate" style="background:${tint}1c; color:${tint};">${isCourse ? '🎓 ' : ''}${badgeLabel}</span>
+            <button data-toggle-pin="${pack.id}" title="${pinned ? '取消固定' : '固定到内容库'}" class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] spring-tap shrink-0" style="${pinned ? 'background:var(--p-accent); color:#fff;' : 'background:var(--p-inset); color:var(--p-muted);'}">
+              ${pinned ? '📌' : '📍'}
+            </button>
+          </div>
+          <button ${isCourse ? `data-open-course="${pack.stageId}"` : `data-select-and-back="${pack.id}"`} class="text-left space-y-1.5 spring-tap flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold leading-snug">${pack.title}</div>
+              <div class="text-[10px] mt-0.5 line-clamp-2 leading-relaxed" style="color:var(--p-muted);">${pack.subtitle}</div>
+            </div>
+            <div class="space-y-1 pt-1">
+              <div class="h-1.5 rounded-full overflow-hidden" style="background:var(--p-inset);">
+                <div class="h-full rounded-full" style="width:${Math.round(ratio * 100)}%; background:${tint};"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-medium tabular-nums" style="color:var(--p-muted);">
+                <span>${isCourse ? `${pack.unitsCount}单元 · ${pack.lessonsCount}课` : pack.count}</span>
+                <span>${isCourse ? `已学 ${pack.doneLessons}` : pack.mastered}</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="view-enter space-y-3.5">
+        <div class="flex items-center justify-between pt-1">
+          <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-full spring-tap" style="background:var(--p-inset); color:var(--p-accent);">‹ 内容库</button>
+          <span class="text-sm font-bold">包管理</span>
+          <span class="w-12"></span>
+        </div>
+
+        <!-- Existing Pinned Summary Banner -->
+        <div class="alef-card p-3 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0" style="background:rgba(15,118,130,0.12); color:var(--p-accent);">📌</div>
+          <div>
+            <div class="text-xs font-bold">已固定 ${pinnedCount} 个学习包到内容库顶部</div>
+            <div class="text-[11px]" style="color:var(--p-muted);">点按图钉固定/取消，点按课程卡片进入沉浸式课程空间</div>
+          </div>
+        </div>
+
+        <!-- NEW GROUP: 系统课程 (CEFR Pre-A1 -> C2) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-xs font-bold" style="color:var(--p-accent);">✨ 系统课程（CEFR Pre-A1 → C2）</span>
+            <span class="text-[10px] font-semibold" style="color:var(--p-muted);">70 单元 · 273 课</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${COURSE_PACKS.map(renderPackCard).join('')}
+          </div>
+        </div>
+
+        <!-- EXISTING GROUPS (Preserved) -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold px-0.5" style="color:var(--p-muted);">分级词包与情景阅读（原有学习包）</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${EXISTING_PACKS.map(renderPackCard).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 6. REDESIGNED IMMERSIVE COURSE SPACE (Full-Screen, Dedicated UI)
+  // =========================================================================
+  function renderCourseHomeScreen() {
+    const pack = COURSE_PACKS.find(p => p.stageId === state.activeStageId) || COURSE_PACKS[0];
+    const units = UNITS_BY_STAGE[pack.stageId] || [];
+    const pinned = state.pinnedPackIds.includes(pack.id);
+    const pct = Math.round((pack.doneLessons / Math.max(1, pack.lessonsCount)) * 100);
+    const nextUnit = units[0];
+    const nextLesson = nextUnit?.lessons?.find(l => l.current) || nextUnit?.lessons?.[0];
+
+    return `
+      <div class="view-enter space-y-4">
+        <!-- Dedicated Full-Screen Course Top Bar -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">‹ 退出课程</button>
+          <div class="flex items-center gap-1.5">
+            <button data-open-stage-sheet="true" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="background:var(--p-inset); color:var(--p-ink);">${pack.code} 切换 ▾</button>
+            <button data-toggle-pin="${pack.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="${pinned ? `background:${pack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">${pinned ? '📌 已固定' : '📍 固定'}</button>
+          </div>
+        </div>
+
+        <!-- Stage Identity Hero with Circular Progress -->
+        <div class="rounded-[26px] p-4 text-white space-y-3.5 shadow-xl relative overflow-hidden" style="background:${pack.grad};">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-white/20">CEFR ${pack.code} · 课程空间</span>
+              <h2 class="text-[22px] font-bold leading-tight">${pack.title}</h2>
+              <p class="text-[11px] opacity-90 leading-relaxed">${pack.literacyNote}</p>
+            </div>
+            <!-- Ring -->
+            <div class="w-14 h-14 rounded-full bg-white/15 border-2 border-white/40 flex flex-col items-center justify-center shrink-0">
+              <span class="text-sm font-bold tabular-nums">${pct}%</span>
+              <span class="text-[9px] opacity-85">${pack.doneLessons}/${pack.lessonsCount}</span>
+            </div>
+          </div>
+
+          ${nextLesson ? `
+            <button data-open-lesson="${nextLesson.id}" class="w-full p-3 rounded-2xl bg-white/18 border border-white/25 backdrop-blur-md flex items-center justify-between text-left spring-tap">
+              <div>
+                <div class="text-[10px] font-bold opacity-85">下一节 · 单元 ${nextUnit.num} 第 ${nextLesson.num} 课</div>
+                <div class="text-xs font-bold mt-0.5">${nextLesson.title}</div>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-white text-xs font-bold shrink-0" style="color:${pack.color};">▶ 上课</span>
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Visual Journey Timeline (Units Path) -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between px-1 mb-2">
+            <span class="text-xs font-bold">学习路径（共 ${pack.unitsCount} 单元）</span>
+            <span class="text-[11px]" style="color:var(--p-muted);">点击单元进入工作台</span>
+          </div>
+
+          <div class="relative pl-6 space-y-3">
+            <!-- Vertical Path Line -->
+            <div class="absolute left-[11px] top-3 bottom-3 w-[2px] rounded-full" style="background:var(--p-border);"></div>
+
+            ${units.map(u => {
+              const isCur = u.status === 'current';
+              return `
+                <div class="relative">
+                  <!-- Timeline Node -->
+                  <div class="absolute -left-6 top-4 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold z-10 ${isCur ? 'node-pulse' : ''}" style="${isCur ? `background:${pack.color}; color:#fff;` : 'background:var(--p-surface); border:2px solid var(--p-border); color:var(--p-muted);'}">
+                    ${u.num}
+                  </div>
+                  <button data-open-unit="${u.id}:${pack.stageId}" class="w-full alef-card p-3.5 text-left spring-tap space-y-2 ${isCur ? 'border-2' : ''}" style="${isCur ? `border-color:${pack.color};` : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-sm font-bold">${u.title}</span>
+                          ${u.hasDualMaterials ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style="background:var(--p-warn-bg); color:var(--p-warn);">📄 双视角材料</span>` : ''}
+                        </div>
+                        <p class="text-[11px] mt-0.5 leading-relaxed" style="color:var(--p-muted);">${u.summary}</p>
+                      </div>
+                      <span class="text-xs font-bold" style="color:${pack.color};">›</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                      <div class="flex flex-wrap gap-1">
+                        ${u.coreWords.slice(0, 3).map(w => `
+                          <span class="text-[10px] px-2 py-0.5 rounded-md" style="background:var(--p-inset);">
+                            <span class="hebrew-print font-bold">${w.he}</span> ${w.zh}
+                          </span>
+                        `).join('')}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${(u.progressDots || []).map(d => `<span class="w-2 h-2 rounded-full" style="background:${d === 1 ? 'var(--p-success)' : d === 2 ? pack.color : 'var(--p-border)'};"></span>`).join('')}
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+
+            <!-- Capstone Stage Exit Task Node -->
+            <div class="relative">
+              <div class="absolute -left-6 top-4 w-6 h-6 rounded-full flex items-center justify-center text-[11px] z-10" style="background:var(--p-warn-bg); color:var(--p-warn);">🏆</div>
+              <div class="alef-card p-3.5 space-y-1.5 border border-dashed" style="border-color:var(--p-warn);">
+                <div class="text-xs font-bold" style="color:var(--p-warn);">${pack.code} 阶段结业实战交付</div>
+                <p class="text-[11px] leading-relaxed" style="color:var(--p-muted);">${pack.exitTask}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderUnitStudioScreen() {
+    const pack = COURSE_PACKS.find(p => p.stageId === state.activeStageId) || COURSE_PACKS[0];
+    const units = UNITS_BY_STAGE[pack.stageId] || [];
+    const unit = units.find(u => u.id === state.activeUnitId) || units[0];
+    const lessons = unit.lessons && unit.lessons.length ? unit.lessons : [
+      { id: 'pre-a1-l2', num: '01', title: `${unit.title} · 情景示范课（体验样板）`, tag: '体验课', goal: unit.unitTask, current: true }
+    ];
+
+    return `
+      <div class="view-enter space-y-3.5">
+        <div class="flex items-center justify-between pt-1">
+          <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">‹ ${pack.code} 路径</button>
+          <span class="text-xs font-bold">单元 ${unit.num} 工作台</span>
+        </div>
+
+        <!-- Unit Mission Banner -->
+        <div class="alef-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${pack.color};">${pack.code} · 单元 ${unit.num}</span>
+            <span class="text-[11px]" style="color:var(--p-muted);">${lessons.length} 节互动课</span>
+          </div>
+          <h2 class="text-xl font-bold">${unit.title}</h2>
+          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">${unit.summary}</p>
+          <div class="p-2.5 rounded-xl text-xs" style="background:var(--p-inset);">
+            <span class="font-bold">🎯 本单元验收任务：</span>${unit.unitTask}
+          </div>
+        </div>
+
+        <!-- A2-C2 Interactive Dual-Material Information Gap Desk -->
+        ${(unit.materialA || unit.materialB) ? `
+          <div class="alef-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold" style="color:${pack.color};">📄 双视角情景材料（信息差桌面）</span>
+              <div class="p-0.5 rounded-lg flex gap-0.5 text-[10px] font-bold" style="background:var(--p-inset);">
+                <button data-mat-tab="A" class="px-2 py-1 rounded-md" style="${state.materialTab === 'A' ? 'background:var(--p-surface); color:var(--p-ink);' : 'color:var(--p-muted);'}">材料甲</button>
+                <button data-mat-tab="B" class="px-2 py-1 rounded-md" style="${state.materialTab === 'B' ? 'background:var(--p-surface); color:var(--p-ink);' : 'color:var(--p-muted);'}">材料乙</button>
+                <button data-mat-tab="both" class="px-2 py-1 rounded-md" style="${state.materialTab === 'both' ? 'background:var(--p-surface); color:var(--p-ink);' : 'color:var(--p-muted);'}">对照</button>
+              </div>
+            </div>
+            ${(state.materialTab === 'A' || state.materialTab === 'both') && unit.materialA ? `
+              <div class="p-3 rounded-2xl space-y-1.5 border" style="background:var(--p-inset); border-color:${pack.color}33;">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold">${unit.materialA.role}</span>
+                  <button data-speak="${unit.materialA.he}" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${pack.color};">🔊 朗读</button>
+                </div>
+                <div class="hebrew-print text-sm font-bold">${unit.materialA.he}</div>
+                <div class="text-[11px]" style="color:var(--p-muted);">${unit.materialA.zh}</div>
+              </div>
+            ` : ''}
+            ${(state.materialTab === 'B' || state.materialTab === 'both') && unit.materialB ? `
+              <div class="p-3 rounded-2xl space-y-1.5 border" style="background:var(--p-inset); border-color:var(--p-border);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold">${unit.materialB.role}</span>
+                  <button data-speak="${unit.materialB.he}" class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white" style="background:${pack.color};">🔊 朗读</button>
+                </div>
+                <div class="hebrew-print text-sm font-bold">${unit.materialB.he}</div>
+                <div class="text-[11px]" style="color:var(--p-muted);">${unit.materialB.zh}</div>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <!-- Quick Tap Core Words -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          ${unit.coreWords.map(w => `
+            <button data-speak="${w.he}" class="shrink-0 alef-card px-3 py-2 text-left spring-tap">
+              <div class="flex items-center gap-1.5">
+                <span class="hebrew-print text-base font-bold">${w.he}</span>
+                <span class="text-[10px]" style="color:${pack.color};">🔊</span>
+              </div>
+              <div class="text-[10px]" style="color:var(--p-muted);">${w.tr} · ${w.zh}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Lessons List -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold px-0.5" style="color:var(--p-muted);">本单元课次（进入 4 幕沉浸式课堂）</div>
+          ${lessons.map(l => {
+            const ev = state.lessonEvals[l.id] || l.eval;
+            return `
+              <button data-open-lesson="${l.id}" class="w-full alef-card p-3.5 text-left spring-tap flex items-center justify-between gap-2.5 ${l.current ? 'border-2' : ''}" style="${l.current ? `border-color:${pack.color};` : ''}">
+                <div class="flex items-start gap-3">
+                  <div class="w-8 h-8 rounded-2xl flex items-center justify-center text-xs font-bold shrink-0" style="${ev === 'independent' ? 'background:var(--p-success-bg); color:var(--p-success);' : l.current ? `background:${pack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">
+                    ${ev === 'independent' ? '✓' : l.num}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-sm font-bold">${l.title}</span>
+                      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md" style="background:var(--p-inset); color:var(--p-muted);">${l.tag}</span>
+                    </div>
+                    <div class="text-[11px] mt-0.5 leading-snug" style="color:var(--p-muted);">${l.goal}</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold shrink-0" style="color:${pack.color};">上课 ›</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${unit.linkedAsset ? `
+          <div class="alef-card p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold" style="color:${pack.color};">关联现有软件模块</div>
+              <div class="text-xs font-semibold mt-0.5">${unit.linkedAsset}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--p-inset); color:var(--p-muted);">已联动</span>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 7. REDESIGNED 4-ACT IMMERSIVE CLASSROOM
+  // =========================================================================
+  function renderClassroomScreen() {
+    const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l2'];
+    const pack = COURSE_PACKS.find(p => p.stageId === lesson.stageId) || COURSE_PACKS[0];
+    const act = state.classroomAct;
+    const acts = ['1. 情景热身', '2. 对话剧场', '3. 实战验收', '4. 小结沉淀'];
+
+    let bodyHtml = '';
+
+    if (act === 1) {
+      // ACT 1: Mission Brief + 3-tier Vocab Cards
+      const renderTier = (label, dotColor, list) => `
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" style="background:${dotColor};"></span>
+            <span class="text-[11px] font-bold">${label}</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${list.map(w => `
+              <button data-speak="${w.he}" class="p-2.5 rounded-2xl flex items-center justify-between text-left spring-tap" style="background:var(--p-inset);">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="hebrew-print text-base font-bold">${state.showNiqqud ? w.he : w.un}</span>
+                    ${state.showTranslit ? `<span class="text-[11px]" style="color:var(--p-muted);">${w.tr}</span>` : ''}
+                  </div>
+                  <div class="text-xs mt-0.5">${w.zh}</div>
+                </div>
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs bg-white/80" style="color:${pack.color};">🔊</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      bodyHtml = `
+        <div class="rounded-[24px] p-4 text-white space-y-2.5" style="background:${pack.grad};">
+          <div class="text-[10px] font-bold uppercase tracking-wider opacity-85">ACT 1 · 本课任务简报</div>
+          <div class="text-base font-bold leading-snug">${lesson.mission}</div>
+          <div class="flex flex-wrap gap-1.5 pt-1 text-[11px]">
+            <span class="px-2.5 py-1 rounded-full bg-white/20 font-semibold">${lesson.myRole}</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/20 font-semibold">${lesson.partnerRole}</span>
+          </div>
+        </div>
+
+        <div class="alef-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">🎧 第一遍盲听目标</span>
+            <button data-speak="${lesson.dialogue.map(d => d.he).join(' ')}" class="text-[11px] font-bold px-3 py-1 rounded-full text-white spring-tap" style="background:${pack.color};">▶ 听整段</button>
+          </div>
+          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">${lesson.listenGoal}</p>
+        </div>
+
+        <div class="alef-card p-3.5 space-y-3">
+          <div class="text-xs font-bold">本课三栏词汇热身（点按听音）</div>
+          ${renderTier('本课要会用（主动输出）', pack.color, lesson.vocab.active)}
+          ${renderTier('听读时能认出', '#2563EB', lesson.vocab.receptive)}
+          ${renderTier('从以前带回来（旧词复现）', '#B45309', lesson.vocab.recycled)}
+        </div>
+
+        ${lesson.literacy ? `
+          <div class="alef-card p-3.5 space-y-2">
+            <div class="text-xs font-bold" style="color:${pack.color};">✍️ 穿插识字微练</div>
+            <div class="flex justify-center gap-2" dir="rtl">
+              ${lesson.literacy.letters.map(lt => `<span class="w-9 h-9 rounded-xl flex items-center justify-center hebrew-print text-xl font-bold" style="background:var(--p-inset);">${lt}</span>`).join('')}
+            </div>
+            <div class="text-[11px]" style="color:var(--p-muted);">${lesson.literacy.tip}</div>
+          </div>
+        ` : ''}
+      `;
+    } else if (act === 2) {
+      // ACT 2: Interactive Dialogue Theater (Blind / Roleplay Mask / Full + Peek First Word + Inline Grammar Pop)
+      bodyHtml = `
+        <div class="alef-card p-3 space-y-3">
+          <div class="p-1 rounded-2xl grid grid-cols-3 gap-1 text-[11px]" style="background:var(--p-inset);">
+            <button data-dlg-mode="blind" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'blind' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">盲听抓意</button>
+            <button data-dlg-mode="roleplay" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'roleplay' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">遮行演练</button>
+            <button data-dlg-mode="full" class="py-1.5 rounded-xl font-bold" style="${state.dialogueMode === 'full' ? 'background:var(--p-surface); color:var(--p-accent); box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--p-muted);'}">双语精读</button>
+          </div>
+
+          <div class="space-y-3">
+            ${lesson.dialogue.map((line, i) => {
+              const isMe = line.side === 'me';
+              const revealed = state.dialogueMode === 'full' || (state.dialogueMode === 'roleplay' && !isMe) || state.revealedLines[i];
+              const peeked = state.peekedHints[i];
+              const recording = state.isRecordingLine === i;
+
+              return `
+                <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                  <span class="text-[10px] font-bold mb-1 px-1" style="color:var(--p-muted);">${line.who}</span>
+                  <div class="max-w-[92%] rounded-[20px] p-3 space-y-1.5 ${isMe ? 'rounded-tr-sm' : 'rounded-tl-sm'}" style="${isMe ? `background:${pack.color}16; border:1px solid ${pack.color}38;` : 'background:var(--p-inset);'}">
+                    ${revealed ? `
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="hebrew-print text-[17px] font-bold leading-snug">${state.showNiqqud ? line.he : line.un}</div>
+                        <button data-speak="${line.he}" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs bg-white/85 shadow-sm" style="color:${pack.color};">🔊</button>
+                      </div>
+                      ${state.showTranslit ? `<div class="text-[11px] font-mono" style="color:var(--p-muted);">${line.tr}</div>` : ''}
+                      <div class="text-xs flex items-center justify-between gap-2">
+                        <span>${line.zh}</span>
+                        ${line.note ? `<button data-open-note="${i}" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${pack.color}22; color:${pack.color};">💡 语言点</button>` : ''}
+                      </div>
+                    ` : `
+                      <div class="space-y-2">
+                        <div class="text-xs font-bold">${state.dialogueMode === 'blind' ? '🎧 盲听此句（原文已遮盖）' : '🎤 轮到你开口说这一句'}</div>
+                        ${peeked && line.hint ? `<div class="hebrew-print text-sm font-bold px-2 py-1 rounded-lg bg-white/70">${line.hint}</div>` : ''}
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          ${state.dialogueMode === 'roleplay' ? `
+                            <button data-record-line="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full text-white spring-tap" style="background:${recording ? 'var(--p-error)' : pack.color};">${recording ? '⏹ 停止试说' : '🎙️ 开口试说'}</button>
+                            ${line.hint ? `<button data-peek-hint="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--p-surface);">偷看首词</button>` : ''}
+                          ` : `
+                            <button data-speak="${line.he}" class="text-[11px] font-bold px-2.5 py-1 rounded-full text-white" style="background:${pack.color};">🔊 播放原音</button>
+                          `}
+                          <button data-reveal-line="${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-full" style="background:var(--p-surface); color:var(--p-ink);">揭开核对</button>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else if (act === 3) {
+      // ACT 3: No-Hint Challenge + Transfer Card Flip
+      bodyHtml = `
+        <div class="alef-card p-4 space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${pack.color};">阶段 1 · 撤提示快速回应</div>
+          <div class="text-xs font-bold leading-relaxed">${lesson.challengeQ}</div>
+          <div class="space-y-2">
+            ${lesson.challengeOpts.map((opt, idx) => {
+              const picked = state.challengeChoice === idx;
+              let st = 'background:var(--p-inset); border:1px solid transparent;';
+              if (picked) {
+                st = opt.ok
+                  ? 'background:var(--p-success-bg); color:var(--p-success); border:1px solid currentColor;'
+                  : 'background:var(--p-error-bg); color:var(--p-error); border:1px solid currentColor;';
+              }
+              return `
+                <button data-pick-challenge="${idx}" class="w-full p-3 rounded-2xl text-left spring-tap space-y-1" style="${st}">
+                  <div class="hebrew-print text-base font-bold">${opt.he}</div>
+                  <div class="text-[11px] opacity-85">${picked ? (opt.ok ? '✓ 准确回应：' : '× 再想想：') + opt.zh : '点击选择并播放'}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="alef-card p-4 space-y-3 border-2" style="border-color:${pack.color}44;">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider" style="color:${pack.color};">阶段 2 · 换条件独立演练卡</span>
+            <button data-flip-transfer="true" class="text-[11px] font-bold px-2.5 py-1 rounded-full spring-tap" style="background:var(--p-inset); color:${pack.color};">${state.transferFlipped ? '翻回题目' : '翻看参考'}</button>
+          </div>
+          <div class="p-3.5 rounded-2xl text-xs leading-relaxed font-medium" style="background:var(--p-inset);">
+            ${state.transferFlipped ? lesson.transferBack : lesson.transferFront}
+          </div>
+        </div>
+      `;
+    } else {
+      // ACT 4: Wrap-up & 3-tier Mastery Sync
+      const picked = state.lessonEvals[lesson.id];
+      const evals = [
+        { id: 'independent', t: '能独立完成', d: '不看范句即可换条件说对 · 进入常规间隔复习', bg: 'var(--p-success-bg)', c: 'var(--p-success)' },
+        { id: 'hinted', t: '给一个提示后能完成', d: '需要看首词或元音点 · 明日优先加练', bg: 'var(--p-warn-bg)', c: 'var(--p-warn)' },
+        { id: 'repractice', t: '需要再次带练', d: '保留在今日练习队列中重练本课对话', bg: 'var(--p-error-bg)', c: 'var(--p-error)' }
+      ];
+      bodyHtml = `
+        <div class="alef-card p-4 space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${pack.color};">ACT 4 · 课末自评与复习沉淀</div>
+          <div class="text-sm font-bold">按照《课程总纲》记录本课完成度：</div>
+          <div class="space-y-2">
+            ${evals.map(e => {
+              const active = picked === e.id;
+              return `
+                <button data-set-eval="${e.id}" class="w-full p-3 rounded-2xl text-left spring-tap border" style="${active ? `background:${e.bg}; color:${e.c}; border-color:currentColor;` : 'background:var(--p-inset); border-color:transparent;'}">
+                  <div class="text-xs font-bold">${active ? '✓ ' : ''}${e.t}</div>
+                  <div class="text-[11px] opacity-85 mt-0.5">${e.d}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${picked ? `
+            <div class="p-3 rounded-2xl text-xs space-y-1" style="background:var(--p-success-bg); color:var(--p-success);">
+              <div class="font-bold">✓ 已同步至 SM-2「今日到期复习」</div>
+              <div>本课主动词汇（${lesson.vocab.active.map(w => w.he).join(' · ')}）已自动加入词库复习曲线。</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="view-enter space-y-3">
+        <!-- Minimal Classroom Top Bar -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button data-back="true" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">✕</button>
+          <div class="flex-1 h-1.5 rounded-full overflow-hidden mx-1" style="background:var(--p-inset);">
+            <div class="h-full rounded-full transition-all duration-300" style="width:${act * 25}%; background:${pack.color};"></div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button data-toggle-niqqud="true" class="text-[10px] font-bold px-2 py-1 rounded-full" style="background:${state.showNiqqud ? pack.color : 'var(--p-inset)'}; color:${state.showNiqqud ? '#fff' : 'var(--p-muted)'};">点</button>
+            <button data-toggle-slow="true" class="text-[10px] font-bold px-2 py-1 rounded-full" style="background:${state.slowAudio ? 'var(--p-warn-bg)' : 'var(--p-inset)'}; color:${state.slowAudio ? 'var(--p-warn)' : 'var(--p-muted)'};">0.68×</button>
+          </div>
+        </div>
+
+        <!-- Compact Lesson Title + 4-Act Pills -->
+        <div class="px-0.5">
+          <div class="text-[10px] font-bold" style="color:${pack.color};">${lesson.code} · ${lesson.unitTitle}</div>
+          <h2 class="text-base font-bold leading-snug">${lesson.title}</h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1">
+          ${acts.map((label, idx) => {
+            const n = idx + 1;
+            const active = act === n;
+            return `
+              <button data-jump-act="${n}" class="py-1.5 rounded-xl text-[10px] font-bold spring-tap" style="${active ? `background:${pack.color}; color:#fff;` : n < act ? 'background:var(--p-success-bg); color:var(--p-success);' : 'background:var(--p-inset); color:var(--p-muted);'}">
+                ${label}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function renderOtherTab(title, eyebrow, note) {
+    return `
+      <div class="view-enter space-y-3.5">
+        <div class="pt-1">
+          <div class="text-[10px] font-bold tracking-[0.14em] uppercase" style="color:var(--p-accent);">${eyebrow}</div>
+          <h2 class="text-[24px] font-bold">${title}</h2>
+        </div>
+        <div class="alef-card p-4 space-y-2.5">
+          <div class="text-xs font-bold">原有页面保持完整不变</div>
+          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">${note}</p>
+          <button data-go-words-pack="true" class="w-full py-2.5 rounded-xl text-xs font-bold text-white spring-tap" style="background:var(--p-accent);">前往「内容 → 包管理」查看课程包 ›</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 8. SHELL, DOCK, SHEETS & INSPECTOR
+  // =========================================================================
+  function renderScreen() {
+    const route = currentRoute();
+    if (route) {
+      if (route.name === 'packManager') return renderPackManagerView();
+      if (route.name === 'courseHome') return renderCourseHomeScreen();
+      if (route.name === 'unitStudio') return renderUnitStudioScreen();
+      if (route.name === 'classroom') return renderClassroomScreen();
+    }
+    if (state.tab === 'words') return renderWordsTab();
+    if (state.tab === 'grid') return renderOtherTab('认识希伯来字母', 'ALEF · 22 字母', '字母表、笔顺描红与词尾变形保持原貌，可从「内容 → 包管理」随时进入 Pre-A1 / A1 课程。');
+    if (state.tab === 'flashcards') return renderOtherTab('今日练习', 'PRACTICE', '今日到期复习（SM-2）、今日记词、3D 闪卡与情景剧场保持原貌，并自动承接课程中标记的主动词汇。');
+    if (state.tab === 'rules') return renderOtherTab('规则与拼读', 'RULES', '拼读实验室与 8 大语法专题保持原貌，供课程学习中随时速查。');
+    return renderOtherTab('我的与设置', 'ME', '6 套原生外观、iCloud 文件夹自动同步与小组件保持原貌，同步文件自动包含课程进度。');
+  }
+
+  function renderDock() {
+    const dock = document.getElementById('phone-bottom-dock');
+    const route = currentRoute();
+
+    if (route && route.name === 'classroom') {
+      const act = state.classroomAct;
+      dock.innerHTML = `
+        <div class="pointer-events-auto liquid-glass rounded-[28px] p-2 flex items-center justify-between gap-2 w-full max-w-[356px]">
+          <button data-act-delta="-1" ${act <= 1 ? 'disabled' : ''} class="px-4 py-2 rounded-[20px] text-xs font-bold spring-tap ${act <= 1 ? 'opacity-40' : ''}" style="background:var(--p-inset);">上一幕</button>
+          <span class="text-[11px] font-bold tabular-nums" style="color:var(--p-muted);">第 ${act} / 4 幕</span>
+          ${act < 4
+            ? `<button data-act-delta="1" class="px-5 py-2 rounded-[20px] text-xs font-bold text-white spring-tap" style="background:var(--p-accent);">下一幕 ›</button>`
+            : `<button data-back="true" class="px-5 py-2 rounded-[20px] text-xs font-bold text-white spring-tap" style="background:var(--p-success);">完成下课</button>`
+          }
+        </div>
+      `;
+      return;
+    }
+
+    // Hide bottom 5-Tab bar inside full-screen Course Space & Pack Manager
+    if (route) {
+      dock.innerHTML = '';
+      return;
+    }
+
+    const tabs = [
+      { id: 'grid', label: '字母', icon: 'א' },
+      { id: 'words', label: '内容', icon: '📚', dot: true },
+      { id: 'flashcards', label: '练习', icon: '✏️' },
+      { id: 'rules', label: '规则', icon: '☰' },
+      { id: 'settings', label: '我的', icon: '👤' }
+    ];
+
+    dock.innerHTML = `
+      <div class="pointer-events-auto liquid-glass rounded-[30px] p-1.5 grid grid-cols-5 gap-1 w-full max-w-[356px]">
+        ${tabs.map(t => {
+          const active = state.tab === t.id;
+          return `
+            <button data-tab="${t.id}" class="relative spring-tap py-1.5 rounded-[22px] flex flex-col items-center gap-0.5 ${active ? 'liquid-pill-active' : ''}" style="color:${active ? 'var(--p-accent)' : 'var(--p-muted)'};">
+              ${t.dot ? `<span class="absolute top-1 right-3 w-1.5 h-1.5 rounded-full" style="background:var(--p-accent);"></span>` : ''}
+              <span class="text-base leading-none font-bold">${t.icon}</span>
+              <span class="text-[10px] font-bold">${t.label}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openSheet(html) {
+    const sheet = document.getElementById('phone-sheet');
+    const body = document.getElementById('phone-sheet-body');
+    body.innerHTML = html;
+    sheet.classList.remove('hidden');
+    body.querySelectorAll('[data-close-sheet]').forEach(b => b.addEventListener('click', () => sheet.classList.add('hidden')));
+    body.querySelectorAll('[data-switch-stage]').forEach(b => b.addEventListener('click', () => {
+      state.activeStageId = b.getAttribute('data-switch-stage');
+      sheet.classList.add('hidden');
+      renderAll(true);
+    }));
+  }
+
+  function renderInspector() {
+    document.getElementById('quick-jump-grid').innerHTML = `
+      <div>
+        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">一、现有软件中的「包管理」入口</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-q="words" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">内容库（顶部固定胶囊）</button>
+          <button data-q="packManager" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">⊞ 包管理（7 个课程包 + 图钉）</button>
+        </div>
+      </div>
+      <div>
+        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">二、全新重构的沉浸式课程空间</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-q="course:pre-a1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">Pre-A1 课程路径首页</button>
+          <button data-q="course:a2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">A2 课程路径首页</button>
+          <button data-q="unit:a2-u1:a2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">单元工作台（A2 双视角材料）</button>
+          <button data-q="lesson:pre-a1-l2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：Pre-A1 第02课</button>
+          <button data-q="lesson:a1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：A1 第01课（含识字）</button>
+          <button data-q="lesson:b1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：B1 第01课（时间线）</button>
+          <button data-q="lesson:c1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：C1 第01课（长讲座）</button>
+        </div>
+      </div>
+    `;
+
+    const route = currentRoute();
+    const titleEl = document.getElementById('inspector-title');
+    const badgeEl = document.getElementById('inspector-badge');
+    const pointsEl = document.getElementById('inspector-points');
+
+    let info = {
+      title: '内容库 · 顶部固定学习包栏', badge: '现有入口',
+      points: [
+        '完全复用现有 frequencyTierBar：在「包管理」中用图钉固定任意课程包（如 Pre-A1 课程）后，直接出现在内容库顶部胶囊栏。',
+        '选中固定课程胶囊时，展示紧凑的课程进度卡片和当前单元速览；点击「进入课程空间」即切换至全新全屏课程界面。'
+      ]
+    };
+    if (route?.name === 'packManager') {
+      info = {
+        title: '包管理（StudyPackManagerView）', badge: '原生扩展',
+        points: [
+          '在包管理最上方新增「系统课程（CEFR Pre-A1 → C2）」分组，7 个阶段以独立学习包呈现，与原有分级词包、短语、阅读共享图钉固定机制。',
+          '你可以直接点击手机里的 📌/📍 图钉按钮，切回内容库顶部验证实时固定效果！'
+        ]
+      };
+    } else if (route?.name === 'courseHome') {
+      info = {
+        title: '全新课程空间 · 路径首页', badge: '重构界面 L1',
+        points: [
+          '进入课程后隐藏底部 5 Tab 栏，释放专注画布；顶部保留「退出课程」「阶段快速切换」「图钉固定」三个高频控制。',
+          '放弃枯燥列表，采用「阶段色带 Hero + 进度环 + 纵向节点路径 + 底部阶段结业奖杯卡」的可视化旅程设计。'
+        ]
+      };
+    } else if (route?.name === 'unitStudio') {
+      info = {
+        title: '单元工作台（含 A2–C2 双视角材料）', badge: '重构界面 L2',
+        points: [
+          '针对 A2–C2 课稿特有的信息差设计，提供「材料甲 / 材料乙 / 对照」可切换情景桌面卡，还原真实双视角沟通任务。',
+          '底部挂载本单元关联的现有软件资产（如情景剧场、现代阅读、词根或进阶词包），双向打通不重复造轮子。'
+        ]
+      };
+    } else if (route?.name === 'classroom') {
+      info = {
+        title: '4 幕沉浸式课堂（剧场对话 + 遮行开口）', badge: '重构界面 L3',
+        points: [
+          '将总纲 6 步精炼重组为 4 幕流畅节奏：1. 情景热身与三栏词汇 → 2. 对话剧场 → 3. 撤提示与换条件翻卡 → 4. 三档自评与 SM-2 同步。',
+          '第 2 幕「遮行演练」专门设计了己方台词遮盖卡，支持「开口试说」「偷看首词」「揭开核对」及气泡内「💡 语言点」轻量弹窗。'
+        ]
+      };
+    }
+
+    titleEl.textContent = info.title;
+    badgeEl.textContent = info.badge;
+    pointsEl.innerHTML = info.points.map(p => `<li>${p}</li>`).join('');
+
+    document.getElementById('inspector-themes').innerHTML = THEMES.map(t => `
+      <button data-pick-theme="${t.id}" class="p-2 rounded-xl border text-center transition ${state.theme === t.id ? 'border-[var(--primary)] bg-[var(--background)] font-bold' : 'border-[var(--border)]'}">
+        <div class="w-full h-4 rounded-md mb-1" style="background:${t.swatch};"></div>
+        <div class="text-[11px]">${t.name}</div>
+      </button>
+    `).join('');
+  }
+
+  function bindEvents() {
+    const phone = document.getElementById('phone-scroll');
+    const dock = document.getElementById('phone-bottom-dock');
+
+    dock.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+      state.tab = b.getAttribute('data-tab');
+      state.routeStack = [];
+      renderAll(true);
+    }));
+    dock.querySelectorAll('[data-act-delta]').forEach(b => b.addEventListener('click', () => {
+      state.classroomAct = Math.min(4, Math.max(1, state.classroomAct + Number(b.getAttribute('data-act-delta'))));
+      renderAll(true);
+    }));
+    dock.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', popRoute));
+    phone.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', popRoute));
+
+    phone.querySelectorAll('[data-select-content-pack]').forEach(b => b.addEventListener('click', () => {
+      state.selectedContentPackId = b.getAttribute('data-select-content-pack');
+      renderAll(false);
+    }));
+    phone.querySelectorAll('[data-open-pack-manager]').forEach(b => b.addEventListener('click', () => pushRoute('packManager')));
+    phone.querySelectorAll('[data-go-words-pack]').forEach(b => b.addEventListener('click', () => {
+      state.tab = 'words';
+      state.routeStack = [{ name: 'packManager' }];
+      renderAll(true);
+    }));
+    phone.querySelectorAll('[data-toggle-pin]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = b.getAttribute('data-toggle-pin');
+      const idx = state.pinnedPackIds.indexOf(id);
+      if (idx >= 0) {
+        state.pinnedPackIds.splice(idx, 1);
+      } else {
+        state.pinnedPackIds.unshift(id);
+        state.selectedContentPackId = id;
+      }
+      playTone(idx >= 0 ? 420 : 660, 0.07);
+      renderAll(false);
+    }));
+    phone.querySelectorAll('[data-select-and-back]').forEach(b => b.addEventListener('click', () => {
+      const id = b.getAttribute('data-select-and-back');
+      if (!state.pinnedPackIds.includes(id)) state.pinnedPackIds.push(id);
+      state.selectedContentPackId = id;
+      state.routeStack = [];
+      state.tab = 'words';
+      renderAll(true);
+    }));
+    phone.querySelectorAll('[data-open-course]').forEach(b => b.addEventListener('click', () => openCourseHome(b.getAttribute('data-open-course'))));
+    phone.querySelectorAll('[data-open-unit]').forEach(b => b.addEventListener('click', () => {
+      const [uid, sid] = b.getAttribute('data-open-unit').split(':');
+      openUnitStudio(uid, sid);
+    }));
+    phone.querySelectorAll('[data-open-lesson]').forEach(b => b.addEventListener('click', () => openClassroom(b.getAttribute('data-open-lesson'))));
+    phone.querySelectorAll('[data-open-stage-sheet]').forEach(b => b.addEventListener('click', () => {
+      openSheet(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">切换 CEFR 课程阶段</h3>
+            <button data-close-sheet="true" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">关闭</button>
+          </div>
+          <div class="space-y-2">
+            ${COURSE_PACKS.map(p => `
+              <button data-switch-stage="${p.stageId}" class="w-full p-3 rounded-2xl text-left flex items-center justify-between spring-tap" style="background:var(--p-inset);">
+                <div>
+                  <div class="text-xs font-bold"><span style="color:${p.color};">${p.code}</span> · ${p.title.replace(p.code + ' ', '')}</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">${p.unitsCount} 单元 · ${p.lessonsCount} 课 · ${p.entryReq}</div>
+                </div>
+                <span class="text-xs font-bold" style="color:${p.color};">进入 ›</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }));
+    phone.querySelectorAll('[data-mat-tab]').forEach(b => b.addEventListener('click', () => {
+      state.materialTab = b.getAttribute('data-mat-tab');
+      renderAll(false);
+    }));
+    phone.querySelectorAll('[data-speak]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakHebrew(b.getAttribute('data-speak'));
+    }));
+    phone.querySelectorAll('[data-toggle-niqqud]').forEach(b => b.addEventListener('click', () => { state.showNiqqud = !state.showNiqqud; renderAll(false); }));
+    phone.querySelectorAll('[data-toggle-slow]').forEach(b => b.addEventListener('click', () => { state.slowAudio = !state.slowAudio; renderAll(false); }));
+    phone.querySelectorAll('[data-jump-act]').forEach(b => b.addEventListener('click', () => { state.classroomAct = Number(b.getAttribute('data-jump-act')); renderAll(true); }));
+    phone.querySelectorAll('[data-dlg-mode]').forEach(b => b.addEventListener('click', () => { state.dialogueMode = b.getAttribute('data-dlg-mode'); state.revealedLines = {}; renderAll(false); }));
+    phone.querySelectorAll('[data-reveal-line]').forEach(b => b.addEventListener('click', () => { state.revealedLines[b.getAttribute('data-reveal-line')] = true; renderAll(false); }));
+    phone.querySelectorAll('[data-peek-hint]').forEach(b => b.addEventListener('click', () => { state.peekedHints[b.getAttribute('data-peek-hint')] = true; renderAll(false); }));
+    phone.querySelectorAll('[data-record-line]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-record-line'));
+      state.isRecordingLine = state.isRecordingLine === idx ? null : idx;
+      playTone(state.isRecordingLine !== null ? 520 : 700, 0.09);
+      renderAll(false);
+    }));
+    phone.querySelectorAll('[data-open-note]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l2'];
+      const line = lesson.dialogue[Number(b.getAttribute('data-open-note'))];
+      if (!line) return;
+      openSheet(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold" style="color:var(--p-accent);">💡 句内语言点精讲</span>
+            <button data-close-sheet="true" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">知道了</button>
+          </div>
+          <div class="p-3 rounded-2xl" style="background:var(--p-inset);">
+            <div class="hebrew-print text-lg font-bold">${line.he}</div>
+            <div class="text-xs mt-1" style="color:var(--p-muted);">${line.tr} · ${line.zh}</div>
+          </div>
+          <p class="text-xs leading-relaxed">${line.note}</p>
+        </div>
+      `);
+    }));
+    phone.querySelectorAll('[data-pick-challenge]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-pick-challenge'));
+      state.challengeChoice = idx;
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l2'];
+      const opt = lesson.challengeOpts[idx];
+      if (opt) speakHebrew(opt.he, opt.ok ? '回答正确' : '再试一次');
+      renderAll(false);
+    }));
+    phone.querySelectorAll('[data-flip-transfer]').forEach(b => b.addEventListener('click', () => { state.transferFlipped = !state.transferFlipped; renderAll(false); }));
+    phone.querySelectorAll('[data-set-eval]').forEach(b => b.addEventListener('click', () => {
+      const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l2'];
+      state.lessonEvals[lesson.id] = b.getAttribute('data-set-eval');
+      playTone(680, 0.09);
+      renderAll(false);
+    }));
+
+    // Inspector quick jumps
+    document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+      const q = b.getAttribute('data-q');
+      if (q === 'words') { state.tab = 'words'; state.routeStack = []; renderAll(true); }
+      else if (q === 'packManager') { state.tab = 'words'; state.routeStack = [{ name: 'packManager' }]; renderAll(true); }
+      else if (q.startsWith('course:')) {
+        const sid = q.split(':')[1];
+        state.tab = 'words';
+        state.activeStageId = sid;
+        state.routeStack = [{ name: 'packManager' }, { name: 'courseHome', params: { stageId: sid } }];
+        renderAll(true);
+      } else if (q.startsWith('unit:')) {
+        const [, uid, sid] = q.split(':');
+        state.tab = 'words';
+        state.activeStageId = sid;
+        state.activeUnitId = uid;
+        state.routeStack = [{ name: 'packManager' }, { name: 'courseHome', params: { stageId: sid } }, { name: 'unitStudio', params: { unitId: uid } }];
+        renderAll(true);
+      } else if (q.startsWith('lesson:')) {
+        const lid = q.split(':')[1];
+        state.tab = 'words';
+        state.routeStack = [{ name: 'packManager' }, { name: 'courseHome' }];
+        openClassroom(lid);
+      }
+    }));
+
+    document.querySelectorAll('[data-pick-theme]').forEach(b => b.addEventListener('click', () => {
+      state.theme = b.getAttribute('data-pick-theme');
+      document.getElementById('phone-screen').setAttribute('data-theme', state.theme);
+      renderInspector();
+      bindEvents();
+    }));
+  }
+
+  function renderAll(resetScroll = false) {
+    const phone = document.getElementById('phone-scroll');
+    phone.innerHTML = renderScreen();
+    if (resetScroll) phone.scrollTop = 0;
+    renderDock();
+    renderInspector();
+    bindEvents();
+  }
+
+  document.getElementById('glass-slider').addEventListener('input', (e) => {
+    state.glassAlpha = Number(e.target.value);
+    document.getElementById('phone-screen').style.setProperty('--glass-alpha', state.glassAlpha);
+    document.getElementById('glass-readout').textContent = Math.round(state.glassAlpha * 100) + '%';
+  });
+
+  renderAll(true);
+})();
+</script>
+</body>
+</html>
