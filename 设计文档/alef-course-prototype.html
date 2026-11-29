@@ -154,11 +154,11 @@
       <div>
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-serif text-lg font-bold">א</span>
-          <h1 class="text-lg font-bold tracking-tight">Alef · 课程系统原型 V2（包管理入口 × 沉浸式课程空间）</h1>
-          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">内容库包管理原生接入 · 进入后全屏重构课堂 UI</span>
+          <h1 class="text-lg font-bold tracking-tight">Alef · 课程系统原型 v4.1（3 阶课程包 × 跳级考核 × 剧情驱动课堂）</h1>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">按阶段拆包懒加载 · 顺序解锁 + 跳级考核 · 4 幕极简课堂</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          在「内容库 → 包管理」中新增「系统课程（Pre-A1 → C2）」分组，支持图钉固定到内容库顶部胶囊栏；点击进入课程后切换为独立的沉浸式课程空间（路径地图 → 单元双材料工作台 → 4 幕剧场课堂）。
+          在「内容库 → 包管理」中按学习阶段收束为 3 个课程包（入门与日常 / 生活与进阶 / 讨论与专业），包内保留 2–3 个 CEFR 阶段切换与顺序解锁（支持跳级考核）；进入课堂后以极简 4 段进度条 + 动作驱动剧情推进。
         </p>
       </div>
     </div>
@@ -225,20 +225,20 @@
         <!-- Key Architecture Summary -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-bold">一、V2 核心改动：包管理统一接入 + 全新沉浸式课程界面</h2>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">贴合当前软件架构</span>
+            <h2 class="text-sm font-bold">一、v4.1 核心优化：3 阶课程包 + 跳级考核 + 剧情驱动课堂</h2>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">已与 iOS 原生代码同步</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
-              <div class="font-bold">1. 入口原生归入「内容库 → 包管理」</div>
+              <div class="font-bold">1. 3 阶课程包 + 底层按阶段懒加载</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">
-                在 <code>StudyWordPack</code> 中新增 <code>.course</code> 类型与「系统课程」分组。用户可在包管理中用<b>图钉（Pin）</b>把当前在学阶段（如 Pre-A1 / A1）固定到内容库顶部胶囊栏，零改动现有 5 Tab 结构。
+                包管理收束为<b>入门与日常（Pre-A1·A1）</b>、<b>生活与进阶（A2·B1）</b>、<b>讨论与专业（B2·C1·C2）</b> 3 个课程包，支持图钉固定到内容库顶部；底层按 <code>courses/&lt;stage&gt;.json</code> 懒加载。
               </p>
             </div>
             <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
-              <div class="font-bold">2. 进入课程后切换独立沉浸空间</div>
+              <div class="font-bold">2. 顺序解锁 + 跳级考核 + 极简剧情课堂</div>
               <p class="text-[var(--muted-foreground)] leading-relaxed">
-                点进任意课程包即隐藏底部 5 Tab，进入专属设计的<b>课程路径地图 → 单元双材料工作台 → 4 幕剧场式课堂</b>（含毛玻璃遮行开口、偷看首词、行内语言点弹窗与换条件翻卡）。
+                后续阶段默认 <b>🔒 锁定</b>，支持随时参加<b>跳级考核（≥80% 解锁）</b>；课堂顶部瘦身为 4 段进度条 + 单胶囊模式菜单，对话改为<b>直接点选纯希伯来语回应卡</b>自动推进剧情。
               </p>
             </div>
           </div>
@@ -280,6 +280,36 @@
   // =========================================================================
   // 1. PACKS CATALOG (Native Alef Packs + New CEFR Course Packs)
   // =========================================================================
+  // 3 Tiered Course Packs (matches iOS v4.1.0 Pack Manager architecture)
+  const TIER_COURSE_PACKS = [
+    {
+      id: 'pack_course_starter', kind: 'course', group: 'courses',
+      title: '入门与日常', shortTitle: '入门课程',
+      subtitle: 'Pre-A1 · A1 · 零基础开口与日常问答',
+      stageIds: ['pre-a1', 'a1'],
+      unitsCount: 20, lessonsCount: 73, doneLessons: 4,
+      color: '#0E7490', grad: 'linear-gradient(135deg,#0E7490,#2563EB)'
+    },
+    {
+      id: 'pack_course_intermediate', kind: 'course', group: 'courses',
+      title: '生活与进阶', shortTitle: '进阶课程',
+      subtitle: 'A2 · B1 · 无点应变、双材料与解决问题',
+      stageIds: ['a2', 'b1'],
+      unitsCount: 22, lessonsCount: 88, doneLessons: 0,
+      color: '#B45309', grad: 'linear-gradient(135deg,#B45309,#0D9488)'
+    },
+    {
+      id: 'pack_course_advanced', kind: 'course', group: 'courses',
+      title: '讨论与专业', shortTitle: '高阶课程',
+      subtitle: 'B2 · C1 · C2 · 报道对比、讲座与精准表达',
+      stageIds: ['b2', 'c1', 'c2'],
+      unitsCount: 28, lessonsCount: 112, doneLessons: 0,
+      color: '#5B21B6', grad: 'linear-gradient(135deg,#6D28D9,#BE185D)'
+    }
+  ];
+
+  const STAGE_ORDER = ['pre-a1', 'a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+
   const COURSE_PACKS = [
     {
       id: 'course_pre_a1', stageId: 'pre-a1', kind: 'course', group: 'courses',
@@ -697,26 +727,26 @@
     theme: 'system',
     glassAlpha: 0.68,
     tab: 'words', // 'grid' | 'words' | 'flashcards' | 'rules' | 'settings'
-    pinnedPackIds: ['course_pre_a1', 'pack_top1000', 'pack_phrases', 'pack_readings'],
-    selectedContentPackId: 'course_pre_a1',
+    pinnedPackIds: ['pack_course_starter', 'pack_top1000', 'pack_phrases', 'pack_readings'],
+    selectedContentPackId: 'pack_course_starter',
+    activeCoursePackId: 'pack_course_starter',
+    unlockedStages: ['pre-a1'],
     routeStack: [
-      { name: 'packManager' },
-      { name: 'courseHome', params: { stageId: 'pre-a1' } },
-      { name: 'classroom', params: { lessonId: 'pre-a1-l1' } }
+      { name: 'packManager' }
     ],
     activeStageId: 'pre-a1',
     activeUnitId: 'pre-a1-u1',
     activeLessonId: 'pre-a1-l1',
     materialTab: 'A', // 'A' | 'B' | 'both'
-    classroomAct: 2,  // 1..4 (defaults to Act 2 to preview the redesigned Dialogue Theater)
+    classroomAct: 2,  // 1..4
     showNiqqud: true,
     showTranslit: true,
     slowAudio: false,
     dialogueMode: 'roleplay', // 'blind' | 'roleplay' | 'full'
     showVariantDialogue: false,
-    visibleDialogueCount: 1,  // starts with partner's opening line; learner's action drives plot forward
+    visibleDialogueCount: 1,
     partnerTyping: false,
-    responseMode: 'choose',   // 'choose' (pick Hebrew reply) | 'speak' (say aloud & confirm)
+    responseMode: 'choose',
     wrongReplyIdx: null,
     revealedLines: {},
     peekedHints: {},
@@ -727,7 +757,22 @@
   };
 
   function allPacks() {
-    return [...COURSE_PACKS, ...EXISTING_PACKS];
+    return [...TIER_COURSE_PACKS, ...EXISTING_PACKS];
+  }
+
+  function isStageUnlocked(stageId) {
+    return state.unlockedStages.includes(stageId);
+  }
+
+  function unlockStageByExam(stageId) {
+    const idx = STAGE_ORDER.indexOf(stageId);
+    if (idx >= 0) {
+      for (let i = 0; i <= idx; i++) {
+        if (!state.unlockedStages.includes(STAGE_ORDER[i])) {
+          state.unlockedStages.push(STAGE_ORDER[i]);
+        }
+      }
+    }
   }
 
   function findPack(id) {
@@ -748,9 +793,11 @@
     renderAll(true);
   }
 
-  function openCourseHome(stageId) {
-    state.activeStageId = stageId;
-    pushRoute('courseHome', { stageId });
+  function openCourseHome(stageOrPackId) {
+    const tierPack = TIER_COURSE_PACKS.find(p => p.id === stageOrPackId || p.stageIds.includes(stageOrPackId)) || TIER_COURSE_PACKS[0];
+    state.activeCoursePackId = tierPack.id;
+    state.activeStageId = tierPack.stageIds.includes(stageOrPackId) ? stageOrPackId : tierPack.stageIds[0];
+    pushRoute('courseHome', { packId: tierPack.id, stageId: state.activeStageId });
   }
 
   function openUnitStudio(unitId, stageId) {
@@ -897,24 +944,27 @@
     `;
   }
 
-  function renderPinnedCoursePreviewCard(pack) {
-    const units = UNITS_BY_STAGE[pack.stageId] || [];
+  function renderPinnedCoursePreviewCard(tierPack) {
+    const activeStageId = tierPack.stageIds.find(isStageUnlocked) || tierPack.stageIds[0];
+    const stageMeta = COURSE_PACKS.find(s => s.stageId === activeStageId) || COURSE_PACKS[0];
+    const unlocked = isStageUnlocked(activeStageId);
+    const units = unlocked ? (UNITS_BY_STAGE[activeStageId] || []) : [];
     const curUnit = units[0];
-    const pct = Math.round((pack.doneLessons / Math.max(1, pack.lessonsCount)) * 100);
+    const pct = Math.round((tierPack.doneLessons / Math.max(1, tierPack.lessonsCount)) * 100);
     return `
-      <!-- Pinned Course Pack Preview inside Content Tab -->
-      <div class="rounded-[24px] p-4 text-white space-y-3.5 shadow-lg relative overflow-hidden" style="background:${pack.grad};">
+      <!-- Pinned 3-Tier Course Pack Preview inside Content Tab -->
+      <div class="rounded-[24px] p-4 text-white space-y-3.5 shadow-lg relative overflow-hidden" style="background:${tierPack.grad};">
         <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25">已固定系统课程 · ${pack.code}</span>
-          <span class="text-[11px] font-semibold opacity-90">${pack.unitsCount} 单元 · ${pack.lessonsCount} 课</span>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25">${tierPack.title} · ${tierPack.stageIds.map(id => COURSE_PACKS.find(c => c.stageId === id)?.code).join(' / ')}</span>
+          <span class="text-[11px] font-semibold opacity-90">${tierPack.unitsCount} 单元 · ${tierPack.lessonsCount} 课</span>
         </div>
         <div>
-          <h3 class="text-xl font-bold leading-snug">${pack.title}</h3>
-          <p class="text-xs opacity-90 mt-1 leading-relaxed">${pack.subtitle}</p>
+          <h3 class="text-xl font-bold leading-snug">${unlocked ? stageMeta.title : tierPack.title}</h3>
+          <p class="text-xs opacity-90 mt-1 leading-relaxed">${tierPack.subtitle}</p>
         </div>
         <div class="space-y-1.5">
           <div class="flex justify-between text-[11px] font-semibold opacity-90">
-            <span>学习进度 ${pack.doneLessons} / ${pack.lessonsCount} 课</span>
+            <span>本包进度 ${tierPack.doneLessons} / ${tierPack.lessonsCount} 课</span>
             <span>${pct}%</span>
           </div>
           <div class="h-1.5 rounded-full bg-white/25 overflow-hidden">
@@ -922,32 +972,33 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <button data-open-course="${pack.stageId}" class="py-2.5 rounded-xl bg-white text-xs font-bold spring-tap" style="color:${pack.color};">进入课程空间 ›</button>
-          <button data-open-lesson="${curUnit?.lessons?.[1]?.id || curUnit?.lessons?.[0]?.id || 'pre-a1-l2'}" class="py-2.5 rounded-xl bg-white/20 border border-white/30 text-xs font-bold text-white spring-tap">▶ 继续上课</button>
+          <button data-open-course="${tierPack.id}" class="py-2.5 rounded-xl bg-white text-xs font-bold spring-tap" style="color:${tierPack.color};">${unlocked ? '进入课程空间 ›' : '查看解锁与考核 ›'}</button>
+          ${unlocked ? `<button data-open-lesson="${curUnit?.lessons?.[0]?.id || 'pre-a1-l1'}" class="py-2.5 rounded-xl bg-white/20 border border-white/30 text-xs font-bold text-white spring-tap">▶ 继续上课</button>` : `<button data-open-skip-exam="${activeStageId}" class="py-2.5 rounded-xl bg-white/20 border border-white/30 text-xs font-bold text-white spring-tap">🛡️ 跳级考核</button>`}
         </div>
       </div>
 
-      <!-- Quick peek of units inside Content Tab -->
-      <div class="alef-card p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold">当前学习单元速览</span>
-          <button data-open-course="${pack.stageId}" class="text-[11px] font-bold" style="color:var(--p-accent);">展开全屏课程 ›</button>
+      ${unlocked && units.length ? `
+        <div class="alef-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">${stageMeta.code} 单元速览</span>
+            <button data-open-course="${tierPack.id}" class="text-[11px] font-bold" style="color:var(--p-accent);">展开全屏课程 ›</button>
+          </div>
+          ${units.slice(0, 3).map(u => `
+            <button data-open-unit="${u.id}:${activeStageId}" class="w-full p-2.5 rounded-xl flex items-center justify-between text-left spring-tap" style="background:var(--p-inset);">
+              <div>
+                <div class="text-xs font-bold">单元 ${u.num} · ${u.title}</div>
+                <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">${u.coreWords.map(w => w.he).join(' · ')}</div>
+              </div>
+              <span class="text-xs font-bold" style="color:var(--p-accent);">›</span>
+            </button>
+          `).join('')}
         </div>
-        ${units.slice(0, 3).map(u => `
-          <button data-open-unit="${u.id}:${pack.stageId}" class="w-full p-2.5 rounded-xl flex items-center justify-between text-left spring-tap" style="background:var(--p-inset);">
-            <div>
-              <div class="text-xs font-bold">单元 ${u.num} · ${u.title}</div>
-              <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">${u.coreWords.map(w => w.he).join(' · ')}</div>
-            </div>
-            <span class="text-xs font-bold" style="color:var(--p-accent);">›</span>
-          </button>
-        `).join('')}
-      </div>
+      ` : ''}
 
       <button data-open-pack-manager="true" class="w-full alef-card p-3 flex items-center justify-between text-left spring-tap">
         <div>
-          <div class="text-xs font-bold">切换或固定其他 CEFR 阶段课程（A1 → C2）</div>
-          <div class="text-[11px]" style="color:var(--p-muted);">在「包管理」中统一管理全部 7 个课程包与词包</div>
+          <div class="text-xs font-bold">切换或固定 3 大阶梯课程包</div>
+          <div class="text-[11px]" style="color:var(--p-muted);">入门与日常 · 生活与进阶 · 讨论与专业</div>
         </div>
         <span class="text-xs font-bold" style="color:var(--p-accent);">包管理 ›</span>
       </button>
@@ -998,7 +1049,7 @@
               ${pinned ? '📌' : '📍'}
             </button>
           </div>
-          <button ${isCourse ? `data-open-course="${pack.stageId}"` : `data-select-and-back="${pack.id}"`} class="text-left space-y-1.5 spring-tap flex-1 flex flex-col justify-between">
+          <button ${isCourse ? `data-open-course="${pack.id}"` : `data-select-and-back="${pack.id}"`} class="text-left space-y-1.5 spring-tap flex-1 flex flex-col justify-between">
             <div>
               <div class="text-xs font-bold leading-snug">${pack.title}</div>
               <div class="text-[10px] mt-0.5 line-clamp-2 leading-relaxed" style="color:var(--p-muted);">${pack.subtitle}</div>
@@ -1034,14 +1085,14 @@
           </div>
         </div>
 
-        <!-- NEW GROUP: 系统课程 (CEFR Pre-A1 -> C2) -->
+        <!-- NEW GROUP: 系统课程 (3 大阶梯包 · 按阶段懒加载) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-bold" style="color:var(--p-accent);">✨ 系统课程（CEFR Pre-A1 → C2）</span>
-            <span class="text-[10px] font-semibold" style="color:var(--p-muted);">70 单元 · 273 课</span>
+            <span class="text-xs font-bold" style="color:var(--p-accent);">✨ 系统课程（3 大阶梯包）</span>
+            <span class="text-[10px] font-semibold" style="color:var(--p-muted);">按阶段懒加载 JSON</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            ${COURSE_PACKS.map(renderPackCard).join('')}
+            ${TIER_COURSE_PACKS.map(renderPackCard).join('')}
           </div>
         </div>
 
@@ -1060,24 +1111,58 @@
   // 6. REDESIGNED IMMERSIVE COURSE SPACE (Full-Screen, Dedicated UI)
   // =========================================================================
   function renderCourseHomeScreen() {
-    const pack = COURSE_PACKS.find(p => p.stageId === state.activeStageId) || COURSE_PACKS[0];
+    const tierPack = TIER_COURSE_PACKS.find(p => p.id === state.activeCoursePackId) || TIER_COURSE_PACKS[0];
+    const packStages = tierPack.stageIds.map(id => COURSE_PACKS.find(c => c.stageId === id)).filter(Boolean);
+    const pack = packStages.find(s => s.stageId === state.activeStageId) || packStages[0];
+    const unlocked = isStageUnlocked(pack.stageId);
     const units = UNITS_BY_STAGE[pack.stageId] || [];
-    const pinned = state.pinnedPackIds.includes(pack.id);
+    const pinned = state.pinnedPackIds.includes(tierPack.id);
     const pct = Math.round((pack.doneLessons / Math.max(1, pack.lessonsCount)) * 100);
     const nextUnit = units[0];
     const nextLesson = nextUnit?.lessons?.find(l => l.current) || nextUnit?.lessons?.[0];
+    const prevStageIdx = STAGE_ORDER.indexOf(pack.stageId) - 1;
+    const prevStage = prevStageIdx >= 0 ? COURSE_PACKS.find(c => c.stageId === STAGE_ORDER[prevStageIdx]) : null;
 
     return `
       <div class="view-enter space-y-4">
         <!-- Dedicated Full-Screen Course Top Bar -->
         <div class="flex items-center justify-between gap-2 pt-1">
           <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">‹ 退出课程</button>
-          <div class="flex items-center gap-1.5">
-            <button data-open-stage-sheet="true" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="background:var(--p-inset); color:var(--p-ink);">${pack.code} 切换 ▾</button>
-            <button data-toggle-pin="${pack.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="${pinned ? `background:${pack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">${pinned ? '📌 已固定' : '📍 固定'}</button>
-          </div>
+          <span class="text-xs font-bold">${tierPack.title}</span>
+          <button data-toggle-pin="${tierPack.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="${pinned ? `background:${tierPack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">${pinned ? '📌 已固定' : '📍 固定'}</button>
         </div>
 
+        <!-- In-Pack Stage Switcher (Only 2-3 stages for this pack, with 🔒 lock indicator) -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar">
+          ${packStages.map(st => {
+            const active = st.stageId === pack.stageId;
+            const stUnlocked = isStageUnlocked(st.stageId);
+            return `
+              <button data-switch-inpack-stage="${st.stageId}" class="flex-1 min-w-[100px] px-3 py-2 rounded-2xl text-left spring-tap border" style="${active ? `background:${st.color}; color:#fff; border-color:transparent;` : 'background:var(--p-surface); border-color:var(--p-border);'}">
+                <div class="text-xs font-bold flex items-center gap-1">${!stUnlocked ? '🔒 ' : ''}${st.code}</div>
+                <div class="text-[10px] ${active ? 'opacity-90' : ''}" style="${active ? '' : 'color:var(--p-muted);'}">${st.title.replace(st.code + ' ', '')}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${!unlocked ? `
+          <!-- Locked Stage Card + Interactive Skip Exam Trigger -->
+          <div class="alef-card p-4 space-y-3 border-2" style="border-color:var(--p-border);">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold">🔒 ${pack.title}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-inset); color:var(--p-muted);">未解锁</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color:var(--p-muted);">
+              完成 <b>${prevStage?.code || '上一阶段'}</b> 全部课次后自动解锁，或直接参加跳级考核（答对 ≥ 80%）立即解锁 <b>${pack.code}</b>！
+            </p>
+            <div class="p-3 rounded-xl space-y-1 text-[11px]" style="background:var(--p-inset);">
+              <div><b>规划规模：</b>${pack.unitsCount} 单元 · ${pack.lessonsCount} 课</div>
+              <div><b>阶段结业：</b>${pack.exitTask}</div>
+            </div>
+            <button data-open-skip-exam="${pack.stageId}" class="w-full py-2.5 rounded-xl text-xs font-bold text-white spring-tap" style="background:${pack.color};">🛡️ 参加 ${prevStage?.code || ''} 跳级考核，解锁 ${pack.code}</button>
+          </div>
+        ` : `
         <!-- Stage Identity Hero with Circular Progress -->
         <div class="rounded-[26px] p-4 text-white space-y-3.5 shadow-xl relative overflow-hidden" style="background:${pack.grad};">
           <div class="flex items-start justify-between gap-3">
@@ -1161,6 +1246,7 @@
             </div>
           </div>
         </div>
+        `}
       </div>
     `;
   }
@@ -1702,22 +1788,23 @@
   function renderInspector() {
     document.getElementById('quick-jump-grid').innerHTML = `
       <div>
-        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">一、现有软件中的「包管理」入口</div>
+        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">一、现有软件中的「包管理」入口（3 阶课程包）</div>
         <div class="flex flex-wrap gap-1.5">
           <button data-q="words" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">内容库（顶部固定胶囊）</button>
-          <button data-q="packManager" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">⊞ 包管理（7 个课程包 + 图钉）</button>
+          <button data-q="packManager" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">⊞ 包管理（3 个阶段课程包 + 图钉）</button>
         </div>
       </div>
       <div>
-        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">二、全新重构的沉浸式课程空间</div>
+        <div class="font-semibold text-[var(--muted-foreground)] mb-1.5">二、沉浸式课程空间（顺序解锁 + 跳级考核 + 极简课堂）</div>
         <div class="flex flex-wrap gap-1.5">
-          <button data-q="course:pre-a1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">Pre-A1 课程路径首页</button>
-          <button data-q="course:a2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">A2 课程路径首页</button>
+          <button data-q="course:pre-a1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">入门与日常（Pre-A1 · A1）</button>
+          <button data-q="course:a2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">生活与进阶（A2 🔒 跳级考核）</button>
+          <button data-q="course:b2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">讨论与专业（B2–C2）</button>
           <button data-q="unit:a2-u1:a2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">单元工作台（A2 双视角材料）</button>
-          <button data-q="lesson:pre-a1-l2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：Pre-A1 第02课</button>
-          <button data-q="lesson:a1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：A1 第01课（含识字）</button>
-          <button data-q="lesson:b1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：B1 第01课（时间线）</button>
-          <button data-q="lesson:c1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">沉浸课堂：C1 第01课（长讲座）</button>
+          <button data-q="lesson:pre-a1-l2" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">极简课堂：Pre-A1 剧情对话</button>
+          <button data-q="lesson:a1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">极简课堂：A1（含识字）</button>
+          <button data-q="lesson:b1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">极简课堂：B1（时间线）</button>
+          <button data-q="lesson:c1-l1" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--background)]">极简课堂：C1（长讲座）</button>
         </div>
       </div>
     `;
@@ -1730,24 +1817,24 @@
     let info = {
       title: '内容库 · 顶部固定学习包栏', badge: '现有入口',
       points: [
-        '完全复用现有 frequencyTierBar：在「包管理」中用图钉固定任意课程包（如 Pre-A1 课程）后，直接出现在内容库顶部胶囊栏。',
-        '选中固定课程胶囊时，展示紧凑的课程进度卡片和当前单元速览；点击「进入课程空间」即切换至全新全屏课程界面。'
+        '完全复用现有 frequencyTierBar：在「包管理」中用图钉固定 3 个课程包（如「入门与日常」）后，直接出现在内容库顶部胶囊栏。',
+        '选中固定课程胶囊时，展示当前课程包进度与在学阶段速览；点击「进入课程空间」即切换至全屏课程界面。'
       ]
     };
     if (route?.name === 'packManager') {
       info = {
-        title: '包管理（StudyPackManagerView）', badge: '原生扩展',
+        title: '包管理（3 阶课程包）', badge: 'v4.1 分包',
         points: [
-          '在包管理最上方新增「系统课程（CEFR Pre-A1 → C2）」分组，7 个阶段以独立学习包呈现，与原有分级词包、短语、阅读共享图钉固定机制。',
-          '你可以直接点击手机里的 📌/📍 图钉按钮，切回内容库顶部验证实时固定效果！'
+          '系统课程收束为 3 个阶段包：入门与日常（Pre-A1·A1）、生活与进阶（A2·B1）、讨论与专业（B2·C1·C2），不撑爆包管理列表。',
+          '底层数据仍按 CEFR 阶段独立拆分为 courses/<stage>.json 按需懒加载；支持点击 📌/📍 图钉实时固定到内容库顶部。'
         ]
       };
     } else if (route?.name === 'courseHome') {
       info = {
-        title: '全新课程空间 · 路径首页', badge: '重构界面 L1',
+        title: '课程路径首页（包内阶段切换 + 跳级考核）', badge: '重构界面 L1',
         points: [
-          '进入课程后隐藏底部 5 Tab 栏，释放专注画布；顶部保留「退出课程」「阶段快速切换」「图钉固定」三个高频控制。',
-          '放弃枯燥列表，采用「阶段色带 Hero + 进度环 + 纵向节点路径 + 底部阶段结业奖杯卡」的可视化旅程设计。'
+          '顶部保留「退出」「包内 2–3 个阶段胶囊切换（含 🔒 锁态）」与「图钉固定」，隐藏底部 5 Tab 栏释放画布。',
+          '未解锁阶段展示 🔒 锁定卡，可直接点击「参加跳级考核」体验交互式摸底测验，答对 ≥ 80% 立即解锁该阶段！'
         ]
       };
     } else if (route?.name === 'unitStudio') {
@@ -1760,10 +1847,10 @@
       };
     } else if (route?.name === 'classroom') {
       info = {
-        title: '4 幕沉浸式课堂（剧场对话 + 遮行开口）', badge: '重构界面 L3',
+        title: '4 幕极简课堂（动作驱动逐句剧情）', badge: '重构界面 L3',
         points: [
-          '将总纲 6 步精炼重组为 4 幕流畅节奏：1. 情景热身与三栏词汇 → 2. 对话剧场 → 3. 撤提示与换条件翻卡 → 4. 三档自评与 SM-2 同步。',
-          '第 2 幕「遮行演练」专门设计了己方台词遮盖卡，支持「开口试说」「偷看首词」「揭开核对」及气泡内「💡 语言点」轻量弹窗。'
+          '顶部取消 4 个大胶囊 + 3 分段条的双层堆叠，改为极简 4 段进度条 + 单一模式菜单（角色回应 ▾ / 盲听闯关 ▾ / 双语精读 ▾）。',
+          '剧情默认逐句推进：点击纯希伯来语回应卡即直接选中发送（无多余「发送 ›」字样），触发对方「正在回应…」并自动接续下一句！'
         ]
       };
     }
@@ -1828,6 +1915,46 @@
       renderAll(true);
     }));
     phone.querySelectorAll('[data-open-course]').forEach(b => b.addEventListener('click', () => openCourseHome(b.getAttribute('data-open-course'))));
+    phone.querySelectorAll('[data-switch-inpack-stage]').forEach(b => b.addEventListener('click', () => {
+      state.activeStageId = b.getAttribute('data-switch-inpack-stage');
+      renderAll(true);
+    }));
+    phone.querySelectorAll('[data-open-skip-exam]').forEach(b => b.addEventListener('click', () => {
+      const targetStageId = b.getAttribute('data-open-skip-exam');
+      const targetMeta = COURSE_PACKS.find(c => c.stageId === targetStageId) || COURSE_PACKS[1];
+      openSheet(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">🛡️ 跳级考核 · 解锁 ${targetMeta.code}</h3>
+            <button data-close-sheet="true" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">关闭</button>
+          </div>
+          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">
+            原型演示考核：答对以下核心交际题即可立即解锁 <b>${targetMeta.code}</b> 阶段（正式 App 从前置阶段各单元随机抽 6 题，答对 ≥ 80% 通关）。
+          </p>
+          <div class="p-3 rounded-2xl space-y-2" style="background:var(--p-inset);">
+            <div class="text-xs font-bold">听漏对方名字，想礼貌请对方再说一遍，选哪一句？</div>
+            <button data-pass-exam="${targetStageId}" class="w-full p-2.5 rounded-xl text-right spring-tap" style="background:var(--p-surface);">
+              <div class="hebrew-print text-base font-bold">סְלִיחָה, אֶפְשָׁר שׁוּב?</div>
+            </button>
+            <button data-fail-exam="true" class="w-full p-2.5 rounded-xl text-right spring-tap" style="background:var(--p-surface);">
+              <div class="hebrew-print text-base font-bold">לְהִתְרָאוֹת מָחָר.</div>
+            </button>
+          </div>
+        </div>
+      `);
+      document.querySelectorAll('[data-pass-exam]').forEach(btn => btn.addEventListener('click', () => {
+        const sid = btn.getAttribute('data-pass-exam');
+        unlockStageByExam(sid);
+        state.activeStageId = sid;
+        speakHebrew('סְלִיחָה, אֶפְשָׁר שׁוּב?', '考核通过 · 已解锁 ✓');
+        document.getElementById('phone-sheet').classList.add('hidden');
+        renderAll(true);
+      }));
+      document.querySelectorAll('[data-fail-exam]').forEach(btn => btn.addEventListener('click', () => {
+        playTone(230, 0.14);
+        btn.style.background = 'var(--p-error-bg)';
+      }));
+    }));
     phone.querySelectorAll('[data-open-unit]').forEach(b => b.addEventListener('click', () => {
       const [uid, sid] = b.getAttribute('data-open-unit').split(':');
       openUnitStudio(uid, sid);
@@ -2066,13 +2193,17 @@
       else if (q === 'packManager') { state.tab = 'words'; state.routeStack = [{ name: 'packManager' }]; renderAll(true); }
       else if (q.startsWith('course:')) {
         const sid = q.split(':')[1];
+        const tierPack = TIER_COURSE_PACKS.find(p => p.stageIds.includes(sid)) || TIER_COURSE_PACKS[0];
         state.tab = 'words';
+        state.activePackId = tierPack.id;
         state.activeStageId = sid;
         state.routeStack = [{ name: 'packManager' }, { name: 'courseHome', params: { stageId: sid } }];
         renderAll(true);
       } else if (q.startsWith('unit:')) {
         const [, uid, sid] = q.split(':');
+        const tierPack = TIER_COURSE_PACKS.find(p => p.stageIds.includes(sid)) || TIER_COURSE_PACKS[0];
         state.tab = 'words';
+        state.activePackId = tierPack.id;
         state.activeStageId = sid;
         state.activeUnitId = uid;
         state.routeStack = [{ name: 'packManager' }, { name: 'courseHome', params: { stageId: sid } }, { name: 'unitStudio', params: { unitId: uid } }];
