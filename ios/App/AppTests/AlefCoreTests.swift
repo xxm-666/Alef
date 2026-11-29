@@ -1740,6 +1740,17 @@ final class AlefCoreTests: XCTestCase {
         progress.unlockCourseStageByExam("A1")
         XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courses))
         XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courses))
+
+        // A1 and A2 loaded with full units, lessons, and dual materials
+        let a1 = try XCTUnwrap(content.courses.first { $0.code == "A1" })
+        let a2 = try XCTUnwrap(content.courses.first { $0.code == "A2" })
+        XCTAssertEqual(a1.units.count, 12)
+        XCTAssertEqual(a1.allLessons.count, 49)
+        XCTAssertEqual(a2.units.count, 12)
+        XCTAssertEqual(a2.allLessons.count, 48)
+        XCTAssertNotNil(a2.units.first?.materialA)
+        XCTAssertNotNil(a2.units.first?.materialB)
+        XCTAssertNotNil(a2.allLessons.first?.variantDialogue)
     }
 
     func testDailyVocabularyInitialSpellingSetsLearningAndCrossGroupCombo() throws {

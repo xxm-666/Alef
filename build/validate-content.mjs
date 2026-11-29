@@ -467,6 +467,16 @@ export async function validateStudyContent(
             errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} is incomplete`);
           }
         }
+        if (Array.isArray(lesson.variantDialogue) && lesson.variantDialogue.length > 0) {
+          if (!isNonEmptyString(lesson.variantDialogueTitle)) {
+            errors.push(`Course lesson "${lesson.id}" has variantDialogue without variantDialogueTitle`);
+          }
+          for (const [idx, dl] of lesson.variantDialogue.entries()) {
+            if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
+              errors.push(`Course lesson "${lesson.id}" variantDialogue line #${idx + 1} is incomplete`);
+            }
+          }
+        }
         const options = Array.isArray(lesson.challengeOptions) ? lesson.challengeOptions : [];
         if (options.length < 2) {
           errors.push(`Course lesson "${lesson.id}" must have at least 2 challenge options`);

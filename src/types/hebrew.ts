@@ -296,12 +296,21 @@ export interface CourseLesson {
   receptiveVocab: CourseWordItem[];
   recycledVocab: CourseWordItem[];
   dialogue: CourseDialogueLine[];
+  variantDialogueTitle?: string;
+  variantDialogue?: CourseDialogueLine[];
   grammarNote: string;
   challengePrompt: string;
   challengeOptions: CourseChallengeOption[];
   transferTask: string;
   transferReference: string;
   coachingTip?: string;
+}
+
+export interface CourseMaterial {
+  title: string;
+  hebrew: string;
+  unpointed: string;
+  noteZh?: string;
 }
 
 export interface CourseUnit {
@@ -312,6 +321,9 @@ export interface CourseUnit {
   coreWords: CourseWordItem[];
   keyExpressions: string[];
   unitTask: string;
+  materialA?: CourseMaterial;
+  materialB?: CourseMaterial;
+  literacyTip?: string;
   linkedAssetNote?: string;
   lessons: CourseLesson[];
 }

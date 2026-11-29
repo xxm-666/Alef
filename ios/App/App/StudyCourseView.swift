@@ -584,9 +584,19 @@ struct StudyCourseHomeView: View {
                 StudyCard(highlighted: isCurrent, padding: 12, spacing: 8) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(unit.title)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(progress.theme.ink)
+                            HStack(spacing: 6) {
+                                Text(unit.title)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(progress.theme.ink)
+                                if unit.materialA != nil && unit.materialB != nil {
+                                    Text("双材料")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(progress.theme.reminder)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(progress.theme.reminderSurface, in: Capsule())
+                                }
+                            }
                             Text(unit.summary)
                                 .font(.caption)
                                 .foregroundStyle(progress.theme.mutedInk)
@@ -623,11 +633,16 @@ struct StudyCourseHomeView: View {
 }
 
 struct StudyCourseUnitView: View {
+    private enum MaterialTab: String, Hashable {
+        case first, second, both
+    }
+
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
     let stage: StudyCourseStage
     let unit: StudyCourseUnit
     let content: StudyContent
+    @State private var materialTab: MaterialTab = .first
 
     var body: some View {
         StudyPage {
@@ -660,6 +675,30 @@ struct StudyCourseUnitView: View {
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
+            if unit.materialA != nil || unit.materialB != nil {
+                StudyCard(padding: 14, spacing: 10) {
+                    Label("双视角情景材料（信息差桌面）", systemImage: "doc.on.doc")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(progress.theme.accent)
+                    StudySegments(
+                        title: "材料视角",
+                        options: [(.first, "材料甲"), (.second, "材料乙"), (.both, "对照")],
+                        selection: $materialTab,
+                        compact: true
+                    )
+                    if (materialTab == .first || materialTab == .both), let matA = unit.materialA {
+                        materialCard(matA)
+                    }
+                    if (materialTab == .second || materialTab == .both), let matB = unit.materialB {
+                        materialCard(matB)
+                    }
+                }
+            }
+
+            if let literacyTip = unit.literacyTip {
+                StudyNotice(title: "穿插识字练习", symbol: "character.textbox", note: literacyTip)
             }
 
             StudySectionTitle("本单元核心词（点按发音）")
@@ -767,6 +806,28 @@ struct StudyCourseUnitView: View {
         }
         .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
     }
+
+    private func materialCard(_ material: StudyCourseMaterial) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(material.title)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(progress.theme.accent)
+                Spacer()
+                PronunciationButton(hebrew: material.hebrew, iconOnly: true, minimumHitSize: 32)
+            }
+            HebrewText(text: material.hebrew, size: 17)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            if let zh = material.noteZh {
+                Text(zh)
+                    .font(.caption2)
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
 }
 
 struct StudyCourseLessonView: View {
@@ -803,6 +864,7 @@ struct StudyCourseLessonView: View {
     @State private var showNiqqud = true
     @State private var slowAudio = false
     @State private var dialogueMode: DialogueMode = .roleplay
+    @State private var showingVariantDialogue = false
     @State private var revealedLineIndices: Set<Int> = []
     @State private var peekedHintIndices: Set<Int> = []
     @State private var selectedNoteLine: StudyCourseDialogueLine?
@@ -1012,7 +1074,24 @@ struct StudyCourseLessonView: View {
 
     // MARK: - Act 2: Interactive Dialogue Theater
     private var dialogueSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let activeLines = (showingVariantDialogue ? lesson.variantDialogue : nil) ?? lesson.dialogue
+        return VStack(alignment: .leading, spacing: 12) {
+            if let variant = lesson.variantDialogue, !variant.isEmpty {
+                StudySegments(
+                    title: "选择对话",
+                    options: [(false, "对话一 · 基础"), (true, "对话二 · 变式")],
+                    selection: $showingVariantDialogue,
+                    compact: true
+                )
+                .onChange(of: showingVariantDialogue) { _, _ in
+                    revealedLineIndices.removeAll()
+                    peekedHintIndices.removeAll()
+                }
+                if showingVariantDialogue, let variantTitle = lesson.variantDialogueTitle {
+                    StudyNotice(title: "变化情境", symbol: "arrow.triangle.branch", note: variantTitle, reminder: true)
+                }
+            }
+
             StudySegments(
                 title: "对话模式",
                 options: [
@@ -1033,7 +1112,7 @@ struct StudyCourseLessonView: View {
                 .foregroundStyle(progress.theme.mutedInk)
                 .padding(.horizontal, 4)
 
-            ForEach(Array(lesson.dialogue.enumerated()), id: \.offset) { idx, line in
+            ForEach(Array(activeLines.enumerated()), id: \.offset) { idx, line in
                 dialogueBubble(index: idx, line: line)
             }
         }

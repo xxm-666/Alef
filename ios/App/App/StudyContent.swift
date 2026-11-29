@@ -978,12 +978,21 @@ struct StudyCourseLesson: Decodable, Identifiable, Hashable {
     let receptiveVocab: [StudyCourseWordItem]
     let recycledVocab: [StudyCourseWordItem]
     let dialogue: [StudyCourseDialogueLine]
+    let variantDialogueTitle: String?
+    let variantDialogue: [StudyCourseDialogueLine]?
     let grammarNote: String
     let challengePrompt: String
     let challengeOptions: [StudyCourseChallengeOption]
     let transferTask: String
     let transferReference: String
     let coachingTip: String?
+}
+
+struct StudyCourseMaterial: Decodable, Hashable {
+    let title: String
+    let hebrew: String
+    let unpointed: String
+    let noteZh: String?
 }
 
 struct StudyCourseUnit: Decodable, Identifiable, Hashable {
@@ -994,6 +1003,9 @@ struct StudyCourseUnit: Decodable, Identifiable, Hashable {
     let coreWords: [StudyCourseWordItem]
     let keyExpressions: [String]
     let unitTask: String
+    let materialA: StudyCourseMaterial?
+    let materialB: StudyCourseMaterial?
+    let literacyTip: String?
     let linkedAssetNote: String?
     let lessons: [StudyCourseLesson]
 }

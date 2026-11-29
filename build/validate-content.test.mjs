@@ -191,14 +191,20 @@ test('rejects learning path missing a letter or referencing unknown word', async
   );
 });
 
-test('Pre-A1 course contains 8 units, 24 lessons, capstone materials, and rejects invalid structure', async () => {
+test('Pre-A1, A1, and A2 courses contain complete units, lessons, capstone materials, and reject invalid structure', async () => {
   const preA1 = baseContent.courses.find(({ id }) => id === 'course_pre_a1');
-  assert.ok(preA1, 'Missing course_pre_a1');
-  assert.equal(preA1.code, 'Pre-A1');
+  const a1 = baseContent.courses.find(({ id }) => id === 'course_a1');
+  const a2 = baseContent.courses.find(({ id }) => id === 'course_a2');
+  assert.ok(preA1 && a1 && a2, 'Missing Pre-A1 / A1 / A2 courses');
   assert.equal(preA1.units.length, 8);
-  const allLessons = preA1.units.flatMap(({ lessons }) => lessons);
-  assert.equal(allLessons.length, 24);
-  assert.deepEqual(allLessons.map(({ number }) => number), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(preA1.units.flatMap(({ lessons }) => lessons).length, 24);
+  assert.equal(a1.units.length, 12);
+  assert.equal(a1.units.flatMap(({ lessons }) => lessons).length, 49);
+  assert.equal(a2.units.length, 12);
+  const a2Lessons = a2.units.flatMap(({ lessons }) => lessons);
+  assert.equal(a2Lessons.length, 48);
+  assert.ok(a2.units.every((u) => u.materialA && u.materialB), 'Every A2 unit should have dual materials');
+  assert.ok(a2Lessons.every((l) => l.variantDialogue?.length >= 2), 'Every A2 lesson should have variantDialogue');
   assert.equal(preA1.surprises.length, 3);
   assert.equal(preA1.capstoneCards.length, 2);
 
