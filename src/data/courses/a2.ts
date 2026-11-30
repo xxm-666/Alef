@@ -574,9 +574,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "收银员",
               "isLearner": false,
-              "hebrew": "על הפתק כתוב פעמיים תה. לשנות גם את הקבלה?",
-              "unpointed": "על הפתק כתוב פעמיים תה. לשנות גם את הקבלה?",
-              "meaningZh": "便条上记了两杯茶，小票也改吗？"
+              "hebrew": "רגע, על הפתק מהמטבח כתוב בטעות פעמיים תה. לשנות גם את הקבלה?",
+              "unpointed": "רגע, על הפתק מהמטבח כתוב בטעות פעמיים תה. לשנות גם את הקבלה?",
+              "meaningZh": "等等，厨房便条上错写成了两杯茶。小票也一起改吗？"
             },
             {
               "speaker": "林",
@@ -626,11 +626,10 @@ export const A2_COURSE: CourseStage = {
           "wordId": "ledachot"
         },
         {
-          "hebrew": "לְהַקְדִּים",
-          "unpointed": "להקדים",
-          "transliteration": "Lehakdim",
-          "meaningZh": "提前",
-          "wordId": "lehakdim"
+          "hebrew": "לְאַחֵר",
+          "unpointed": "לאחר",
+          "transliteration": "Le’acher",
+          "meaningZh": "迟到"
         },
         {
           "hebrew": "פָּנוּי",
@@ -713,9 +712,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "达尼",
               "isLearner": false,
-              "hebrew": "לא השיעור. רק הספרייה סגורה.",
-              "unpointed": "לא השיעור. רק הספרייה סגורה.",
-              "meaningZh": "课没取消。只是图书馆不开。"
+              "hebrew": "לא השיעור. הספרייה סגורה, אז רק המקום משתנה.",
+              "unpointed": "לא השיעור. הספרייה סגורה, אז רק המקום משתנה.",
+              "meaningZh": "课没取消。图书馆关门了，所以只换地点。"
             },
             {
               "speaker": "林",
@@ -842,9 +841,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "רות מגיעה בחצי. נתחיל בלעדיה?",
-              "unpointed": "רות מגיעה בחצי. נתחיל בלעדיה?",
-              "meaningZh": "鲁特半点到。我们先开始吗？",
+              "hebrew": "רות מגיעה בארבע וחצי. נתחיל בלעדיה?",
+              "unpointed": "רות מגיעה בארבע וחצי. נתחיל בלעדיה?",
+              "meaningZh": "鲁特四点半到。我们先开始吗？",
               "hint": "רות מגיעה…"
             },
             {
@@ -889,11 +888,11 @@ export const A2_COURSE: CourseStage = {
             }
           ],
           "grammarNote": "核心词卡配完整元音点与音标，对话采用现代无元音点日常拼写；重点掌握「אאחר ברבע שעה」，并在变化情境中灵活改口。",
-          "challengePrompt": "在本课场景里，哪一句希伯来语表示「鲁特半点到。我们先开始吗？」？",
+          "challengePrompt": "在本课场景里，哪一句希伯来语表示「鲁特四点半到。我们先开始吗？」？",
           "challengeOptions": [
             {
-              "hebrew": "רות מגיעה בחצי. נתחיל בלעדיה?",
-              "meaningZh": "鲁特半点到。我们先开始吗？",
+              "hebrew": "רות מגיעה בארבע וחצי. נתחיל בלעדיה?",
+              "meaningZh": "鲁特四点半到。我们先开始吗？",
               "isCorrect": true
             },
             {
@@ -1878,10 +1877,10 @@ export const A2_COURSE: CourseStage = {
           ],
           "receptiveVocab": [
             {
-              "hebrew": "לִפְנֵי יוֹמַיִם",
-              "unpointed": "לפני יומיים",
-              "transliteration": "Lifnei yomayim",
-              "meaningZh": "两天前"
+              "hebrew": "קַבָּלָה",
+              "unpointed": "קבלה",
+              "transliteration": "Kabala",
+              "meaningZh": "小票"
             }
           ],
           "recycledVocab": [
@@ -2138,9 +2137,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "店员",
               "isLearner": false,
-              "hebrew": "בכחול נשאר רק קטן. תרצי למדוד שחור?",
-              "unpointed": "בכחול נשאר רק קטן. תרצי למדוד שחור?",
-              "meaningZh": "蓝色只剩小号。想试试黑色吗？"
+              "hebrew": "בכחול נשאר רק במידה S. תרצי למדוד שחור?",
+              "unpointed": "בכחול נשאר רק במידה S. תרצי למדוד שחור?",
+              "meaningZh": "蓝色只剩 S 码。想试试黑色吗？"
             },
             {
               "speaker": "诺娅",
@@ -2475,8 +2474,8 @@ export const A2_COURSE: CourseStage = {
       "unitTask": "完成一次预约，读懂随后发来的提醒并回复",
       "materialA": {
         "title": "材料甲（视角一）",
-        "hebrew": "תורים פנויים: שני ב־09:15 או רביעי ב־16:15.",
-        "unpointed": "תורים פנויים: שני ב־09:15 או רביעי ב־16:15."
+        "hebrew": "תורים פנויים במרפאה: שני ב־09:15 או רביעי ב־16:15.",
+        "unpointed": "תורים פנויים במרפאה: שני ב־09:15 או רביעי ב־16:15."
       },
       "materialB": {
         "title": "材料乙（视角二）",
@@ -2537,8 +2536,8 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "鲁特",
               "isLearner": true,
-              "hebrew": "על שם רות ברק. עדיף אחרי הצהריים.",
-              "unpointed": "על שם רות ברק. עדיף אחרי הצהריים.",
+              "hebrew": "על שם רות ברק. עדיף אחר הצהריים.",
+              "unpointed": "על שם רות ברק. עדיף אחר הצהריים.",
               "meaningZh": "用鲁特·巴拉克的名字。最好约在下午。",
               "hint": "על שם…"
             },
@@ -2620,9 +2619,9 @@ export const A2_COURSE: CourseStage = {
           "number": 18,
           "title": "隔着电话拼姓氏",
           "tag": "双对话变式",
-          "scenario": "隔着电话听不清姓氏，前台请来电人逐个字母拼出「巴拉克（ברק）」或「拉姆（רם）」，并确认词尾字母。",
+          "scenario": "隔着电话听不清姓氏，前台请来电人逐个字母拼出「巴拉克（ברק）」或「塔尔（טל）」，并确认容易听混的字母。",
           "speakingFocus": "本课要会用：איך מאייתים（怎么拼写）。",
-          "listenQuestion": "「巴拉克（ברק）」和「拉姆（רם）」两个姓氏的最后一个字母分别是什么？",
+          "listenQuestion": "「巴拉克（ברק）」最后一个字母是什么？「塔尔（טל）」第一个字母是什么？",
           "activeVocab": [
             {
               "hebrew": "אֵיךְ מְאַיְּתִים",
@@ -2681,37 +2680,37 @@ export const A2_COURSE: CourseStage = {
               "hint": "נכון, ככה…"
             }
           ],
-          "variantDialogueTitle": "姓氏最后一个字母怎么写",
+          "variantDialogueTitle": "同音字母怎么写",
           "variantDialogue": [
             {
               "speaker": "诊所前台",
               "isLearner": false,
-              "hebrew": "אמרת ״רם״? איך מאייתים את זה?",
-              "unpointed": "אמרת ״רם״? איך מאייתים את זה?",
-              "meaningZh": "你说你的姓是 Ram？怎么拼？"
+              "hebrew": "אמרת ״טל״? איך מאייתים את זה?",
+              "unpointed": "אמרת ״טל״? איך מאייתים את זה?",
+              "meaningZh": "你说你的姓是塔尔（Tal）？怎么拼？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "רי״ש, מ״ם.",
-              "unpointed": "רי״ש, מ״ם.",
-              "meaningZh": "先写 ר（resh），再写 מ（mem）。",
-              "hint": "רי״ש,…"
+              "hebrew": "טי״ת, למ״ד. טל.",
+              "unpointed": "טי״ת, למ״ד. טל.",
+              "meaningZh": "ט（tet）、ל（lamed）。塔尔。",
+              "hint": "טי״ת,…"
             },
             {
               "speaker": "诊所前台",
               "isLearner": false,
-              "hebrew": "בסוף כותבים מ״ם רגילה או מ״ם סופית?",
-              "unpointed": "בסוף כותבים מ״ם רגילה או מ״ם סופית?",
-              "meaningZh": "最后写普通的 מ（mem），还是词尾的 ם（mem sofit）？"
+              "hebrew": "רגע, לא שמעתי טוב. בהתחלה טי״ת או ת״ו?",
+              "unpointed": "רגע, לא שמעתי טוב. בהתחלה טי״ת או ת״ו?",
+              "meaningZh": "等等，我没听清。开头是 ט（tet）还是 ת（tav）？"
             },
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "מ״ם סופית.",
-              "unpointed": "מ״ם סופית.",
-              "meaningZh": "写词尾形。",
-              "hint": "מ״ם…"
+              "hebrew": "טי״ת, כמו ״טלפון״.",
+              "unpointed": "טי״ת, כמו ״טלפון״.",
+              "meaningZh": "是 ט（tet），就像「电话（טלפון）」里的那个。",
+              "hint": "טי״ת…"
             }
           ],
           "grammarNote": "核心词卡配完整元音点与音标，对话采用现代无元音点日常拼写；重点掌握「איך מאייתים」，并在变化情境中灵活改口。",
@@ -2733,10 +2732,10 @@ export const A2_COURSE: CourseStage = {
               "isCorrect": false
             }
           ],
-          "splitRoleCard": "诊所前台：你的姓是 רם。　鲁特：你在前台登记，听清了读音，还想确认末尾的字母写成什么样。",
-          "swapCheck": "两人背对背。前台说出自己写的是 מ״ם רגילה 还是 מ״ם סופית，让来电人纠正或确认；通话结束后再对照两人的拼写。",
-          "transferTask": "先用字母卡拼出 ברק。换成 רם 时，听搭档报字母名，自己写下这个姓，再报给对方听，最后一个字母要说清是词尾形。",
-          "transferReference": "参考变化情境（姓氏最后一个字母怎么写）：诊所前台：「אמרת ״רם״? איך מאייתים את זה?」（你说你的姓是 Ram？怎么拼？） → 林：「רי״ש, מ״ם.」（先写 ר（resh），再写 מ（mem）。）"
+          "splitRoleCard": "林：你的姓是 טל。　诊所前台：你在前台登记，听清了读音，还想确认开头写的是 טי״ת 还是 ת״ו。",
+          "swapCheck": "两人背对背。前台说出自己写的是 טי״ת 还是 ת״ו，让来电人纠正或确认；通话结束后再对照两人的拼写。",
+          "transferTask": "先用字母卡拼出 ברק。换成 טל 时，听搭档报字母名，自己写下这个姓，再报给对方听，确认开头是 טי״ת 还是 ת״ו。",
+          "transferReference": "参考变化情境（同音字母怎么写）：诊所前台：「אמרת ״טל״? איך מאייתים את זה?」（你说你的姓是塔尔（Tal）？怎么拼？） → 林：「טי״ת, למ״ד. טל.」（ט（tet）、ל（lamed）。塔尔。）"
         },
         {
           "id": "a2-19",
@@ -2918,9 +2917,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "诊所前台",
               "isLearner": false,
-              "hebrew": "הכרטיס מספיק. לשלוח לך גם את הכתובת?",
-              "unpointed": "הכרטיס מספיק. לשלוח לך גם את הכתובת?",
-              "meaningZh": "带卡就够了。要把地址也发给你吗？"
+              "hebrew": "הכרטיס מספיק. לשלוח לך גם את הכתובת של המרפאה?",
+              "unpointed": "הכרטיס מספיק. לשלוח לך גם את הכתובת של המרפאה?",
+              "meaningZh": "带卡就够了。要把诊所地址也发给你吗？"
             },
             {
               "speaker": "鲁特",
@@ -4270,9 +4269,9 @@ export const A2_COURSE: CourseStage = {
           "wordId": "aruchah"
         },
         {
-          "hebrew": "לְהַזְמִין",
-          "unpointed": "להזמין",
-          "transliteration": "Lehazmin",
+          "hebrew": "הַזְמָנָה",
+          "unpointed": "הזמנה",
+          "transliteration": "Hazmana",
           "meaningZh": "邀请"
         }
       ],
@@ -4739,8 +4738,8 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "诺娅",
               "isLearner": true,
-              "hebrew": "תודה, אבל רק אני מגיע. החברה שלי עובדת בשבת.",
-              "unpointed": "תודה, אבל רק אני מגיע. החברה שלי עובדת בשבת.",
+              "hebrew": "תודה, אבל רק אני מגיעה. החברה שלי עובדת בשבת.",
+              "unpointed": "תודה, אבל רק אני מגיעה. החברה שלי עובדת בשבת.",
               "meaningZh": "谢谢，不过只有我来。我朋友周六要上班。",
               "hint": "תודה, אבל…"
             },
@@ -4762,8 +4761,8 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "主办人",
               "isLearner": false,
-              "hebrew": "תתקשר אליי קודם. יש עוד מישהו שמחכה למקום.",
-              "unpointed": "תתקשר אליי קודם. יש עוד מישהו שמחכה למקום.",
+              "hebrew": "תתקשרי אליי קודם. יש עוד מישהו שמחכה למקום.",
+              "unpointed": "תתקשרי אליי קודם. יש עוד מישהו שמחכה למקום.",
               "meaningZh": "到时候先给我打个电话。还有人在等位子。"
             },
             {
@@ -4778,7 +4777,7 @@ export const A2_COURSE: CourseStage = {
           "thirdDialogueTitle": "信息接力",
           "thirdDialogue": [
             {
-              "speaker": "主办人",
+              "speaker": "聚餐主人",
               "isLearner": false,
               "hebrew": "כתבת ״אנחנו באים״. כמה מקומות לשמור?",
               "unpointed": "כתבת ״אנחנו באים״. כמה מקומות לשמור?",
@@ -4793,7 +4792,7 @@ export const A2_COURSE: CourseStage = {
               "hint": "שניים, לי…"
             },
             {
-              "speaker": "主办人",
+              "speaker": "聚餐主人",
               "isLearner": false,
               "hebrew": "כן, בשבע. אתם מביאים משהו?",
               "unpointed": "כן, בשבע. אתם מביאים משהו?",
@@ -4808,7 +4807,7 @@ export const A2_COURSE: CourseStage = {
               "hint": "נביא סלט.…"
             },
             {
-              "speaker": "主办人",
+              "speaker": "聚餐主人",
               "isLearner": false,
               "hebrew": "אין בעיה. נשמור לו מקום.",
               "unpointed": "אין בעיה. נשמור לו מקום.",
@@ -4844,7 +4843,7 @@ export const A2_COURSE: CourseStage = {
           ],
           "closedBookDrill": "一人扮演主办人摆餐具，一人扮演晚到的朋友核对自己的到场时间。随后换另一张邀约卡重演。",
           "transferTask": "任选一张和自己日程不冲突的活动卡，写两句应邀短信，交给只拿座位表的伙伴，核对时间、人数和要带的物品。",
-          "transferReference": "参考变化情境（原先留了两个位子，朋友临时要上班）：主办人：「שמרתי לכם שני מקומות.」（给你们留了两个位子。） → 诺娅：「תודה, אבל רק אני מגיע. החברה שלי עובדת בשבת.」（谢谢，不过只有我来。我朋友周六要上班。）"
+          "transferReference": "参考变化情境（原先留了两个位子，朋友临时要上班）：主办人：「שמרתי לכם שני מקומות.」（给你们留了两个位子。） → 诺娅：「תודה, אבל רק אני מגיעה. החברה שלי עובדת בשבת.」（谢谢，不过只有我来。我朋友周六要上班。）"
         }
       ]
     },
@@ -4893,13 +4892,13 @@ export const A2_COURSE: CourseStage = {
       "unitTask": "从通知找到新教室，或给同事发一条换班请求",
       "materialA": {
         "title": "材料甲（视角一）",
-        "hebrew": "היום השיעור בכיתה 12 במקום 21. להגיש את הדף עד יום חמישי.",
-        "unpointed": "היום השיעור בכיתה 12 במקום 21. להגיש את הדף עד יום חמישי."
+        "hebrew": "הודעה: היום השיעור בכיתה 12 במקום 21. להגיש את הדף עד יום חמישי.",
+        "unpointed": "הודעה: היום השיעור בכיתה 12 במקום 21. להגיש את הדף עד יום חמישי."
       },
       "materialB": {
         "title": "材料乙（视角二）",
-        "hebrew": "לוח משמרות: לין בשלישי בערב, דני ברביעי בבוקר. לשינוי צריך אישור מאיה.",
-        "unpointed": "לוח משמרות: לין בשלישי בערב, דני ברביעי בבוקר. לשינוי צריך אישור מאיה."
+        "hebrew": "לוח משמרות: לין בשלישי בערב, דני ברביעי בבוקר. לשינוי צריך אישור ממאיה.",
+        "unpointed": "לוח משמרות: לין בשלישי בערב, דני ברביעי בבוקר. לשינוי צריך אישור ממאיה."
       },
       "lessons": [
         {
@@ -5793,8 +5792,8 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "客服",
               "isLearner": false,
-              "hebrew": "זו נקודת איסוף, אז מספיק שם הרחוב ומספר הבית עם העיר.",
-              "unpointed": "זו נקודת איסוף, אז מספיק שם הרחוב ומספר הבית עם העיר.",
+              "hebrew": "זו נקודת איסוף, אז מספיק שם הרחוב, מספר הבית והעיר.",
+              "unpointed": "זו נקודת איסוף, אז מספיק שם הרחוב, מספר הבית והעיר.",
               "meaningZh": "这是取件点，街名、门牌和城市就够了。"
             }
           ],
@@ -6083,8 +6082,8 @@ export const A2_COURSE: CourseStage = {
       },
       "materialB": {
         "title": "材料乙（视角二）",
-        "hebrew": "תחזית לתרגיל: שבת בבוקר שמש, אחר הצהריים גשם.",
-        "unpointed": "תחזית לתרגיל: שבת בבוקר שמש, אחר הצהריים גשם."
+        "hebrew": "תחזית מזג האוויר: שבת בבוקר שמש, אחר הצהריים גשם.",
+        "unpointed": "תחזית מזג האוויר: שבת בבוקר שמש, אחר הצהריים גשם."
       },
       "lessons": [
         {
@@ -6336,12 +6335,12 @@ export const A2_COURSE: CourseStage = {
           "title": "给计划加个下雨条件",
           "tag": "双对话变式",
           "scenario": "天气预报说周六早上有雨、下午放晴。大家商量早上八点看天色发群消息，或者把短线徒步推迟到下午四点。",
-          "speakingFocus": "本课要会用：אם ירד גשם（如果下雨）。",
+          "speakingFocus": "本课要会用：אם יירד גשם（如果下雨）。",
           "listenQuestion": "如果早上真下雨，大家几点在群里发通知？对话二里为什么不用取消出游，改到了几点出发？",
           "activeVocab": [
             {
               "hebrew": "אִם יֵרֵד גֶּשֶׁם",
-              "unpointed": "אם ירד גשם",
+              "unpointed": "אם יירד גשם",
               "transliteration": "Im yered geshem",
               "meaningZh": "如果下雨"
             }
@@ -6366,16 +6365,16 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "מה נעשה אם ירד גשם כבר בבוקר?",
-              "unpointed": "מה נעשה אם ירד גשם כבר בבוקר?",
+              "hebrew": "מה נעשה אם יירד גשם כבר בבוקר?",
+              "unpointed": "מה נעשה אם יירד גשם כבר בבוקר?",
               "meaningZh": "要是早上就下雨怎么办？",
               "hint": "מה נעשה…"
             },
             {
               "speaker": "达尼",
               "isLearner": false,
-              "hebrew": "אם ירד גשם, נישאר בבית וניפגש בשבוע הבא.",
-              "unpointed": "אם ירד גשם, נישאר בבית וניפגש בשבוע הבא.",
+              "hebrew": "אם יירד גשם, נישאר בבית וניפגש בשבוע הבא.",
+              "unpointed": "אם יירד גשם, נישאר בבית וניפגש בשבוע הבא.",
               "meaningZh": "如果下雨，就待在家里，下周再见。"
             },
             {
@@ -6427,7 +6426,7 @@ export const A2_COURSE: CourseStage = {
               "meaningZh": "好，前提是步道开放。我在会合前查一下。"
             }
           ],
-          "grammarNote": "核心词卡配完整元音点与音标，对话采用现代无元音点日常拼写；重点掌握「אם ירד גשם」，并在变化情境中灵活改口。",
+          "grammarNote": "核心词卡配完整元音点与音标，对话采用现代无元音点日常拼写；重点掌握「אם יירד גשם」，并在变化情境中灵活改口。",
           "challengePrompt": "想用希伯来语说出「几点告诉大家出不出发？」，下面哪一句最自然？",
           "challengeOptions": [
             {
@@ -6478,7 +6477,7 @@ export const A2_COURSE: CourseStage = {
           "recycledVocab": [
             {
               "hebrew": "אִם יֵרֵד גֶּשֶׁם",
-              "unpointed": "אם ירד גשם",
+              "unpointed": "אם יירד גשם",
               "transliteration": "Im yered geshem",
               "meaningZh": "如果下雨"
             }
@@ -6534,9 +6533,9 @@ export const A2_COURSE: CourseStage = {
             {
               "speaker": "林",
               "isLearner": true,
-              "hebrew": "לא לפני תשע. יש לנו רק חצי שעה.",
-              "unpointed": "לא לפני תשע. יש לנו רק חצי שעה.",
-              "meaningZh": "九点前走不了，而且我们一共只有半小时，去海滩来不及。",
+              "hebrew": "לא לפני תשע. יש לנו רק חצי שעה, לא נספיק לחוף.",
+              "unpointed": "לא לפני תשע. יש לנו רק חצי שעה, לא נספיק לחוף.",
+              "meaningZh": "九点前走不了，我们只有半小时，去海滩来不及。",
               "hint": "לא לפני…"
             },
             {
@@ -6624,7 +6623,7 @@ export const A2_COURSE: CourseStage = {
           ],
           "closedBookDrill": "另一位同伴只看新消息选路线并收拾背包；如果听见的时段和天气预报对不上，就主动追问。",
           "transferTask": "新天气卡改为「早雨晚晴」。学员选一条路线，告知集合时间、地点和装备，收消息的同伴对照天气预报，判断能不能成行。",
-          "transferReference": "参考变化情境（集合时间不能改，但路线可以改）：达尼：「אפשר לצאת מוקדם יותר לחוף?」（能早些出发去海滩吗？） → 林：「לא לפני תשע. יש לנו רק חצי שעה.」（九点前走不了，而且我们一共只有半小时，去海滩来不及。）"
+          "transferReference": "参考变化情境（集合时间不能改，但路线可以改）：达尼：「אפשר לצאת מוקדם יותר לחוף?」（能早些出发去海滩吗？） → 林：「לא לפני תשע. יש לנו רק חצי שעה, לא נספיק לחוף.」（九点前走不了，而且我们一共只有半小时，去海滩来不及。）"
         }
       ]
     },
@@ -6713,6 +6712,13 @@ export const A2_COURSE: CourseStage = {
             }
           ],
           "dialogue": [
+            {
+              "speaker": "林",
+              "isLearner": true,
+              "hebrew": "שלום, איבדתי את הארנק שלי.",
+              "unpointed": "שלום, איבדתי את הארנק שלי.",
+              "meaningZh": "您好，我把钱包弄丢了。"
+            },
             {
               "speaker": "失物处职员",
               "isLearner": false,

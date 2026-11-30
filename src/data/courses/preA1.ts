@@ -448,6 +448,12 @@ export const PRE_A1_COURSE: CourseStage = {
             line('诺娅', false, 'וְעַכְשָׁו?', '〔把元音换成一点〕现在呢？', {
               transliteration: 'Ve-achshav?',
             }),
+            line('林', true, 'עוֹד פַּעַם, בְּבַקָּשָׁה?', '请再读一次，好吗？', {
+              transliteration: 'Od pa’am, bevakasha?',
+            }),
+            line('诺娅', false, 'גִּ.', 'gi。', {
+              transliteration: 'Gi.',
+            }),
             line('林', true, 'גִּ.', 'gi。', {
               transliteration: 'Gi.',
               hint: 'גִּ.',
