@@ -427,7 +427,7 @@ export async function validateStudyContent(
         if (/[\u0590-\u05FF]/.test(item.transliteration ?? '')) {
           errors.push(`Course unit "${unit.id}" coreWord "${item.hebrew}" has Hebrew text inside transliteration "${item.transliteration}"`);
         }
-        if ((course.id === 'course_pre_a1' || course.id === 'course_a1') && !isNonEmptyString(item.transliteration)) {
+        if ((course.id === 'course_pre_a1' || course.id === 'course_a1' || course.id === 'course_a2') && !isNonEmptyString(item.transliteration)) {
           errors.push(`Course unit "${unit.id}" coreWord "${item.hebrew}" is missing Latin transliteration`);
         }
       }
@@ -458,6 +458,9 @@ export async function validateStudyContent(
           for (const item of lesson[listName] ?? []) {
             if (!isNonEmptyString(item?.hebrew) || !isNonEmptyString(item?.unpointed) || !isNonEmptyString(item?.meaningZh)) {
               errors.push(`Course lesson "${lesson.id}" ${listName} has incomplete item`);
+            }
+            if ((course.id === 'course_pre_a1' || course.id === 'course_a1' || course.id === 'course_a2') && !isNonEmptyString(item?.transliteration)) {
+              errors.push(`Course lesson "${lesson.id}" ${listName} item "${item?.hebrew}" is missing Latin transliteration`);
             }
             if (item.wordId && !wordIds.has(item.wordId)) {
               errors.push(`Course lesson "${lesson.id}" ${listName} references unknown wordId "${item.wordId}"`);
