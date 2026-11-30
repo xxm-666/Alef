@@ -1679,7 +1679,7 @@ struct StudyCourseLessonView: View {
 
                     if let splitCard = lesson.splitRoleCard {
                         VStack(alignment: .leading, spacing: 4) {
-                            Label("分开看卡", systemImage: "rectangle.split.2x1")
+                            Label("角色信息卡", systemImage: "rectangle.split.2x1")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(progress.theme.ink)
                             Text(splitCard)
@@ -1694,7 +1694,7 @@ struct StudyCourseLessonView: View {
 
                     if let swapCheck = lesson.swapCheck {
                         VStack(alignment: .leading, spacing: 4) {
-                            Label("换手核对", systemImage: "arrow.left.arrow.right")
+                            Label("关键追问", systemImage: "arrow.left.arrow.right")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(progress.theme.ink)
                             Text(swapCheck)
