@@ -1021,7 +1021,12 @@ struct StudyReviewBatch: Codable, Hashable {
         summary.lessonCount > 0 && completedLessonCount(for: summary) == summary.lessonCount
     }
 
-    func isCourseStageUnlocked(_ code: String, in catalog: [StudyCourseSummary]) -> Bool {
+    /// Set to `true` once all CEFR stages (Pre-A1 through C2) are implemented and ready for sequential gating.
+    static let enforcesCourseStageLock = false
+
+    func isCourseStageUnlocked(_ code: String, in catalog: [StudyCourseSummary],
+                               enforcingLock: Bool = StudyProgress.enforcesCourseStageLock) -> Bool {
+        if !enforcingLock { return true }
         if code == Self.courseStageOrder.first { return true }
         if manuallyUnlockedCourseStages.contains(code) { return true }
         guard let index = Self.courseStageOrder.firstIndex(of: code), index > 0 else { return false }

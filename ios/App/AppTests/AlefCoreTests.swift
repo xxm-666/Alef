@@ -1736,12 +1736,17 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
         XCTAssertNotNil(progress.schedule["shalom"])
 
-        // Stage locking & skip exam unlock across 3 tiered packs
+        // Stage locks are temporarily disabled until all CEFR stages are completed
         XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courseCatalog))
-        XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courseCatalog))
-        progress.unlockCourseStageByExam("A1")
         XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courseCatalog))
-        XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courseCatalog))
+        XCTAssertTrue(progress.isCourseStageUnlocked("A2", in: content.courseCatalog))
+
+        // Preserve & verify sequential lock + skip exam logic for future re-enablement
+        XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courseCatalog, enforcingLock: true))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courseCatalog, enforcingLock: true))
+        progress.unlockCourseStageByExam("A1")
+        XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courseCatalog, enforcingLock: true))
+        XCTAssertFalse(progress.isCourseStageUnlocked("A2", in: content.courseCatalog, enforcingLock: true))
 
         // Lazy-loaded A1 and A2 with full units, lessons, and dual materials
         let a1 = try XCTUnwrap(content.loadCourseStage(code: "A1"))
