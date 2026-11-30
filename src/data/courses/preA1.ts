@@ -12,6 +12,14 @@ const PRE_A1_KTIV_MALE: Record<string, string> = {
   'נִפָּגֵשׁ': 'ניפגש',
   'שְׁתַּיִם': 'שתיים',
   'שְׁנַיִם': 'שניים',
+  'עַכְשָׁו': 'עכשיו',
+  'וְעַכְשָׁו': 'ועכשיו',
+  'עִפָּרוֹן': 'עיפרון',
+  'הָעִפָּרוֹן': 'העיפרון',
+  'חִפַּשְׂתִּי': 'חיפשתי',
+  'שֵׁרוּתִים': 'שירותים',
+  'הַשֵּׁרוּתִים': 'השירותים',
+  'הַשְּׁנִיָּה': 'השנייה',
   'לְ־': 'ל־',
 };
 
@@ -112,7 +120,7 @@ export const PRE_A1_COURSE: CourseStage = {
             vocab('לֹא', 'lo', '不是 / 不', 'lo'),
           ],
           receptiveVocab: [
-            vocab('אֵיךְ קוֹרְאִים לְךָ?', 'eikh kor’im lekha?', '你叫什么名字？（问男性）'),
+            vocab('אֵיךְ קוֹרְאִים לְךָ?', 'eich kor’im lecha?', '你叫什么名字？（问男性）'),
             vocab('הִנֵּה', 'hine', '给你 / 在这儿'),
           ],
           recycledVocab: [vocab('תּוֹדָה', 'todah', '谢谢', 'todah')],
@@ -125,22 +133,22 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'שָׁלוֹם…',
             }),
             line('达尼', false, 'אֵיךְ קוֹרְאִים לְךָ?', '你叫什么名字？', {
-              transliteration: 'Eikh kor’im lekha?',
-              note: '面对男性用 אֵיךְ קוֹרְאִים לְךָ?（lekha），面对女性用 אֵיךְ קוֹרְאִים לָךְ?（lakh）。',
+              transliteration: 'Eich kor’im lecha?',
+              note: '面对男性用 אֵיךְ קוֹרְאִים לְךָ?（lecha），面对女性用 אֵיךְ קוֹרְאִים לָךְ?（lach）。',
             }),
             line('林', true, 'קוֹרְאִים לִי לִין.', '我叫林。', {
               transliteration: 'Kor’im li Lin.',
               hint: 'קוֹרְאִים לִי…',
               note: '回答「我叫……」男女通用，都说 קוֹרְאִים לִי（kor’im li）。',
             }),
-            line('达尼（举起一张卡）', false, 'לִינָה?', '琳娜？', {
+            line('达尼', false, 'לִינָה?', '〔举起一张卡〕琳娜？', {
               transliteration: 'Lina?',
             }),
             line('林', true, 'לֹא, לִין.', '不是，林。', {
               transliteration: 'Lo, Lin.',
               hint: 'לֹא…',
             }),
-            line('达尼（换一张）', false, 'לִין. הִנֵּה.', '林。给你。', {
+            line('达尼', false, 'לִין. הִנֵּה.', '〔换一张〕林。给你。', {
               transliteration: 'Lin. Hine.',
             }),
             line('林', true, 'תּוֹדָה!', '谢谢！', {
@@ -248,12 +256,12 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'שָׁלוֹם. אֶפְשָׁר…',
               note: '把上一课的 אֶפְשָׁר שׁוּב? 换成 אֶפְשָׁר מַיִם?，直接复用同一个请求开头。',
             }),
-            line('店员（拿起茶壶）', false, 'תֵּה?', '茶？', { transliteration: 'Te?' }),
+            line('店员', false, 'תֵּה?', '〔拿起茶壶〕茶？', { transliteration: 'Te?' }),
             line('林', true, 'לֹא, מַיִם, בְּבַקָּשָׁה.', '不用茶，请给我水。', {
               transliteration: 'Lo, mayim, bevakasha.',
               hint: 'לֹא, מַיִם…',
             }),
-            line('店员（拿起水壶）', false, 'מַיִם. הִנֵּה.', '水。给你。', {
+            line('店员', false, 'מַיִם. הִנֵּה.', '〔拿起水壶〕水。给你。', {
               transliteration: 'Mayim. Hine.',
             }),
             line('林', true, 'תּוֹדָה רַבָּה.', '非常感谢。', {
@@ -322,15 +330,15 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'זֶה…',
               note: '希伯来语从右往左读：דָּג 的第一个字母在最右边，是 ד（d）。',
             }),
-            line('诺娅（递爸爸的词签）', false, 'זֶה מַתְאִים?', '这张合适吗？', {
+            line('诺娅', false, 'זֶה מַתְאִים?', '〔递爸爸的词签〕这张合适吗？', {
               transliteration: 'Ze mat’im?',
             }),
             line('林', true, 'לֹא. זֶה אַבָּא.', '不，这张是「爸爸」。', {
               transliteration: 'Lo. Ze aba.',
               hint: 'לֹא. זֶה…',
             }),
-            line('诺娅（换词签）', false, 'וְעַכְשָׁו?', '现在呢？', {
-              transliteration: 'Ve-akhshav?',
+            line('诺娅', false, 'וְעַכְשָׁו?', '〔换词签〕现在呢？', {
+              transliteration: 'Ve-achshav?',
             }),
             line('林', true, 'כֵּן. דָּג.', '对。「鱼」。', {
               transliteration: 'Ken. Dag.',
@@ -343,6 +351,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'לֹא. זֶה דָּג.', meaningZh: '不，这张是「鱼」。', isCorrect: true },
             { hebrew: 'כֵּן. זֶה אַבָּא.', meaningZh: '对，这张是「爸爸」。', isCorrect: false },
+            { hebrew: 'מָה זֶה?', meaningZh: '这是什么？', isCorrect: false },
           ],
           transferTask: '把图片换成爸爸，从两张词签中主动取卡；遮住图后指出 דָּג 应从右端开始读。',
           transferReference: '右端首字母为 ד（发 /d/），左端尾字母为 ג（发 /g/）。',
@@ -380,7 +389,7 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'מֵם…',
               note: '字母 מ 位于词尾时闭合为方形 ם（Mem Sofit），שָׁלוֹם 和 יוֹם 都以它结尾。',
             }),
-            line('诺娅（揭开右边）', false, 'וּבַהַתְחָלָה?', '开头呢？', {
+            line('诺娅', false, 'וּבַהַתְחָלָה?', '〔揭开右边〕开头呢？', {
               transliteration: 'U-va-hatchala?',
             }),
             line('林', true, 'שִׁין! זֶה שָׁלוֹם.', '是 Shin！这是「你好」。', {
@@ -388,7 +397,7 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'שִׁין! זֶה…',
             }),
             line('诺娅', false, 'נָכוֹן. גַּם יוֹם נִגְמָר בְּמֵם.', '对。「日子」也以 Mem 结尾。', {
-              transliteration: 'Nakhon. Gam yom nigmar be-mem.',
+              transliteration: 'Nachon. Gam yom nigmar be-mem.',
             }),
           ],
           grammarNote:
@@ -428,16 +437,16 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Ma katuv po?',
             }),
             line('林', true, 'דָּג.', '鱼。', { transliteration: 'Dag.', hint: 'דָּג.' }),
-            line('诺娅（遮住末字母）', false, 'וְעַכְשָׁו?', '现在呢？', {
-              transliteration: 'Ve-akhshav?',
+            line('诺娅', false, 'וְעַכְשָׁו?', '〔遮住末字母〕现在呢？', {
+              transliteration: 'Ve-achshav?',
             }),
             line('林', true, 'דָּ.', 'da。', { transliteration: 'Da.', hint: 'דָּ.' }),
-            line('诺娅（换成 גָּ）', false, 'אוֹתוֹ צְלִיל?', '还是同一个音吗？', {
+            line('诺娅', false, 'אוֹתוֹ צְלִיל?', '〔换成 גָּ〕还是同一个音吗？', {
               transliteration: 'Oto tzlil?',
             }),
             line('林', true, 'לֹא. גָּ.', '不。ga。', { transliteration: 'Lo. Ga.', hint: 'לֹא. גָּ.' }),
-            line('诺娅（把元音换成一点）', false, 'וְעַכְשָׁו?', '现在呢？', {
-              transliteration: 'Ve-akhshav?',
+            line('诺娅', false, 'וְעַכְשָׁו?', '〔把元音换成一点〕现在呢？', {
+              transliteration: 'Ve-achshav?',
             }),
             line('林', true, 'גִּ.', 'gi。', {
               transliteration: 'Gi.',
@@ -485,7 +494,7 @@ export const PRE_A1_COURSE: CourseStage = {
           speakingFocus: '主动用 זֶה שֶׁלְּךָ?（这是你的吗，问男性）；比较 דָּנִי 与 דָּוִד 的后半部分。',
           listenQuestion: '第一遍听：林捡到的名牌究竟是达尼的还是大卫的？',
           activeVocab: [
-            vocab('זֶה שֶׁלְּךָ?', 'ze shelkha?', '这是你的吗？（问男性）'),
+            vocab('זֶה שֶׁלְּךָ?', 'ze shelcha?', '这是你的吗？（问男性）'),
             vocab('דָּוִד', 'David', '大卫'),
           ],
           receptiveVocab: [vocab('מָה כָּתוּב שָׁם?', 'ma katuv sham?', '上面写着什么？')],
@@ -495,7 +504,7 @@ export const PRE_A1_COURSE: CourseStage = {
           ],
           dialogue: [
             line('林', true, 'דָּנִי, זֶה שֶׁלְּךָ?', '达尼，这是你的吗？', {
-              transliteration: 'Dani, ze shelkha?',
+              transliteration: 'Dani, ze shelcha?',
               hint: 'דָּנִי, זֶה…',
             }),
             line('达尼', false, 'מָה כָּתוּב שָׁם?', '上面写着什么？', {
@@ -510,7 +519,7 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Az lo. David po.',
             }),
             line('林', true, 'דָּוִד, זֶה שֶׁלְּךָ?', '大卫，这是你的吗？', {
-              transliteration: 'David, ze shelkha?',
+              transliteration: 'David, ze shelcha?',
               hint: 'דָּוִד, זֶה…',
             }),
             line('大卫', false, 'כֵּן, תּוֹדָה!', '是的，谢谢！', {
@@ -522,6 +531,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'דָּוִד', meaningZh: '大卫（首尾皆为 ד）', isCorrect: true },
             { hebrew: 'דָּנִי', meaningZh: '达尼（以 י 结尾）', isCorrect: false },
+            { hebrew: 'דָּג', meaningZh: '鱼（以 ג 结尾）', isCorrect: false },
           ],
           transferTask: '改用无点卡 דני，先读给失主听，再判断交给谁。',
           transferReference: '先看左端结尾字母：以 י 结尾读作 דני（达尼）。',
@@ -556,8 +566,8 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Te, bevakasha.',
               hint: 'תֵּה…',
             }),
-            line('店员（指咖啡词卡）', false, 'זֶה?', '这个？', { transliteration: 'Ze?' }),
-            line('林（指另一张）', true, 'לֹא, זֶה. תֵּה.', '不，这个。茶。', {
+            line('店员', false, 'זֶה?', '〔指咖啡词卡〕这个？', { transliteration: 'Ze?' }),
+            line('林', true, 'לֹא, זֶה. תֵּה.', '〔指另一张〕不，这个。茶。', {
               transliteration: 'Lo, ze. Te.',
               hint: 'לֹא, זֶה…',
             }),
@@ -568,6 +578,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'יֵשׁ קָפֶה?', meaningZh: '有咖啡吗？', isCorrect: true },
             { hebrew: 'אֵין קָפֶה.', meaningZh: '没有咖啡。', isCorrect: false },
+            { hebrew: 'תֵּה, בְּבַקָּשָׁה.', meaningZh: '请给我茶。', isCorrect: false },
           ],
           transferTask: '打乱 קָפֶה 与 תֵּה 两张卡的位置，由你当店员，根据客人听到的词把对应卡推过去。',
           transferReference: '听到 קָפֶה 推首字母为 ק 的卡，听到 תֵּה 推首字母为 ת 的卡。',
@@ -605,7 +616,7 @@ export const PRE_A1_COURSE: CourseStage = {
             line('诺娅', false, 'מַיִם, בְּבַקָּשָׁה.', '请给他水。', {
               transliteration: 'Mayim, bevakasha.',
             }),
-            line('林（指填写好的两行）', true, 'קָפֶה לְדָנִי, מַיִם לְדָוִד?', '达尼咖啡，大卫水？', {
+            line('林', true, 'קָפֶה לְדָנִי, מַיִם לְדָוִד?', '〔指填写好的两行〕达尼咖啡，大卫水？', {
               transliteration: 'Kafe le-Dani, mayim le-David?',
               hint: 'קָפֶה לְדָנִי…',
             }),
@@ -618,6 +629,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'מַיִם לְדָוִד?', meaningZh: '给大卫水？', isCorrect: true },
             { hebrew: 'קָפֶה לְדָנִי?', meaningZh: '给达尼咖啡？', isCorrect: false },
+            { hebrew: 'תֵּה לְדָנִי?', meaningZh: '给达尼茶？', isCorrect: false },
           ],
           transferTask: '私下把两杯饮品对调，修改订单两行文字并口头复核：מַיִם לְדָנִי, קָפֶה לְדָוִד。',
           transferReference: '改订单行时确认人名与饮品一一对应，不能只换杯子不改字。',
@@ -654,18 +666,18 @@ export const PRE_A1_COURSE: CourseStage = {
             vocab('אִמָּא', 'ima', '妈妈', 'ima'),
             vocab('אָחוֹת', 'achot', '姐妹', 'achot'),
           ],
-          receptiveVocab: [vocab('אֵיךְ קוֹרְאִים לָהּ?', 'eikh kor’im la?', '她叫什么名字？')],
+          receptiveVocab: [vocab('אֵיךְ קוֹרְאִים לָהּ?', 'eich kor’im la?', '她叫什么名字？')],
           recycledVocab: [vocab('שֶׁלִּי', 'sheli', '我的', 'sheli')],
           dialogue: [
-            line('林（指左边）', true, 'זֹאת אִמָּא שֶׁלָּךְ?', '这位是你妈妈吗？', {
-              transliteration: 'Zot ima shelakh?',
+            line('林', true, 'זֹאת אִמָּא שֶׁלָּךְ?', '〔指左边〕这位是你妈妈吗？', {
+              transliteration: 'Zot ima shelach?',
               hint: 'זֹאת אִמָּא…?',
               note: '指代女性用 זֹאת（zot），指代男性用 זֶה（ze）。',
             }),
             line('诺娅', false, 'לֹא, זֹאת אָחוֹת שֶׁלִּי.', '不是，这是我姐姐。', {
               transliteration: 'Lo, zot achot sheli.',
             }),
-            line('林（指右边）', true, 'אָז זֹאת אִמָּא?', '那这位是妈妈？', {
+            line('林', true, 'אָז זֹאת אִמָּא?', '〔指右边〕那这位是妈妈？', {
               transliteration: 'Az zot ima?',
               hint: 'אָז זֹאת…?',
             }),
@@ -673,7 +685,7 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Ken. Zot ima sheli.',
             }),
             line('林', true, 'אֵיךְ קוֹרְאִים לָהּ?', '她叫什么名字？', {
-              transliteration: 'Eikh kor’im la?',
+              transliteration: 'Eich kor’im la?',
               hint: 'אֵיךְ קוֹרְאִים…?',
             }),
             line('诺娅', false, 'רוּת.', '鲁特。', { transliteration: 'Rut.' }),
@@ -683,6 +695,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'זֹאת אִמָּא שֶׁלִּי.', meaningZh: '这是我妈妈。', isCorrect: true },
             { hebrew: 'זֶה אָח שֶׁלִּי.', meaningZh: '这是我兄弟。', isCorrect: false },
+            { hebrew: 'זֹאת אָחוֹת שֶׁלִּי.', meaningZh: '这是我姐妹。', isCorrect: false },
           ],
           transferTask: '把合照左右翻转并打乱指认顺序，按对话关系贴标签并写下妈妈的名字 רוּת。',
           transferReference: '听见 זֹאת אִמָּא שֶׁלִּי 再贴妈妈标签，问名字用 אֵיךְ קוֹרְאִים לָהּ?。',
@@ -703,14 +716,14 @@ export const PRE_A1_COURSE: CourseStage = {
           recycledVocab: [vocab('זֶה', 'zeh', '这位（男性）', 'zeh')],
           dialogue: [
             line('诺娅', false, 'אָח שֶׁלִּי פֹּה.', '我兄弟来了。', { transliteration: 'Ach sheli po.' }),
-            line('林（指大卫）', true, 'זֶה אָח שֶׁלָּךְ?', '这是你兄弟吗？', {
-              transliteration: 'Ze ach shelakh?',
+            line('林', true, 'זֶה אָח שֶׁלָּךְ?', '〔指大卫〕这是你兄弟吗？', {
+              transliteration: 'Ze ach shelach?',
               hint: 'זֶה אָח…?',
             }),
             line('诺娅', false, 'לֹא. לְאָח שֶׁלִּי קוֹרְאִים אָמִיר.', '不是。我兄弟叫阿米尔。', {
               transliteration: 'Lo. Le-ach sheli kor’im Amir.',
             }),
-            line('林（向门口喊）', true, 'אָמִיר?', '阿米尔？', {
+            line('林', true, 'אָמִיר?', '〔向门口喊〕阿米尔？', {
               transliteration: 'Amir?',
               hint: 'אָמִיר?',
             }),
@@ -726,6 +739,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'זֶה אָח שֶׁלָּךְ?', meaningZh: '这是你兄弟吗？', isCorrect: true },
             { hebrew: 'זֹאת אִמָּא שֶׁלָּךְ?', meaningZh: '这位是你妈妈吗？', isCorrect: false },
+            { hebrew: 'אֵיךְ קוֹרְאִים לָהּ?', meaningZh: '她叫什么名字？', isCorrect: false },
           ],
           transferTask: '换成姐姐来接人，门外有两位女性，先问出名字再叫对人。',
           transferReference: '问 זֹאת אָחוֹת שֶׁלָּךְ? / אֵיךְ קוֹרְאִים לָהּ?，叫对名字后说 נוֹעָה פֹּה.。',
@@ -765,7 +779,7 @@ export const PRE_A1_COURSE: CourseStage = {
             line('鲁特', false, 'נָעִים מְאוֹד, לִין.', '很高兴认识你，林。', {
               transliteration: 'Na’im me’od, Lin.',
             }),
-            line('诺娅（指阿米尔）', false, 'וְזֶה אָח שֶׁלִּי, אָמִיר.', '这位是我兄弟阿米尔。', {
+            line('诺娅', false, 'וְזֶה אָח שֶׁלִּי, אָמִיר.', '〔指阿米尔〕这位是我兄弟阿米尔。', {
               transliteration: 'Ve-ze ach sheli, Amir.',
             }),
           ],
@@ -774,6 +788,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'זֶה אָח שֶׁלִּי, אָמִיר.', meaningZh: '这位是我兄弟阿米尔。', isCorrect: true },
             { hebrew: 'זֹאת אָח שֶׁלִּי, אָמִיר.', meaningZh: '阴性指代搭配错误。', isCorrect: false },
+            { hebrew: 'זֹאת אִמָּא שֶׁל נוֹעָה.', meaningZh: '这位是诺娅的妈妈。', isCorrect: false },
           ],
           transferTask: '拿一张虚构家庭卡介绍两位亲友，搭档摆名牌和关系标签；放错时自己出声澄清。',
           transferReference: '女性用 זֹאת，男性用 זֶה；放错关系时说 לֹא, זֹאת אִמָּא שֶׁלִּי / זֶה אָח שֶׁלִּי。',
@@ -828,7 +843,7 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'עִפָּרוֹן?…',
             }),
             line('诺娅', false, 'בְּבַקָּשָׁה.', '给你。', { transliteration: 'Bevakasha.' }),
-            line('林（写完递回）', true, 'הִנֵּה הָעִפָּרוֹן. תּוֹדָה!', '铅笔还你。谢谢！', {
+            line('林', true, 'הִנֵּה הָעִפָּרוֹן. תּוֹדָה!', '〔写完递回〕铅笔还你。谢谢！', {
               transliteration: 'Hine ha-iparon. Toda!',
               hint: 'הִנֵּה…',
             }),
@@ -839,6 +854,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'לֹא, תּוֹדָה.', meaningZh: '不用了，谢谢。', isCorrect: true },
             { hebrew: 'כֵּן, בְּבַקָּשָׁה.', meaningZh: '好的，请给我。', isCorrect: false },
+            { hebrew: 'הִנֵּה הָעִפָּרוֹן.', meaningZh: '铅笔还你。', isCorrect: false },
           ],
           transferTask: '一轮拿「必须用笔」卡婉拒铅笔转向他人再借，另一轮允许铅笔并完整走完借还。',
           transferReference: '婉拒用 לֹא, תּוֹדָה；接受并归还用 כֵּן, תּוֹדָה → הִנֵּה הָעִפָּרוֹן, תּוֹדָה!。',
@@ -866,13 +882,13 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Eifo ha-sefer?',
             }),
             line('林', true, 'אוּלַי בַּתִּיק שֶׁלָּךְ?', '会不会在你的包里？', {
-              transliteration: 'Ulai batik shelakh?',
+              transliteration: 'Ulai batik shelach?',
               hint: 'אוּלַי בַּתִּיק…?',
             }),
-            line('诺娅（翻包）', false, 'לֹא. יֵשׁ פֹּה רַק עֵט.', '没有。这里只有笔。', {
+            line('诺娅', false, 'לֹא. יֵשׁ פֹּה רַק עֵט.', '〔翻包〕没有。这里只有笔。', {
               transliteration: 'Lo. Yesh po rak et.',
             }),
-            line('林（打开自己的包）', true, 'רֶגַע… הִנֵּה סֵפֶר.', '等等……这儿有本书。', {
+            line('林', true, 'רֶגַע… הִנֵּה סֵפֶר.', '〔打开自己的包〕等等……这儿有本书。', {
               transliteration: 'Rega… hine sefer.',
               hint: 'רֶגַע… הִנֵּה…',
             }),
@@ -889,6 +905,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'אֵיפֹה הַסֵּפֶר?', meaningZh: '书在哪儿？', isCorrect: true },
             { hebrew: 'שֶׁל מִי הַסֵּפֶר?', meaningZh: '书是谁的？', isCorrect: false },
+            { hebrew: 'מָה כָּתוּב עָלָיו?', meaningZh: '上面写着什么？', isCorrect: false },
           ],
           transferTask: '第一本书贴「达尼」，先读出名字放回，再查另一处找诺娅的书。',
           transferReference: '读出 דָּנִי 后说 לֹא, כָּתוּב דָּנִי，再继续寻找。',
@@ -919,14 +936,14 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Sheli. Toda.',
             }),
             line('林', true, 'וְהָעֵט גַּם שֶׁלָּךְ?', '笔也是你的吗？', {
-              transliteration: 'Ve-ha-et gam shelakh?',
+              transliteration: 'Ve-ha-et gam shelach?',
               hint: 'וְהָעֵט…?',
             }),
             line('诺娅', false, 'לֹא, הָעֵט שֶׁל דָּנִי.', '不是，笔是达尼的。', {
               transliteration: 'Lo, ha-et shel Dani.',
             }),
             line('林', true, 'דָּנִי, הָעֵט שֶׁלְּךָ?', '达尼，这是你的笔吗？', {
-              transliteration: 'Dani, ha-et shelkha?',
+              transliteration: 'Dani, ha-et shelcha?',
               hint: 'דָּנִי, הָעֵט…?',
             }),
             line('达尼', false, 'כֵּן! תּוֹדָה, חִפַּשְׂתִּי אוֹתוֹ.', '是！谢谢，我正找它呢。', {
@@ -938,6 +955,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'שֶׁל מִי הָעֵט?', meaningZh: '这支笔是谁的？', isCorrect: true },
             { hebrew: 'אֵיפֹה הָעֵט?', meaningZh: '笔在哪儿？', isCorrect: false },
+            { hebrew: 'יֵשׁ עֵט?', meaningZh: '有笔吗？', isCorrect: false },
           ],
           transferTask: '两件物品可能同属一人或分属两人，逐一用 שֶׁל מִי 核对后归还给物主。',
           transferReference: '逐件询问并确认 כֵּן / לֹא 后再递交。',
@@ -982,7 +1000,7 @@ export const PRE_A1_COURSE: CourseStage = {
           ],
           dialogue: [
             line('接待员', false, 'מִסְפָּר שֶׁבַע?', '七号？', { transliteration: 'Mispar sheva?' }),
-            line('林（拿着六号卡）', true, 'שֵׁשׁ?', '六？', {
+            line('林', true, 'שֵׁשׁ?', '〔拿着六号卡〕是六号吗？', {
               transliteration: 'Shesh?',
               hint: 'שֵׁשׁ?',
               note: 'שֵׁשׁ（六）以 /sh/ 结尾，שֶׁבַע（七）双音节 she-va，注意听辨区分。',
@@ -994,7 +1012,7 @@ export const PRE_A1_COURSE: CourseStage = {
             }),
             line('诺娅', false, 'אֲנִי שֶׁבַע.', '我是七号。', { transliteration: 'Ani sheva.' }),
             line('接待员', false, 'יֹפִי, נוֹעָה. עַכְשָׁו שֵׁשׁ.', '好，诺娅。现在六号。', {
-              transliteration: 'Yofi, Noa. Akhshav shesh.',
+              transliteration: 'Yofi, Noa. Achshav shesh.',
             }),
             line('林', true, 'כֵּן, אֲנִי פֹּה.', '在这儿，是我。', {
               transliteration: 'Ken, ani po.',
@@ -1034,7 +1052,7 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Efshar mayim, bevakasha?',
               hint: 'אֶפְשָׁר מַיִם…?',
             }),
-            line('店员（举一只杯子）', false, 'כּוֹס אַחַת?', '一杯？', {
+            line('店员', false, 'כּוֹס אַחַת?', '〔举一只杯子〕要一杯吗？', {
               transliteration: 'Kos achat?',
             }),
             line('诺娅', true, 'שְׁתֵּי כּוֹסוֹת, בְּבַקָּשָׁה.', '请给我两杯。', {
@@ -1049,7 +1067,7 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Ken. Achat li ve-achat le-Lin.',
               hint: 'כֵּן. אַחַת לִי…',
             }),
-            line('店员（递两杯）', false, 'בְּבַקָּשָׁה.', '给你。', { transliteration: 'Bevakasha.' }),
+            line('店员', false, 'בְּבַקָּשָׁה.', '〔递两杯〕给你。', { transliteration: 'Bevakasha.' }),
             line('诺娅', true, 'תּוֹדָה!', '谢谢！', { transliteration: 'Toda!', hint: 'תּוֹדָה!' }),
           ],
           grammarNote: 'כּוֹס אַחַת（一杯）与 שְׁתֵּי כּוֹסוֹת（两杯）建议整块记忆，直接套进点单句。',
@@ -1057,6 +1075,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'שְׁתֵּי כּוֹסוֹת, בְּבַקָּשָׁה.', meaningZh: '请给我两杯。', isCorrect: true },
             { hebrew: 'כּוֹס אַחַת, בְּבַקָּשָׁה.', meaningZh: '请给我一杯。', isCorrect: false },
+            { hebrew: 'שָׁלוֹשׁ כּוֹסוֹת, בְּבַקָּשָׁה.', meaningZh: '请给我三杯。', isCorrect: false },
           ],
           transferTask: '任选一张订单（一杯水 / 两杯水 / 一水一茶），不看单靠口头确认拿对杯数和饮品。',
           transferReference: '一水一茶可说 כּוֹס מַיִם וְכוֹס תֵּה, בְּבַקָּשָׁה.。',
@@ -1079,24 +1098,25 @@ export const PRE_A1_COURSE: CourseStage = {
             vocab('שְׁתֵּי כּוֹסוֹת', 'shtei kosot', '两杯'),
           ],
           dialogue: [
-            line('送水人', false, 'שָׁלוֹשׁ כּוֹסוֹת מַיִם?', '三杯水？', {
+            line('送水人', false, 'שָׁלוֹשׁ כּוֹסוֹת מַיִם?', '是要三杯水吗？', {
               transliteration: 'Shalosh kosot mayim?',
             }),
             line('林', true, 'לֹא. שֻׁלְחָן שָׁלוֹשׁ, שְׁתֵּי כּוֹסוֹת.', '不是，三号桌，两杯。', {
               transliteration: 'Lo. Shulchan shalosh, shtei kosot.',
               hint: 'לֹא. שֻׁלְחָן…',
             }),
-            line('送水人（到桌边）', false, 'שְׁתֵּי כּוֹסוֹת לְכָאן?', '两杯送这里？', {
-              transliteration: 'Shtei kosot lekhan?',
+            line('送水人', false, 'שְׁתֵּי כּוֹסוֹת לְכָאן?', '〔到桌边〕这两杯是送这桌的吗？', {
+              transliteration: 'Shtei kosot lechan?',
             }),
-            line('诺娅（指桌上的杯子）', false, 'כֵּן, אֲבָל אַחַת כְּבָר פֹּה.', '对，但已经有一杯了。', {
+            line('林', true, 'כֵּן, אֲבָל אַחַת כְּבָר פֹּה.', '〔指桌上的杯子〕对，但桌上已经有一杯了。', {
               transliteration: 'Ken, aval achat kvar po.',
+              hint: 'כֵּן, אֲבָל…',
             }),
-            line('送水人', false, 'אָז רַק עוֹד אַחַת?', '所以只需要再补一杯？', {
+            line('送水人', false, 'אָז רַק עוֹד אַחַת?', '那只需要再补一杯吗？', {
               transliteration: 'Az rak od achat?',
             }),
-            line('诺娅', true, 'כֵּן. עַכְשָׁו יֵשׁ שְׁתַּיִם. תּוֹדָה.', '对，现在有两杯了，谢谢。', {
-              transliteration: 'Ken. Akhshav yesh shtayim. Toda.',
+            line('林', true, 'כֵּן. עַכְשָׁו יֵשׁ שְׁתַּיִם. תּוֹדָה.', '对，现在正好两杯了，谢谢。', {
+              transliteration: 'Ken. Achshav yesh shtayim. Toda.',
               hint: 'כֵּן. עַכְשָׁו…',
             }),
           ],
@@ -1105,6 +1125,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'לֹא. שֻׁלְחָן שָׁלוֹשׁ, שְׁתֵּי כּוֹסוֹת.', meaningZh: '不是，三号桌，两杯。', isCorrect: true },
             { hebrew: 'כֵּן. שָׁלוֹשׁ כּוֹסוֹת.', meaningZh: '对，三杯。', isCorrect: false },
+            { hebrew: 'אָז רַק עוֹד אַחַת.', meaningZh: '那只需要再补一杯。', isCorrect: false },
           ],
           transferTask: '改为二号桌（שֻׁלְחָן שְׁתַּיִם）要三杯，桌上已有一杯，只需再补两杯。',
           transferReference: '先纠错 שֻׁלְחָן שְׁתַּיִם, שָׁלוֹשׁ כּוֹסוֹת，再说明 אַחַת כְּבָר פֹּה, רַק עוֹד שְׁתַּיִם.。',
@@ -1146,7 +1167,7 @@ export const PRE_A1_COURSE: CourseStage = {
             vocab('יְצִיאָה', 'yetziyah', '出口', 'yetziyah'),
             vocab('שָׁם', 'sham', '在那边 / 那里'),
           ],
-          receptiveVocab: [vocab('בָּרוּךְ הַבָּא', 'barukh haba', '欢迎（对男性）')],
+          receptiveVocab: [vocab('בָּרוּךְ הַבָּא', 'baruch haba', '欢迎（对男性）')],
           recycledVocab: [
             vocab('אֵיפֹה', 'eifo', '在哪里', 'eifo'),
             vocab('פֹּה', 'po', '这里'),
@@ -1156,24 +1177,25 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Slicha, eifo ha-knisa?',
               hint: 'סְלִיחָה, אֵיפֹה…?',
             }),
-            line('工作人员（指另一边）', false, 'שָׁם.', '在那边。', { transliteration: 'Sham.' }),
-            line('林（指近门）', true, 'פֹּה?', '这里？', { transliteration: 'Po?', hint: 'פֹּה?' }),
+            line('工作人员', false, 'שָׁם.', '〔指另一边〕在那边。', { transliteration: 'Sham.' }),
+            line('林', true, 'פֹּה?', '〔指近门〕是这扇门吗？', { transliteration: 'Po?', hint: 'פֹּה?' }),
             line('工作人员', false, 'לֹא. פֹּה הַיְּצִיאָה.', '不是，这里是出口。', {
               transliteration: 'Lo. Po ha-yetziya.',
             }),
-            line('林（走到另一扇门）', true, 'אָה, כָּתוּב כְּנִיסָה.', '哦，上面写着「入口」。', {
+            line('林', true, 'אָה, כָּתוּב כְּנִיסָה.', '〔走到另一扇门〕哦，上面写着「入口」。', {
               transliteration: 'Ah, katuv knisa.',
               hint: 'אָה, כָּתוּב…',
             }),
             line('工作人员', false, 'נָכוֹן. בָּרוּךְ הַבָּא!', '对。欢迎！', {
-              transliteration: 'Nakhon. Barukh haba!',
+              transliteration: 'Nachon. Baruch haba!',
             }),
           ],
           grammarNote: '以色列公共场所门牌极常见无点词 כניסה（入口）与 יציאה（出口），记住首字母 כ / י 可一秒分辨。',
-          challengePrompt: '看到门牌写着 יְצִיאָה，这是入口还是出口？',
+          challengePrompt: '在活动场地看到两扇门，哪一块门牌写着「入口」？',
           challengeOptions: [
-            { hebrew: 'יְצִיאָה', meaningZh: '出口（以 י 开头）', isCorrect: true },
-            { hebrew: 'כְּנִיסָה', meaningZh: '入口（以 כ 开头）', isCorrect: false },
+            { hebrew: 'כְּנִיסָה', meaningZh: '入口（以 כ 开头）', isCorrect: true },
+            { hebrew: 'יְצִיאָה', meaningZh: '出口（以 י 开头）', isCorrect: false },
+            { hebrew: 'שֵׁרוּתִים', meaningZh: '洗手间（以 שׁ 开头）', isCorrect: false },
           ],
           transferTask: '互换两张门牌并撤掉手势，先问再走到写有 כְּנִיסָה 的门前大声读出来。',
           transferReference: '认准首字母 כ（כְּנִיסָה = 入口），而非只凭上一轮方向记忆。',
@@ -1203,14 +1225,14 @@ export const PRE_A1_COURSE: CourseStage = {
             line('工作人员', false, 'לְיַד הַיְּצִיאָה.', '在出口旁边。', {
               transliteration: 'Leyad ha-yetziya.',
             }),
-            line('林', true, 'לְיַד הַכְּנִיסָה?', '在入口旁边？', {
+            line('林', true, 'לְיַד הַכְּנִיסָה?', '是在入口旁边吗？', {
               transliteration: 'Leyad ha-knisa?',
               hint: 'לְיַד…?',
             }),
             line('工作人员', false, 'לֹא, לְיַד הַיְּצִיאָה.', '不，在出口旁边。', {
               transliteration: 'Lo, leyad ha-yetziya.',
             }),
-            line('林（到出口问另一人）', true, 'הַשֵּׁרוּתִים פֹּה?', '洗手间在这儿吗？', {
+            line('林', true, 'הַשֵּׁרוּתִים פֹּה?', '〔到出口问另一人〕洗手间在这儿吗？', {
               transliteration: 'Ha-sherutim po?',
               hint: 'הַשֵּׁרוּתִים…?',
             }),
@@ -1221,6 +1243,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'אֵיפֹה הַשֵּׁרוּתִים, בְּבַקָּשָׁה?', meaningZh: '请问洗手间在哪儿？', isCorrect: true },
             { hebrew: 'אֵיפֹה הַסֵּפֶר?', meaningZh: '书在哪儿？', isCorrect: false },
+            { hebrew: 'לְיַד הַכְּנִיסָה?', meaningZh: '是在入口旁边吗？', isCorrect: false },
           ],
           transferTask: '换一张洗手间靠近入口的简图，不看图凭工作人员口头说明把标记摆对位置。',
           transferReference: '听清 לְיַד הַכְּנִיסָה（入口旁）还是 לְיַד הַיְּצִיאָה（出口旁）。',
@@ -1263,7 +1286,7 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'אָה! אֲנִי בַּכְּנִיסָה…',
             }),
             line('诺娅', false, 'אֲנִי בָּאָה אֵלֶיךָ. נִפָּגֵשׁ לְיַד בֵּית הַקָּפֶה.', '我来找你。我们在咖啡馆旁边碰面。', {
-              transliteration: 'Ani ba’a elekha. Nipagesh leyad beit ha-kafe.',
+              transliteration: 'Ani ba’a elecha. Nipagesh leyad beit ha-kafe.',
             }),
             line('林', true, 'בְּסֵדֶר, אֲנִי פֹּה.', '好，我在这儿。', {
               transliteration: 'Beseder, ani po.',
@@ -1275,6 +1298,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'לְיַד הַתַּחֲנָה?', meaningZh: '在车站旁边吗？', isCorrect: true },
             { hebrew: 'לְיַד בֵּית הַקָּפֶה?', meaningZh: '在咖啡馆旁边吗？', isCorrect: false },
+            { hebrew: 'אֲנִי בַּכְּנִיסָה.', meaningZh: '我在入口。', isCorrect: false },
           ],
           transferTask: '两人各看自己的位置图，不能光说 פֹּה，要报出身边的地标直到在同一个入口碰头。',
           transferReference: '问 לְיַד בֵּית הַקָּפֶה? / לְיַד הַתַּחֲנָה?，达成一致说 בְּסֵדֶר, נִפָּגֵשׁ לְיַד…。',
@@ -1321,7 +1345,7 @@ export const PRE_A1_COURSE: CourseStage = {
               hint: 'בֹּקֶר טוֹב…',
             }),
             line('诺娅', false, 'בֹּקֶר טוֹב!', '早上好！', { transliteration: 'Boker tov!' }),
-            line('林', true, 'תֵּה, כָּרָגִיל?', '跟平时一样，喝茶？', {
+            line('林', true, 'תֵּה, כָּרָגִיל?', '跟平时一样喝茶吗？', {
               transliteration: 'Te, karagil?',
               hint: 'תֵּה…?',
             }),
@@ -1339,6 +1363,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'בֹּקֶר טוֹב, נוֹעָה!', meaningZh: '早上好，诺娅！', isCorrect: true },
             { hebrew: 'עֶרֶב טוֹב, נוֹעָה!', meaningZh: '晚上好，诺娅！', isCorrect: false },
+            { hebrew: 'לְהִתְרָאוֹת מָחָר!', meaningZh: '明天见！', isCorrect: false },
           ],
           transferTask: '第二轮给诺娅「今天还是想喝茶」的卡，听清楚 כֵּן 还是 הַיּוֹם לֹא 再递饮品。',
           transferReference: '别凭上一轮记忆直接拿水，要按对方当场说的饮品递交。',
@@ -1369,7 +1394,7 @@ export const PRE_A1_COURSE: CourseStage = {
             line('达尼', false, 'עֶרֶב טוֹב. לֹא, מָחָר.', '晚上好。不是，明天。', {
               transliteration: 'Erev tov. Lo, machar.',
             }),
-            line('林', true, 'מָחָר בַּבֹּקֶר?', '明天早上？', {
+            line('林', true, 'מָחָר בַּבֹּקֶר?', '是明天早上吗？', {
               transliteration: 'Machar baboker?',
               hint: 'מָחָר…?',
             }),
@@ -1389,6 +1414,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'לְהִתְרָאוֹת מָחָר.', meaningZh: '明天见。', isCorrect: true },
             { hebrew: 'בֹּקֶר טוֹב!', meaningZh: '早上好！', isCorrect: false },
+            { hebrew: 'מָחָר בַּבֹּקֶר.', meaningZh: '明天早上。', isCorrect: false },
           ],
           transferTask: '邀请卡可能是「明早」或「今晚」，只听对方读卡把日期和时段对应到日历再选道别语。',
           transferReference: '听到 מָחָר בַּבֹּקֶר 贴明早，道别说 לְהִתְרָאוֹת מָחָר.。',
@@ -1399,11 +1425,11 @@ export const PRE_A1_COURSE: CourseStage = {
           title: '第一次值班，接待一位新朋友',
           tag: '阶段综合',
           scenario:
-            '你扮演接待员，桌上摆着名牌和饮品；访客会依次报上名字、要两杯水、问出口并约明天见。',
+            '林第一次在签到台值班当接待员，桌上摆着名牌和饮品；新朋友诺娅会依次报上名字、要两杯水、问出口并约明天见。',
           speakingFocus: '综合用问候、问名、请求重复、确认饮品与数量、指路和道别。',
           listenQuestion: '第一遍听：访客要了两杯水分别给谁？她离开前还问了哪个位置？',
           activeVocab: [
-            vocab('אֵיךְ קוֹרְאִים לָךְ?', 'eikh kor’im lakh?', '你叫什么名字？（问女性）'),
+            vocab('אֵיךְ קוֹרְאִים לָךְ?', 'eich kor’im lach?', '你叫什么名字？（问女性）'),
             vocab('שְׁתֵּי כּוֹסוֹת מַיִם', 'shtei kosot mayim', '两杯水'),
           ],
           receptiveVocab: [vocab('אַחַת לִי וְאַחַת לְרוּת', 'achat li ve-achat le-Rut', '一杯给我，一杯给鲁特')],
@@ -1413,37 +1439,37 @@ export const PRE_A1_COURSE: CourseStage = {
             vocab('לְהִתְרָאוֹת מָחָר', 'lehitra’ot machar', '明天见'),
           ],
           dialogue: [
-            line('接待员（你）', true, 'בֹּקֶר טוֹב! אֵיךְ קוֹרְאִים לָךְ?', '早上好！你叫什么名字？', {
-              transliteration: 'Boker tov! Eikh kor’im lakh?',
+            line('林', true, 'בֹּקֶר טוֹב! אֵיךְ קוֹרְאִים לָךְ?', '早上好！你叫什么名字？', {
+              transliteration: 'Boker tov! Eich kor’im lach?',
               hint: 'בֹּקֶר טוֹב! אֵיךְ…?',
             }),
-            line('访客', false, 'נוֹעָה.', '诺娅。', { transliteration: 'Noa.' }),
-            line('接待员（你）', true, 'סְלִיחָה, אֶפְשָׁר שׁוּב?', '不好意思，可以再说一遍吗？', {
+            line('诺娅', false, 'נוֹעָה.', '诺娅。', { transliteration: 'Noa.' }),
+            line('林', true, 'סְלִיחָה, אֶפְשָׁר שׁוּב?', '不好意思，可以再说一遍吗？', {
               transliteration: 'Slicha, efshar shuv?',
               hint: 'סְלִיחָה, אֶפְשָׁר…?',
             }),
-            line('访客', false, 'נוֹעָה. אֶפְשָׁר שְׁתֵּי כּוֹסוֹת מַיִם?', '诺娅。可以给我两杯水吗？', {
+            line('诺娅', false, 'נוֹעָה. אֶפְשָׁר שְׁתֵּי כּוֹסוֹת מַיִם?', '诺娅。可以给我两杯水吗？', {
               transliteration: 'Noa. Efshar shtei kosot mayim?',
             }),
-            line('接待员（你）', true, 'כֵּן. אַחַת לָךְ וְאַחַת לְדָנִי?', '可以。一杯给你，一杯给达尼？', {
-              transliteration: 'Ken. Achat lakh ve-achat le-Dani?',
+            line('林', true, 'כֵּן. אַחַת לָךְ וְאַחַת לְדָנִי?', '可以。一杯给你，一杯给达尼吗？', {
+              transliteration: 'Ken. Achat lach ve-achat le-Dani?',
               hint: 'כֵּן. אַחַת לָךְ…?',
             }),
-            line('访客', false, 'לֹא, אַחַת לִי וְאַחַת לְרוּת.', '不是，一杯给我，一杯给鲁特。', {
+            line('诺娅', false, 'לֹא, אַחַת לִי וְאַחַת לְרוּת.', '不是，一杯给我，一杯给鲁特。', {
               transliteration: 'Lo, achat li ve-achat le-Rut.',
             }),
-            line('接待员（你，写单递杯）', true, 'נוֹעָה וְרוּת. בְּבַקָּשָׁה.', '诺娅和鲁特。请拿好。', {
+            line('林', true, 'נוֹעָה וְרוּת. בְּבַקָּשָׁה.', '〔写单、递杯〕诺娅和鲁特。请拿好。', {
               transliteration: 'Noa ve-Rut. Bevakasha.',
               hint: 'נוֹעָה וְרוּת…',
             }),
-            line('访客', false, 'תּוֹדָה! אֵיפֹה הַיְּצִיאָה?', '谢谢！出口在哪儿？', {
+            line('诺娅', false, 'תּוֹדָה! אֵיפֹה הַיְּצִיאָה?', '谢谢！出口在哪儿？', {
               transliteration: 'Toda! Eifo ha-yetziya?',
             }),
-            line('接待员（你）', true, 'שָׁם, לְיַד בֵּית הַקָּפֶה.', '在那边，咖啡馆旁边。', {
+            line('林', true, 'שָׁם, לְיַד בֵּית הַקָּפֶה.', '在那边，咖啡馆旁边。', {
               transliteration: 'Sham, leyad beit ha-kafe.',
               hint: 'שָׁם, לְיַד…',
             }),
-            line('访客', false, 'תּוֹדָה. לְהִתְרָאוֹת מָחָר!', '谢谢。明天见！', {
+            line('诺娅', false, 'תּוֹדָה. לְהִתְרָאוֹת מָחָר!', '谢谢。明天见！', {
               transliteration: 'Toda. Lehitra’ot machar!',
             }),
           ],
@@ -1452,6 +1478,7 @@ export const PRE_A1_COURSE: CourseStage = {
           challengeOptions: [
             { hebrew: 'שָׁם, לְיַד בֵּית הַקָּפֶה.', meaningZh: '在那边，咖啡馆旁边。', isCorrect: true },
             { hebrew: 'בֹּקֶר טוֹב, בְּבַקָּשָׁה.', meaningZh: '早上好，请。', isCorrect: false },
+            { hebrew: 'שָׁם, לְיַד הַתַּחֲנָה.', meaningZh: '在那边，车站旁边。', isCorrect: false },
           ],
           transferTask: '换用下方阶段结业角色卡（鲁特或达尼），从招呼开始独立完成接待。',
           transferReference: '名牌、杯数、地标、明早/明晚四项全部核对一致即为通关。',
@@ -1481,12 +1508,12 @@ export const PRE_A1_COURSE: CourseStage = {
   ],
   capstoneCards: [
     {
-      roleTitle: '访客卡甲 · 早上到的鲁特',
+      roleTitle: '访客卡一 · 早上到的鲁特',
       goal: '领自己的名牌，要一杯茶，问出口，明早再来。',
       checklist: '名牌是鲁特；订单与杯子都是一杯茶；能按指引找到出口；双方明确明早再见。',
     },
     {
-      roleTitle: '访客卡乙 · 傍晚到的达尼',
+      roleTitle: '访客卡二 · 傍晚到的达尼',
       goal: '要两杯水（一杯给自己，一杯给林）；约林明晚在车站旁的入口见。',
       checklist: '名牌是达尼；两杯水送对人；地图标在车站旁的入口；约定明晚见面。',
     },
