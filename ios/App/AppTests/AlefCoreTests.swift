@@ -1712,7 +1712,7 @@ final class AlefCoreTests: XCTestCase {
 
     func testPreA1CourseLoadsAndRecordsEvaluations() throws {
         let content = try StudyContent.load()
-        XCTAssertEqual(content.courseCatalog.count, 3)
+        XCTAssertEqual(content.courseCatalog.map(\.code), StudyProgress.courseStageOrder)
         let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))
         XCTAssertEqual(stage.code, "Pre-A1")
         XCTAssertEqual(stage.units.count, 8)
@@ -1736,12 +1736,12 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
         XCTAssertNotNil(progress.schedule["shalom"])
 
-        // Stage locks are temporarily disabled until all CEFR stages are completed
+        // Course entry stays open by default.
         XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courseCatalog))
         XCTAssertTrue(progress.isCourseStageUnlocked("A1", in: content.courseCatalog))
         XCTAssertTrue(progress.isCourseStageUnlocked("A2", in: content.courseCatalog))
 
-        // Preserve & verify sequential lock + skip exam logic for future re-enablement
+        // Sequential lock and skip exams still work when the lock is enabled.
         XCTAssertTrue(progress.isCourseStageUnlocked("Pre-A1", in: content.courseCatalog, enforcingLock: true))
         XCTAssertFalse(progress.isCourseStageUnlocked("A1", in: content.courseCatalog, enforcingLock: true))
         progress.unlockCourseStageByExam("A1")
@@ -1758,6 +1758,36 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertNotNil(a2.units.first?.materialA)
         XCTAssertNotNil(a2.units.first?.materialB)
         XCTAssertNotNil(a2.allLessons.first?.variantDialogue)
+    }
+
+    func testAdvancedCoursesLoadThroughTheirCoursePacks() throws {
+        let content = try StudyContent.load()
+        let intermediate = try XCTUnwrap(StudyWordPack.catalog.first { $0.id == StudyWordPack.courseIntermediateID })
+        let advanced = try XCTUnwrap(StudyWordPack.catalog.first { $0.id == StudyWordPack.courseAdvancedID })
+        XCTAssertEqual(content.courseSummaries(forPack: intermediate).map(\.code), ["A2", "B1"])
+        XCTAssertEqual(content.courseSummaries(forPack: advanced).map(\.code), ["B2", "C1", "C2"])
+
+        for (code, unitCount, lessonCount, sceneCount) in [("B1", 10, 40, 3), ("B2", 10, 40, 5), ("C1", 9, 36, 5), ("C2", 9, 36, 5)] {
+            let stage = try XCTUnwrap(content.loadCourseStage(code: code))
+            XCTAssertEqual(stage.units.count, unitCount)
+            XCTAssertEqual(stage.allLessons.count, lessonCount)
+            for lesson in stage.allLessons {
+                XCTAssertFalse(lesson.dialogue.isEmpty)
+                XCTAssertFalse(lesson.variantDialogue?.isEmpty ?? true)
+                XCTAssertFalse(lesson.thirdDialogue?.isEmpty ?? true)
+                XCTAssertEqual(lesson.additionalDialogues?.count ?? 0, sceneCount - 3)
+                XCTAssertEqual(lesson.dialoguePractice?.count, sceneCount)
+            }
+            XCTAssertTrue(stage.capstonePractice?.contains { $0.concealed == true } == true)
+            XCTAssertEqual(content.courseSummary(forCode: code)?.lessonIds, stage.allLessons.map(\.id))
+            let first = try XCTUnwrap(stage.allLessons.first)
+            XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, first.id)
+            progress.setCourseEvaluation(.independent, for: first, date: makeDate(year: 2026, month: 11, day: 29))
+            XCTAssertEqual(progress.nextRecommendedLesson(in: stage)?.lesson.id, stage.allLessons[1].id)
+        }
+
+        let c2 = try XCTUnwrap(content.loadCourseStage(code: "C2"))
+        XCTAssertEqual(c2.allLessons.first?.listening?.paragraphs, ["הקדמתם."])
     }
 
     func testCourseRatingEditsDoNotRecordAnotherWordReview() throws {

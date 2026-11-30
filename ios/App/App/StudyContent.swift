@@ -1010,6 +1010,33 @@ struct StudyCourseChallengeOption: Decodable, Identifiable, Hashable {
     var id: String { "\(hebrew)|\(meaningZh)" }
 }
 
+struct StudyCoursePracticeCard: Decodable, Hashable {
+    let title: String
+    let text: String
+    let concealed: Bool?
+}
+
+struct StudyCourseAdditionalDialogue: Decodable, Hashable {
+    let title: String
+    let lines: [StudyCourseDialogueLine]
+}
+
+struct StudyCourseDialoguePractice: Decodable, Hashable {
+    struct Cue: Decodable, Hashable {
+        let afterLineCount: Int
+        let prompt: String
+    }
+
+    let cards: [StudyCoursePracticeCard]
+    let cue: Cue?
+}
+
+struct StudyCourseListening: Decodable, Hashable {
+    let title: String
+    let paragraphs: [String]
+    let note: String?
+}
+
 struct StudyCourseLesson: Decodable, Identifiable, Hashable {
     let id: String
     let number: Int
@@ -1022,10 +1049,15 @@ struct StudyCourseLesson: Decodable, Identifiable, Hashable {
     let receptiveVocab: [StudyCourseWordItem]
     let recycledVocab: [StudyCourseWordItem]
     let dialogue: [StudyCourseDialogueLine]
+    let dialogueTitle: String?
     let variantDialogueTitle: String?
     let variantDialogue: [StudyCourseDialogueLine]?
     let thirdDialogueTitle: String?
     let thirdDialogue: [StudyCourseDialogueLine]?
+    let additionalDialogues: [StudyCourseAdditionalDialogue]?
+    let dialoguePractice: [StudyCourseDialoguePractice]?
+    let listening: StudyCourseListening?
+    let practiceCards: [StudyCoursePracticeCard]?
     let grammarNote: String
     let challengePrompt: String
     let challengeOptions: [StudyCourseChallengeOption]
@@ -1088,6 +1120,7 @@ struct StudyCourseStage: Decodable, Identifiable, Hashable {
     let units: [StudyCourseUnit]
     let surprises: [StudyCourseCapstoneSurprise]
     let capstoneCards: [StudyCourseCapstoneCard]
+    let capstonePractice: [StudyCoursePracticeCard]?
 
     var allLessons: [StudyCourseLesson] {
         units.flatMap(\.lessons)

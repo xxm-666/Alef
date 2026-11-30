@@ -284,6 +284,28 @@ export interface CourseChallengeOption {
   isCorrect: boolean;
 }
 
+export interface CoursePracticeCard {
+  title: string;
+  text: string;
+  concealed?: boolean;
+}
+
+export interface CourseAdditionalDialogue {
+  title: string;
+  lines: CourseDialogueLine[];
+}
+
+export interface CourseDialoguePractice {
+  cards: CoursePracticeCard[];
+  cue?: { afterLineCount: number; prompt: string };
+}
+
+export interface CourseListening {
+  title: string;
+  paragraphs: string[];
+  note?: string;
+}
+
 export interface CourseLesson {
   id: string;
   number: number;
@@ -296,10 +318,15 @@ export interface CourseLesson {
   receptiveVocab: CourseWordItem[];
   recycledVocab: CourseWordItem[];
   dialogue: CourseDialogueLine[];
+  dialogueTitle?: string;
   variantDialogueTitle?: string;
   variantDialogue?: CourseDialogueLine[];
   thirdDialogueTitle?: string;
   thirdDialogue?: CourseDialogueLine[];
+  additionalDialogues?: CourseAdditionalDialogue[];
+  dialoguePractice?: CourseDialoguePractice[];
+  listening?: CourseListening;
+  practiceCards?: CoursePracticeCard[];
   grammarNote: string;
   challengePrompt: string;
   challengeOptions: CourseChallengeOption[];
@@ -358,4 +385,5 @@ export interface CourseStage {
   units: CourseUnit[];
   surprises: CourseCapstoneSurprise[];
   capstoneCards: CourseCapstoneCard[];
+  capstonePractice?: CoursePracticeCard[];
 }

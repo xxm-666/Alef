@@ -1021,7 +1021,7 @@ struct StudyReviewBatch: Codable, Hashable {
         summary.lessonCount > 0 && completedLessonCount(for: summary) == summary.lessonCount
     }
 
-    /// Set to `true` once all CEFR stages (Pre-A1 through C2) are implemented and ready for sequential gating.
+    /// Keep course entry open so learners can start at their current level.
     static let enforcesCourseStageLock = false
 
     func isCourseStageUnlocked(_ code: String, in catalog: [StudyCourseSummary],

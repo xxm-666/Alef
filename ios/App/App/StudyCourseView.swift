@@ -139,10 +139,12 @@ struct StudyCoursePackPreviewView: View {
                                     Text(unit.title)
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(progress.theme.ink)
-                                    Text(unit.coreWords.map(\.hebrew).joined(separator: " · "))
-                                        .font(.caption)
-                                        .foregroundStyle(progress.theme.mutedInk)
-                                        .lineLimit(1)
+                                    if stage.code != "C2" {
+                                        Text(unit.coreWords.map(\.hebrew).joined(separator: " · "))
+                                            .font(.caption)
+                                            .foregroundStyle(progress.theme.mutedInk)
+                                            .lineLimit(1)
+                                    }
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: "chevron.right")
@@ -506,7 +508,7 @@ struct StudyCourseHomeView: View {
                 }
             } label: {
                 HStack {
-                    Text(showCapstoneDetails ? "收起结业角色卡与意外变化" : "展开结业角色卡与 \(stage.surprises.count) 段意外回应")
+                    Text(showCapstoneDetails ? "收起结业演练" : "展开结业演练")
                         .font(.caption.weight(.semibold))
                     Spacer()
                     Image(systemName: showCapstoneDetails ? "chevron.up" : "chevron.down")
@@ -517,7 +519,9 @@ struct StudyCourseHomeView: View {
             }
             .buttonStyle(.plain)
 
-            if showCapstoneDetails {
+            if showCapstoneDetails, let cards = stage.capstonePractice {
+                StudyCoursePracticeCards(cards: cards)
+            } else if showCapstoneDetails {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(stage.capstoneCards) { card in
                         VStack(alignment: .leading, spacing: 4) {
@@ -645,17 +649,46 @@ struct StudyCourseHomeView: View {
     }
 }
 
-struct StudyCourseUnitView: View {
-    private enum MaterialTab: String, Hashable {
-        case first, second, both
+private struct StudyCoursePracticeCards: View {
+    @Environment(StudyProgress.self) private var progress
+    let cards: [StudyCoursePracticeCard]
+
+    var body: some View {
+        ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
+            StudyCard(padding: 12, spacing: 8) {
+                if card.concealed == true {
+                    DisclosureGroup {
+                        cardText(card.text)
+                            .padding(.top, 6)
+                    } label: {
+                        Text(card.title).font(.subheadline.weight(.semibold))
+                    }
+                    .tint(progress.theme.accent)
+                } else {
+                    Text(card.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(progress.theme.ink)
+                    cardText(card.text)
+                }
+            }
+        }
     }
 
+    private func cardText(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(progress.theme.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct StudyCourseUnitView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
     let stage: StudyCourseStage
     let unit: StudyCourseUnit
     let content: StudyContent
-    @State private var materialTab: MaterialTab = .first
 
     var body: some View {
         StudyPage {
@@ -672,91 +705,24 @@ struct StudyCourseUnitView: View {
                 Text(unit.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
-                Text(unit.summary)
-                    .font(.subheadline)
-                    .foregroundStyle(progress.theme.mutedInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "target")
-                        .font(.caption)
-                        .foregroundStyle(progress.theme.accent)
-                    Text("单元任务：\(unit.unitTask)")
-                        .font(.caption)
-                        .foregroundStyle(progress.theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                if stage.code != "C2" {
+                    unitOverview
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
 
-            if unit.materialA != nil || unit.materialB != nil {
+            if stage.code == "C2" {
                 StudyCard(padding: 14, spacing: 10) {
-                    Label("双视角情景材料（信息差桌面）", systemImage: "doc.on.doc")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(progress.theme.accent)
-                    StudySegments(
-                        title: "材料视角",
-                        options: [(.first, "材料甲"), (.second, "材料乙"), (.both, "对照")],
-                        selection: $materialTab,
-                        compact: true
-                    )
-                    if (materialTab == .first || materialTab == .both), let matA = unit.materialA {
-                        materialCard(matA)
-                    }
-                    if (materialTab == .second || materialTab == .both), let matB = unit.materialB {
-                        materialCard(matB)
-                    }
-                }
-            }
-
-            if let literacyTip = unit.literacyTip {
-                StudyNotice(title: "穿插识字练习", symbol: "character.textbox", note: literacyTip)
-            }
-
-            StudySectionTitle("本单元核心词（点按发音）")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(unit.coreWords) { item in
-                        Button {
-                            audio.speak(item.hebrew, rate: progress.speechRate)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack(spacing: 6) {
-                                    HebrewText(text: item.hebrew, size: 20)
-                                    Image(systemName: "speaker.wave.2")
-                                        .font(.caption2)
-                                        .foregroundStyle(progress.theme.accent)
-                                }
-                                Text(item.transliteration.isEmpty ? item.meaningZh : "\(item.transliteration) · \(item.meaningZh)")
-                                    .font(.caption2)
-                                    .foregroundStyle(progress.theme.mutedInk)
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
-                            .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .strokeBorder(progress.theme.outline, lineWidth: 1)
-                            }
+                    DisclosureGroup("单元背景、材料与词卡 · 初听后展开") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            unitOverview
+                            unitResources
                         }
-                        .buttonStyle(.plain)
+                        .padding(.top, 8)
                     }
+                    .tint(progress.theme.accent)
                 }
-            }
-
-            if !unit.keyExpressions.isEmpty {
-                StudyCard(padding: 12, spacing: 6) {
-                    Text("要能说或写的表达")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(progress.theme.mutedInk)
-                    ForEach(unit.keyExpressions, id: \.self) { expr in
-                        Text("• \(expr)")
-                            .font(.caption)
-                            .foregroundStyle(progress.theme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+            } else {
+                unitResources
             }
 
             StudySectionTitle("本单元课次")
@@ -793,10 +759,12 @@ struct StudyCourseUnitView: View {
                                         .padding(.vertical, 2)
                                         .background(progress.theme.highlightedSurface, in: Capsule())
                                 }
-                                Text(lesson.speakingFocus)
-                                    .font(.caption)
-                                    .foregroundStyle(progress.theme.mutedInk)
-                                    .lineLimit(2)
+                                if stage.code != "C2" {
+                                    Text(lesson.speakingFocus)
+                                        .font(.caption)
+                                        .foregroundStyle(progress.theme.mutedInk)
+                                        .lineLimit(2)
+                                }
                                 if let evaluation {
                                     Label(evaluation.title, systemImage: evaluation.symbol)
                                         .font(.caption2.weight(.semibold))
@@ -818,6 +786,113 @@ struct StudyCourseUnitView: View {
             }
         }
         .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
+    }
+
+    @ViewBuilder
+    private var unitOverview: some View {
+        Text(unit.summary)
+            .font(.subheadline)
+            .foregroundStyle(progress.theme.mutedInk)
+            .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "target")
+                .font(.caption)
+                .foregroundStyle(progress.theme.accent)
+            Text("单元任务：\(unit.unitTask)")
+                .font(.caption)
+                .foregroundStyle(progress.theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var unitResources: some View {
+        if unit.materialA != nil || unit.materialB != nil {
+            StudyCourseMaterialsView(materialA: unit.materialA, materialB: unit.materialB)
+        }
+
+        if let literacyTip = unit.literacyTip {
+            StudyNotice(title: "穿插识字练习", symbol: "character.textbox", note: literacyTip)
+        }
+
+        StudySectionTitle("本单元核心词（点按发音）")
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(unit.coreWords) { item in
+                    Button {
+                        audio.speak(item.hebrew, rate: progress.speechRate)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                HebrewText(text: item.hebrew, size: 20)
+                                Image(systemName: "speaker.wave.2")
+                                    .font(.caption2)
+                                    .foregroundStyle(progress.theme.accent)
+                            }
+                            Text(item.transliteration.isEmpty ? item.meaningZh : "\(item.transliteration) · \(item.meaningZh)")
+                                .font(.caption2)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(progress.theme.outline, lineWidth: 1)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+
+        if !unit.keyExpressions.isEmpty {
+            StudyCard(padding: 12, spacing: 6) {
+                Text("要能说或写的表达")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(progress.theme.mutedInk)
+                ForEach(unit.keyExpressions, id: \.self) { expr in
+                    Text("• \(expr)")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
+private struct StudyCourseMaterialsView: View {
+    private enum MaterialTab: Hashable {
+        case first, second, both
+    }
+
+    @Environment(StudyProgress.self) private var progress
+    let materialA: StudyCourseMaterial?
+    let materialB: StudyCourseMaterial?
+    @State private var materialTab: MaterialTab = .first
+
+    var body: some View {
+        StudyCard(padding: 14, spacing: 10) {
+            Label("双视角情景材料（信息差桌面）", systemImage: "doc.on.doc")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(progress.theme.accent)
+            StudySegments(
+                title: "材料视角",
+                options: [(.first, "材料甲"), (.second, "材料乙"), (.both, "对照")],
+                selection: $materialTab,
+                compact: true
+            )
+            if (materialTab == .first || materialTab == .both), let matA = materialA {
+                materialCard(matA)
+            }
+            if (materialTab == .second || materialTab == .both), let matB = materialB {
+                materialCard(matB)
+            }
+        }
     }
 
     private func materialCard(_ material: StudyCourseMaterial) -> some View {
@@ -861,12 +936,13 @@ struct StudyCourseLessonView: View {
     }
 
     private enum DialogueMode: String, CaseIterable, Identifiable, Hashable {
-        case roleplay, blind, full
+        case rehearsal, roleplay, blind, full
 
         var id: Self { self }
 
         var title: String {
             switch self {
+            case .rehearsal: "先演后读"
             case .roleplay: "角色回应"
             case .blind: "盲听闯关"
             case .full: "双语精读"
@@ -875,6 +951,7 @@ struct StudyCourseLessonView: View {
 
         var symbol: String {
             switch self {
+            case .rehearsal: "person.2.wave.2"
             case .roleplay: "theatermasks.fill"
             case .blind: "headphones"
             case .full: "book.fill"
@@ -883,6 +960,7 @@ struct StudyCourseLessonView: View {
 
         var subtitle: String {
             switch self {
+            case .rehearsal: "依照提示和私卡先开口，演完再展开双语示范"
             case .roleplay: "选出或说出正确希伯来语回应，推动对方自动接话"
             case .blind: "隐藏原文与中文，听懂并选对意思后推进下一句"
             case .full: "完整展开双语原文与音译，适合自由通读与跟读"
@@ -914,7 +992,7 @@ struct StudyCourseLessonView: View {
     @State private var act: ClassroomAct = .warmup
     @State private var showNiqqud = true
     @State private var slowAudio = false
-    @State private var dialogueMode: DialogueMode = .roleplay
+    @State private var selectedDialogueMode: DialogueMode?
     @State private var showModeSheet = false
     @State private var dialogueIndex = 0
     @State private var visibleDialogueCount = 1
@@ -933,10 +1011,18 @@ struct StudyCourseLessonView: View {
         slowAudio ? 0.68 : progress.speechRate
     }
 
+    private var dialogueMode: DialogueMode {
+        selectedDialogueMode ?? (lesson.dialoguePractice == nil ? .roleplay : .rehearsal)
+    }
+
+    private var currentDialoguePractice: StudyCourseDialoguePractice? {
+        lesson.dialoguePractice.flatMap { $0.indices.contains(dialogueIndex) ? $0[dialogueIndex] : nil }
+    }
+
     private var dialogueVariants: [(label: String, subtitle: String?, lines: [StudyCourseDialogueLine])] {
         let isRoleSwap = lesson.variantDialogueTitle == "换角再说"
         var list: [(String, String?, [StudyCourseDialogueLine])] = [
-            (isRoleSwap ? "主对话" : "对话 1", nil, lesson.dialogue)
+            (isRoleSwap ? "主对话" : "对话 1", lesson.dialogueTitle, lesson.dialogue)
         ]
         if let variant = lesson.variantDialogue, !variant.isEmpty {
             list.append((isRoleSwap ? "换角再说" : "对话 2", lesson.variantDialogueTitle, variant))
@@ -944,12 +1030,15 @@ struct StudyCourseLessonView: View {
         if let third = lesson.thirdDialogue, !third.isEmpty {
             list.append(("第三场", lesson.thirdDialogueTitle, third))
         }
+        for dialogue in lesson.additionalDialogues ?? [] {
+            list.append(("第 \(list.count + 1) 场", dialogue.title, dialogue.lines))
+        }
         return list
     }
 
     private var lessonHasPointedText: Bool {
         let allVocab = lesson.activeVocab + lesson.receptiveVocab + lesson.recycledVocab
-        let allLines = lesson.dialogue + (lesson.variantDialogue ?? []) + (lesson.thirdDialogue ?? [])
+        let allLines = dialogueVariants.flatMap { $0.lines }
         return allVocab.contains { $0.hebrew != $0.unpointed } || allLines.contains { $0.hebrew != $0.unpointed }
     }
 
@@ -1026,7 +1115,7 @@ struct StudyCourseLessonView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            let dialogueComplete = dialogueMode == .full || visibleDialogueCount >= activeDialogueLines.count
+            let dialogueComplete = dialogueMode == .full || dialogueMode == .rehearsal || visibleDialogueCount >= activeDialogueLines.count
             StudyActionBar {
                 HStack(spacing: 10) {
                     Button {
@@ -1063,10 +1152,10 @@ struct StudyCourseLessonView: View {
         .sheet(isPresented: $showModeSheet) {
             NavigationStack {
                 StudyPage {
-                    ForEach(DialogueMode.allCases) { mode in
+                    ForEach(DialogueMode.allCases.filter { $0 != .rehearsal || lesson.dialoguePractice != nil }) { mode in
                         let isSelected = dialogueMode == mode
                         Button {
-                            dialogueMode = mode
+                            selectedDialogueMode = mode
                             resetDialogueProgress()
                             showModeSheet = false
                         } label: {
@@ -1157,6 +1246,10 @@ struct StudyCourseLessonView: View {
     // MARK: - Act 1: Warm-up
     private var warmupSection: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if lesson.listening != nil {
+                listeningCard
+            }
+
             StudyHeroCard {
                 Text("场景与角色")
                     .font(.caption.weight(.bold))
@@ -1165,32 +1258,92 @@ struct StudyCourseLessonView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("开口重点：\(lesson.speakingFocus)")
-                    .font(.caption)
-                    .foregroundStyle(Color.white.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
+                if stage.code != "C2" {
+                    Text("开口重点：\(lesson.speakingFocus)")
+                        .font(.caption)
+                        .foregroundStyle(Color.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
-            StudyCard(padding: 14, spacing: 10) {
-                Label("第一遍带着问题听", systemImage: "headphones")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(progress.theme.ink)
-                Text(lesson.listenQuestion)
-                    .font(.caption)
-                    .foregroundStyle(progress.theme.mutedInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                let combined = lesson.dialogue.map(\.hebrew).joined(separator: " ")
-                PronunciationButton(hebrew: combined, rate: effectiveRate, title: "播放整段示范对话", prominent: true)
+            if lesson.listening == nil {
+                listeningCard
             }
 
-            vocabTierCard(title: "本课要会用（主动输出）", tint: progress.theme.accent, items: lesson.activeVocab)
-            vocabTierCard(title: "听读时能认出（理解输入）", tint: progress.theme.learningAction, items: lesson.receptiveVocab)
-            vocabTierCard(title: "从以前带回来（旧词复现）", tint: progress.theme.reminder, items: lesson.recycledVocab)
+            if lesson.dialoguePractice != nil, unit.materialA != nil || unit.materialB != nil {
+                StudyCard(padding: 14, spacing: 8) {
+                    DisclosureGroup(stage.code == "C2" ? "初听后查看材料甲、乙" : "查看材料甲、乙") {
+                        StudyCourseMaterialsView(materialA: unit.materialA, materialB: unit.materialB)
+                            .padding(.top, 8)
+                    }
+                    .tint(progress.theme.accent)
+                }
+            }
+
+            if stage.code == "C2" {
+                StudyCard(padding: 14, spacing: 8) {
+                    DisclosureGroup("初听后查看词卡") {
+                        VStack(alignment: .leading, spacing: 8) {
+                            lessonVocabulary
+                        }
+                        .padding(.top, 8)
+                    }
+                    .tint(progress.theme.accent)
+                }
+            } else {
+                lessonVocabulary
+            }
 
             if let tip = lesson.coachingTip {
                 StudyNotice(title: "带练建议", symbol: "lightbulb", note: tip, reminder: true)
             }
         }
+    }
+
+    private var listeningCard: some View {
+        StudyCard(padding: 14, spacing: 10) {
+            Label(lesson.listening?.title ?? "第一遍带着问题听", systemImage: "headphones")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(progress.theme.ink)
+            Text(lesson.listenQuestion)
+                .font(.caption)
+                .foregroundStyle(progress.theme.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
+            if let listening = lesson.listening {
+                ForEach(Array(listening.paragraphs.enumerated()), id: \.offset) { index, paragraph in
+                    PronunciationButton(
+                        hebrew: paragraph, rate: effectiveRate,
+                        title: listening.paragraphs.count == 1 ? "播放希伯来语" : "播放第 \(index + 1) 段",
+                        prominent: true
+                    )
+                }
+                DisclosureGroup(listening.note == nil ? "初听后查看原句" : "查看讲稿与带练说明") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        if let note = listening.note {
+                            Text(note)
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        ForEach(Array(listening.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                            HebrewText(text: paragraph, size: 20)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
+                    .padding(.top, 8)
+                }
+                .tint(progress.theme.accent)
+            } else {
+                let combined = (dialogueVariants.first?.lines ?? []).map(\.hebrew).joined(separator: " ")
+                PronunciationButton(hebrew: combined, rate: effectiveRate, title: "播放整段示范对话", prominent: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var lessonVocabulary: some View {
+        vocabTierCard(title: "本课要会用（主动输出）", tint: progress.theme.accent, items: lesson.activeVocab)
+        vocabTierCard(title: "听读时能认出（理解输入）", tint: progress.theme.learningAction, items: lesson.receptiveVocab)
+        vocabTierCard(title: "从以前带回来（旧词复现）", tint: progress.theme.reminder, items: lesson.recycledVocab)
     }
 
     @ViewBuilder
@@ -1237,14 +1390,7 @@ struct StudyCourseLessonView: View {
 
     // MARK: - Act 2: Action-Driven Interactive Dialogue Theater
     private var dialogueSection: some View {
-        let lines = activeDialogueLines
-        let total = lines.count
-        let shownCount = dialogueMode == .full ? total : min(total, max(0, visibleDialogueCount))
-        let visibleLines = Array(lines.prefix(shownCount))
-        let isFinished = shownCount >= total
-        let nextLine = !isFinished ? lines[shownCount] : nil
-
-        return VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             // Single lightweight utility row (no double-stacked segmented controls)
             HStack(spacing: 8) {
                 Button {
@@ -1273,7 +1419,20 @@ struct StudyCourseLessonView: View {
                 Spacer(minLength: 0)
 
                 let variants = dialogueVariants
-                if variants.count > 1 {
+                if lesson.dialoguePractice != nil {
+                    Menu {
+                        ForEach(Array(variants.enumerated()), id: \.offset) { index, variant in
+                            Button(variant.subtitle ?? variant.label) {
+                                dialogueIndex = index
+                                resetDialogueProgress()
+                            }
+                        }
+                    } label: {
+                        Label("第 \(dialogueIndex + 1) 场 / 共 \(variants.count) 场", systemImage: "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                } else if variants.count > 1 {
                     Button {
                         dialogueIndex = (dialogueIndex + 1) % variants.count
                         resetDialogueProgress()
@@ -1288,11 +1447,12 @@ struct StudyCourseLessonView: View {
                     .buttonStyle(.plain)
                 }
 
-                if dialogueMode != .full {
+                if dialogueMode != .full && dialogueMode != .rehearsal {
+                    let count = activeDialogueLines.count
                     Button {
                         resetDialogueProgress()
                     } label: {
-                        Text("↺ 重演 (\(shownCount)/\(total))")
+                        Text("↺ 重演 (\(min(visibleDialogueCount, count))/\(count))")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(progress.theme.mutedInk)
                             .padding(.horizontal, 10)
@@ -1303,7 +1463,9 @@ struct StudyCourseLessonView: View {
                 }
             }
 
-            if dialogueIndex > 0, let variantTitle = currentDialogueVariant.subtitle {
+            if currentDialoguePractice != nil {
+                StudySectionTitle(currentDialogueVariant.subtitle ?? currentDialogueVariant.label)
+            } else if dialogueIndex > 0, let variantTitle = currentDialogueVariant.subtitle {
                 if variantTitle == "换角再说" {
                     StudyNotice(
                         title: "换角再说",
@@ -1321,7 +1483,64 @@ struct StudyCourseLessonView: View {
                 }
             }
 
-            // Completed turns chat feed directly on canvas
+            if dialogueMode == .rehearsal, let practice = currentDialoguePractice {
+                rehearsalSection(practice, lines: activeDialogueLines)
+                    .id(dialogueIndex)
+            } else {
+                interactiveDialogue
+            }
+        }
+    }
+
+    private func rehearsalSection(_ practice: StudyCourseDialoguePractice, lines: [StudyCourseDialogueLine]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let cue = practice.cue {
+                StudyCard(padding: 14, spacing: 10) {
+                    ForEach(Array(lines.prefix(cue.afterLineCount).enumerated()), id: \.offset) { _, line in
+                        Text(line.speaker)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                        HStack(alignment: .top, spacing: 8) {
+                            HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36)
+                        }
+                    }
+                    Label("先开口", systemImage: "mic")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.accent)
+                    Text(cue.prompt)
+                        .font(.subheadline)
+                        .foregroundStyle(progress.theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            StudyCoursePracticeCards(cards: practice.cards)
+
+            StudyCard(padding: 14, spacing: 10) {
+                DisclosureGroup(practice.cue == nil ? "查看双语对话" : "演完后查看双语示范") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                            completedDialogueBubble(index: index, line: line)
+                        }
+                    }
+                    .padding(.top, 8)
+                }
+                .tint(progress.theme.accent)
+            }
+        }
+    }
+
+    private var interactiveDialogue: some View {
+        let lines = activeDialogueLines
+        let total = lines.count
+        let shownCount = dialogueMode == .full ? total : min(total, max(0, visibleDialogueCount))
+        let visibleLines = Array(lines.prefix(shownCount))
+        let isFinished = shownCount >= total
+        let nextLine = !isFinished ? lines[shownCount] : nil
+
+        return VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(visibleLines.enumerated()), id: \.offset) { idx, line in
                 completedDialogueBubble(index: idx, line: line)
             }
@@ -1569,7 +1788,7 @@ struct StudyCourseLessonView: View {
     private func replyOptions(for targetIndex: Int, in lines: [StudyCourseDialogueLine]) -> [ReplyOption] {
         guard targetIndex >= 0 && targetIndex < lines.count else { return [] }
         let target = lines[targetIndex]
-        let lessonWideLines = lesson.dialogue + (lesson.variantDialogue ?? []) + (lesson.thirdDialogue ?? [])
+        let lessonWideLines = dialogueVariants.flatMap { $0.lines }
         let primarySource = dialogueMode == .roleplay && target.isLearner
             ? lessonWideLines.filter(\.isLearner)
             : lines
@@ -1737,6 +1956,10 @@ struct StudyCourseLessonView: View {
                 }
             }
 
+            if let cards = lesson.practiceCards {
+                StudyCoursePracticeCards(cards: cards)
+            }
+
             StudyCard(highlighted: true, padding: 14, spacing: 10) {
                 HStack {
                     Text(lesson.splitRoleCard != nil || lesson.swapCheck != nil || lesson.closedBookDrill != nil ? "阶段 3 · 换条件独立演练" : "阶段 2 · 换条件独立演练")
@@ -1785,14 +2008,17 @@ struct StudyCourseLessonView: View {
     private var wrapupSection: some View {
         let saved = progress.courseEvaluation(for: lesson.id)
         let pendingReview = saved == nil || isRepeatingLesson
+        let hasReviewWords = lesson.activeVocab.contains { $0.wordId != nil }
+        let evaluationNote = hasReviewWords
+            ? "提交本次练习的评价后，词库中对应的主动词汇会同步到间隔复习。"
+            : "提交本次练习的评价后，课程进度会更新。"
+        let editNote = "可以更正评价。想再记录一次练习，请先选择「重新练习本课」。"
         return VStack(alignment: .leading, spacing: 12) {
             StudyCard(padding: 14, spacing: 10) {
-                Text("记录本课表现并安排复习")
+                Text(hasReviewWords ? "记录本课表现并安排复习" : "记录本课表现")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
-                Text(pendingReview
-                     ? "提交本次练习的评价后，主动词汇会同步到间隔复习。"
-                     : "可以更正评价，不会重复安排复习。想再记录一次练习，请先选择「重新练习本课」。")
+                Text(pendingReview ? evaluationNote : editNote)
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1844,7 +2070,7 @@ struct StudyCourseLessonView: View {
                 StudyNotice(
                     title: "已记录：\(saved.title)",
                     symbol: "checkmark.seal.fill",
-                    note: "更正评价只更新本课结果，不改写已记录的单词复习。"
+                    note: hasReviewWords ? "更正评价只更新本课结果，不改写已记录的单词复习。" : "本次评价已保存到课程进度。"
                 )
 
                 Button {

@@ -376,6 +376,31 @@ export async function validateStudyContent(
   const courseIds = new Set();
   const unitIds = new Set();
   const lessonIds = new Set();
+  const advancedSceneCounts = new Map([['B1', 3], ['B2', 5], ['C1', 5], ['C2', 5]]);
+  const niqqud = /[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7]/;
+  function checkCourseCards(cards, owner) {
+    for (const card of cards) {
+      if (!isNonEmptyString(card?.title) || !isNonEmptyString(card?.text)) {
+        errors.push(`${owner} has an incomplete practice card`);
+      }
+    }
+  }
+
+  function checkDialogue(lines, label) {
+    if (lines.length < 2) errors.push(`${label} must have at least 2 dialogue lines`);
+    if (!lines.some(line => line?.isLearner === true)) {
+      errors.push(`${label} must have at least 1 learner dialogue line`);
+    }
+    for (const [index, line] of lines.entries()) {
+      if (!['speaker', 'hebrew', 'unpointed', 'meaningZh'].every(field => isNonEmptyString(line?.[field]))) {
+        errors.push(`${label} line #${index + 1} is incomplete`);
+      }
+      if (niqqud.test(line?.unpointed ?? '')) {
+        errors.push(`${label} line #${index + 1} unpointed still has niqqud`);
+      }
+    }
+  }
+
   let totalCourseUnits = 0;
   let totalCourseLessons = 0;
   for (const course of courses) {
@@ -395,6 +420,11 @@ export async function validateStudyContent(
     const units = Array.isArray(course.units) ? course.units : [];
     if (units.length === 0) {
       errors.push(`Course "${course.id}" has no units`);
+    }
+    const sceneCount = advancedSceneCounts.get(course.code);
+    if (sceneCount) {
+      if (!course.capstonePractice?.length) errors.push(`Course "${course.id}" has no capstone practice`);
+      checkCourseCards(course.capstonePractice ?? [], `Course "${course.id}" capstone`);
     }
     let lastUnitNum = 0;
     let lastLessonNum = 0;
@@ -416,6 +446,11 @@ export async function validateStudyContent(
         if (!isNonEmptyString(unit[field])) {
           errors.push(`Course unit "${unit.id}" is missing required field "${field}"`);
         }
+      }
+      if (sceneCount && [unit.materialA, unit.materialB].some(material =>
+        !isNonEmptyString(material?.hebrew) || !isNonEmptyString(material?.unpointed)
+      )) {
+        errors.push(`Course unit "${unit.id}" must have both reading materials`);
       }
       for (const item of unit.coreWords ?? []) {
         if (item.wordId && !wordIds.has(item.wordId)) {
@@ -467,47 +502,50 @@ export async function validateStudyContent(
             }
           }
         }
-        const dialogue = Array.isArray(lesson.dialogue) ? lesson.dialogue : [];
-        if (dialogue.length < 2) {
-          errors.push(`Course lesson "${lesson.id}" must have at least 2 dialogue lines`);
+        const lessonLabel = `Course lesson "${lesson.id}"`;
+        const dialogues = [{ label: `${lessonLabel} dialogue`, lines: lesson.dialogue ?? [] }];
+        for (const key of ['variantDialogue', 'thirdDialogue']) {
+          const lines = lesson[key];
+          if (!Array.isArray(lines) || lines.length === 0) continue;
+          if (!isNonEmptyString(lesson[`${key}Title`])) {
+            errors.push(`${lessonLabel} has ${key} without ${key}Title`);
+          }
+          dialogues.push({ label: `${lessonLabel} ${key}`, lines });
         }
-        if (!dialogue.some((dl) => dl?.isLearner === true)) {
-          errors.push(`Course lesson "${lesson.id}" must have at least 1 learner dialogue line`);
+        for (const [index, dialogue] of (lesson.additionalDialogues ?? []).entries()) {
+          const label = `${lessonLabel} additional dialogue #${index + 1}`;
+          if (!isNonEmptyString(dialogue?.title)) errors.push(`${label} is missing a title`);
+          dialogues.push({ label, lines: dialogue?.lines ?? [] });
         }
-        for (const [idx, dl] of dialogue.entries()) {
-          if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
-            errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} is incomplete`);
-          }
-          if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
-            errors.push(`Course lesson "${lesson.id}" dialogue line #${idx + 1} unpointed still has niqqud`);
-          }
+        for (const { label, lines } of dialogues) {
+          checkDialogue(lines, label);
         }
-        if (Array.isArray(lesson.variantDialogue) && lesson.variantDialogue.length > 0) {
-          if (!isNonEmptyString(lesson.variantDialogueTitle)) {
-            errors.push(`Course lesson "${lesson.id}" has variantDialogue without variantDialogueTitle`);
-          }
-          for (const [idx, dl] of lesson.variantDialogue.entries()) {
-            if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
-              errors.push(`Course lesson "${lesson.id}" variantDialogue line #${idx + 1} is incomplete`);
-            }
-            if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
-              errors.push(`Course lesson "${lesson.id}" variantDialogue line #${idx + 1} unpointed still has niqqud`);
-            }
-          }
+        if (sceneCount && (dialogues.length !== sceneCount || !isNonEmptyString(lesson.dialogueTitle))) {
+          errors.push(`${lessonLabel} must have ${sceneCount} titled dialogues`);
         }
-        if (Array.isArray(lesson.thirdDialogue) && lesson.thirdDialogue.length > 0) {
-          if (!isNonEmptyString(lesson.thirdDialogueTitle)) {
-            errors.push(`Course lesson "${lesson.id}" has thirdDialogue without thirdDialogueTitle`);
-          }
-          for (const [idx, dl] of lesson.thirdDialogue.entries()) {
-            if (!isNonEmptyString(dl?.speaker) || !isNonEmptyString(dl?.hebrew) || !isNonEmptyString(dl?.unpointed) || !isNonEmptyString(dl?.meaningZh)) {
-              errors.push(`Course lesson "${lesson.id}" thirdDialogue line #${idx + 1} is incomplete`);
-            }
-            if (/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/.test(dl?.unpointed ?? '')) {
-              errors.push(`Course lesson "${lesson.id}" thirdDialogue line #${idx + 1} unpointed still has niqqud`);
+        const practices = lesson.dialoguePractice;
+        if ((sceneCount || practices) && practices?.length !== dialogues.length) {
+          errors.push(`${lessonLabel} must have one practice entry per dialogue`);
+        }
+        for (const [index, practice] of (practices ?? []).entries()) {
+          const dialogue = dialogues[index];
+          if (!dialogue) break;
+          checkCourseCards(practice?.cards ?? [], dialogue.label);
+          if (practice?.cue) {
+            const { afterLineCount, prompt } = practice.cue;
+            if (!isNonEmptyString(prompt) || !Number.isInteger(afterLineCount) ||
+                afterLineCount < 0 || afterLineCount >= dialogue.lines.length) {
+              errors.push(`${dialogue.label} has an invalid speaking cue`);
             }
           }
         }
+        const listening = lesson.listening;
+        if ((course.code === 'C2' || listening) &&
+            (!isNonEmptyString(listening?.title) || !listening?.paragraphs?.length ||
+            listening.paragraphs.some(paragraph => !/\p{Script=Hebrew}/u.test(paragraph)))) {
+          errors.push(`${lessonLabel} has an invalid listening passage`);
+        }
+        checkCourseCards(lesson.practiceCards ?? [], lessonLabel);
         const options = Array.isArray(lesson.challengeOptions) ? lesson.challengeOptions : [];
         if (options.length < 2) {
           errors.push(`Course lesson "${lesson.id}" must have at least 2 challenge options`);

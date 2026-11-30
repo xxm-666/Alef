@@ -224,3 +224,52 @@ test('Pre-A1, A1, and A2 courses contain complete units, lessons, capstone mater
     /must have exactly 1 correct challenge option/,
   );
 });
+
+test('B1 through C2 use the shared course structure and include stage-specific practice', async () => {
+  assert.deepEqual(baseContent.courses.map(stage => stage.code), ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+  const expected = [
+    ['B1', 10, 40, 3],
+    ['B2', 10, 40, 5],
+    ['C1', 9, 36, 5],
+    ['C2', 9, 36, 5],
+  ];
+  for (const [code, unitCount, lessonCount, sceneCount] of expected) {
+    const stage = baseContent.courses.find(course => course.code === code);
+    const lessons = stage.units.flatMap(unit => unit.lessons);
+    assert.equal(stage.units.length, unitCount);
+    assert.equal(lessons.length, lessonCount);
+    assert.ok(stage.capstonePractice.some(card => /复测|换题/.test(card.title) && card.concealed));
+    assert.ok(stage.units.every(unit => unit.lessons.length === 4));
+
+    for (const [index, lesson] of lessons.entries()) {
+      assert.equal(lesson.id, `${code.toLowerCase()}-${String(index + 1).padStart(2, '0')}`);
+      const { dialogue, variantDialogue, thirdDialogue, additionalDialogues = [], dialoguePractice } = lesson;
+      assert.ok([dialogue, variantDialogue, thirdDialogue].every(lines => lines?.length >= 2), lesson.id);
+      assert.equal(additionalDialogues.length, sceneCount - 3, lesson.id);
+      assert.equal(dialoguePractice.length, sceneCount, lesson.id);
+      assert.equal(lesson.challengeOptions.length, 3, lesson.id);
+      assert.equal(lesson.challengeOptions.find(option => option.isCorrect).hebrew, lesson.activeVocab[0].hebrew);
+      if (code === 'B1') {
+        assert.ok(lesson.closedBookDrill && dialoguePractice[2].cue.afterLineCount === 1, lesson.id);
+      } else if (code === 'B2') {
+        assert.ok(dialoguePractice.every(practice => practice.cue.afterLineCount > 0), lesson.id);
+        assert.ok(lesson.practiceCards.some(card => card.concealed), lesson.id);
+      } else if (code === 'C1') {
+        assert.ok(dialoguePractice[4].cards.some(card => card.title === '质询人私卡' && card.concealed), lesson.id);
+      } else {
+        assert.ok(dialoguePractice.every(practice =>
+          practice.cue.afterLineCount === 0 && practice.cards.some(card => card.concealed)
+        ), lesson.id);
+        assert.equal(lesson.listening.paragraphs.length, 1, lesson.id);
+      }
+    }
+  }
+
+  const c1 = baseContent.courses.find(stage => stage.code === 'C1');
+  assert.equal(c1.units[0].lessons[0].listening.paragraphs.length, 3);
+  const c2 = baseContent.courses.find(stage => stage.code === 'C2');
+  assert.deepEqual(c2.units[0].lessons[0].listening.paragraphs, ['הקדמתם.']);
+  const broken = cloneContent();
+  broken.courses[6].units[0].lessons[0].dialoguePractice[0].cue.afterLineCount = 999;
+  await assert.rejects(validateStudyContent(broken, { rootUrl }), /invalid speaking cue/);
+});
