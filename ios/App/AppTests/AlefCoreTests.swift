@@ -1768,6 +1768,15 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseIntermediateID && $0.kind == .course && $0.group == .courses })
         XCTAssertTrue(StudyWordPack.catalog.contains { $0.id == StudyWordPack.courseAdvancedID && $0.kind == .course && $0.group == .courses })
 
+        let featuredPack = try XCTUnwrap(content.wordPack(id: StudyWordPack.featuredCollectionID))
+        let corePack = try XCTUnwrap(content.wordPack(id: StudyWordPack.coreCollectionID))
+        XCTAssertEqual(featuredPack.subcategories.count, 5)
+        XCTAssertEqual(corePack.subcategories.count, 11)
+        XCTAssertFalse(content.words(inPack: StudyWordPack.featuredCollectionID).isEmpty)
+        XCTAssertFalse(content.words(inPack: StudyWordPack.coreCollectionID).isEmpty)
+        XCTAssertTrue(content.words(inPack: StudyWordPack.featuredCollectionID).allSatisfy { StudyWordPack.featuredCategorySet.contains($0.category) })
+        XCTAssertTrue(content.words(inPack: StudyWordPack.coreCollectionID).allSatisfy { StudyWordPack.coreCategorySet.contains($0.category) })
+
         let first = try XCTUnwrap(stage.allLessons.first)
         XCTAssertEqual(progress.completedLessonCount(in: stage), 0)
         XCTAssertEqual(progress.totalCompletedCourseLessons(in: content.courseCatalog), 0)
