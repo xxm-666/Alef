@@ -213,6 +213,17 @@
     .vocab-count { margin-inline-start: auto; color: var(--p-muted); font-size: 12px; font-weight: 400; }
     .lesson-room :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
     .lesson-hero :focus-visible { outline-color: #fff; }
+    @keyframes audio-dl-pulse { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: .45; transform: translateY(1.2px); } }
+    .audio-dl-badge {
+      display: inline-grid; place-items: center; width: 24px; height: 24px; position: relative;
+      color: var(--p-accent); flex-shrink: 0; transition: opacity .25s ease;
+    }
+    .audio-dl-badge svg.ring { width: 22px; height: 22px; transform: rotate(-90deg); }
+    .audio-dl-badge .dl-icon {
+      position: absolute; font-size: 9px; font-weight: 800; line-height: 1;
+      animation: audio-dl-pulse 1.1s ease-in-out infinite;
+    }
+    .audio-dl-badge.done .dl-icon { animation: none; }
     #phone-screen[data-theme=dark]:has(.lesson-room) #phone-bottom-dock .text-white { color: #10282a; }
     @media (max-width: 480px) {
       body > .prototype-shell { padding: 0; }
@@ -821,8 +832,77 @@
     isRecordingLine: null,
     challengeChoice: null,
     transferFlipped: false,
-    completedLessons: ['pre-a1-l1']
+    completedLessons: ['pre-a1-l1'],
+    audioDownloadProgress: null,
+    downloadedStages: {}
   };
+
+  let audioDownloadTimer = null;
+
+  function updateAudioDownloadBadges() {
+    const p = state.audioDownloadProgress;
+    const circumference = 2 * Math.PI * 9;
+    document.querySelectorAll('[data-audio-dl-badge]').forEach(el => {
+      if (p === null) {
+        el.style.display = 'none';
+        return;
+      }
+      const clamped = Math.min(1, Math.max(0.16, p));
+      el.style.display = 'inline-grid';
+      el.classList.toggle('done', p >= 1);
+      el.setAttribute('title', p >= 1 ? '正在校验音频' : `正在下载离线音频 ${Math.round(clamped * 100)}%`);
+      el.setAttribute('aria-label', p >= 1 ? '正在校验音频' : `正在下载音频 ${Math.round(clamped * 100)}%`);
+      const arc = el.querySelector('.dl-arc');
+      if (arc) arc.setAttribute('stroke-dashoffset', String(circumference * (1 - clamped)));
+      const icon = el.querySelector('.dl-icon');
+      if (icon) icon.textContent = p >= 1 ? '✓' : '↓';
+    });
+  }
+
+  function renderAudioDownloadBadge() {
+    const p = state.audioDownloadProgress;
+    const circumference = 2 * Math.PI * 9;
+    const clamped = p === null ? 0.16 : Math.min(1, Math.max(0.16, p));
+    const done = p !== null && p >= 1;
+    const label = done ? '正在校验音频' : `正在下载音频 ${Math.round(clamped * 100)}%`;
+    return `
+      <span data-audio-dl-badge class="audio-dl-badge ${done ? 'done' : ''}" role="status" title="${label}" aria-label="${label}" style="display:${p === null ? 'none' : 'inline-grid'};">
+        <svg class="ring" viewBox="0 0 22 22" aria-hidden="true">
+          <circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="2"></circle>
+          <circle class="dl-arc" cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${(circumference * (1 - clamped)).toFixed(2)}"></circle>
+        </svg>
+        <span class="dl-icon" aria-hidden="true">${done ? '✓' : '↓'}</span>
+      </span>
+    `;
+  }
+
+  function triggerAutoAudioDownload(stageId) {
+    if (!stageId || !isStageUnlocked(stageId) || state.downloadedStages[stageId]) return;
+    if (audioDownloadTimer) clearInterval(audioDownloadTimer);
+    state.audioDownloadProgress = 0.18;
+    updateAudioDownloadBadges();
+    audioDownloadTimer = setInterval(() => {
+      if (state.audioDownloadProgress === null) {
+        clearInterval(audioDownloadTimer);
+        audioDownloadTimer = null;
+        return;
+      }
+      if (state.audioDownloadProgress < 0.96) {
+        state.audioDownloadProgress = Math.min(1, state.audioDownloadProgress + 0.14);
+        updateAudioDownloadBadges();
+      } else {
+        state.audioDownloadProgress = 1;
+        updateAudioDownloadBadges();
+        clearInterval(audioDownloadTimer);
+        audioDownloadTimer = null;
+        setTimeout(() => {
+          state.downloadedStages[stageId] = true;
+          state.audioDownloadProgress = null;
+          updateAudioDownloadBadges();
+        }, 420);
+      }
+    }, 220);
+  }
 
   function allPacks() {
     return [...TIER_COURSE_PACKS, ...EXISTING_PACKS];
@@ -865,6 +945,7 @@
     const tierPack = TIER_COURSE_PACKS.find(p => p.id === stageOrPackId || p.stageIds.includes(stageOrPackId)) || TIER_COURSE_PACKS[0];
     state.activeCoursePackId = tierPack.id;
     state.activeStageId = tierPack.stageIds.includes(stageOrPackId) ? stageOrPackId : tierPack.stageIds[0];
+    triggerAutoAudioDownload(state.activeStageId);
     pushRoute('courseHome', { packId: tierPack.id, stageId: state.activeStageId });
   }
 
@@ -872,6 +953,7 @@
     if (stageId) state.activeStageId = stageId;
     state.activeUnitId = unitId;
     state.materialTab = 'A';
+    triggerAutoAudioDownload(state.activeStageId);
     pushRoute('unitStudio', { unitId });
   }
 
@@ -901,6 +983,7 @@
     state.challengeChoice = null;
     state.transferFlipped = false;
     state.showNiqqud = !(lid.startsWith('a2') || lid.startsWith('b1') || lid.startsWith('c1'));
+    triggerAutoAudioDownload(LESSONS[lid]?.stageId || state.activeStageId);
     pushRoute('classroom', { lessonId: lid });
   }
 
@@ -1353,7 +1436,10 @@
         <div class="flex items-center justify-between gap-2 pt-1">
           <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">‹ 退出课程</button>
           <span class="text-xs font-bold">${tierPack.title}</span>
-          <button data-toggle-pin="${tierPack.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="${pinned ? `background:${tierPack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">${pinned ? '📌 已固定' : '📍 固定'}</button>
+          <div class="flex items-center gap-1.5">
+            ${renderAudioDownloadBadge()}
+            <button data-toggle-pin="${tierPack.id}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full spring-tap" style="${pinned ? `background:${tierPack.color}; color:#fff;` : 'background:var(--p-inset); color:var(--p-muted);'}">${pinned ? '📌 已固定' : '📍 固定'}</button>
+          </div>
         </div>
 
         <!-- In-Pack Stage Switcher (Only 2-3 stages for this pack, with 🔒 lock indicator) -->
@@ -1487,7 +1573,10 @@
       <div class="view-enter space-y-3.5">
         <div class="flex items-center justify-between pt-1">
           <button data-back="true" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full spring-tap" style="background:var(--p-surface); border:1px solid var(--p-border);">‹ ${pack.code} 路径</button>
-          <span class="text-xs font-bold">单元 ${unit.num} 工作台</span>
+          <div class="flex items-center gap-1.5">
+            ${renderAudioDownloadBadge()}
+            <span class="text-xs font-bold">单元 ${unit.num} 工作台</span>
+          </div>
         </div>
 
         <!-- Unit Mission Banner -->
@@ -1499,7 +1588,7 @@
           <h2 class="text-xl font-bold">${unit.title}</h2>
           <p class="text-xs leading-relaxed" style="color:var(--p-muted);">${unit.summary}</p>
           <div class="p-2.5 rounded-xl text-xs" style="background:var(--p-inset);">
-            <span class="font-bold">🎯 本单元验收任务：</span>${unit.unitTask}
+            <span class="font-bold">🎯 本单元任务：</span>${unit.unitTask}
           </div>
         </div>
 
@@ -1863,6 +1952,7 @@
               <button data-jump-act="${idx + 1}" aria-label="第 ${idx + 1} 幕 · ${name}" title="${name}" ${idx + 1 === act ? 'aria-current="step"' : ''} class="${idx + 1 < act ? 'visited' : ''}"><i></i></button>
             `).join('')}
           </nav>
+          ${renderAudioDownloadBadge()}
           <button data-toggle-niqqud="true" class="lesson-setting" aria-label="显示元音点" aria-pressed="${state.showNiqqud}"><span>${state.showNiqqud ? '●点' : '○点'}</span></button>
           <button data-toggle-slow="true" class="lesson-setting" aria-label="慢速播放" aria-pressed="${state.slowAudio}"><span>${state.slowAudio ? '0.68×' : '1.0×'}</span></button>
         </div>
@@ -2127,6 +2217,7 @@
     phone.querySelectorAll('[data-open-course]').forEach(b => b.addEventListener('click', () => openCourseHome(b.getAttribute('data-open-course'))));
     phone.querySelectorAll('[data-switch-inpack-stage]').forEach(b => b.addEventListener('click', () => {
       state.activeStageId = b.getAttribute('data-switch-inpack-stage');
+      triggerAutoAudioDownload(state.activeStageId);
       renderAll(true);
     }));
     phone.querySelectorAll('[data-open-skip-exam]').forEach(b => b.addEventListener('click', () => {
