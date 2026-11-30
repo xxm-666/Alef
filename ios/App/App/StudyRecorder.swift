@@ -643,7 +643,7 @@ struct ShadowingPracticeCard: View {
     @State private var aiResults: [StudyAIProvider: Result<StudyAITranscript, StudyAIError>] = [:]
     @State private var configuredProviders: [StudyAIProvider] = []
 
-    private var referenceURL: URL? { audio.referenceRecordingURL(for: hebrew) }
+    private var referenceURL: URL? { audio.referenceRecordingURL(for: hebrew, includeDownloaded: true) }
 
     private var currentComparison: Result<StudyRhythmComparison, StudyRecordingIssue>? {
         guard let recording = recorder.completedRecordingURL, comparison?.recording == recording else { return nil }
@@ -764,7 +764,7 @@ struct ShadowingPracticeCard: View {
             Button {
                 recorder.pauseForReferencePlayback()
                 audio.speak(hebrew, rate: referenceURL == nil ? progress.speechRate : 1,
-                            bundledOnly: referenceURL != nil || referenceTitle != nil)
+                            bundledOnly: referenceURL != nil || referenceTitle != nil, allowDownloadedRecording: true)
             } label: {
                 Label(referenceTitle ?? "原音", systemImage: "speaker.wave.2").frame(maxWidth: .infinity)
             }

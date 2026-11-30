@@ -68,7 +68,8 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         }
     }
 
-    func referenceRecordingURL(for text: String) -> URL? {
+    func referenceRecordingURL(for text: String, includeDownloaded: Bool = false) -> URL? {
+        if includeDownloaded, let url = courseAudio?.recordingURL(for: text) { return url }
         guard let asset = recordings[text.trimmingCharacters(in: .whitespacesAndNewlines)] else { return nil }
         return Bundle.main.resourceURL?.appendingPathComponent("StudyAssets", isDirectory: true)
             .appendingPathComponent(asset)

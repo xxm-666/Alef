@@ -6,7 +6,7 @@ on:
       audio_scope:
         description: Which recordings to publish
         type: choice
-        options: [courses, topic-words]
+        options: [courses, library, topic-words]
         default: courses
 
 permissions:
@@ -54,14 +54,21 @@ jobs:
             404) ;;
             *) echo "Cannot read the current audio catalog (HTTP $status)" >&2; exit 1 ;;
           esac
-          if [ "$AUDIO_SCOPE" = topic-words ]; then
-            args+=(--word-packs)
-          elif [ -f public/course-audio/recordings.json ]; then
-            args+=(--recordings public/course-audio/recordings.json)
-          elif [ "$status" = 200 ]; then
-            echo 'Provide the course recording manifest before replacing recordings in a published catalog.' >&2
-            exit 1
-          fi
+          case "$AUDIO_SCOPE" in
+            library)
+              args+=(--library-packs)
+              if [ -f public/library-audio/recordings.json ]; then
+                args+=(--recordings public/library-audio/recordings.json)
+              fi ;;
+            topic-words) args+=(--word-packs) ;;
+            courses)
+              if [ -f public/course-audio/recordings.json ]; then
+                args+=(--recordings public/course-audio/recordings.json)
+              elif [ "$status" = 200 ]; then
+                echo 'Provide the course recording manifest before replacing recordings in a published catalog.' >&2
+                exit 1
+              fi ;;
+          esac
           npm run export:course-audio -- "${args[@]}"
           assets=(release/course-audio/packs/*.alefaudio release/course-audio/catalog.json)
           if [ -f release/course-audio/CREDITS.md ]; then

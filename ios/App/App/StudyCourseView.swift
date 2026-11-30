@@ -234,9 +234,7 @@ struct StudyCourseHomeView: View {
             if let pack {
                 ToolbarItem(placement: .topBarTrailing) {
                     let pinned = progress.isWordPackPinned(pack.id)
-                    Button {
-                        progress.togglePinnedWordPack(pack.id)
-                    } label: {
+                    StudyPackPinButton(pack: pack, content: content) {
                         Image(systemName: pinned ? "pin.fill" : "pin")
                     }
                     .accessibilityLabel(pinned ? "取消固定到内容库" : "固定到内容库")
@@ -874,6 +872,26 @@ extension View {
     }
 }
 
+struct StudyPackPinButton<Label: View>: View {
+    @Environment(StudyProgress.self) private var progress
+    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    let pack: StudyWordPack
+    let content: StudyContent
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button {
+            let willPin = !progress.isWordPackPinned(pack.id)
+            progress.togglePinnedWordPack(pack.id)
+            if willPin, !content.isFreeEdition || content.isFreePack(pack) {
+                courseAudio.enqueueAutomaticDownloads(pack.offlineAudioPackIDs(in: content))
+            }
+        } label: {
+            label()
+        }
+    }
+}
+
 private struct StudyOfflineAudioPackLoader: ViewModifier {
     private struct Load: Equatable {
         let packID: String
@@ -881,7 +899,8 @@ private struct StudyOfflineAudioPackLoader: ViewModifier {
     }
 
     @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
-    @AppStorage(StudyCourseAudioPacks.automaticDownloadPreferenceKey) private var automaticallyDownloadsAudio = false
+    @AppStorage(StudyCourseAudioPacks.automaticDownloadPreferenceKey)
+    private var automaticallyDownloadsAudio = StudyCourseAudioPacks.automaticDownloadDefault
     let packID: String?
 
     func body(content: Content) -> some View {
@@ -889,7 +908,7 @@ private struct StudyOfflineAudioPackLoader: ViewModifier {
             Load(packID: id, canAutomaticallyDownload: automaticallyDownloadsAudio && courseAudio.isReady &&
                  courseAudio.offers[id] != nil)
         }
-        content.task(id: load) {
+        return content.task(id: load) {
             guard let load else { return }
             await courseAudio.refreshCatalog()
             guard load.canAutomaticallyDownload, !Task.isCancelled else { return }

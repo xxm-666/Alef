@@ -7,6 +7,7 @@ struct StudyRootView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyFolderSyncManager.self) private var folderSync
     @EnvironmentObject private var audio: StudyAudio
+    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
     @Environment(\.scenePhase) private var scenePhase
     let content: StudyContent
     @State private var letterPath = NavigationPath()
@@ -89,6 +90,7 @@ struct StudyRootView: View {
             await purchases.refreshEntitlements()
             guard !Task.isCancelled else { return }
             handlePendingReminder()
+            await courseAudio.retryQueuedAutomaticDownloads()
         }
         .onChange(of: purchases.hasFullAccess) { _, hasAccess in
             if !hasAccess {

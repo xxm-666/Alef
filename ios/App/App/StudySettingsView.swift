@@ -6,9 +6,11 @@ struct StudySettingsView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyPurchases.self) private var purchases
     @Environment(StudyFolderSyncManager.self) private var folderSync
+    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(StudyCourseAudioPacks.automaticDownloadPreferenceKey) private var automaticallyDownloadsAudio = false
+    @AppStorage(StudyCourseAudioPacks.automaticDownloadPreferenceKey)
+    private var automaticallyDownloadsAudio = StudyCourseAudioPacks.automaticDownloadDefault
     let content: StudyContent
     @State private var showsDisplay = false
 
@@ -78,9 +80,12 @@ struct StudySettingsView: View {
                 Divider()
                 Toggle(isOn: $automaticallyDownloadsAudio) {
                     StudyRow(title: "自动下载离线音频", symbol: "arrow.down.circle",
-                             subtitle: "打开词包或课程单元时自动下载对应音频", chevron: false)
+                             subtitle: "固定学习包或打开内容时下载对应音频", chevron: false)
                 }
                 .tint(progress.theme.primaryButton)
+                .onChange(of: automaticallyDownloadsAudio) { _, enabled in
+                    if !enabled { courseAudio.clearQueuedAutomaticDownloads() }
+                }
                 if !StudyDistribution.isAppStore {
                     Divider()
                     NavigationLink {

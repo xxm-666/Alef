@@ -180,6 +180,8 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     static let shared = StudyCourseAudioPacks()
     static let sessionID = "com.xxm666.alef.course-audio"
     nonisolated static let automaticDownloadPreferenceKey = "alef.offlineAudio.automaticDownload"
+    nonisolated static let automaticDownloadDefault = true
+    private static let queuedDownloadsKey = "alef.offlineAudio.queuedDownloads"
 
     @Published private(set) var offers: [String: StudyCourseAudioOffer] = [:]
     @Published private(set) var installed: [String: StudyCourseAudioInstallation]
@@ -191,6 +193,10 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     nonisolated private let storage: StudyCourseAudioStorage
     private var playableClips: [String: URL] = [:]
     private var taskIDs: [String: Int] = [:]
+    private var queuedAutomaticDownloads: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: Self.queuedDownloadsKey) }
+    }
     private var catalogURL: URL?
     private var packBaseURL: URL?
     private var packBaseURLs: [String: URL] = [:]
@@ -238,6 +244,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
                     if self.progress[job.unitID] == nil { self.progress[job.unitID] = 0 }
                 }
                 self.isReady = true
+                self.startQueuedAutomaticDownloads()
             }
         }
     }
@@ -286,8 +293,46 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
             offers = catalog.packs
             lastRefresh = Date()
             catalogError = false
+            startQueuedAutomaticDownloads()
         } catch {
             catalogError = true
+        }
+    }
+
+    func enqueueAutomaticDownloads(_ packIDs: [String]) {
+        guard catalogURL != nil, automaticDownloadsEnabled, !packIDs.isEmpty else { return }
+        queuedAutomaticDownloads.formUnion(packIDs)
+        Task { await retryQueuedAutomaticDownloads() }
+    }
+
+    func retryQueuedAutomaticDownloads() async {
+        guard !queuedAutomaticDownloads.isEmpty else { return }
+        guard automaticDownloadsEnabled else {
+            queuedAutomaticDownloads.removeAll()
+            return
+        }
+        await refreshCatalog()
+        startQueuedAutomaticDownloads()
+    }
+
+    func clearQueuedAutomaticDownloads() {
+        queuedAutomaticDownloads.removeAll()
+    }
+
+    private var automaticDownloadsEnabled: Bool {
+        (UserDefaults.standard.object(forKey: Self.automaticDownloadPreferenceKey) as? Bool) ??
+            Self.automaticDownloadDefault
+    }
+
+    private func startQueuedAutomaticDownloads() {
+        guard automaticDownloadsEnabled else {
+            queuedAutomaticDownloads.removeAll()
+            return
+        }
+        guard isReady, lastRefresh != nil, !catalogError else { return }
+        for id in queuedAutomaticDownloads.sorted() {
+            download(unitID: id)
+            queuedAutomaticDownloads.remove(id)
         }
     }
 
@@ -322,7 +367,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     func recordingURL(for text: String) -> URL? {
-        playableClips[text.trimmingCharacters(in: .whitespacesAndNewlines)]
+        playableClips[text.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping]
     }
 
     private func refreshLookup() {

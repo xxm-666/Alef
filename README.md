@@ -103,7 +103,9 @@ ALEF_DEVELOPMENT_TEAM=YOURTEAMID ALEF_BUILD_NUMBER=1 bash build/archive-app-stor
 - 默认使用当前公开仓库的 Releases。如果源码仓库是私有的，用一个已初始化的公开仓库承载音频，设置 Actions 变量 `ALEF_COURSE_AUDIO_REPOSITORY`（`owner/repo`）和密钥 `ALEF_COURSE_AUDIO_PUBLISH_TOKEN`（具备目标仓库 `Contents: write` 权限）。下载链接无需 GitHub 登录，公开发布的素材应具备公开分发授权。
 - 首次可用仓库内按 App Store 规则筛选的现有录音试下载。发布新增录音时，在 `public/course-audio/recordings.json` 提供「课程播放用希伯来语原文 → MP3 文件路径」的完整清单，路径相对于清单文件。保留原文的元音点和标点以区分不同的播放键。清单涵盖该次发布希望上线的全部单元，新录音不会加入 IPA。素材有署名要求时，将署名写入清单同目录的 `CREDITS.md`，随 Release 上传。
 - 本地运行 `npm run export:course-audio` 会生成 `release/course-audio/catalog.json` 和 `release/course-audio/packs/`。可用 `--recordings <清单>` 指定录音清单，用 `--base-url <HTTPS目录>` 指定包的下载目录。GitHub 构建默认使用发布仓库的目录，也可通过 `ALEF_COURSE_AUDIO_CATALOG_URL` 指定其他 HTTPS `catalog.json` 地址。
-- 发布进阶专题词包和基础主题词包时，在工作流中选择 `topic-words`。导出会沿用 App Store 音频来源规则，并保留已发布的课程下载地址。用户可从词包页面手动下载；下载的音频可离线使用。
+- 发布词包、情景短语和分级阅读音频时，在工作流中选择 `library`，或在本地传入 `--library-packs`。导出使用 App Store 版有明确来源的录音，并保留已发布的课程下载地址。补充录音可放在 `public/library-audio/`，同目录的 `recordings.json` 把希伯来语播放文本映射到 MP3 路径，`CREDITS.md` 记录来源和许可。
+- 「我的 → 语音与数据」的自动下载默认开启，首次固定学习包会下载已有对应录音；打开课程课次、单元或其他学习包也可自动下载。用户可以关闭自动下载，或在学习包内手动下载。
+- 基础入门、跟随入门学习路径使用的录音及辨音练习录音会随 App 提供。打包脚本会核对线上目录，只移出能够从对应云端包下载的其他录音。
 
 ## 本地开发与内容管线
 

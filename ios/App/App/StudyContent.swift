@@ -413,11 +413,21 @@ struct StudyWordPack: Identifiable, Hashable {
     }
 
     var offlineAudioPackID: String? {
-        switch group {
+        guard id != Self.beginnerID, kind != .course else { return nil }
+        return switch group {
         case .featured: "pack-featured-topics"
         case .core: "pack-core-topics"
-        default: nil
+        default: id.replacingOccurrences(of: "_", with: "-")
         }
+    }
+
+    func offlineAudioPackIDs(in content: StudyContent) -> [String] {
+        if kind == .course {
+            return content.courseSummaries(forPack: self).flatMap { summary in
+                content.loadCourseStage(code: summary.code)?.units.map(\.id) ?? []
+            }
+        }
+        return offlineAudioPackID.map { [$0] } ?? []
     }
 
     var courseStageCodes: [String] {

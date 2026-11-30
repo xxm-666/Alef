@@ -32,7 +32,8 @@ enum StudyGame: String, CaseIterable, Identifiable {
         }
     }
 
-    func questions(in content: StudyContent, progress: StudyProgress? = nil) -> [StudyGameQuestion] {
+    func questions(in content: StudyContent, progress: StudyProgress? = nil,
+                   hasDownloadedRecording: (String) -> Bool = { _ in false }) -> [StudyGameQuestion] {
         let selection = StudyGameSelection(content: content, progress: progress)
         switch self {
         case .letters:
@@ -54,7 +55,9 @@ enum StudyGame: String, CaseIterable, Identifiable {
             }
         case .listening:
             let letters = content.letters.filter { content.audio[$0.nameHebrew] != nil }.shuffled()
-            let words = content.words.filter { selection.includesWord($0.id) && content.audio[$0.hebrew] != nil }.shuffled()
+            let words = content.words.filter {
+                selection.includesWord($0.id) && (content.audio[$0.hebrew] != nil || hasDownloadedRecording($0.hebrew))
+            }.shuffled()
             let letterQuestions = selection.letters(letters).prefix(3).compactMap { letter -> StudyGameQuestion? in
                 let options = letters.filter { $0.id != letter.id && $0.hebrew != letter.hebrew }.prefix(3)
                 guard !options.isEmpty else { return nil }
@@ -252,7 +255,7 @@ struct StudyGameView: View {
             }
         }
         .onAppear {
-            if round == nil { start(game.questions(in: content, progress: progress)) }
+            if round == nil { start(newQuestions) }
         }
         .onDisappear { audio.stop() }
     }
@@ -350,7 +353,8 @@ struct StudyGameView: View {
         return StudyCard {
             StudySectionTitle(prompt)
             if !answered {
-                PronunciationButton(hebrew: solution.audio, title: playing ? "播放中，点按重听" : "听题目原音", bundledOnly: true)
+                PronunciationButton(hebrew: solution.audio, title: playing ? "播放中，点按重听" : "听题目原音",
+                                    bundledOnly: true, allowDownloadedRecording: true)
             }
         }
     }
@@ -369,9 +373,11 @@ struct StudyGameView: View {
             let selected = options.first { $0.id == selectedChoice }
             StudyQuizFeedback(correct: answer, solution: solution.hebrew, response: selected?.hebrew, explanation: solution.hint)
             if !answer, let selected {
-                PronunciationButton(hebrew: selected.audio, title: "重听我的选项", bundledOnly: true)
+                PronunciationButton(hebrew: selected.audio, title: "重听我的选项", bundledOnly: true,
+                                    allowDownloadedRecording: true)
             }
-            PronunciationButton(hebrew: solution.audio, title: "重听正确答案", bundledOnly: true)
+            PronunciationButton(hebrew: solution.audio, title: "重听正确答案", bundledOnly: true,
+                                allowDownloadedRecording: true)
         }
     }
 
@@ -489,7 +495,7 @@ struct StudyGameView: View {
             }
 
             Button {
-                start(game.questions(in: content, progress: progress))
+                start(newQuestions)
             } label: {
                 Label("再玩一局", systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
             }
@@ -519,6 +525,10 @@ struct StudyGameView: View {
         answerRun.record(correct: correct, in: progress, isRetry: turn.isRetry)
         audio.stop()
         audio.playFeedback(correct ? .correct : .wrong)
+    }
+
+    private var newQuestions: [StudyGameQuestion] {
+        game.questions(in: content, progress: progress) { audio.hasDownloadedRecording(for: $0) }
     }
 
     private func start(_ questions: [StudyGameQuestion]) {

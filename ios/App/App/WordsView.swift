@@ -81,7 +81,9 @@ struct WordsView: View {
 
     var body: some View {
         let activePack = currentPack
-        let offlinePackID = content.isFreeEdition ? nil : activePack?.offlineAudioPackID
+        let offlinePackID = activePack.flatMap { pack in
+            !content.isFreeEdition || content.isFreePack(pack) ? pack.offlineAudioPackID : nil
+        }
         StudyPage(keyboardDismissMode: .immediately, verticalBounce: searchFocused ? .always : .basedOnSize,
                   showsScrollToTop: true) {
             StudyHeading(title: "内容库", eyebrow: "LIBRARY")
@@ -92,6 +94,9 @@ struct WordsView: View {
             if let activePack, content.isFreeEdition && !content.isFreePack(activePack) {
                 StudyWordPackPreview(pack: activePack, content: content)
             } else if let activePack {
+                if let offlinePackID {
+                    StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "学习包离线音频")
+                }
                 switch activePack.kind {
                 case .course:
                     StudyCoursePackPreviewView(pack: activePack, content: content)
@@ -101,9 +106,6 @@ struct WordsView: View {
                     StudyReadingLibrary(content: content, showNiqqud: setting(\.showNiqqud), showCursive: setting(\.showCursive),
                                         searchQuery: preferences.searchQuery)
                 case .words:
-                    if let offlinePackID {
-                        StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "词包离线音频")
-                    }
                     if !activePack.subcategories.isEmpty {
                         packSubcategoryBar(for: activePack)
                     }
@@ -1271,7 +1273,8 @@ struct StudyReadingView: View {
                 }
             }
             if let recording = sentence.audio {
-                PronunciationButton(hebrew: sentence.hebrew, title: "播放\(recording.style.title)", bundledOnly: true)
+                PronunciationButton(hebrew: sentence.hebrew, title: "播放\(recording.style.title)",
+                                    bundledOnly: true, allowDownloadedRecording: true)
                     .disabled(isRecording)
                     .accessibilityHint("第 \(index + 1) 句")
                 if let performer = recording.performer {
@@ -1828,9 +1831,7 @@ private struct TopicPackDetailView: View {
                 }
                 .frame(height: 6)
                 HStack(spacing: 8) {
-                    Button {
-                        progress.togglePinnedWordPack(pack.id)
-                    } label: {
+                    StudyPackPinButton(pack: pack, content: content) {
                         Label(pinned ? "已固定到单词页" : "固定到单词页", systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 38)
@@ -2123,9 +2124,7 @@ private struct StudyPackManagerView: View {
                             .padding(.vertical, 5)
                             .background(style.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
                         Spacer(minLength: 0)
-                        Button {
-                            progress.togglePinnedWordPack(pack.id)
-                        } label: {
+                        StudyPackPinButton(pack: pack, content: content) {
                             Image(systemName: pinned ? "pin.fill" : "pin")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(pinned ? Color.white : progress.theme.mutedInk)
@@ -2326,14 +2325,15 @@ private struct PhrasePackDetailView: View {
                             .foregroundStyle(progress.theme.mutedInk)
                     }
                     Spacer(minLength: 0)
-                    Button {
-                        progress.togglePinnedWordPack(pack.id)
-                    } label: {
+                    StudyPackPinButton(pack: pack, content: content) {
                         Label(pinned ? "已固定" : "固定", systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                     }
                     .buttonStyle(StudyButtonStyle(selected: pinned))
                 }
+            }
+            if let id = pack.offlineAudioPackID {
+                StudyOfflineAudioDownloadCard(packID: id, title: "短语离线音频")
             }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
@@ -2414,6 +2414,7 @@ private struct PhrasePackDetailView: View {
             }
         }
         .studyDetail(pack.title)
+        .loadsOfflineAudioPack(pack.offlineAudioPackID)
     }
 
     private func scopeButton(_ title: String, key: String) -> some View {
@@ -2442,17 +2443,19 @@ private struct ReadingPackDetailView: View {
                             .foregroundStyle(progress.theme.mutedInk)
                     }
                     Spacer(minLength: 0)
-                    Button {
-                        progress.togglePinnedWordPack(pack.id)
-                    } label: {
+                    StudyPackPinButton(pack: pack, content: content) {
                         Label(pinned ? "已固定" : "固定", systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                     }
                     .buttonStyle(StudyButtonStyle(selected: pinned))
                 }
             }
+            if let id = pack.offlineAudioPackID {
+                StudyOfflineAudioDownloadCard(packID: id, title: "阅读离线音频")
+            }
             StudyReadingLibrary(content: content, showNiqqud: $showNiqqud, showCursive: $showCursive)
         }
         .studyDetail(pack.title, showsTabBar: true)
+        .loadsOfflineAudioPack(pack.offlineAudioPackID)
     }
 }

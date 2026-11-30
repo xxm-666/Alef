@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
-import { courseAudioTexts, createAudioPack, mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
+import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, libraryAudioTexts,
+  mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
 
 const rootUrl = new URL('../', import.meta.url);
 
@@ -66,6 +68,38 @@ test('merging topic audio preserves published course links and replaces only upd
     packBaseUrls: { 'pack-core-topics': older, 'pack-featured-topics': next },
     packs: { ...existing.packs, 'pack-featured-topics': { bytes: 4 } },
   });
+});
+
+test('library publishing and bundling keep starter recordings and move verified pack recordings', async () => {
+  const audioURL = new URL('public/audio/he_530072a42045.mp3', rootUrl);
+  const starter = { id: 'starter', hebrew: 'שָׁלוֹם', difficulty: 'beginner', frequencyRank: 2400 };
+  const advanced = { id: 'advanced', hebrew: 'לָצֵאת', difficulty: 'advanced', frequencyRank: 2700 };
+  const form = 'יָצָא';
+  const content = {
+    words: [starter, advanced],
+    inflections: { advanced: { kind: 'four-form', past3ms: { hebrew: form } } },
+    phrases: [{ hebrew: 'לַיְלָה טוֹב' }],
+    readings: [{ id: 'reading', sentences: [{ hebrew: 'בֹּקֶר טוֹב' }] }],
+    learningPath: [],
+    minimalPairs: [],
+    audio: { [starter.hebrew]: 'starter.mp3', [advanced.hebrew]: 'advanced.mp3', [form]: 'form.mp3' },
+  };
+  const packs = libraryAudioTexts(content);
+  assert.deepEqual([...packs.get('pack-phrases')], ['לַיְלָה טוֹב'.normalize('NFC')]);
+  assert.deepEqual([...packs.get('pack-readings')], ['בֹּקֶר טוֹב'.normalize('NFC')]);
+  assert.equal(packs.has('pack-beginner'), false);
+  const sources = new Map(Object.values(content.audio).map(name => [name, audioURL]));
+  const mp3 = await readFile(audioURL);
+  const pack = createAudioPack(new Map([...packs.get('pack-top2001-plus')].map(key => [key, mp3])));
+  const matching = { bytes: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), recordingCount: 3 };
+  const catalog = { version: 1, baseUrl: 'https://example.com/packs/',
+    packs: { 'pack-top2001-plus': { ...matching, sha256: '0'.repeat(64) } } };
+  await excludePublishedLibraryAudio(content, sources, content, sources, catalog);
+  assert.equal(sources.size, 3);
+  catalog.packs['pack-top2001-plus'] = matching;
+  await excludePublishedLibraryAudio(content, sources, content, sources, catalog);
+  assert.deepEqual([...sources.keys()], ['starter.mp3']);
+  assert.deepEqual(content.audio, { [starter.hebrew]: 'starter.mp3' });
 });
 const baseContent = await loadStudyContent(rootUrl);
 

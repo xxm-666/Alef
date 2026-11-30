@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
 import { selectAppStoreAudio } from './app-store-audio.mjs';
+import { excludePublishedLibraryAudio } from './export-course-audio.mjs';
 
 const root = new URL('../', import.meta.url);
 const assets = new URL('ios/App/App/StudyAssets/', root);
@@ -22,6 +23,19 @@ const audioSources = new Map(
   Array.from(new Set(Object.values(content.audio)), (name) => [name, new URL(`public/${name}`, root)]),
 );
 if (appStore) await selectAppStoreAudio(content, audioSources);
+if (courseAudioCatalogUrl) {
+  try {
+    const response = await fetch(courseAudioCatalogUrl, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const catalog = await response.json();
+    const publicContent = appStore ? content : structuredClone(content);
+    const publicSources = appStore ? audioSources : new Map(audioSources);
+    if (!appStore) await selectAppStoreAudio(publicContent, publicSources);
+    await excludePublishedLibraryAudio(content, audioSources, publicContent, publicSources, catalog);
+  } catch (error) {
+    console.warn(`Keeping bundled recordings because the audio catalog could not be verified: ${error.message}`);
+  }
+}
 const expectedMp3Names = new Set(Array.from(audioSources.keys(), (name) => name.slice('audio/'.length)));
 
 await mkdir(audioDir, { recursive: true });

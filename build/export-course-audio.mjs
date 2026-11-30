@@ -18,10 +18,92 @@ const topicPackCategories = {
     'time', 'nature', 'family', 'body', 'biblical']),
 };
 
-export function topicWordAudioTexts(words) {
+export function topicWordAudioTexts(words, inflections = {}) {
   return new Map(Object.entries(topicPackCategories).map(([packID, categories]) => [packID,
-    new Set(words.filter((word) => categories.has(word.category)).map((word) => keyFor(word.hebrew))),
+    wordAudioTexts(words.filter(word => categories.has(word.category)), inflections),
   ]));
+}
+
+function wordAudioTexts(words, inflections) {
+  return new Set(words.flatMap(({ id, hebrew }) => [
+    hebrew, ...Object.values(inflections[id] ?? {}).flatMap(form => form?.hebrew ?? []),
+  ]).map(keyFor));
+}
+
+export function libraryAudioTexts(content) {
+  const { words, inflections, phrases, readings } = content;
+  const packs = topicWordAudioTexts(words, inflections);
+  packs.set('pack-top1000', wordAudioTexts(words.filter(word => word.frequencyRank <= 1000), inflections));
+  packs.set('pack-top1001-2000', wordAudioTexts(words.filter(word => word.frequencyRank > 1000 && word.frequencyRank <= 2000), inflections));
+  packs.set('pack-top2001-plus', wordAudioTexts(words.filter(word => (word.frequencyRank ?? Infinity) > 2000), inflections));
+  packs.set('pack-top2000', wordAudioTexts(words.filter(word => word.frequencyRank <= 2000), inflections));
+  packs.set('pack-common', wordAudioTexts(words.filter(word => word.frequency === 'common'), inflections));
+  packs.set('pack-phrases', new Set(phrases.map(phrase => keyFor(phrase.hebrew))));
+  packs.set('pack-readings', new Set(readings.flatMap(reading => reading.sentences.map(sentence => keyFor(sentence.hebrew)))));
+  return packs;
+}
+
+function introductoryAudioTexts(content) {
+  const beginnerIDs = new Set(content.learningPath.flatMap(stage => stage.wordIds));
+  for (const { firstWordId, secondWordId } of content.minimalPairs) {
+    beginnerIDs.add(firstWordId);
+    beginnerIDs.add(secondWordId);
+  }
+  const keys = wordAudioTexts(content.words.filter(word => word.difficulty === 'beginner' || beginnerIDs.has(word.id)),
+    content.inflections);
+  const beginnerReadings = new Set(content.learningPath.map(stage => stage.readingId));
+  for (const reading of content.readings.filter(reading => beginnerReadings.has(reading.id))) {
+    for (const sentence of reading.sentences) keys.add(keyFor(sentence.hebrew));
+  }
+  return keys;
+}
+
+async function loadPackRecordings(keys, paths, loaded) {
+  const recordings = new Map();
+  for (const key of keys) {
+    const path = paths.get(key);
+    if (!path) continue;
+    const id = String(path);
+    if (!loaded.has(id)) loaded.set(id, await readFile(path));
+    recordings.set(key, loaded.get(id));
+  }
+  return recordings;
+}
+
+export async function excludePublishedLibraryAudio(content, sources, publicContent, publicSources, catalog) {
+  if (catalog?.version !== 1 || !catalog.packs) return;
+  httpsDirectory(catalog.baseUrl);
+  if (catalog.packBaseUrls) {
+    for (const url of Object.values(catalog.packBaseUrls)) httpsDirectory(url);
+  }
+  const paths = new Map(Object.entries(publicContent.audio).map(([text, name]) => [keyFor(text), publicSources.get(name)]));
+  const loaded = new Map();
+  const available = new Set();
+  const keep = introductoryAudioTexts(content);
+  for (const [id, keys] of libraryAudioTexts(content)) {
+    const offer = catalog.packs[id];
+    if (offer) {
+      const recordings = await loadPackRecordings(keys, paths, loaded);
+      if (recordings.size === offer.recordingCount && recordings.size > 0) {
+        const data = createAudioPack(recordings);
+        if (data.length === offer.bytes && sha256(data) === offer.sha256) {
+          for (const key of recordings.keys()) available.add(key);
+          continue;
+        }
+      }
+    }
+    for (const key of keys) keep.add(key);
+  }
+
+  const entries = Object.entries(content.audio);
+  const bundledFiles = new Set(entries.filter(([text, name]) => {
+    const key = keyFor(text);
+    return keep.has(key) || !available.has(key) || String(sources.get(name)) !== String(paths.get(key));
+  }).map(([, name]) => name));
+  for (const name of sources.keys()) {
+    if (!bundledFiles.has(name)) sources.delete(name);
+  }
+  content.audio = Object.fromEntries(entries.filter(([, name]) => bundledFiles.has(name)));
 }
 
 function httpsDirectory(value) {
@@ -41,7 +123,11 @@ export function mergeAudioCatalog(previous, next) {
   const packs = { ...previous.packs, ...next.packs };
   const overrides = {};
   for (const id of Object.keys(packs)) {
-    const base = Object.hasOwn(next.packs, id) ? newBase : httpsDirectory(previous.packBaseUrls?.[id] ?? baseUrl);
+    const current = previous.packs[id];
+    const updated = next.packs[id];
+    const unchanged = current?.sha256 && updated?.sha256 === current.sha256 &&
+      current.bytes === updated.bytes && current.recordingCount === updated.recordingCount;
+    const base = updated && !unchanged ? newBase : httpsDirectory(previous.packBaseUrls?.[id] ?? baseUrl);
     if (base !== baseUrl) overrides[id] = base;
   }
   return { version: 1, baseUrl, ...(Object.keys(overrides).length ? { packBaseUrls: overrides } : {}), packs };
@@ -112,28 +198,35 @@ async function main() {
     recordings: { type: 'string' },
     'base-url': { type: 'string' },
     'word-packs': { type: 'boolean' },
+    'library-packs': { type: 'boolean' },
     'merge-catalog': { type: 'string' },
   } });
   const baseUrl = values['base-url'] ? httpsDirectory(values['base-url']) : null;
   const content = await loadStudyContent(root);
   await validateStudyContent(content, { rootUrl: root });
-  const units = values['word-packs'] ? topicWordAudioTexts(content.words)
-    : new Map(content.courses.flatMap((course) => course.units.map((unit) => [unit.id, courseAudioTexts(unit)])));
+  if (values['word-packs'] && values['library-packs']) throw new Error('Choose one audio pack scope');
+  let units;
+  if (values['library-packs']) units = libraryAudioTexts(content);
+  else if (values['word-packs']) units = topicWordAudioTexts(content.words, content.inflections);
+  else units = new Map(content.courses.flatMap(course => course.units.map(unit => [unit.id, courseAudioTexts(unit)])));
   const playbackKeys = new Set([...units.values()].flatMap((keys) => [...keys]));
   const paths = new Map();
-  if (values.recordings) {
-    const supplied = JSON.parse(await readFile(values.recordings, 'utf8'));
-    if (!supplied || typeof supplied !== 'object' || Array.isArray(supplied)) throw new Error('Recording manifest must be an object mapping Hebrew text to MP3 paths');
-    for (const [text, path] of Object.entries(supplied)) {
-      const key = keyFor(text);
-      if (!playbackKeys.has(key)) throw new Error(`Text is not a playback key in the selected packs: ${text}`);
-      if (paths.has(key) || typeof path !== 'string' || !path.toLowerCase().endsWith('.mp3')) throw new Error(`Invalid or repeated MP3 entry: ${text}`);
-      paths.set(key, resolve(dirname(values.recordings), path));
-    }
-  } else {
+  if (!values.recordings || values['library-packs']) {
     const sources = new Map([...new Set(Object.values(content.audio))].map((name) => [name, new URL(`public/${name}`, root)]));
     await selectAppStoreAudio(content, sources);
     for (const [text, name] of Object.entries(content.audio)) paths.set(keyFor(text), sources.get(name));
+  }
+  if (values.recordings) {
+    const supplied = JSON.parse(await readFile(values.recordings, 'utf8'));
+    if (!supplied || typeof supplied !== 'object' || Array.isArray(supplied)) throw new Error('Recording manifest must be an object mapping Hebrew text to MP3 paths');
+    const seen = new Set();
+    for (const [text, path] of Object.entries(supplied)) {
+      const key = keyFor(text);
+      if (!playbackKeys.has(key)) throw new Error(`Text is not a playback key in the selected packs: ${text}`);
+      if (seen.has(key) || typeof path !== 'string' || !path.toLowerCase().endsWith('.mp3')) throw new Error(`Invalid or repeated MP3 entry: ${text}`);
+      seen.add(key);
+      paths.set(key, resolve(dirname(values.recordings), path));
+    }
   }
 
   const output = resolve(values.output);
@@ -143,14 +236,7 @@ async function main() {
   const loaded = new Map();
   for (const [unit, keys] of units) {
     if (!/^[a-z0-9-]{1,64}$/.test(unit)) throw new Error(`Invalid course unit ID: ${unit}`);
-    const recordings = new Map();
-    for (const key of keys) {
-      const path = paths.get(key);
-      if (!path) continue;
-      const id = String(path);
-      if (!loaded.has(id)) loaded.set(id, await readFile(path));
-      recordings.set(key, loaded.get(id));
-    }
+    const recordings = await loadPackRecordings(keys, paths, loaded);
     if (recordings.size === 0) continue;
     const data = createAudioPack(recordings);
     const hash = sha256(data);
@@ -158,10 +244,17 @@ async function main() {
     packs[unit] = { bytes: data.length, sha256: hash, recordingCount: recordings.size };
   }
   if (Object.keys(packs).length === 0) throw new Error('No matching recordings to publish');
-  const credits = values.recordings ? resolve(dirname(values.recordings), 'CREDITS.md') : new URL('public/audio/CREDITS.md', root);
-  await copyFile(credits, join(output, 'CREDITS.md')).catch((error) => {
-    if (!(values.recordings && error.code === 'ENOENT')) throw error;
-  });
+  const bundledCredits = new URL('public/audio/CREDITS.md', root);
+  if (values.recordings && values['library-packs']) {
+    const credits = [await readFile(bundledCredits, 'utf8'),
+      await readFile(resolve(dirname(values.recordings), 'CREDITS.md'), 'utf8')];
+    await writeFile(join(output, 'CREDITS.md'), credits.join('\n\n'));
+  } else {
+    const credits = values.recordings ? resolve(dirname(values.recordings), 'CREDITS.md') : bundledCredits;
+    await copyFile(credits, join(output, 'CREDITS.md')).catch((error) => {
+      if (!(values.recordings && error.code === 'ENOENT')) throw error;
+    });
+  }
   const next = { version: 1, ...(baseUrl ? { baseUrl } : {}), packs };
   const catalog = values['merge-catalog']
     ? mergeAudioCatalog(JSON.parse(await readFile(values['merge-catalog'], 'utf8')), next)
