@@ -1800,7 +1800,7 @@
           ${isFinished && !state.partnerTyping ? `
             <div class="alef-card p-3.5 text-center space-y-1 view-enter" style="background:var(--p-success-bg); color:var(--p-success); border-color:transparent;">
               <div class="text-xs font-bold">🎉 本段对话交互完成！</div>
-              <div class="text-[11px] opacity-90">你已独立完成全部回应，点击右下角进入实战验收</div>
+              <div class="text-[11px] opacity-90">你已独立完成全部回应，点击右下角进入练习</div>
             </div>
           ` : ''}
         </div>
@@ -1853,7 +1853,7 @@
       `;
     }
 
-    const actNames = ['情景热身', '对话剧场', '实战验收', '课后小结'];
+    const actNames = ['情景热身', '对话剧场', '实战演练', '课后小结'];
     return `
       <div class="lesson-room view-enter space-y-3">
         <div class="lesson-topbar">
@@ -1863,8 +1863,8 @@
               <button data-jump-act="${idx + 1}" aria-label="第 ${idx + 1} 幕 · ${name}" title="${name}" ${idx + 1 === act ? 'aria-current="step"' : ''} class="${idx + 1 < act ? 'visited' : ''}"><i></i></button>
             `).join('')}
           </nav>
-          <button data-toggle-niqqud="true" class="lesson-setting" aria-label="显示元音点" aria-pressed="${state.showNiqqud}"><span>元音点</span></button>
-          <button data-toggle-slow="true" class="lesson-setting" aria-label="慢速播放" aria-pressed="${state.slowAudio}"><span>${state.slowAudio ? '0.68×' : '慢速'}</span></button>
+          <button data-toggle-niqqud="true" class="lesson-setting" aria-label="显示元音点" aria-pressed="${state.showNiqqud}"><span>${state.showNiqqud ? '●点' : '○点'}</span></button>
+          <button data-toggle-slow="true" class="lesson-setting" aria-label="慢速播放" aria-pressed="${state.slowAudio}"><span>${state.slowAudio ? '0.68×' : '1.0×'}</span></button>
         </div>
 
         <div class="lesson-context">
@@ -1918,13 +1918,13 @@
     if (route && route.name === 'classroom') {
       const act = state.classroomAct;
       const lesson = LESSONS[state.activeLessonId] || LESSONS['pre-a1-l1'];
-      const nextLabel = ['进入对话 ›', '进入验收 ›', '查看小结 ›'][act - 1];
+      const nextLabel = ['进入对话 ›', '进入练习 ›', '查看小结 ›'][act - 1];
       const dockStatus = act === 1
         ? (heardDialogue ? '已听完，可进入对话' : '先听对话再进入')
         : act === 2
           ? (state.dialogueMode !== 'full' ? `剧情 ${Math.min(state.visibleDialogueCount, lesson.dialogue.length)}/${lesson.dialogue.length}` : '双语精读')
           : act === 3
-            ? '实战验收'
+            ? '实战演练'
             : '课后小结';
       dock.innerHTML = `
         <div class="pointer-events-auto liquid-glass rounded-[28px] p-2 flex items-center justify-between gap-2 w-full max-w-[356px]">

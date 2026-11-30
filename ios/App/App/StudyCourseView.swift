@@ -1042,7 +1042,7 @@ struct StudyCourseLessonView: View {
             switch self {
             case .warmup: "情景热身"
             case .dialogue: "对话剧场"
-            case .practice: "实战验收"
+            case .practice: "实战演练"
             case .wrapup: "课后小结"
             }
         }
@@ -1220,46 +1220,18 @@ struct StudyCourseLessonView: View {
                     Button {
                         showNiqqud.toggle()
                     } label: {
-                        Text("元音点")
+                        Text(showNiqqud ? "●点" : "○点")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(showNiqqud ? progress.theme.accent : progress.theme.mutedInk)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 5)
-                            .background(
-                                showNiqqud ? progress.theme.highlightedSurface : progress.theme.insetSurface,
-                                in: Capsule()
-                            )
-                            .overlay {
-                                Capsule().strokeBorder(
-                                    showNiqqud ? progress.theme.accent.opacity(0.4) : progress.theme.outline,
-                                    lineWidth: 1
-                                )
-                            }
                     }
-                    .buttonStyle(.plain)
                     .accessibilityLabel(showNiqqud ? "隐藏元音点" : "显示元音点")
                 }
 
                 Button {
                     slowAudio.toggle()
                 } label: {
-                    Text(slowAudio ? "0.68×" : "慢速")
+                    Text(slowAudio ? "0.68×" : "1.0×")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(slowAudio ? progress.theme.accent : progress.theme.mutedInk)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(
-                            slowAudio ? progress.theme.highlightedSurface : progress.theme.insetSurface,
-                            in: Capsule()
-                        )
-                        .overlay {
-                            Capsule().strokeBorder(
-                                slowAudio ? progress.theme.accent.opacity(0.4) : progress.theme.outline,
-                                lineWidth: 1
-                            )
-                        }
                 }
-                .buttonStyle(.plain)
                 .accessibilityLabel(slowAudio ? "恢复正常语速" : "切换慢速朗读")
             }
         }
@@ -1787,7 +1759,7 @@ struct StudyCourseLessonView: View {
                 StudyNotice(
                     title: "本段对话交互完成",
                     symbol: "checkmark.seal.fill",
-                    note: "你已完成全部回合回应，点击右下角「下一幕」进入实战验收。"
+                    note: "你已完成全部回合回应，点击右下角「进入练习」开始实战演练。"
                 )
             }
         }
@@ -2081,7 +2053,7 @@ struct StudyCourseLessonView: View {
     private func nextActTitle(dialogueComplete: Bool) -> String {
         switch act {
         case .warmup: "进入对话"
-        case .dialogue: dialogueComplete ? "进入验收" : "跳过进入验收"
+        case .dialogue: dialogueComplete ? "进入练习" : "跳过，直接练习"
         case .practice: "查看小结"
         case .wrapup: "下一幕"
         }
