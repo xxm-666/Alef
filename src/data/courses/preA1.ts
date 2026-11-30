@@ -4,8 +4,26 @@ import type {
   CourseWordItem,
 } from '../../types/hebrew';
 
+const PRE_A1_KTIV_MALE: Record<string, string> = {
+  'בֹּקֶר': 'בוקר',
+  'בַּבֹּקֶר': 'בבוקר',
+  'שֻׁלְחָן': 'שולחן',
+  'יֹפִי': 'יופי',
+  'נִפָּגֵשׁ': 'ניפגש',
+  'שְׁתַּיִם': 'שתיים',
+  'שְׁנַיִם': 'שניים',
+  'לְ־': 'ל־',
+};
+
 function stripNiqqud(text: string): string {
-  return text.replace(/[\u0591-\u05C7]/g, '');
+  if (PRE_A1_KTIV_MALE[text]) return PRE_A1_KTIV_MALE[text];
+  return text
+    .split(/(\s+|[,.?!״׳—/()])/)
+    .map((tok) => {
+      if (PRE_A1_KTIV_MALE[tok]) return PRE_A1_KTIV_MALE[tok];
+      return tok.replace(/[\u0591-\u05BD\u05BF\u05C1-\u05C7]/g, '');
+    })
+    .join('');
 }
 
 function vocab(
@@ -52,7 +70,7 @@ export const PRE_A1_COURSE: CourseStage = {
   subtitle: '零基础整句听说 · 问好、请求重复、点饮品、识词尾与日常应答',
   entryRequirement: '接受完全不认识希伯来字母的零基础学员，从第一次听懂问候开始开口。',
   exitTask:
-    '使用换过排列的图文菜单：向新朋友问好并介绍自己，听漏时请求重复，听饮品词指出并照写，另抽一项介绍家人或按数量取杯子任务。',
+    '向新朋友问好并自我介绍，没听清时礼貌请对方重说；看图文菜单点饮品，并能介绍一位家人或核对杯数。',
   literacyNote:
     '先听懂有意义的词，再从词中找字母；在 שָׁלוֹם 与 יוֹם 中初识词尾形 ם，逐步过渡到认领名牌与文字菜单。',
   units: [
@@ -147,11 +165,11 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-02',
           number: 2,
-          title: '在嘈杂的门口问回一个名字',
+          title: '门口太吵，请对方再说一遍名字',
           tag: '遮行开口',
           scenario:
-            '签到后，林要去找搭档。搭档报名字时门碰巧关上，最后的名字没听清。第二遍播放时门口安静下来。',
-          speakingFocus: '主动用 אֶפְשָׁר שׁוּב?（可以再说一遍吗）。复用上课的报名字和确认。',
+            '签到后，林在门口认识新搭档诺娅。对方报名字时刚好有人关门，名字没听清，得礼貌请她再说一遍。',
+          speakingFocus: '主动用 אֶפְשָׁר שׁוּב?（可以再说一遍吗？），顺势接上自我介绍。',
           listenQuestion: '第一遍听：门口关门声盖住了名字，林用哪句话请诺娅重说？',
           activeVocab: [
             vocab('אֶפְשָׁר שׁוּב?', 'efshar shuv?', '可以再说一遍吗？'),
@@ -201,7 +219,7 @@ export const PRE_A1_COURSE: CourseStage = {
             { hebrew: 'תּוֹדָה רַבָּה.', meaningZh: '非常感谢。', isCorrect: false },
           ],
           transferTask:
-            '把搭档暗换成「大卫 (דָּוִד)」。先决定是否请求重复，再把听到的名字转述给第三人核对。',
+            '把搭档换成「大卫 (דָּוִד)」，先练习请对方重说一遍名字，再确认无误后介绍自己。',
           transferReference: '听到 דָּוִד 后升调确认 דָּוִד?，再报自己名字 קוֹרְאִים לִי…。',
           coachingTip: '卡住时先提示首词 אֶפְשָׁר（efshár），再给 שׁוּב（shuv）。',
         },
@@ -210,8 +228,8 @@ export const PRE_A1_COURSE: CourseStage = {
           number: 3,
           title: '在柜台要水',
           tag: '句框复用',
-          scenario: '林想要水。店员正给上一位客人倒茶，以为林也要茶。学员只知道自己想喝什么。',
-          speakingFocus: '复用 אֶפְשָׁר（可以），把它接到 מַיִם（水）前；把 בְּבַקָּשָׁה（请）放到请求里。',
+          scenario: '林想喝水，店员正给上一位客人倒茶，顺手以为林也要茶。得礼貌告诉店员自己要的是水。',
+          speakingFocus: '把上一课的 אֶפְשָׁר（可以……吗）接到 מַיִם（水）前面，再配上礼貌词 בְּבַקָּשָׁה（请）。',
           listenQuestion: '第一遍听：店员误拿了茶壶，林怎样礼貌婉拒茶并要到水？',
           activeVocab: [
             vocab('מַיִם', 'mayim', '水', 'mayim'),
@@ -231,7 +249,7 @@ export const PRE_A1_COURSE: CourseStage = {
               note: '把上一课的 אֶפְשָׁר שׁוּב? 换成 אֶפְשָׁר מַיִם?，直接复用同一个请求开头。',
             }),
             line('店员（拿起茶壶）', false, 'תֵּה?', '茶？', { transliteration: 'Te?' }),
-            line('林', true, 'לֹא, מַיִם, בְּבַקָּשָׁה.', '不用茶，我要水，谢谢。', {
+            line('林', true, 'לֹא, מַיִם, בְּבַקָּשָׁה.', '不用茶，请给我水。', {
               transliteration: 'Lo, mayim, bevakasha.',
               hint: 'לֹא, מַיִם…',
             }),
@@ -279,9 +297,9 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-04',
           number: 4,
-          title: '给只有图的卡贴词签',
+          title: '看图配对希伯来语词卡',
           tag: '音形对应',
-          scenario: '桌上有鱼和爸爸的图片。林手里有两张词签，诺娅坐在对面，只能看到其中一张。',
+          scenario: '桌上有鱼和爸爸两张图片。林手里有对应的希伯来语词卡，帮对面的诺娅把图片和词卡配成对。',
           speakingFocus: '主动说 זֶה…（这是……）。辨认 דָּג（鱼）和 אַבָּא（爸爸）；从词签右端开始找第一个字母。',
           listenQuestion: '第一遍听：诺娅第一次递来的词签写着哪个词，和鱼的图片匹配吗？',
           activeVocab: [
@@ -387,9 +405,9 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-06',
           number: 6,
-          title: '搭档能照你读的声音拼出来吗',
+          title: '听音拼出新音节',
           tag: '元音拼读',
-          scenario: '一人看音节，一人摆字母卡和元音点。先用熟词 דָּג 起步，再把第一个辅音或它下面的元音换掉。',
+          scenario: '先从熟词 דָּג（鱼）入手，把辅音或下面的元音点换一换，看看读音怎么跟着变。',
           speakingFocus: '读出 דָּ、גָּ、גִּ。学会用 עוֹד פַּעַם（再一次）请求重读。音节在本课只练声音。',
           listenQuestion: '第一遍听：把 גָּ 下方的元音换成单点（Hiriq）后，读音变成了什么？',
           activeVocab: [
@@ -435,7 +453,7 @@ export const PRE_A1_COURSE: CourseStage = {
             { hebrew: 'גָּ', meaningZh: 'ga（ג + 下方 Kamatz）', isCorrect: false },
             { hebrew: 'דָּ', meaningZh: 'da（ד + 下方 Kamatz）', isCorrect: false },
           ],
-          transferTask: '交换角色，暗选 גִּ 或 דִּ 读出来，由搭档取卡核对；读错就先拆辅音与元音再合读。',
+          transferTask: '交换角色，任选 גִּ 或 דִּ 读给同伴听，让对方找出对应音节卡；读不准就先拆开辅音和元音再拼读。',
           transferReference: 'דִּ 读作 di，גִּ 读作 gi，听不清可说 עוֹד פַּעַם（再一次）。',
         },
       ],
@@ -513,7 +531,7 @@ export const PRE_A1_COURSE: CourseStage = {
           number: 8,
           title: '从文字菜单选饮品',
           tag: '文字菜单',
-          scenario: '柜台今天只摆 קָפֶה 和 תֵּה 两张词卡，客人看不到水牌。店员知道货架上的实际供应。',
+          scenario: '柜台菜单牌上今天只写着 קָפֶה（咖啡）和 תֵּה（茶），没写水。林得开口问问店员还有没有水。',
           speakingFocus: '主动辨认两张饮品卡，并用 יֵשׁ…?（有……吗）询问。',
           listenQuestion: '第一遍听：今天柜台有水吗？林最后点了什么饮品？',
           activeVocab: [
@@ -557,9 +575,9 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-09',
           number: 9,
-          title: '把饮品订单交给另一班店员',
+          title: '交班前写清饮品订单',
           tag: '听写订单',
-          scenario: '交班时有两张空白订单，杯子一样。林负责将名字和饮品填在同一行，新店员只凭这张单出餐。',
+          scenario: '柜台准备交班，两只杯子长得一样。林要把每个人的名字和饮品写在同一行，方便接班的店员出餐。',
           speakingFocus: '复用名字和饮品；主动用 לְ…（给……）的熟词搭配。对照样本抄写或输入一个饮品词。',
           listenQuestion: '第一遍听：咖啡是给谁的，水又是给谁的？',
           activeVocab: [
@@ -591,7 +609,7 @@ export const PRE_A1_COURSE: CourseStage = {
               transliteration: 'Kafe le-Dani, mayim le-David?',
               hint: 'קָפֶה לְדָנִי…',
             }),
-            line('诺娅', false, 'בְּדִיּוּק. תּוֹדָה.', '正好。谢谢。', {
+            line('诺娅', false, 'בְּדִיּוּק. תּוֹדָה.', '没错，谢谢。', {
               transliteration: 'Bediyuk. Toda.',
             }),
           ],
@@ -621,14 +639,14 @@ export const PRE_A1_COURSE: CourseStage = {
         vocab('אָחוֹת', 'achot', '姐妹', 'achot'),
       ],
       keyExpressions: ['זֹאת אִמָּא שֶׁלִּי. 这是我妈妈。', 'זֶה אָח שֶׁלִּי. 这是我兄弟。'],
-      unitTask: '指对照片并介绍一人，澄清关系标签。',
+      unitTask: '指对照片并介绍一位家人，说清彼此的关系。',
       lessons: [
         {
           id: 'pre-a1-10',
           number: 10,
           title: '照片里哪一位是妈妈',
           tag: '指人阴阳性',
-          scenario: '诺娅给林看一张有两位女性的合照。林需要给其中的妈妈贴上标签。',
+          scenario: '诺娅给林看一张两位女性的合照。林得先问清哪一位是诺娅的妈妈、哪一位是姐姐。',
           speakingFocus: '主动说 זֹאת אִמָּא שֶׁלִּי（这是我妈妈）。照片里另一位是姐姐；אָחוֹת 可以指姐姐或妹妹。',
           listenQuestion: '第一遍听：诺娅的妈妈在照片的左边还是右边？她叫什么名字？',
           activeVocab: [
@@ -715,9 +733,9 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-12',
           number: 12,
-          title: '让两位新朋友直接认识',
+          title: '介绍两位新朋友互相认识',
           tag: '互相介绍',
-          scenario: '诺娅认识林和鲁特，但林、鲁特互不认识。林拿到的是「姐妹」标签，须听介绍后决定是否使用。',
+          scenario: '诺娅认识林和鲁特，两人彼此还不认识。听诺娅介绍时别把鲁特认成她的姐姐，听清她是妈妈。',
           speakingFocus: '主动用 זֹאת…（这位是……）介绍女性，זֶה…（这位是……）介绍男性；复用 שֶׁלִּי（我的）。',
           listenQuestion: '第一遍听：林一开始把鲁特误认成了诺娅的谁？鲁特实际是谁？',
           activeVocab: [
@@ -878,7 +896,7 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-15',
           number: 15,
-          title: '把借来的东西还对人',
+          title: '确认物主，归还书和笔',
           tag: '核对归还',
           scenario: '课后桌上留下一本书和一支笔。哪件物品属于诺娅，只有她自己知道。',
           speakingFocus: '主动用 שֶׁל מִי…?（……是谁的）和 שֶׁלִּי（我的）。复用物品词和名字。',
@@ -978,7 +996,7 @@ export const PRE_A1_COURSE: CourseStage = {
             line('接待员', false, 'יֹפִי, נוֹעָה. עַכְשָׁו שֵׁשׁ.', '好，诺娅。现在六号。', {
               transliteration: 'Yofi, Noa. Akhshav shesh.',
             }),
-            line('林', true, 'כֵּן, אֲנִי פֹּה.', '到，我在。', {
+            line('林', true, 'כֵּן, אֲנִי פֹּה.', '在这儿，是我。', {
               transliteration: 'Ken, ani po.',
               hint: 'כֵּן, אֲנִי…',
             }),
@@ -996,7 +1014,7 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-17',
           number: 17,
-          title: '两杯是给两个人的吗',
+          title: '替朋友一起拿两杯水',
           tag: '杯数搭配',
           scenario: '柜台只有一壶水，但诺娅是来替两个人取水的。店员要确定需要几个杯子。',
           speakingFocus: '把 כּוֹס אַחַת（一杯）、שְׁתֵּי כּוֹסוֹת（两杯）整块学。主动问 כַּמָּה?（多少）。',
@@ -1040,7 +1058,7 @@ export const PRE_A1_COURSE: CourseStage = {
             { hebrew: 'שְׁתֵּי כּוֹסוֹת, בְּבַקָּשָׁה.', meaningZh: '请给我两杯。', isCorrect: true },
             { hebrew: 'כּוֹס אַחַת, בְּבַקָּשָׁה.', meaningZh: '请给我一杯。', isCorrect: false },
           ],
-          transferTask: '暗抽订单（一杯水 / 两杯水 / 一水一茶），不看单靠口头确认摆出正确杯数与饮品。',
+          transferTask: '任选一张订单（一杯水 / 两杯水 / 一水一茶），不看单靠口头确认拿对杯数和饮品。',
           transferReference: '一水一茶可说 כּוֹס מַיִם וְכוֹס תֵּה, בְּבַקָּשָׁה.。',
         },
         {
@@ -1048,7 +1066,7 @@ export const PRE_A1_COURSE: CourseStage = {
           number: 18,
           title: '三号桌还少一杯',
           tag: '桌号与数量',
-          scenario: '三号桌申请了两杯水。送水人把桌号误当成数量，拿了三杯。林要在交接时拦住他。',
+          scenario: '三号桌要了两杯水。送水人把桌号当成了杯数，拿来三杯，林得赶紧提醒他。',
           speakingFocus: '分别使用 מִסְפָּר…（编号……）、כּוֹסוֹת（杯子）；巩固桌号和数量的区别。',
           listenQuestion: '第一遍听：三号桌一共要几杯水？桌上已有几杯，只需再补几杯？',
           activeVocab: [
@@ -1074,7 +1092,7 @@ export const PRE_A1_COURSE: CourseStage = {
             line('诺娅（指桌上的杯子）', false, 'כֵּן, אֲבָל אַחַת כְּבָר פֹּה.', '对，但已经有一杯了。', {
               transliteration: 'Ken, aval achat kvar po.',
             }),
-            line('送水人', false, 'אָז רַק עוֹד אַחַת?', '所以只要再一杯？', {
+            line('送水人', false, 'אָז רַק עוֹד אַחַת?', '所以只需要再补一杯？', {
               transliteration: 'Az rak od achat?',
             }),
             line('诺娅', true, 'כֵּן. עַכְשָׁו יֵשׁ שְׁתַּיִם. תּוֹדָה.', '对，现在有两杯了，谢谢。', {
@@ -1165,7 +1183,7 @@ export const PRE_A1_COURSE: CourseStage = {
           number: 20,
           title: '入口找到了，洗手间呢',
           tag: '方位确认',
-          scenario: '学员到了入口，只看得到大厅。让工作人员说位置，再向第二个人确认自己走对了。',
+          scenario: '林进了大厅找不到洗手间，先问工作人员位置，走到出口后再向路人确认自己没走错。',
           speakingFocus: '主动用 אֵיפֹה הַשֵּׁרוּתִים?（洗手间在哪儿）；听懂 לְיַד（在……旁边）。',
           listenQuestion: '第一遍听：洗手间在入口旁边还是出口旁边？',
           activeVocab: [
@@ -1258,7 +1276,7 @@ export const PRE_A1_COURSE: CourseStage = {
             { hebrew: 'לְיַד הַתַּחֲנָה?', meaningZh: '在车站旁边吗？', isCorrect: true },
             { hebrew: 'לְיַד בֵּית הַקָּפֶה?', meaningZh: '在咖啡馆旁边吗？', isCorrect: false },
           ],
-          transferTask: '两人拿互不可见的简图，不能只说 פֹּה，必须报出地标直到把两人摆到同一处入口。',
+          transferTask: '两人各看自己的位置图，不能光说 פֹּה，要报出身边的地标直到在同一个入口碰头。',
           transferReference: '问 לְיַד בֵּית הַקָּפֶה? / לְיַד הַתַּחֲנָה?，达成一致说 בְּסֵדֶר, נִפָּגֵשׁ לְיַד…。',
         },
       ],
@@ -1283,7 +1301,7 @@ export const PRE_A1_COURSE: CourseStage = {
         {
           id: 'pre-a1-22',
           number: 22,
-          title: '早上给谁留一杯茶',
+          title: '早上好，今天改喝水',
           tag: '早间问候',
           scenario: '早上开门，林已经记得诺娅爱喝茶，今天她却想要水。先根据时间打招呼，再听她实际怎么回答。',
           speakingFocus: '主动用 בֹּקֶר טוֹב（早上好）。复用饮品、接受与婉拒。',
@@ -1381,7 +1399,7 @@ export const PRE_A1_COURSE: CourseStage = {
           title: '第一次值班，接待一位新朋友',
           tag: '阶段综合',
           scenario:
-            '学员当接待员，桌上有三张名牌、两处标识和不同饮品。访客知道自己的姓名、订单和返场时间。',
+            '你扮演接待员，桌上摆着名牌和饮品；访客会依次报上名字、要两杯水、问出口并约明天见。',
           speakingFocus: '综合用问候、问名、请求重复、确认饮品与数量、指路和道别。',
           listenQuestion: '第一遍听：访客要了两杯水分别给谁？她离开前还问了哪个位置？',
           activeVocab: [
