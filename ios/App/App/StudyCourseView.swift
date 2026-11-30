@@ -415,6 +415,19 @@ struct StudyCourseHomeView: View {
                 Spacer(minLength: 0)
             }
 
+            if !stage.entryRequirement.isEmpty {
+                HStack(alignment: .top, spacing: 6) {
+                    Image(systemName: "flag.checkered")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Color.white.opacity(0.88))
+                        .padding(.top, 2)
+                    Text("起点要求：\(stage.entryRequirement)")
+                        .font(.caption)
+                        .foregroundStyle(Color.white.opacity(0.92))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
             Text(stage.literacyNote)
                 .font(.caption)
                 .foregroundStyle(Color.white.opacity(0.9))
