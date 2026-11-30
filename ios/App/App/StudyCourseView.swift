@@ -802,7 +802,7 @@ struct StudyCourseUnitView: View {
         .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                StudyAudioDownloadingBadge(packIDs: [unit.id])
+                StudyAudioDownloadingBadge(packIDs: [unit.id], showsUnitStatus: true)
             }
         }
         .loadsOfflineAudioPack(unit.id)
@@ -939,6 +939,7 @@ struct StudyAudioDownloadingBadge: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
     let packIDs: [String]
+    var showsUnitStatus = false
 
     private var activeProgress: Double? {
         let fractions = packIDs.compactMap { courseAudio.progress[$0] }
@@ -965,6 +966,23 @@ struct StudyAudioDownloadingBadge: View {
             .frame(width: 22, height: 22)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(clamped >= 1 ? "正在校验音频" : "正在下载音频 \(Int(clamped * 100))%")
+        } else if showsUnitStatus, let unitID = packIDs.first {
+            if courseAudio.catalogError || courseAudio.errors[unitID] != nil {
+                Button {
+                    Task {
+                        await courseAudio.refreshCatalog(force: true)
+                        guard !courseAudio.catalogError else { return }
+                        courseAudio.download(unitID: unitID)
+                    }
+                } label: {
+                    Label("重试音频", systemImage: "arrow.clockwise")
+                }
+                .accessibilityHint(courseAudio.catalogError ? "重新检查音频目录" : "重新下载该单元的音频")
+            } else if let offer = courseAudio.offers[unitID], courseAudio.installed[unitID]?.offer == offer {
+                Label("音频已就绪", systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(progress.theme.success)
+            }
         }
     }
 }
@@ -1207,7 +1225,7 @@ struct StudyCourseLessonView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                StudyAudioDownloadingBadge(packIDs: [unit.id])
+                StudyAudioDownloadingBadge(packIDs: [unit.id], showsUnitStatus: true)
 
                 if lessonHasPointedText {
                     Button {

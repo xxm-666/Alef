@@ -9,7 +9,8 @@ const audioDir = new URL('audio/', assets);
 const args = process.argv.slice(2);
 const appStore = args.length === 1 && args[0] === '--app-store';
 if (args.length && !appStore) throw new Error('Usage: npm run prepare:ios -- [--app-store]');
-const courseAudioCatalogUrl = process.env.ALEF_COURSE_AUDIO_CATALOG_URL?.trim();
+const defaultCourseAudioCatalogUrl = 'https://raw.githubusercontent.com/xxm-666/Alef/course-audio-catalog/catalog.json';
+const courseAudioCatalogUrl = (process.env.ALEF_COURSE_AUDIO_CATALOG_URL ?? defaultCourseAudioCatalogUrl).trim();
 if (courseAudioCatalogUrl) {
   const url = new URL(courseAudioCatalogUrl);
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/catalog.json')) {
