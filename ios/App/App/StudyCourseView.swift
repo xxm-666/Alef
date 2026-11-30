@@ -767,9 +767,10 @@ struct StudyCourseUnitView: View {
                                         .lineLimit(2)
                                 }
                                 if let evaluation {
-                                    Label(evaluation.title, systemImage: evaluation.symbol)
+                                    Label(evaluation.isCompleted ? "已完成" : evaluation.title,
+                                          systemImage: evaluation.isCompleted ? "checkmark.circle.fill" : evaluation.symbol)
                                         .font(.caption2.weight(.semibold))
-                                        .foregroundStyle(evaluation == .repractice ? progress.theme.error : progress.theme.success)
+                                        .foregroundStyle(evaluation.isCompleted ? progress.theme.success : progress.theme.error)
                                 }
                             }
                             Spacer(minLength: 4)
@@ -1042,7 +1043,7 @@ struct StudyCourseLessonView: View {
             case .warmup: "情景热身"
             case .dialogue: "对话剧场"
             case .practice: "实战验收"
-            case .wrapup: "小结沉淀"
+            case .wrapup: "课后小结"
             }
         }
     }
@@ -1120,6 +1121,9 @@ struct StudyCourseLessonView: View {
     @State private var pickedChallengeIndex: Int?
     @State private var showTransferReference = false
     @State private var replyTask: Task<Void, Never>?
+    @State private var warmupDialogueTask: Task<Void, Never>?
+    @State private var isPlayingWarmupDialogue = false
+    @State private var heardWarmupDialogue = false
     @State private var isRepeatingLesson = false
 
     private var effectiveRate: Double {
@@ -1216,18 +1220,46 @@ struct StudyCourseLessonView: View {
                     Button {
                         showNiqqud.toggle()
                     } label: {
-                        Text(showNiqqud ? "●点" : "○点")
+                        Text("元音点")
                             .font(.caption.weight(.bold))
+                            .foregroundStyle(showNiqqud ? progress.theme.accent : progress.theme.mutedInk)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(
+                                showNiqqud ? progress.theme.highlightedSurface : progress.theme.insetSurface,
+                                in: Capsule()
+                            )
+                            .overlay {
+                                Capsule().strokeBorder(
+                                    showNiqqud ? progress.theme.accent.opacity(0.4) : progress.theme.outline,
+                                    lineWidth: 1
+                                )
+                            }
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(showNiqqud ? "隐藏元音点" : "显示元音点")
                 }
 
                 Button {
                     slowAudio.toggle()
                 } label: {
-                    Text(slowAudio ? "0.68×" : "1.0×")
+                    Text(slowAudio ? "0.68×" : "慢速")
                         .font(.caption.weight(.bold))
+                        .foregroundStyle(slowAudio ? progress.theme.accent : progress.theme.mutedInk)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(
+                            slowAudio ? progress.theme.highlightedSurface : progress.theme.insetSurface,
+                            in: Capsule()
+                        )
+                        .overlay {
+                            Capsule().strokeBorder(
+                                slowAudio ? progress.theme.accent.opacity(0.4) : progress.theme.outline,
+                                lineWidth: 1
+                            )
+                        }
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(slowAudio ? "恢复正常语速" : "切换慢速朗读")
             }
         }
@@ -1235,31 +1267,36 @@ struct StudyCourseLessonView: View {
             let dialogueComplete = dialogueMode == .full || dialogueMode == .rehearsal || visibleDialogueCount >= activeDialogueLines.count
             StudyActionBar {
                 HStack(spacing: 10) {
-                    Button {
-                        if let prev = ClassroomAct(rawValue: act.rawValue - 1) {
+                    if let prev = ClassroomAct(rawValue: act.rawValue - 1) {
+                        Button {
                             changeAct(to: prev)
+                        } label: {
+                            Text("上一幕")
+                                .frame(maxWidth: .infinity)
                         }
-                    } label: {
-                        Text("上一幕")
-                            .frame(maxWidth: .infinity)
+                        .buttonStyle(StudyButtonStyle())
+                    } else {
+                        Text(heardWarmupDialogue ? "已听完，可进入对话" : "先听对话再进入")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .lineLimit(1)
+                            .padding(.leading, 4)
+                        Spacer(minLength: 4)
                     }
-                    .buttonStyle(StudyButtonStyle())
-                    .disabled(act == .warmup)
 
                     if let next = ClassroomAct(rawValue: act.rawValue + 1) {
                         Button {
                             changeAct(to: next)
                         } label: {
-                            Label(act == .dialogue && !dialogueComplete ? "跳过进入下一幕" : "下一幕", systemImage: "arrow.right")
-                                .frame(maxWidth: .infinity)
+                            Label(nextActTitle(dialogueComplete: dialogueComplete), systemImage: "arrow.right")
+                                .frame(maxWidth: act == .warmup ? nil : .infinity)
                         }
                         .buttonStyle(StudyButtonStyle(prominent: !(act == .dialogue && !dialogueComplete)))
                     } else {
                         Button {
-                            cancelDialoguePlayback()
-                            dismiss()
+                            completeCurrentLesson()
                         } label: {
-                            Label("完成下课", systemImage: "checkmark.circle.fill")
+                            Label("完成本课", systemImage: "checkmark.circle.fill")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(StudyButtonStyle(prominent: true))
@@ -1371,26 +1408,45 @@ struct StudyCourseLessonView: View {
 
             if lesson.listening != nil {
                 listeningCard
-            }
-
-            StudyHeroCard {
-                Text("场景与角色")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.white.opacity(0.84))
-                Text(lesson.scenario)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.white)
-                    .fixedSize(horizontal: false, vertical: true)
-                if stage.code != "C2" {
-                    Text("开口重点：\(lesson.speakingFocus)")
-                        .font(.caption)
-                        .foregroundStyle(Color.white.opacity(0.9))
+                StudyHeroCard {
+                    Text(lesson.scenario)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
+                    if stage.code != "C2" {
+                        Text("开口重点：\(lesson.speakingFocus)")
+                            .font(.caption)
+                            .foregroundStyle(Color.white.opacity(0.88))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            }
-
-            if lesson.listening == nil {
-                listeningCard
+            } else {
+                StudyHeroCard {
+                    Text(lesson.scenario)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.white.opacity(0.84))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(lesson.listenQuestion)
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(Color.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        toggleWarmupDialoguePlayback()
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: isPlayingWarmupDialogue ? "stop.fill" : "play.fill")
+                                .font(.caption.weight(.bold))
+                            Text(isPlayingWarmupDialogue ? "停止播放" : (heardWarmupDialogue ? "再听一次" : "听对话"))
+                                .font(.subheadline.weight(.bold))
+                        }
+                        .foregroundStyle(progress.theme.accent)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(Color.white.opacity(0.95), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 2)
+                }
             }
 
             if lesson.dialoguePractice != nil, unit.materialA != nil || unit.materialB != nil {
@@ -1455,60 +1511,91 @@ struct StudyCourseLessonView: View {
                     .padding(.top, 8)
                 }
                 .tint(progress.theme.accent)
-            } else {
-                let combined = (dialogueVariants.first?.lines ?? []).map(\.hebrew).joined(separator: " ")
-                PronunciationButton(hebrew: combined, rate: effectiveRate, title: "播放整段示范对话", prominent: true)
             }
         }
     }
 
     @ViewBuilder
     private var lessonVocabulary: some View {
-        vocabTierCard(title: "本课要会用（主动输出）", tint: progress.theme.accent, items: lesson.activeVocab)
-        vocabTierCard(title: "听读时能认出（理解输入）", tint: progress.theme.learningAction, items: lesson.receptiveVocab)
-        vocabTierCard(title: "从以前带回来（旧词复现）", tint: progress.theme.reminder, items: lesson.recycledVocab)
-    }
+        let extraItems: [(item: StudyCourseWordItem, tag: String)] =
+            lesson.receptiveVocab.map { ($0, "听懂即可") } +
+            lesson.recycledVocab.map { ($0, "复习旧词") }
 
-    @ViewBuilder
-    private func vocabTierCard(title: String, tint: Color, items: [StudyCourseWordItem]) -> some View {
-        if !items.isEmpty {
+        if !lesson.activeVocab.isEmpty || !extraItems.isEmpty {
             StudyCard(padding: 12, spacing: 8) {
-                HStack(spacing: 6) {
-                    Circle().fill(tint).frame(width: 8, height: 8)
-                    Text(title)
+                if !lesson.activeVocab.isEmpty {
+                    Text("试着说")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(progress.theme.ink)
-                }
-                ForEach(items) { item in
-                    Button {
-                        audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope)
-                    } label: {
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 19)
-                                    if !item.transliteration.isEmpty {
-                                        Text(item.transliteration)
-                                            .font(.caption2)
-                                            .foregroundStyle(progress.theme.mutedInk)
-                                    }
-                                }
-                                Text(item.meaningZh)
-                                    .font(.caption)
-                                    .foregroundStyle(progress.theme.ink)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "speaker.wave.2")
-                                .font(.caption)
-                                .foregroundStyle(progress.theme.accent)
-                        }
-                        .padding(10)
-                        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .foregroundStyle(progress.theme.mutedInk)
+                    ForEach(lesson.activeVocab) { item in
+                        vocabRow(item)
                     }
-                    .buttonStyle(.plain)
+                }
+
+                if !extraItems.isEmpty {
+                    if !lesson.activeVocab.isEmpty {
+                        Divider()
+                            .padding(.vertical, 2)
+                    }
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(Array(extraItems.enumerated()), id: \.offset) { _, entry in
+                                vocabRow(entry.item, tag: entry.tag)
+                            }
+                        }
+                        .padding(.top, 8)
+                    } label: {
+                        HStack {
+                            Text("扩展认读与旧词复习")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Spacer()
+                            Text("\(extraItems.count) 项")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                    }
+                    .tint(progress.theme.accent)
                 }
             }
         }
+    }
+
+    private func vocabRow(_ item: StudyCourseWordItem, tag: String? = nil) -> some View {
+        Button {
+            audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope)
+        } label: {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 19)
+                        if !item.transliteration.isEmpty {
+                            Text(item.transliteration)
+                                .font(.caption2)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        if let tag {
+                            Text(tag)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(progress.theme.mutedInk)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(progress.theme.cardSurface, in: Capsule())
+                        }
+                    }
+                    Text(item.meaningZh)
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.ink)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "speaker.wave.2")
+                    .font(.caption)
+                    .foregroundStyle(progress.theme.accent)
+            }
+            .padding(10)
+            .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Act 2: Action-Driven Interactive Dialogue Theater
@@ -1956,8 +2043,57 @@ struct StudyCourseLessonView: View {
     private func cancelDialoguePlayback() {
         replyTask?.cancel()
         replyTask = nil
+        warmupDialogueTask?.cancel()
+        warmupDialogueTask = nil
+        isPlayingWarmupDialogue = false
         partnerTyping = false
         audio.stop(scope: audioScope)
+    }
+
+    private func toggleWarmupDialoguePlayback() {
+        if isPlayingWarmupDialogue {
+            cancelDialoguePlayback()
+            return
+        }
+        let lines = dialogueVariants.first?.lines ?? []
+        guard !lines.isEmpty else { return }
+        cancelDialoguePlayback()
+        isPlayingWarmupDialogue = true
+        let cancellationID = audio.playbackCancellationID
+        warmupDialogueTask = Task { @MainActor in
+            for (index, line) in lines.enumerated() {
+                guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
+                audio.speak(line.hebrew, rate: effectiveRate, scope: audioScope)
+                await audio.waitForPronunciationToFinish(scope: audioScope)
+                guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
+                if index + 1 < lines.count {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            }
+            if !Task.isCancelled && audio.playbackCancellationID == cancellationID {
+                heardWarmupDialogue = true
+            }
+            isPlayingWarmupDialogue = false
+            warmupDialogueTask = nil
+        }
+    }
+
+    private func nextActTitle(dialogueComplete: Bool) -> String {
+        switch act {
+        case .warmup: "进入对话"
+        case .dialogue: dialogueComplete ? "进入验收" : "跳过进入验收"
+        case .practice: "查看小结"
+        case .wrapup: "下一幕"
+        }
+    }
+
+    private func completeCurrentLesson() {
+        cancelDialoguePlayback()
+        let shouldRecordAttempt = isRepeatingLesson || progress.courseEvaluation(for: lesson.id) == nil
+        progress.setCourseEvaluation(.independent, for: lesson, recordsNewAttempt: shouldRecordAttempt)
+        isRepeatingLesson = false
+        audio.playFeedback(.correct, scope: UUID())
+        dismiss()
     }
 
     private func resetDialogueProgress() {
@@ -2159,102 +2295,44 @@ struct StudyCourseLessonView: View {
 
     // MARK: - Act 4: Wrap-up & SRS Sync
     private var wrapupSection: some View {
-        let saved = progress.courseEvaluation(for: lesson.id)
-        let pendingReview = saved == nil || isRepeatingLesson
         let hasReviewWords = lesson.activeVocab.contains { $0.wordId != nil }
-        let evaluationNote = hasReviewWords
-            ? "提交本次练习的评价后，词库中对应的主动词汇会同步到间隔复习。"
-            : "提交本次练习的评价后，课程进度会更新。"
-        let editNote = "可以更正评价。想再记录一次练习，请先选择「重新练习本课」。"
         return VStack(alignment: .leading, spacing: 12) {
-            StudyCard(padding: 14, spacing: 10) {
-                Text(hasReviewWords ? "记录本课表现并安排复习" : "记录本课表现")
+            if !lesson.activeVocab.isEmpty {
+                StudyCard(padding: 12, spacing: 8) {
+                    Text("回顾本课表达 · 点击跟读")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                    ForEach(lesson.activeVocab) { item in
+                        vocabRow(item)
+                    }
+                }
+            }
+
+            StudyCard(padding: 14, spacing: 8) {
+                Label("已学完本课核心内容", systemImage: "checkmark.seal.fill")
                     .font(.subheadline.weight(.bold))
-                    .foregroundStyle(progress.theme.ink)
-                Text(pendingReview ? evaluationNote : editNote)
+                    .foregroundStyle(progress.theme.success)
+                Text(hasReviewWords
+                     ? "点击下方「完成本课」即可保存学习进度，并把词库中对应的主动词汇同步到间隔复习。"
+                     : "点击下方「完成本课」即可保存本课学习进度并返回单元。")
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
-
-                ForEach(CourseLessonEvaluation.allCases) { evaluation in
-                    let isSelected = !pendingReview && saved == evaluation
-                    Button {
-                        progress.setCourseEvaluation(evaluation, for: lesson,
-                                                     recordsNewAttempt: isRepeatingLesson)
-                        isRepeatingLesson = false
-                        audio.playFeedback(.correct, scope: audioScope)
-                    } label: {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: evaluation.symbol)
-                                .font(.body)
-                                .foregroundStyle(tint(for: evaluation))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(evaluation.title)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(progress.theme.ink)
-                                Text(evaluation.subtitle)
-                                    .font(.caption)
-                                    .foregroundStyle(progress.theme.mutedInk)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 0)
-                            if isSelected {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(tint(for: evaluation))
-                            }
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            isSelected ? surface(for: evaluation) : progress.theme.insetSurface,
-                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .strokeBorder(isSelected ? tint(for: evaluation) : .clear, lineWidth: 1.5)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isSelected)
-                }
             }
 
-            if let saved, !pendingReview {
-                StudyNotice(
-                    title: "已记录：\(saved.title)",
-                    symbol: "checkmark.seal.fill",
-                    note: hasReviewWords ? "更正评价只更新本课结果，不改写已记录的单词复习。" : "本次评价已保存到课程进度。"
-                )
-
-                Button {
-                    isRepeatingLesson = true
-                    dialogueIndex = 0
-                    resetDialogueProgress()
-                    pickedChallengeIndex = nil
-                    showTransferReference = false
-                    changeAct(to: .warmup)
-                } label: {
-                    Label("重新练习本课", systemImage: "arrow.clockwise")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle())
+            Button {
+                isRepeatingLesson = true
+                heardWarmupDialogue = false
+                dialogueIndex = 0
+                resetDialogueProgress()
+                pickedChallengeIndex = nil
+                showTransferReference = false
+                changeAct(to: .warmup)
+            } label: {
+                Label("重新练习本课", systemImage: "arrow.clockwise")
+                    .frame(maxWidth: .infinity)
             }
-        }
-    }
-
-    private func tint(for evaluation: CourseLessonEvaluation) -> Color {
-        switch evaluation {
-        case .independent: progress.theme.success
-        case .hinted: progress.theme.reminder
-        case .repractice: progress.theme.error
-        }
-    }
-
-    private func surface(for evaluation: CourseLessonEvaluation) -> Color {
-        switch evaluation {
-        case .independent: progress.theme.successSurface
-        case .hinted: progress.theme.reminderSurface
-        case .repractice: progress.theme.errorSurface
+            .buttonStyle(StudyButtonStyle())
         }
     }
 }
