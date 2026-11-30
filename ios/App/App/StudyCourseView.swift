@@ -1757,7 +1757,9 @@ struct StudyCourseLessonView: View {
                         if visibleDialogueCount < allLines.count {
                             replyTask?.cancel()
                             replyTask = Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(650))
+                                await audio.waitForPronunciationToFinish()
+                                guard !Task.isCancelled else { return }
+                                try? await Task.sleep(for: .milliseconds(350))
                                 guard !Task.isCancelled else { return }
                                 visibleDialogueCount += 1
                                 if visibleDialogueCount - 1 < allLines.count {
@@ -1844,16 +1846,20 @@ struct StudyCourseLessonView: View {
         replyTask = Task { @MainActor in
             while visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
                 partnerTyping = true
-                try? await Task.sleep(for: .milliseconds(650))
-                guard !Task.isCancelled else { return }
+                await audio.waitForPronunciationToFinish()
+                guard !Task.isCancelled else {
+                    partnerTyping = false
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled else {
+                    partnerTyping = false
+                    return
+                }
                 partnerTyping = false
                 let reply = lines[visibleDialogueCount]
                 visibleDialogueCount += 1
                 audio.speak(reply.hebrew, rate: effectiveRate)
-                if visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
-                    try? await Task.sleep(for: .milliseconds(800))
-                    guard !Task.isCancelled else { return }
-                }
             }
         }
     }

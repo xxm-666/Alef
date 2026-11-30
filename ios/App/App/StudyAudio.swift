@@ -20,6 +20,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
 
     @Published private(set) var playbackError: String?
     @Published private(set) var playingPronunciation: String?
+    private var pronunciationCompletions: [CheckedContinuation<Void, Never>] = []
     var prefersRecordings = true
     var feedbackEnabled = true
     var hapticsEnabled = true
@@ -129,6 +130,22 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         releaseSessionIfIdle()
     }
 
+    func waitForPronunciationToFinish() async {
+        guard playingPronunciation != nil else { return }
+        await withCheckedContinuation { continuation in
+            pronunciationCompletions.append(continuation)
+        }
+    }
+
+    private func resumePronunciationCompletions() {
+        guard !pronunciationCompletions.isEmpty else { return }
+        let continuations = pronunciationCompletions
+        pronunciationCompletions.removeAll()
+        for continuation in continuations {
+            continuation.resume()
+        }
+    }
+
     private func stopPronunciation() {
         let current = player
         player = nil
@@ -136,6 +153,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         playingPronunciation = nil
         current?.stop()
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        resumePronunciationCompletions()
     }
 
     private func activateSession() throws {
@@ -169,6 +187,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
                 self.player = nil
                 self.playingPronunciation = nil
                 if !flag { self.playbackError = "录音播放失败。" }
+                self.resumePronunciationCompletions()
             } else if self.feedbackPlayer === completed.object {
                 self.feedbackPlayer = nil
             }
@@ -186,6 +205,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
             guard self.utterance === completed.object else { return }
             self.utterance = nil
             self.playingPronunciation = nil
+            self.resumePronunciationCompletions()
             self.releaseSessionIfIdle()
         }
     }
