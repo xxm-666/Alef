@@ -1094,14 +1094,16 @@ struct StudyCourseLessonView: View {
 
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
-    @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     let stage: StudyCourseStage
     let unit: StudyCourseUnit
     let lesson: StudyCourseLesson
     let content: StudyContent
 
+    @State private var audioScope = UUID()
+    @State private var noteAudioScope = UUID()
     @State private var act: ClassroomAct = .warmup
     @State private var showNiqqud = true
     @State private var slowAudio = false
@@ -1171,7 +1173,7 @@ struct StudyCourseLessonView: View {
                 HStack(spacing: 6) {
                     ForEach(ClassroomAct.allCases, id: \.self) { step in
                         Button {
-                            act = step
+                            changeAct(to: step)
                         } label: {
                             Capsule()
                                 .fill(step.rawValue <= act.rawValue ? progress.theme.accent : progress.theme.insetSurface)
@@ -1205,6 +1207,9 @@ struct StudyCourseLessonView: View {
         }
         .loadsOfflineAudioPack(unit.id)
         .onDisappear(perform: cancelDialoguePlayback)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { stopForLessonTransition() }
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if lessonHasPointedText {
@@ -1232,7 +1237,7 @@ struct StudyCourseLessonView: View {
                 HStack(spacing: 10) {
                     Button {
                         if let prev = ClassroomAct(rawValue: act.rawValue - 1) {
-                            act = prev
+                            changeAct(to: prev)
                         }
                     } label: {
                         Text("上一幕")
@@ -1243,7 +1248,7 @@ struct StudyCourseLessonView: View {
 
                     if let next = ClassroomAct(rawValue: act.rawValue + 1) {
                         Button {
-                            act = next
+                            changeAct(to: next)
                         } label: {
                             Label(act == .dialogue && !dialogueComplete ? "跳过进入下一幕" : "下一幕", systemImage: "arrow.right")
                                 .frame(maxWidth: .infinity)
@@ -1251,6 +1256,7 @@ struct StudyCourseLessonView: View {
                         .buttonStyle(StudyButtonStyle(prominent: !(act == .dialogue && !dialogueComplete)))
                     } else {
                         Button {
+                            cancelDialoguePlayback()
                             dismiss()
                         } label: {
                             Label("完成下课", systemImage: "checkmark.circle.fill")
@@ -1315,9 +1321,9 @@ struct StudyCourseLessonView: View {
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $selectedNoteLine) { line in
+        .sheet(item: $selectedNoteLine, onDismiss: { audio.stop(scope: noteAudioScope) }) { line in
             NavigationStack {
-                StudyPage {
+                StudyPage(audioScope: noteAudioScope) {
                     StudyCard(highlighted: true, padding: 14, spacing: 10) {
                         HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 24)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1346,7 +1352,10 @@ struct StudyCourseLessonView: View {
                 .studyDetail("句内语言点")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("完成") { selectedNoteLine = nil }
+                        Button("完成") {
+                            audio.stop(scope: noteAudioScope)
+                            selectedNoteLine = nil
+                        }
                     }
                 }
             }
@@ -1508,6 +1517,7 @@ struct StudyCourseLessonView: View {
             // Single lightweight utility row (no double-stacked segmented controls)
             HStack(spacing: 8) {
                 Button {
+                    stopForLessonTransition()
                     showModeSheet = true
                 } label: {
                     HStack(spacing: 6) {
@@ -1740,6 +1750,7 @@ struct StudyCourseLessonView: View {
                         Spacer(minLength: 0)
                         if line.note != nil {
                             Button {
+                                stopForLessonTransition()
                                 selectedNoteLine = line
                             } label: {
                                 Label("语言点", systemImage: "lightbulb.fill")
@@ -1868,19 +1879,7 @@ struct StudyCourseLessonView: View {
                         wrongReplyIndex = nil
                         revealedLineIndices.insert(targetIndex)
                         audio.playFeedback(.correct, scope: audioScope)
-                        if visibleDialogueCount < allLines.count {
-                            replyTask?.cancel()
-                            replyTask = Task { @MainActor in
-                                await audio.waitForPronunciationToFinish(scope: audioScope)
-                                guard !Task.isCancelled else { return }
-                                try? await Task.sleep(for: .milliseconds(350))
-                                guard !Task.isCancelled else { return }
-                                visibleDialogueCount += 1
-                                if visibleDialogueCount - 1 < allLines.count {
-                                    audio.speak(allLines[visibleDialogueCount - 1].hebrew, rate: effectiveRate, scope: audioScope)
-                                }
-                            }
-                        }
+                        scheduleDialogueReplies(in: allLines)
                     } else {
                         wrongReplyIndex = idx
                         audio.playFeedback(.wrong, scope: audioScope)
@@ -1929,6 +1928,31 @@ struct StudyCourseLessonView: View {
         return Array(all[shift...] + all[..<shift])
     }
 
+    private func changeAct(to next: ClassroomAct) {
+        guard act != next else { return }
+        stopForLessonTransition()
+        act = next
+    }
+
+    private func stopForLessonTransition() {
+        let hadPendingReply = replyTask != nil
+        cancelDialoguePlayback()
+        guard hadPendingReply else { return }
+
+        // Keep the accepted answer and make the pending lines available for manual replay.
+        let lines = activeDialogueLines
+        switch dialogueMode {
+        case .roleplay:
+            while visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
+                visibleDialogueCount += 1
+            }
+        case .blind:
+            if visibleDialogueCount < lines.count { visibleDialogueCount += 1 }
+        case .full, .rehearsal:
+            break
+        }
+    }
+
     private func cancelDialoguePlayback() {
         replyTask?.cancel()
         replyTask = nil
@@ -1958,29 +1982,32 @@ struct StudyCourseLessonView: View {
         visibleDialogueCount += 1
         audio.playFeedback(.correct, scope: audioScope)
         audio.speak(myLine.hebrew, rate: effectiveRate, scope: audioScope)
-        schedulePartnerReplies(in: lines)
+        scheduleDialogueReplies(in: lines)
     }
 
-    private func schedulePartnerReplies(in lines: [StudyCourseDialogueLine]) {
+    private func scheduleDialogueReplies(in lines: [StudyCourseDialogueLine]) {
         replyTask?.cancel()
+        let cancellationID = audio.playbackCancellationID
+        let roleplay = dialogueMode == .roleplay
         replyTask = Task { @MainActor in
-            while visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
-                partnerTyping = true
+            guard !Task.isCancelled else { return }
+            while visibleDialogueCount < lines.count, !roleplay || !lines[visibleDialogueCount].isLearner {
+                partnerTyping = roleplay
                 await audio.waitForPronunciationToFinish(scope: audioScope)
-                guard !Task.isCancelled else {
-                    partnerTyping = false
-                    return
-                }
+                guard !Task.isCancelled else { return }
                 try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled else {
-                    partnerTyping = false
+                guard !Task.isCancelled else { return }
+                guard audio.playbackCancellationID == cancellationID else {
+                    stopForLessonTransition()
                     return
                 }
                 partnerTyping = false
                 let reply = lines[visibleDialogueCount]
                 visibleDialogueCount += 1
                 audio.speak(reply.hebrew, rate: effectiveRate, scope: audioScope)
+                if !roleplay { break }
             }
+            replyTask = nil
         }
     }
 
@@ -2205,7 +2232,7 @@ struct StudyCourseLessonView: View {
                     resetDialogueProgress()
                     pickedChallengeIndex = nil
                     showTransferReference = false
-                    act = .warmup
+                    changeAct(to: .warmup)
                 } label: {
                     Label("重新练习本课", systemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)
@@ -2320,6 +2347,7 @@ private struct StudyCourseSkipExamView: View {
 
                     if selectedOptionIndex != nil {
                         Button {
+                            audio.stop(scope: audioScope)
                             if currentIndex + 1 < questions.count {
                                 currentIndex += 1
                                 selectedOptionIndex = nil
@@ -2341,7 +2369,10 @@ private struct StudyCourseSkipExamView: View {
         .studyDetail("跳级考核")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("关闭") { onFinish() }
+                Button("关闭") {
+                    audio.stop(scope: audioScope)
+                    onFinish()
+                }
             }
         }
         .onAppear {

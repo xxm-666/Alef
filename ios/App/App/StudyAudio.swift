@@ -19,6 +19,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     private var utterance: AVSpeechUtterance?
     private var sessionActive = false
     private(set) var playbackScope: UUID?
+    private(set) var playbackCancellationID = UUID()
 
     @Published private(set) var playbackError: String?
     @Published private(set) var playingPronunciation: String?
@@ -139,6 +140,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     func stop() {
+        playbackCancellationID = UUID()
         playbackScope = nil
         stopPronunciation()
         feedbackPlayer?.stop()

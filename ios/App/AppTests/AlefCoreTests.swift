@@ -22,11 +22,16 @@ final class StudyAudioTests: XCTestCase {
         XCTAssertNil(audio.playingPronunciation)
 
         audio.speak("first", rate: 1, bundledOnly: true, scope: firstPage)
+        let firstCancellationID = audio.playbackCancellationID
         audio.speak("second", rate: 1, bundledOnly: true, scope: secondPage)
+        let cancellationID = audio.playbackCancellationID
+        XCTAssertNotEqual(cancellationID, firstCancellationID)
         audio.stop(scope: firstPage)
         XCTAssertEqual(audio.playingPronunciation, "second")
+        XCTAssertEqual(audio.playbackCancellationID, cancellationID)
         audio.stop(scope: secondPage)
         XCTAssertNil(audio.playingPronunciation)
+        XCTAssertNotEqual(audio.playbackCancellationID, cancellationID)
     }
 }
 
