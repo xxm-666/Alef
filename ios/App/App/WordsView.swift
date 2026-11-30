@@ -95,9 +95,6 @@ struct WordsView: View {
             if let activePack, content.isFreeEdition && !content.isFreePack(activePack) {
                 StudyWordPackPreview(pack: activePack, content: content)
             } else if let activePack {
-                if let offlinePackID {
-                    StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "学习包离线音频")
-                }
                 switch activePack.kind {
                 case .course:
                     StudyCoursePackPreviewView(pack: activePack, content: content)
@@ -1880,10 +1877,6 @@ private struct TopicPackDetailView: View {
                 }
             }
 
-            if let offlinePackID = pack.offlineAudioPackID {
-                StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "词包离线音频")
-            }
-
             if !pack.subcategories.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
@@ -2334,9 +2327,6 @@ private struct PhrasePackDetailView: View {
                     .buttonStyle(StudyButtonStyle(selected: pinned))
                 }
             }
-            if let id = pack.offlineAudioPackID {
-                StudyOfflineAudioDownloadCard(packID: id, title: "短语离线音频")
-            }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     scopeButton("全部场景", key: "all")
@@ -2451,9 +2441,6 @@ private struct ReadingPackDetailView: View {
                     }
                     .buttonStyle(StudyButtonStyle(selected: pinned))
                 }
-            }
-            if let id = pack.offlineAudioPackID {
-                StudyOfflineAudioDownloadCard(packID: id, title: "阅读离线音频")
             }
             StudyReadingLibrary(content: content, showNiqqud: $showNiqqud, showCursive: $showCursive)
         }

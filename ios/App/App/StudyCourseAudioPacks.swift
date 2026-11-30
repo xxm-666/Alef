@@ -320,8 +320,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     private var automaticDownloadsEnabled: Bool {
-        (UserDefaults.standard.object(forKey: Self.automaticDownloadPreferenceKey) as? Bool) ??
-            Self.automaticDownloadDefault
+        true
     }
 
     private func startQueuedAutomaticDownloads() {
