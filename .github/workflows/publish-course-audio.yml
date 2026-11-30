@@ -1,0 +1,91 @@
+name: Publish course audio
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio_scope:
+        description: Which recordings to publish
+        type: choice
+        options: [courses, topic-words]
+        default: courses
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-course-audio
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.ALEF_COURSE_AUDIO_PUBLISH_TOKEN || github.token }}
+      GH_REPO: ${{ vars.ALEF_COURSE_AUDIO_REPOSITORY || github.repository }}
+      CATALOG_BRANCH: course-audio-catalog
+      AUDIO_SCOPE: ${{ inputs.audio_scope }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --replace-registry-host=always
+      - name: Export recordings and publish release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$(gh api "repos/$GH_REPO" --jq .private)" != false ]; then
+            echo 'Use a public release repository. For private source repos, set ALEF_COURSE_AUDIO_REPOSITORY and ALEF_COURSE_AUDIO_PUBLISH_TOKEN.' >&2
+            exit 1
+          fi
+          target="$GITHUB_SHA"
+          if [ "$GH_REPO" != "$GITHUB_REPOSITORY" ]; then
+            target=$(gh api "repos/$GH_REPO" --jq .default_branch)
+          fi
+          tag="course-audio-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          args=(--base-url "https://github.com/$GH_REPO/releases/download/$tag/")
+          previous="$RUNNER_TEMP/previous-audio-catalog.json"
+          status=$(curl --silent --show-error --retry 2 --output "$previous" --write-out '%{http_code}' \
+            "https://raw.githubusercontent.com/$GH_REPO/$CATALOG_BRANCH/catalog.json")
+          case "$status" in
+            200) args+=(--merge-catalog "$previous") ;;
+            404) ;;
+            *) echo "Cannot read the current audio catalog (HTTP $status)" >&2; exit 1 ;;
+          esac
+          if [ "$AUDIO_SCOPE" = topic-words ]; then
+            args+=(--word-packs)
+          elif [ -f public/course-audio/recordings.json ]; then
+            args+=(--recordings public/course-audio/recordings.json)
+          elif [ "$status" = 200 ]; then
+            echo 'Provide the course recording manifest before replacing recordings in a published catalog.' >&2
+            exit 1
+          fi
+          npm run export:course-audio -- "${args[@]}"
+          assets=(release/course-audio/packs/*.alefaudio release/course-audio/catalog.json)
+          if [ -f release/course-audio/CREDITS.md ]; then
+            assets+=(release/course-audio/CREDITS.md)
+          fi
+          gh release create "$tag" "${assets[@]}" \
+            --target "$target" --draft --latest=false --title "Alef course audio $GITHUB_RUN_NUMBER" \
+            --notes 'Offline audio downloads for Alef.'
+          gh release edit "$tag" --draft=false --latest=false
+      - name: Update the public catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/$GH_REPO/git/ref/heads/$CATALOG_BRANCH" --silent; then
+            branch=$(gh api "repos/$GH_REPO" --jq .default_branch)
+            sha=$(gh api "repos/$GH_REPO/commits/$branch" --jq .sha)
+            gh api "repos/$GH_REPO/git/refs" --method POST --silent \
+              -f ref="refs/heads/$CATALOG_BRANCH" -f sha="$sha"
+          fi
+          args=()
+          old_sha=$(gh api "repos/$GH_REPO/contents/catalog.json?ref=$CATALOG_BRANCH" --jq .sha 2>/dev/null || true)
+          if [ -n "$old_sha" ]; then
+            args+=(-f sha="$old_sha")
+          fi
+          gh api "repos/$GH_REPO/contents/catalog.json" --method PUT --silent \
+            -f branch="$CATALOG_BRANCH" -f message="Publish course audio $GITHUB_RUN_NUMBER" \
+            -f content="$(base64 -w 0 release/course-audio/catalog.json)" "${args[@]}"

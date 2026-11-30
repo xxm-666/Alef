@@ -21,6 +21,7 @@
 		A1EF20000000000000000002 /* AlphabetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000001 /* AlphabetView.swift */; };
 		A1EF20000000000000000004 /* LegacyStudyImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000003 /* LegacyStudyImport.swift */; };
 		A1EF20000000000000000006 /* StudyAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000005 /* StudyAudio.swift */; };
+		A1EF200000000000000000A2 /* StudyCourseAudioPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */; };
 		A1EF20000000000000000008 /* StudyContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000007 /* StudyContent.swift */; };
 		A1EF2000000000000000000A /* StudyFlashcardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000009 /* StudyFlashcardsView.swift */; };
 		A1EF2000000000000000000C /* StudyProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF2000000000000000000B /* StudyProgress.swift */; };
@@ -94,6 +95,7 @@
 		A1EF20000000000000000001 /* AlphabetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlphabetView.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000003 /* LegacyStudyImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyStudyImport.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000005 /* StudyAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyAudio.swift; sourceTree = "<group>"; };
+		A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyCourseAudioPacks.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000007 /* StudyContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyContent.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000009 /* StudyFlashcardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyFlashcardsView.swift; sourceTree = "<group>"; };
 		A1EF2000000000000000000B /* StudyProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyProgress.swift; sourceTree = "<group>"; };
@@ -187,6 +189,7 @@
 				A1EF20000000000000000028 /* StudyReviewView.swift */,
 				A1EF20000000000000000007 /* StudyContent.swift */,
 				A1EF20000000000000000005 /* StudyAudio.swift */,
+				A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */,
 				A1EF20000000000000000003 /* LegacyStudyImport.swift */,
 				A1EF20000000000000000001 /* AlphabetView.swift */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -358,6 +361,7 @@
 				A1EF20000000000000000027 /* StudyReviewView.swift in Sources */,
 				A1EF20000000000000000008 /* StudyContent.swift in Sources */,
 				A1EF20000000000000000006 /* StudyAudio.swift in Sources */,
+				A1EF200000000000000000A2 /* StudyCourseAudioPacks.swift in Sources */,
 				A1EF20000000000000000004 /* LegacyStudyImport.swift in Sources */,
 				A1EF20000000000000000002 /* AlphabetView.swift in Sources */,
 			);

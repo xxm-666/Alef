@@ -1218,6 +1218,7 @@ struct PronunciationButton: View {
     var minimumHitSize: CGFloat?
     var prominent = false
     var bundledOnly = false
+    var allowDownloadedRecording = false
 
     private var isPlaying: Bool {
         audio.playingPronunciation == hebrew
@@ -1261,7 +1262,8 @@ struct PronunciationButton: View {
     }
 
     private func play() {
-        audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly)
+        audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly,
+                    allowDownloadedRecording: allowDownloadedRecording)
     }
 }
 

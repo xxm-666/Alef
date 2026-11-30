@@ -412,6 +412,14 @@ struct StudyWordPack: Identifiable, Hashable {
         }
     }
 
+    var offlineAudioPackID: String? {
+        switch group {
+        case .featured: "pack-featured-topics"
+        case .core: "pack-core-topics"
+        default: nil
+        }
+    }
+
     var courseStageCodes: [String] {
         switch id {
         case Self.courseStarterID: ["Pre-A1", "A1"]

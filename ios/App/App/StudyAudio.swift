@@ -12,6 +12,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     private let recordings: [String: String]
+    private let courseAudio: StudyCourseAudioPacks?
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var feedbackPlayer: AVAudioPlayer?
@@ -25,8 +26,9 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     var feedbackEnabled = true
     var hapticsEnabled = true
 
-    init(recordings: [String: String]) {
+    init(recordings: [String: String], courseAudio: StudyCourseAudioPacks? = nil) {
         self.recordings = recordings
+        self.courseAudio = courseAudio
         super.init()
         synthesizer.delegate = self
         synthesizer.usesApplicationAudioSession = true
@@ -34,7 +36,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
                                                name: AVAudioSession.interruptionNotification, object: nil)
     }
 
-    func speak(_ text: String, rate: Double, bundledOnly: Bool = false) {
+    func speak(_ text: String, rate: Double, bundledOnly: Bool = false, allowDownloadedRecording: Bool = false) {
         stopPronunciation()
         playbackError = nil
         let safeRate = min(1.5, max(0.5, rate.isFinite ? rate : 1))
@@ -42,7 +44,8 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
             try activateSession()
 
             let recordingFirst = prefersRecordings || bundledOnly
-            if recordingFirst, playRecording(text, rate: safeRate) { return }
+            let includeDownloaded = !bundledOnly || allowDownloadedRecording
+            if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded) { return }
             let canSynthesize = !bundledOnly || (StudyDistribution.isAppStore && referenceRecordingURL(for: text) == nil)
             if canSynthesize, let hebrewVoice = AVSpeechSynthesisVoice(language: "he-IL") {
                 let spoken = AVSpeechUtterance(string: text)
@@ -54,7 +57,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
                 synthesizer.speak(spoken)
                 return
             }
-            if !recordingFirst, playRecording(text, rate: safeRate) { return }
+            if !recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded) { return }
             playbackError = !canSynthesize
                 ? "无法播放此发音的内置音频。"
                 : "没有可播放的希伯来语音频。可在 iOS 的辅助功能语音设置中下载希伯来语。"
@@ -71,16 +74,23 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
             .appendingPathComponent(asset)
     }
 
-    private func playRecording(_ text: String, rate: Double) -> Bool {
-        guard let url = referenceRecordingURL(for: text),
-              let recording = try? AVAudioPlayer(contentsOf: url) else { return false }
-        recording.enableRate = true
-        recording.rate = Float(rate)
-        recording.delegate = self
-        guard recording.play() else { return false }
-        player = recording
-        playingPronunciation = text
-        return true
+    func hasDownloadedRecording(for text: String) -> Bool {
+        courseAudio?.recordingURL(for: text) != nil
+    }
+
+    private func playRecording(_ text: String, rate: Double, includeDownloaded: Bool) -> Bool {
+        let downloaded = includeDownloaded ? courseAudio?.recordingURL(for: text) : nil
+        for url in [downloaded, referenceRecordingURL(for: text)].compactMap({ $0 }) {
+            guard let recording = try? AVAudioPlayer(contentsOf: url) else { continue }
+            recording.enableRate = true
+            recording.rate = Float(rate)
+            recording.delegate = self
+            guard recording.play() else { continue }
+            player = recording
+            playingPronunciation = text
+            return true
+        }
+        return false
     }
 
     func playFeedback(_ kind: Feedback) {

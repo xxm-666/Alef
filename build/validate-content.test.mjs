@@ -5,8 +5,68 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
+import { courseAudioTexts, createAudioPack, mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
 
 const rootUrl = new URL('../', import.meta.url);
+
+test('course audio packs preserve exact playback text and deduplicate identical MP3 bytes', async () => {
+  const mp3 = await readFile(new URL('public/audio/he_530072a42045.mp3', rootUrl));
+  const keys = ['לָצֵאת', 'לצאת'];
+  const pack = createAudioPack(new Map(keys.map((key) => [key, mp3])));
+  const payloadOffset = 4 + pack.readUInt32BE(0);
+  const manifest = JSON.parse(pack.subarray(4, payloadOffset));
+  assert.deepEqual(Object.keys(manifest.recordings), keys);
+  assert.equal(manifest.files.length, 1);
+  assert.equal(manifest.files[0].bytes, mp3.length);
+  assert.equal(manifest.recordings[keys[0]], manifest.recordings[keys[1]]);
+  assert.deepEqual(pack.subarray(payloadOffset), mp3);
+  assert.throws(() => createAudioPack(new Map([[keys[0], Buffer.from('invalid')]])), /Not a readable MP3/);
+});
+
+test('course audio collection follows whole-dialogue and independent listening playback', async () => {
+  const { courses } = await loadStudyContent(rootUrl);
+  const firstUnit = courses.find((course) => course.code === 'B1').units[0];
+  const main = firstUnit.lessons[0].dialogue.map((line) => line.hebrew).join(' ').normalize('NFC');
+  assert.ok(courseAudioTexts(firstUnit).has(main));
+  const advancedUnit = courses.find((course) => course.code === 'C2').units[0];
+  const lesson = advancedUnit.lessons[0];
+  const keys = courseAudioTexts(advancedUnit);
+  assert.ok(keys.has(lesson.listening.paragraphs[0].normalize('NFC')));
+  assert.ok(keys.has(lesson.additionalDialogues[0].lines[0].hebrew.normalize('NFC')));
+  assert.ok(!keys.has(lesson.dialogue.map((line) => line.hebrew).join(' ').normalize('NFC')));
+});
+
+test('topic offline packs include only their vocabulary categories and reuse duplicate playback text', () => {
+  const words = [
+    { category: 'news', hebrew: 'חֲדָשׁוֹת' },
+    { category: 'news', hebrew: 'חֲדָשׁוֹת' },
+    { category: 'greetings', hebrew: 'שָׁלוֹם' },
+    { category: 'biblical', hebrew: 'בְּרֵאשִׁית' },
+    { category: 'other', hebrew: 'לֹא' },
+  ];
+  const packs = topicWordAudioTexts(words);
+  assert.deepEqual([...packs.get('pack-featured-topics')], ['חֲדָשׁוֹת'.normalize('NFC')]);
+  assert.deepEqual([...packs.get('pack-core-topics')], ['שָׁלוֹם', 'בְּרֵאשִׁית'].map((text) => text.normalize('NFC')));
+});
+
+test('merging topic audio preserves published course links and replaces only updated packs', () => {
+  const original = 'https://example.com/courses/';
+  const older = 'https://example.com/previous-topics/';
+  const next = 'https://example.com/latest-topics/';
+  const existing = {
+    version: 1,
+    baseUrl: original,
+    packBaseUrls: { 'pack-core-topics': older, 'pack-featured-topics': older },
+    packs: { 'pre-a1-u01': { bytes: 1 }, 'pack-core-topics': { bytes: 2 }, 'pack-featured-topics': { bytes: 3 } },
+  };
+  const merged = mergeAudioCatalog(existing, { version: 1, baseUrl: next, packs: { 'pack-featured-topics': { bytes: 4 } } });
+  assert.deepEqual(merged, {
+    version: 1,
+    baseUrl: original,
+    packBaseUrls: { 'pack-core-topics': older, 'pack-featured-topics': next },
+    packs: { ...existing.packs, 'pack-featured-topics': { bytes: 4 } },
+  });
+});
 const baseContent = await loadStudyContent(rootUrl);
 
 function cloneContent() {

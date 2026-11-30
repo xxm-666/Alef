@@ -20,6 +20,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         completionHandler([.banner, .sound])
     }
 
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard identifier == StudyCourseAudioPacks.sessionID else {
+            completionHandler()
+            return
+        }
+        StudyCourseAudioPacks.shared.handleBackgroundEvents(completion: completionHandler)
+    }
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -50,7 +59,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             self.progress = progress
             progress.widgetRequest = connectionOptions.urlContexts.lazy
                 .compactMap { StudyWidgetRoute(url: $0.url) }.first
-            let audio = StudyAudio(recordings: content.audio)
+            let courseAudio = StudyCourseAudioPacks.shared
+            courseAudio.configure(catalogURL: content.courseAudioCatalogUrl)
+            let audio = StudyAudio(recordings: content.audio, courseAudio: courseAudio)
             self.audio = audio
             let reminders = StudyReminderManager()
             self.reminders = reminders
@@ -60,7 +71,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .environment(progress)
                 .environment(reminders)
                 .environment(folderSync)
-                .environmentObject(audio))
+                .environmentObject(audio)
+                .environmentObject(courseAudio))
             if progress.needsLegacyMigration {
                 let migration = LegacyStudyImport(progress: progress)
                 legacyImport = migration

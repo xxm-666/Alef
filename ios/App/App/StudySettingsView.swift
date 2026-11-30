@@ -8,6 +8,7 @@ struct StudySettingsView: View {
     @Environment(StudyFolderSyncManager.self) private var folderSync
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(StudyCourseAudioPacks.automaticDownloadPreferenceKey) private var automaticallyDownloadsAudio = false
     let content: StudyContent
     @State private var showsDisplay = false
 
@@ -74,6 +75,12 @@ struct StudySettingsView: View {
                              badgeColors: progress.theme.heroGradient)
                 }
                 .buttonStyle(.plain)
+                Divider()
+                Toggle(isOn: $automaticallyDownloadsAudio) {
+                    StudyRow(title: "自动下载离线音频", symbol: "arrow.down.circle",
+                             subtitle: "打开词包或课程单元时自动下载对应音频", chevron: false)
+                }
+                .tint(progress.theme.primaryButton)
                 if !StudyDistribution.isAppStore {
                     Divider()
                     NavigationLink {

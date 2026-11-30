@@ -37,6 +37,8 @@ jobs:
   build:
     runs-on: ${{ inputs.toolchain == 'Xcode 26 (Intel)' && 'macos-26-intel' || 'xcode-27' }}
     timeout-minutes: 30
+    env:
+      ALEF_COURSE_AUDIO_CATALOG_URL: ${{ vars.ALEF_COURSE_AUDIO_CATALOG_URL || format('https://raw.githubusercontent.com/{0}/course-audio-catalog/catalog.json', vars.ALEF_COURSE_AUDIO_REPOSITORY || github.repository) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

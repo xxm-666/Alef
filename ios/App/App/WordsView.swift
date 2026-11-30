@@ -81,6 +81,7 @@ struct WordsView: View {
 
     var body: some View {
         let activePack = currentPack
+        let offlinePackID = content.isFreeEdition ? nil : activePack?.offlineAudioPackID
         StudyPage(keyboardDismissMode: .immediately, verticalBounce: searchFocused ? .always : .basedOnSize,
                   showsScrollToTop: true) {
             StudyHeading(title: "内容库", eyebrow: "LIBRARY")
@@ -100,6 +101,9 @@ struct WordsView: View {
                     StudyReadingLibrary(content: content, showNiqqud: setting(\.showNiqqud), showCursive: setting(\.showCursive),
                                         searchQuery: preferences.searchQuery)
                 case .words:
+                    if let offlinePackID {
+                        StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "词包离线音频")
+                    }
                     if !activePack.subcategories.isEmpty {
                         packSubcategoryBar(for: activePack)
                     }
@@ -123,6 +127,7 @@ struct WordsView: View {
             }
         }
         .studyHome()
+        .loadsOfflineAudioPack(offlinePackID)
         .onChange(of: currentPack?.id) { _, _ in
             searchFocused = false
             displayLimit = 40
@@ -1526,7 +1531,7 @@ struct WordQuizView: View {
             case .listening:
                 StudySectionTitle("听发音，选择词义")
                 PronunciationButton(hebrew: target.hebrew,
-                                    title: "播放题目", prominent: true, bundledOnly: true)
+                                    title: "播放题目", prominent: true, bundledOnly: true, allowDownloadedRecording: true)
             case .spelling:
                 Label("写出「\(target.meaningZh)」", systemImage: "pencil").font(.headline)
                 Text("提示 · \(target.transliteration)").font(.subheadline).foregroundStyle(progress.theme.mutedInk)
@@ -1652,7 +1657,7 @@ struct WordQuizView: View {
         let source = usesQueue ? queue : (untilMastered ? remainingMasteryWords : words)
         let pool = switch kind {
         case .spelling: usesQueue ? source : source.filter(\.canPracticeSpelling)
-        case .listening: source.filter { content.audio[$0.hebrew] != nil }
+        case .listening: source.filter { content.audio[$0.hebrew] != nil || audio.hasDownloadedRecording(for: $0.hebrew) }
         case .meaning: source
         }
         if usesQueue {
@@ -1672,7 +1677,7 @@ struct WordQuizView: View {
             options = ([target] + content.distractors(for: target, listening: kind == .listening)).shuffled()
         }
         if kind == .listening, play {
-            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true)
+            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true, allowDownloadedRecording: true)
         }
     }
 }
@@ -1873,6 +1878,10 @@ private struct TopicPackDetailView: View {
                 }
             }
 
+            if let offlinePackID = pack.offlineAudioPackID {
+                StudyOfflineAudioDownloadCard(packID: offlinePackID, title: "词包离线音频")
+            }
+
             if !pack.subcategories.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
@@ -1970,6 +1979,7 @@ private struct TopicPackDetailView: View {
             }
         }
         .studyDetail(pack.title, showsTabBar: true)
+        .loadsOfflineAudioPack(pack.offlineAudioPackID)
         .onChange(of: searchQuery) { _, _ in displayLimit = 40 }
         .onChange(of: selectedSubcategory) { _, _ in displayLimit = 40 }
         .onChange(of: unmasteredOnly) { _, _ in displayLimit = 40 }

@@ -1,5 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
+import { selectAppStoreAudio } from './app-store-audio.mjs';
 
 const root = new URL('../', import.meta.url);
 const assets = new URL('ios/App/App/StudyAssets/', root);
@@ -7,6 +8,13 @@ const audioDir = new URL('audio/', assets);
 const args = process.argv.slice(2);
 const appStore = args.length === 1 && args[0] === '--app-store';
 if (args.length && !appStore) throw new Error('Usage: npm run prepare:ios -- [--app-store]');
+const courseAudioCatalogUrl = process.env.ALEF_COURSE_AUDIO_CATALOG_URL?.trim();
+if (courseAudioCatalogUrl) {
+  const url = new URL(courseAudioCatalogUrl);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/catalog.json')) {
+    throw new Error('ALEF_COURSE_AUDIO_CATALOG_URL must be an HTTPS URL ending in /catalog.json');
+  }
+}
 
 const content = await loadStudyContent(root);
 const summary = await validateStudyContent(content, { rootUrl: root });
@@ -62,7 +70,9 @@ const courseCatalog = courses.map((stage) => {
   };
 });
 const { courses: _splitCourses, ...baseContentPayload } = content;
-await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog }));
+await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog,
+  ...(courseAudioCatalogUrl ? { courseAudioCatalogUrl } : {}),
+}));
 const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>
   ({ id, hebrew, transliteration, meaningZh }));
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
@@ -71,44 +81,6 @@ console.log(
     `${summary.readings} readings, ${summary.courses} courses (${summary.courseUnits} units / ${summary.courseLessons} lessons) ` +
     `and ${audioSources.size} recordings for iOS (${appStore ? 'App Store' : 'sideload'}).`,
 );
-
-async function selectAppStoreAudio(content, audioSources) {
-  const credits = await readFile(new URL('public/audio/CREDITS.md', root), 'utf8');
-  const documentedRecordings = new Set(Array.from(
-    credits.matchAll(/^\| `(he_[a-f0-9]{12}\.mp3)` \|/gm),
-    ([, filename]) => `audio/${filename}`,
-  ));
-  const originals = new URL('app-store-audio/', import.meta.url);
-  const originalNames = new Set(await readdir(originals));
-  for (const [name, source] of audioSources) {
-    if (documentedRecordings.has(name) || await hasDocumentedSynthesis(source)) continue;
-    const filename = name.slice('audio/'.length);
-    if (originalNames.has(filename)) {
-      const original = new URL(filename, originals);
-      if (await hasDocumentedSynthesis(original)) {
-        audioSources.set(name, original);
-        continue;
-      }
-    }
-    audioSources.delete(name);
-  }
-  content.audio = Object.fromEntries(Object.entries(content.audio).filter(([, name]) => audioSources.has(name)));
-  const availableText = new Set(Object.keys(content.audio).map((text) => text.normalize('NFC')));
-  for (const reading of content.readings) {
-    for (const sentence of reading.sentences) {
-      if (sentence.audio && !availableText.has(sentence.hebrew.normalize('NFC'))) delete sentence.audio;
-    }
-  }
-}
-
-async function hasDocumentedSynthesis(source) {
-  const file = await readFile(source);
-  if (file.subarray(0, 3).toString() !== 'ID3') return false;
-  const tagLength = file.subarray(6, 10).reduce((length, byte) => length * 128 + byte, 0);
-  const tags = file.subarray(10, 10 + tagLength).toString('utf8');
-  return (tags.includes('thewh1teagle (Piper Noa)') && tags.includes('creativecommons.org/licenses/by/4.0/')) ||
-    tags.includes('Synthesized by eSpeak NG') || tags.includes('Synthesized with eSpeak NG 1.52');
-}
 
 function feedbackWave(duration, startFrequency, endFrequency, sweep, volume, triangle) {
   const sampleRate = 24_000;

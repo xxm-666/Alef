@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "prepare:ios": "node build/prepare-ios.mjs",
+    "export:course-audio": "node build/export-course-audio.mjs",
     "verify:content": "node --test build/validate-content.test.mjs"
   },
   "devDependencies": {
