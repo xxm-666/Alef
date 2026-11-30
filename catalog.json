@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "baseUrl": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-20261130/",
+  "packs": {
+    "pre-a1-u01": {
+      "bytes": 1452298,
+      "sha256": "956f1985b4d8ac2a0490b468b9f51b7232dcf28eaf15f29d099e6a10681cf752",
+      "recordingCount": 40
+    },
+    "pre-a1-u02": {
+      "bytes": 1203122,
+      "sha256": "018975959e45875750a0a975c573e875ce93753858b4cd4d3b92cede438d6bda",
+      "recordingCount": 36
+    },
+    "pre-a1-u03": {
+      "bytes": 1306030,
+      "sha256": "b6b368d59e5b138d1d129728a359f6948e5a27ed8aae9353cb5f5afa01b48de4",
+      "recordingCount": 39
+    },
+    "pre-a1-u04": {
+      "bytes": 1550410,
+      "sha256": "3b87c390846df0a6febfc605d1c75a8275239e95dbd05dfae507b8d9c6eb65e5",
+      "recordingCount": 40
+    },
+    "pre-a1-u05": {
+      "bytes": 1427202,
+      "sha256": "fbab40f50d3dd009aa1047bd54f7414f6962def2c6f8efc88a0009d8246734b0",
+      "recordingCount": 36
+    },
+    "pre-a1-u06": {
+      "bytes": 1762050,
+      "sha256": "0c195ab0d12ead66c43d3f4aafcecc997d0237b283c81e475a85d331da346137",
+      "recordingCount": 42
+    },
+    "pre-a1-u07": {
+      "bytes": 1404657,
+      "sha256": "f238935465aa924bfb4c5c15915814a87447dbb9b9e5f9140f3c4fdc2c91f3bd",
+      "recordingCount": 33
+    },
+    "pre-a1-u08": {
+      "bytes": 2030626,
+      "sha256": "a7a57bdf3c6b9707c429f39d54abc00a75a86beb2b35572fe9eb076faa723280",
+      "recordingCount": 46
+    },
+    "a1-u01": {
+      "bytes": 2475605,
+      "sha256": "e9ab3b11f3394e9b11dcc22fd0d3783f5ac7e81539204db196255b3547daa501",
+      "recordingCount": 55
+    },
+    "a1-u02": {
+      "bytes": 2444186,
+      "sha256": "4098653ae5ae5c4d081b2fdf647b4a94c2d2d74b8f1c67080c290fe9596a21ab",
+      "recordingCount": 52
+    },
+    "a1-u03": {
+      "bytes": 2347848,
+      "sha256": "b1220303644cc1ff30cee9064b2c421d5afe4a52da6fb89e11e1594ff6a6f310",
+      "recordingCount": 49
+    },
+    "a1-u04": {
+      "bytes": 2233532,
+      "sha256": "33281b446198a26ad8fb3d42b5dd9d9968bcfbc19099b02d23994acd4b577886",
+      "recordingCount": 48
+    },
+    "a1-u05": {
+      "bytes": 2524251,
+      "sha256": "4f305ced3b81dd75ede208b82ecfdbbd7e38260c830660b4663e086a0bfa32a3",
+      "recordingCount": 51
+    },
+    "a1-u06": {
+      "bytes": 2297328,
+      "sha256": "a2a4b9e781b601f8c7254f059f792058c3d5f4b332826809167583753dfa1a62",
+      "recordingCount": 51
+    },
+    "a1-u07": {
+      "bytes": 3258576,
+      "sha256": "67af3b98328c16d6b3375bae8902721104d4143b0dfade48659da5e16a0151d0",
+      "recordingCount": 62
+    },
+    "a1-u08": {
+      "bytes": 2703038,
+      "sha256": "e1807f785f26de65e1791bcb1bc32e7b05cc8eb68e9729522dcb9a3aaa4e11af",
+      "recordingCount": 54
+    },
+    "a1-u09": {
+      "bytes": 2837442,
+      "sha256": "7018badc153f703025f4a4e377c762044d243fb2046f6c87560f92d76f578dcd",
+      "recordingCount": 55
+    },
+    "a1-u10": {
+      "bytes": 2456263,
+      "sha256": "bba05340a5eaae046f8284cc640c8401f61dae8c6701ee775795c15f238bc65f",
+      "recordingCount": 53
+    },
+    "a1-u11": {
+      "bytes": 2681069,
+      "sha256": "83217a20d8c7bbb734345cba7f203fb1f2d74037bc0fe6c38993d83ae058c9e1",
+      "recordingCount": 51
+    },
+    "a1-u12": {
+      "bytes": 2880759,
+      "sha256": "faf1da943810c05a396c43dc2138dc3c2bb5e7afbd6d20f157814447739c363d",
+      "recordingCount": 51
+    },
+    "a2-u01": {
+      "bytes": 3778749,
+      "sha256": "abcaae9f625e9c608ac5f0ab72f0b1bd2812311bef77608a1551dd0197501eb1",
+      "recordingCount": 59
+    },
+    "a2-u02": {
+      "bytes": 3696826,
+      "sha256": "fc8c9c16eb36e245b21f651f618d25b8fc55a1ae8ae9e8186377087cc14c2333",
+      "recordingCount": 61
+    },
+    "a2-u03": {
+      "bytes": 3805196,
+      "sha256": "80ae7e020afd207bc73c8a321f809578d812fe6faee0b336f6c666cd0548721e",
+      "recordingCount": 62
+    },
+    "a2-u04": {
+      "bytes": 3887648,
+      "sha256": "86ca1fb9cbc1a5f672c1f3326b672c3f3c8abed1cbec922cfc3fafdd6de02232",
+      "recordingCount": 67
+    },
+    "a2-u05": {
+      "bytes": 3745393,
+      "sha256": "3997a9725f347cd4e25d9b86d5a38aa926a8243bfbe882f6ab084196e2efbdae",
+      "recordingCount": 64
+    },
+    "a2-u06": {
+      "bytes": 3471892,
+      "sha256": "797014fcef61edbbd3eaf34fa8a4b879ccd3fe71412e1cc8ee8c405d57ee8424",
+      "recordingCount": 62
+    },
+    "a2-u07": {
+      "bytes": 3550172,
+      "sha256": "8bf93edd3e07a3959649f157f149edc16bdc5e4de421504744326442d111232d",
+      "recordingCount": 63
+    },
+    "a2-u08": {
+      "bytes": 3851933,
+      "sha256": "bc8bd58a0744404f2918c5f1179ab6c5cdee903c3bab2ca243c979b8e0b4e2fb",
+      "recordingCount": 63
+    },
+    "a2-u09": {
+      "bytes": 3425766,
+      "sha256": "02c388f34b5aaf3986a4b369cf122cc4dcfd06f9b0b6c8295cad2240ee9aa4f2",
+      "recordingCount": 58
+    },
+    "a2-u10": {
+      "bytes": 3659174,
+      "sha256": "31804cfb246b71e85dfe9d218a25cff99d70745eaca5188ae0bb3dbe3d12d671",
+      "recordingCount": 61
+    },
+    "a2-u11": {
+      "bytes": 3530938,
+      "sha256": "d397dfa853896478a6f2d66789d1ef33bb6d7f293edded376c818613da649154",
+      "recordingCount": 59
+    },
+    "a2-u12": {
+      "bytes": 3740853,
+      "sha256": "f9532fef684f97c09a97479b75c7697cfaf508bd822343ccd7d8281dcdc18fd2",
+      "recordingCount": 66
+    }
+  }
+}
