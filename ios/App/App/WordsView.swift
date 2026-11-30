@@ -100,6 +100,9 @@ struct WordsView: View {
                     StudyReadingLibrary(content: content, showNiqqud: setting(\.showNiqqud), showCursive: setting(\.showCursive),
                                         searchQuery: preferences.searchQuery)
                 case .words:
+                    if !activePack.subcategories.isEmpty {
+                        packSubcategoryBar(for: activePack)
+                    }
                     quickTogglesBar
                     if hasFilters { activeFilters }
                     wordLibrary
@@ -123,6 +126,17 @@ struct WordsView: View {
         .onChange(of: currentPack?.id) { _, _ in
             searchFocused = false
             displayLimit = 40
+            if let topic = preferences.selectedTopic,
+               let pack = currentPack,
+               !pack.subcategories.isEmpty,
+               !pack.subcategories.contains(where: { $0.id == topic }) {
+                var state = preferences
+                state.topic = nil
+                if !WordPreferences.scopes.contains(where: { $0.0 == state.activeFilter }) {
+                    state.activeFilter = "all"
+                }
+                progress.write(state, for: "alef.wordsState.v1")
+            }
         }
         .onChange(of: filterSignature) { _, _ in displayLimit = 40 }
         .onDisappear { searchFocused = false }
@@ -296,6 +310,34 @@ struct WordsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func packSubcategoryBar(for pack: StudyWordPack) -> some View {
+        let selectedTopic = preferences.selectedTopic
+        return ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                quickPill("全部", active: selectedTopic == nil) {
+                    var state = preferences
+                    state.topic = nil
+                    if !WordPreferences.scopes.contains(where: { $0.0 == state.activeFilter }) {
+                        state.activeFilter = "all"
+                    }
+                    progress.write(state, for: "alef.wordsState.v1")
+                }
+                ForEach(pack.subcategories) { sub in
+                    let isSelected = selectedTopic == sub.id
+                    quickPill(sub.shortTitle, symbol: sub.symbol, active: isSelected) {
+                        var state = preferences
+                        state.topic = isSelected ? nil : sub.id
+                        if !WordPreferences.scopes.contains(where: { $0.0 == state.activeFilter }) {
+                            state.activeFilter = "all"
+                        }
+                        progress.write(state, for: "alef.wordsState.v1")
+                    }
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
     }
 
     private var quickTogglesBar: some View {
@@ -1701,6 +1743,7 @@ private struct TopicPackDetailView: View {
     @Binding var showCursive: Bool
 
     @State private var searchQuery = ""
+    @State private var selectedSubcategory: String? = nil
     @State private var sortByFrequency = true
     @State private var unmasteredOnly = false
     @State private var displayLimit = 40
@@ -1709,10 +1752,15 @@ private struct TopicPackDetailView: View {
         content.words(inPack: pack.id)
     }
 
+    private var scopedPackWords: [StudyWord] {
+        guard let selectedSubcategory else { return packWords }
+        return packWords.filter { $0.category == selectedSubcategory }
+    }
+
     private var filteredWords: [StudyWord] {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         let unpointedQuery = withoutHebrewMarks(query)
-        let base = packWords.filter { word in
+        let base = scopedPackWords.filter { word in
             let matchesMastery = !unmasteredOnly || progress.effectiveWordMastery(word.id) != .mastered
             let searchable = [word.hebrew, word.hebrewUnpointed, word.transliteration, word.meaningZh, word.root ?? "", word.ipa]
                 + (word.alternateSpellings ?? [])
@@ -1732,7 +1780,7 @@ private struct TopicPackDetailView: View {
     }
 
     var body: some View {
-        let allWords = packWords
+        let allWords = scopedPackWords
         let words = filteredWords
         let masteredCount = allWords.reduce(into: 0) { count, word in
             if progress.effectiveWordMastery(word.id) == .mastered { count += 1 }
@@ -1825,6 +1873,24 @@ private struct TopicPackDetailView: View {
                 }
             }
 
+            if !pack.subcategories.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 6) {
+                        togglePill("全部 (\(packWords.count))", active: selectedSubcategory == nil) {
+                            selectedSubcategory = nil
+                        }
+                        ForEach(pack.subcategories) { sub in
+                            let subCount = packWords.filter { $0.category == sub.id }.count
+                            let isSelected = selectedSubcategory == sub.id
+                            togglePill("\(sub.shortTitle) \(subCount)", symbol: sub.symbol, active: isSelected) {
+                                selectedSubcategory = isSelected ? nil : sub.id
+                            }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass").foregroundStyle(progress.theme.mutedInk).accessibilityHidden(true)
                 TextField("在「\(pack.title)」中搜索", text: $searchQuery)
@@ -1905,6 +1971,7 @@ private struct TopicPackDetailView: View {
         }
         .studyDetail(pack.title, showsTabBar: true)
         .onChange(of: searchQuery) { _, _ in displayLimit = 40 }
+        .onChange(of: selectedSubcategory) { _, _ in displayLimit = 40 }
         .onChange(of: unmasteredOnly) { _, _ in displayLimit = 40 }
     }
 

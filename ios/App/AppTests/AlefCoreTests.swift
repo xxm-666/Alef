@@ -1,8 +1,53 @@
 import AVFAudio
+import CryptoKit
 import Foundation
 import UserNotifications
 import XCTest
 @testable import App
+
+final class StudyCourseAudioStorageTests: XCTestCase {
+    func testInvalidUpdateLeavesOfflinePackPlayable() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = StudyCourseAudioStorage(directory: directory.appendingPathComponent("audio"))
+        let clip = Data([0xff, 0xfb, 0x90, 0xc0])
+        let name = hash(clip) + ".mp3"
+        let text = "הקדמתם."
+        let first = directory.appendingPathComponent("original")
+        let data = try pack(text: text, filename: name, clip: clip)
+        try data.write(to: first)
+        let offer = StudyCourseAudioOffer(bytes: data.count, sha256: hash(data), recordingCount: 1)
+        let job = StudyCourseAudioJob(unitID: "c2-u01", offer: offer)
+        let installed = try storage.install(job, from: first)
+        XCTAssertEqual(installed.recordings[text], name)
+        let installedClip = storage.clipURL(unitID: job.unitID, offer: offer, name: name)
+        XCTAssertEqual(try Data(contentsOf: installedClip), clip)
+
+        let broken = directory.appendingPathComponent("update")
+        let badData = try pack(text: text, filename: "../outside.mp3", clip: clip)
+        try badData.write(to: broken)
+        let badOffer = StudyCourseAudioOffer(bytes: badData.count, sha256: hash(badData), recordingCount: 1)
+        XCTAssertThrowsError(try storage.install(StudyCourseAudioJob(unitID: job.unitID, offer: badOffer), from: broken))
+        XCTAssertEqual(storage.installedPacks()[job.unitID]?.offer, offer)
+        XCTAssertEqual(try Data(contentsOf: installedClip), clip)
+
+        try storage.remove(unitID: job.unitID)
+        XCTAssertTrue(storage.installedPacks().isEmpty)
+    }
+
+    private func hash(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func pack(text: String, filename: String, clip: Data) throws -> Data {
+        let manifest = try JSONSerialization.data(withJSONObject: [
+            "files": [["name": filename, "bytes": clip.count]], "recordings": [text: filename],
+        ])
+        var size = UInt32(manifest.count).bigEndian
+        return withUnsafeBytes(of: &size) { Data($0) } + manifest + clip
+    }
+}
 
 final class AlefCoreTests: XCTestCase {
     private var suiteName = ""

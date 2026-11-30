@@ -15,6 +15,7 @@ struct StudyContent: Decodable {
     let confusables: [StudyComparison]
     let inflections: [String: [String: StudyInflection]]
     let audio: [String: String]
+    let courseAudioCatalogUrl: URL?
     let consonants: [StudyConsonant]
     let vowels: [StudyVowel]
     let defaultDisplay: [String: Bool]
@@ -30,6 +31,7 @@ struct StudyContent: Decodable {
     private let beginnerWordsByRoot: [String: [StudyWord]]
 
     enum CodingKeys: CodingKey {
+        case courseAudioCatalogUrl
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
         case grammarAffixes, grammarBinyanim, minimalPairs, learningPath, courses, courseCatalog
@@ -60,6 +62,7 @@ struct StudyContent: Decodable {
         confusables = try container.decode([StudyComparison].self, forKey: .confusables)
         inflections = try container.decode([String: StudyInflectionGroup].self, forKey: .inflections).mapValues(\.forms)
         audio = try container.decode([String: String].self, forKey: .audio)
+        courseAudioCatalogUrl = try container.decodeIfPresent(URL.self, forKey: .courseAudioCatalogUrl)
         consonants = try container.decode([StudyConsonant].self, forKey: .consonants)
         vowels = try container.decode([StudyVowel].self, forKey: .vowels)
         defaultDisplay = try container.decode([String: Bool].self, forKey: .defaultDisplay)
@@ -232,6 +235,10 @@ struct StudyContent: Decodable {
             return words.filter { ($0.frequencyRank ?? Int.max) <= 2000 }
         case "pack_common":
             return words.filter { $0.frequency == .common }
+        case StudyWordPack.featuredCollectionID:
+            return words.filter { StudyWordPack.featuredCategorySet.contains($0.category) }
+        case StudyWordPack.coreCollectionID:
+            return words.filter { StudyWordPack.coreCategorySet.contains($0.category) }
         case "pack_phrases", "pack_readings":
             return []
         default:
@@ -349,11 +356,45 @@ enum StudyWordPackGroup: String, CaseIterable, Identifiable {
     }
 }
 
+struct StudyWordPackSubcategory: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let shortTitle: String
+    let symbol: String
+}
+
 struct StudyWordPack: Identifiable, Hashable {
     static let beginnerID = "pack_beginner"
     static let courseStarterID = "pack_course_starter"
     static let courseIntermediateID = "pack_course_intermediate"
     static let courseAdvancedID = "pack_course_advanced"
+    static let featuredCollectionID = "pack_featured_topics"
+    static let coreCollectionID = "pack_core_topics"
+
+    static let featuredSubcategories: [StudyWordPackSubcategory] = [
+        StudyWordPackSubcategory(id: "news", title: "新闻与社会", shortTitle: "新闻社会", symbol: "newspaper"),
+        StudyWordPackSubcategory(id: "tech", title: "科技与互联网", shortTitle: "科技网络", symbol: "cpu"),
+        StudyWordPackSubcategory(id: "colloquial", title: "影视与地道口语", shortTitle: "地道口语", symbol: "bubble.left.and.text.bubble.right"),
+        StudyWordPackSubcategory(id: "health", title: "医疗与健康", shortTitle: "医疗健康", symbol: "heart.text.square"),
+        StudyWordPackSubcategory(id: "business", title: "商业与金融", shortTitle: "商业金融", symbol: "briefcase"),
+    ]
+
+    static let coreSubcategories: [StudyWordPackSubcategory] = [
+        StudyWordPackSubcategory(id: "greetings", title: "日常问候", shortTitle: "问候", symbol: "hand.wave"),
+        StudyWordPackSubcategory(id: "daily", title: "生活饮食", shortTitle: "生活", symbol: "fork.knife"),
+        StudyWordPackSubcategory(id: "verbs", title: "核心动词", shortTitle: "动词", symbol: "bolt"),
+        StudyWordPackSubcategory(id: "adjectives", title: "形容与颜色", shortTitle: "形容", symbol: "paintpalette"),
+        StudyWordPackSubcategory(id: "work", title: "工作学习", shortTitle: "职场", symbol: "laptopcomputer"),
+        StudyWordPackSubcategory(id: "city", title: "城市出行", shortTitle: "城市", symbol: "building.2"),
+        StudyWordPackSubcategory(id: "time", title: "时间数字", shortTitle: "时间", symbol: "clock"),
+        StudyWordPackSubcategory(id: "nature", title: "自然世界", shortTitle: "自然", symbol: "leaf"),
+        StudyWordPackSubcategory(id: "family", title: "人物家庭", shortTitle: "家庭", symbol: "person.2"),
+        StudyWordPackSubcategory(id: "body", title: "身体情绪", shortTitle: "身心", symbol: "figure.walk"),
+        StudyWordPackSubcategory(id: "biblical", title: "圣经文化", shortTitle: "圣经", symbol: "book.closed"),
+    ]
+
+    static let featuredCategorySet = Set(featuredSubcategories.map(\.id))
+    static let coreCategorySet = Set(coreSubcategories.map(\.id))
 
     let id: String
     let title: String
@@ -362,6 +403,14 @@ struct StudyWordPack: Identifiable, Hashable {
     let symbol: String
     let group: StudyWordPackGroup
     var kind: StudyWordPackKind = .words
+
+    var subcategories: [StudyWordPackSubcategory] {
+        switch id {
+        case Self.featuredCollectionID: Self.featuredSubcategories
+        case Self.coreCollectionID: Self.coreSubcategories
+        default: []
+        }
+    }
 
     var courseStageCodes: [String] {
         switch id {
@@ -377,6 +426,23 @@ struct StudyWordPack: Identifiable, Hashable {
     static let legacyCatalog: [StudyWordPack] = [
         StudyWordPack(id: "pack_top2000", title: "常用 Top 2000", shortTitle: "Top 2000", subtitle: "旧版词包 · he_50k 前 2000 名", symbol: "chart.bar.fill", group: .frequency),
         StudyWordPack(id: "pack_common", title: "高频常用词", shortTitle: "常用词", subtitle: "旧版词包 · 高频常用词汇", symbol: "star.fill", group: .frequency),
+        // 旧版细分子包（仅在老用户已固定或已选为今日词包时兼容保留）
+        StudyWordPack(id: "cat_news", title: "新闻与社会", shortTitle: "新闻社会", subtitle: "政治、媒体、法律与公共事务", symbol: "newspaper", group: .featured),
+        StudyWordPack(id: "cat_tech", title: "科技与互联网", shortTitle: "科技网络", subtitle: "软件、网络、设备与现代办公", symbol: "cpu", group: .featured),
+        StudyWordPack(id: "cat_colloquial", title: "影视与地道口语", shortTitle: "地道口语", subtitle: "高频口语副词、感叹词与情感表达", symbol: "bubble.left.and.text.bubble.right", group: .featured),
+        StudyWordPack(id: "cat_health", title: "医疗与健康", shortTitle: "医疗健康", subtitle: "症状、就医、心理与身心健康", symbol: "heart.text.square", group: .featured),
+        StudyWordPack(id: "cat_business", title: "商业与金融", shortTitle: "商业金融", subtitle: "经济、交易、职场沟通与理财", symbol: "briefcase", group: .featured),
+        StudyWordPack(id: "cat_greetings", title: "日常问候", shortTitle: "问候", subtitle: "寒暄、礼貌与高频表达", symbol: "hand.wave", group: .core),
+        StudyWordPack(id: "cat_daily", title: "生活饮食", shortTitle: "生活", subtitle: "居家、餐饮与日常物品", symbol: "fork.knife", group: .core),
+        StudyWordPack(id: "cat_verbs", title: "核心动词", shortTitle: "动词", subtitle: "日常高频动作与变化", symbol: "bolt", group: .core),
+        StudyWordPack(id: "cat_adjectives", title: "形容与颜色", shortTitle: "形容", subtitle: "状态、性质与色彩描绘", symbol: "paintpalette", group: .core),
+        StudyWordPack(id: "cat_work", title: "工作学习", shortTitle: "职场", subtitle: "校园、办公与专业表达", symbol: "laptopcomputer", group: .core),
+        StudyWordPack(id: "cat_city", title: "城市出行", shortTitle: "城市", subtitle: "交通、建筑与城市生活", symbol: "building.2", group: .core),
+        StudyWordPack(id: "cat_time", title: "时间数字", shortTitle: "时间", subtitle: "日期、时刻与基础计数", symbol: "clock", group: .core),
+        StudyWordPack(id: "cat_nature", title: "自然世界", shortTitle: "自然", subtitle: "天气、动植物与地理", symbol: "leaf", group: .core),
+        StudyWordPack(id: "cat_family", title: "人物家庭", shortTitle: "家庭", subtitle: "亲属称谓与人际关系", symbol: "person.2", group: .core),
+        StudyWordPack(id: "cat_body", title: "身体情绪", shortTitle: "身心", subtitle: "身体部位与心理感受", symbol: "figure.walk", group: .core),
+        StudyWordPack(id: "cat_biblical", title: "圣经文化", shortTitle: "圣经", subtitle: "经典文化与历史词源", symbol: "book.closed", group: .core),
     ]
 
     static let catalog: [StudyWordPack] = [
@@ -392,24 +458,10 @@ struct StudyWordPack: Identifiable, Hashable {
         StudyWordPack(id: "pack_top1000", title: "核心词 1–1000", shortTitle: "核心 1000", subtitle: "he_50k 排名 #1–#1000 最高频词", symbol: "flame", group: .frequency),
         StudyWordPack(id: "pack_top1001_2000", title: "进阶词 1001–2000", shortTitle: "进阶 2000", subtitle: "he_50k 排名 #1001–#2000（无重叠）", symbol: "chart.bar.fill", group: .frequency),
         StudyWordPack(id: "pack_top2001_plus", title: "扩展词 2001+", shortTitle: "扩展 2001+", subtitle: "he_50k 2000 名以后的进阶扩展词", symbol: "star.fill", group: .frequency),
-        // 进阶专题包
-        StudyWordPack(id: "cat_news", title: "新闻与社会", shortTitle: "新闻社会", subtitle: "政治、媒体、法律与公共事务", symbol: "newspaper", group: .featured),
-        StudyWordPack(id: "cat_tech", title: "科技与互联网", shortTitle: "科技网络", subtitle: "软件、网络、设备与现代办公", symbol: "cpu", group: .featured),
-        StudyWordPack(id: "cat_colloquial", title: "影视与地道口语", shortTitle: "地道口语", subtitle: "高频口语副词、感叹词与情感表达", symbol: "bubble.left.and.text.bubble.right", group: .featured),
-        StudyWordPack(id: "cat_health", title: "医疗与健康", shortTitle: "医疗健康", subtitle: "症状、就医、心理与身心健康", symbol: "heart.text.square", group: .featured),
-        StudyWordPack(id: "cat_business", title: "商业与金融", shortTitle: "商业金融", subtitle: "经济、交易、职场沟通与理财", symbol: "briefcase", group: .featured),
-        // 基础主题包
-        StudyWordPack(id: "cat_greetings", title: "日常问候", shortTitle: "问候", subtitle: "寒暄、礼貌与高频表达", symbol: "hand.wave", group: .core),
-        StudyWordPack(id: "cat_daily", title: "生活饮食", shortTitle: "生活", subtitle: "居家、餐饮与日常物品", symbol: "fork.knife", group: .core),
-        StudyWordPack(id: "cat_verbs", title: "核心动词", shortTitle: "动词", subtitle: "日常高频动作与变化", symbol: "bolt", group: .core),
-        StudyWordPack(id: "cat_adjectives", title: "形容与颜色", shortTitle: "形容", subtitle: "状态、性质与色彩描绘", symbol: "paintpalette", group: .core),
-        StudyWordPack(id: "cat_work", title: "工作学习", shortTitle: "职场", subtitle: "校园、办公与专业表达", symbol: "laptopcomputer", group: .core),
-        StudyWordPack(id: "cat_city", title: "城市出行", shortTitle: "城市", subtitle: "交通、建筑与城市生活", symbol: "building.2", group: .core),
-        StudyWordPack(id: "cat_time", title: "时间数字", shortTitle: "时间", subtitle: "日期、时刻与基础计数", symbol: "clock", group: .core),
-        StudyWordPack(id: "cat_nature", title: "自然世界", shortTitle: "自然", subtitle: "天气、动植物与地理", symbol: "leaf", group: .core),
-        StudyWordPack(id: "cat_family", title: "人物家庭", shortTitle: "家庭", subtitle: "亲属称谓与人际关系", symbol: "person.2", group: .core),
-        StudyWordPack(id: "cat_body", title: "身体情绪", shortTitle: "身心", subtitle: "身体部位与心理感受", symbol: "figure.walk", group: .core),
-        StudyWordPack(id: "cat_biblical", title: "圣经文化", shortTitle: "圣经", subtitle: "经典文化与历史词源", symbol: "book.closed", group: .core),
+        // 进阶专题包（5 个专题子分类合为 1 个大包）
+        StudyWordPack(id: featuredCollectionID, title: "进阶专题词包", shortTitle: "进阶专题", subtitle: "含新闻社会、科技网络、地道口语、医疗健康、商业金融 5 个分类", symbol: "sparkles.rectangle.stack", group: .featured),
+        // 基础主题包（11 个基础子分类合为 1 个大包）
+        StudyWordPack(id: coreCollectionID, title: "基础主题词包", shortTitle: "基础主题", subtitle: "含日常问候、生活饮食、核心动词、职场城市等 11 个分类", symbol: "square.grid.2x2.fill", group: .core),
     ]
 }
 
