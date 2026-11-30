@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { selectAppStoreAudio } from './app-store-audio.mjs';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
 import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, libraryAudioTexts,
   mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
@@ -106,6 +107,23 @@ const baseContent = await loadStudyContent(rootUrl);
 function cloneContent() {
   return structuredClone(baseContent);
 }
+
+test('iOS source selection retains an offline recording for every vocabulary headword', async () => {
+  const content = cloneContent();
+  const sources = new Map([...new Set(Object.values(content.audio))]
+    .map(name => [name, new URL(`public/${name}`, rootUrl)]));
+  await selectAppStoreAudio(content, sources);
+
+  const audio = new Map(Object.entries(content.audio).map(([text, name]) => [text.normalize('NFC'), name]));
+  const missing = content.words.filter(word => !audio.has(word.hebrew.normalize('NFC')));
+  assert.deepEqual(missing.map(word => word.id), []);
+
+  const wordById = new Map(content.words.map(word => [word.id, word]));
+  const nation = wordById.get('am');
+  const withSomeone = wordById.get('im');
+  assert.equal(nation.hebrewUnpointed, withSomeone.hebrewUnpointed);
+  assert.notEqual(audio.get(nation.hebrew.normalize('NFC')), audio.get(withSomeone.hebrew.normalize('NFC')));
+});
 
 test('repository study content passes validation and matches DailyLetter.swift', async () => {
   const summary = await validateStudyContent(baseContent, { rootUrl });

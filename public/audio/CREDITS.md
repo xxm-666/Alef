@@ -508,6 +508,8 @@ App Store 版继续从仓库的 `build/app-store-audio/` 打包这 428 段原录
 使用 thewh1teagle 的 [Piper Hebrew Noa 模型](https://huggingface.co/thewh1teagle/piper-he-noa)生成，模型采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 输入为带重音的希伯来语 IPA。生成结果经过响度调整并转为 MP3，片段的 ID3 标签附有模型和许可链接。
 
+另用该模型补充 581 段词条发音，覆盖原先无法随 App 打包的 602 个词条。输入采用词库中的现代希伯来语 IPA，输出裁剪首尾静音、调整峰值并转为单声道 MP3。每段录音的 ID3 标签附有词条、模型和许可链接。
+
 ## eSpeak NG 合成音频
 
 App Store 版继续从仓库的 `build/app-store-audio/` 打包这 224 段原录音，其中 19 段见下文「情景对白与词汇校订音频」。
