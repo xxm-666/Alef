@@ -1,6 +1,10 @@
 {
   "version": 1,
   "baseUrl": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-20261130/",
+  "packBaseUrls": {
+    "pack-featured-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/",
+    "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/"
+  },
   "packs": {
     "pre-a1-u01": {
       "bytes": 1452298,
@@ -161,6 +165,16 @@
       "bytes": 3740853,
       "sha256": "f9532fef684f97c09a97479b75c7697cfaf508bd822343ccd7d8281dcdc18fd2",
       "recordingCount": 66
+    },
+    "pack-featured-topics": {
+      "bytes": 391492,
+      "sha256": "1558e690ac4e4c713474e4e789729667c5497c7b20c9ddc9286a970a8c4255f9",
+      "recordingCount": 49
+    },
+    "pack-core-topics": {
+      "bytes": 8668360,
+      "sha256": "9c573a0a7b15c0b9245d1dce701ab46007b4b5310f959d1cd289ccd78ce6ff87",
+      "recordingCount": 1103
     }
   }
 }
