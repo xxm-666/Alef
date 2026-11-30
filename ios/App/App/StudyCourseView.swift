@@ -684,12 +684,13 @@ private struct StudyCoursePracticeCards: View {
 struct StudyCourseUnitView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     let stage: StudyCourseStage
     let unit: StudyCourseUnit
     let content: StudyContent
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             StudyCard(highlighted: true, padding: 14, spacing: 10) {
                 HStack {
                     Text("\(stage.code) · 单元 \(String(format: "%02d", unit.number))")
@@ -824,7 +825,7 @@ struct StudyCourseUnitView: View {
             HStack(spacing: 8) {
                 ForEach(unit.coreWords) { item in
                     Button {
-                        audio.speak(item.hebrew, rate: progress.speechRate)
+                        audio.speak(item.hebrew, rate: progress.speechRate, scope: audioScope)
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
@@ -1093,6 +1094,7 @@ struct StudyCourseLessonView: View {
 
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
 
     let stage: StudyCourseStage
@@ -1164,7 +1166,7 @@ struct StudyCourseLessonView: View {
     }
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     ForEach(ClassroomAct.allCases, id: \.self) { step in
@@ -1202,9 +1204,7 @@ struct StudyCourseLessonView: View {
             resetDialogueProgress()
         }
         .loadsOfflineAudioPack(unit.id)
-        .onDisappear {
-            replyTask?.cancel()
-        }
+        .onDisappear(perform: cancelDialoguePlayback)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if lessonHasPointedText {
@@ -1472,7 +1472,7 @@ struct StudyCourseLessonView: View {
                 }
                 ForEach(items) { item in
                     Button {
-                        audio.speak(item.hebrew, rate: effectiveRate)
+                        audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope)
                     } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -1708,7 +1708,7 @@ struct StudyCourseLessonView: View {
                 if isBlindHidden {
                     HStack(spacing: 10) {
                         Button {
-                            audio.speak(line.hebrew, rate: effectiveRate)
+                            audio.speak(line.hebrew, rate: effectiveRate, scope: audioScope)
                         } label: {
                             Label("播放语音", systemImage: "speaker.wave.2.fill")
                                 .font(.caption.weight(.bold))
@@ -1801,7 +1801,7 @@ struct StudyCourseLessonView: View {
                             completeLearnerTurn(in: allLines)
                         } else {
                             wrongReplyIndex = idx
-                            audio.playFeedback(.wrong)
+                            audio.playFeedback(.wrong, scope: audioScope)
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
@@ -1867,23 +1867,23 @@ struct StudyCourseLessonView: View {
                     if option.isCorrect {
                         wrongReplyIndex = nil
                         revealedLineIndices.insert(targetIndex)
-                        audio.playFeedback(.correct)
+                        audio.playFeedback(.correct, scope: audioScope)
                         if visibleDialogueCount < allLines.count {
                             replyTask?.cancel()
                             replyTask = Task { @MainActor in
-                                await audio.waitForPronunciationToFinish()
+                                await audio.waitForPronunciationToFinish(scope: audioScope)
                                 guard !Task.isCancelled else { return }
                                 try? await Task.sleep(for: .milliseconds(350))
                                 guard !Task.isCancelled else { return }
                                 visibleDialogueCount += 1
                                 if visibleDialogueCount - 1 < allLines.count {
-                                    audio.speak(allLines[visibleDialogueCount - 1].hebrew, rate: effectiveRate)
+                                    audio.speak(allLines[visibleDialogueCount - 1].hebrew, rate: effectiveRate, scope: audioScope)
                                 }
                             }
                         }
                     } else {
                         wrongReplyIndex = idx
-                        audio.playFeedback(.wrong)
+                        audio.playFeedback(.wrong, scope: audioScope)
                     }
                 } label: {
                     Text((isWrong ? "× 再听一遍试试：" : "") + option.meaningZh)
@@ -1929,9 +1929,15 @@ struct StudyCourseLessonView: View {
         return Array(all[shift...] + all[..<shift])
     }
 
-    private func resetDialogueProgress() {
+    private func cancelDialoguePlayback() {
         replyTask?.cancel()
+        replyTask = nil
         partnerTyping = false
+        audio.stop(scope: audioScope)
+    }
+
+    private func resetDialogueProgress() {
+        cancelDialoguePlayback()
         wrongReplyIndex = nil
         revealedLineIndices.removeAll()
         peekedHintIndices.removeAll()
@@ -1950,8 +1956,8 @@ struct StudyCourseLessonView: View {
         let myLine = lines[visibleDialogueCount]
         wrongReplyIndex = nil
         visibleDialogueCount += 1
-        audio.playFeedback(.correct)
-        audio.speak(myLine.hebrew, rate: effectiveRate)
+        audio.playFeedback(.correct, scope: audioScope)
+        audio.speak(myLine.hebrew, rate: effectiveRate, scope: audioScope)
         schedulePartnerReplies(in: lines)
     }
 
@@ -1960,7 +1966,7 @@ struct StudyCourseLessonView: View {
         replyTask = Task { @MainActor in
             while visibleDialogueCount < lines.count && !lines[visibleDialogueCount].isLearner {
                 partnerTyping = true
-                await audio.waitForPronunciationToFinish()
+                await audio.waitForPronunciationToFinish(scope: audioScope)
                 guard !Task.isCancelled else {
                     partnerTyping = false
                     return
@@ -1973,7 +1979,7 @@ struct StudyCourseLessonView: View {
                 partnerTyping = false
                 let reply = lines[visibleDialogueCount]
                 visibleDialogueCount += 1
-                audio.speak(reply.hebrew, rate: effectiveRate)
+                audio.speak(reply.hebrew, rate: effectiveRate, scope: audioScope)
             }
         }
     }
@@ -1994,8 +2000,8 @@ struct StudyCourseLessonView: View {
                     let isPicked = pickedChallengeIndex == idx
                     Button {
                         pickedChallengeIndex = idx
-                        audio.playFeedback(option.isCorrect ? .correct : .wrong)
-                        audio.speak(option.hebrew, rate: effectiveRate)
+                        audio.playFeedback(option.isCorrect ? .correct : .wrong, scope: audioScope)
+                        audio.speak(option.hebrew, rate: effectiveRate, scope: audioScope)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             HebrewText(text: option.hebrew, size: 19)
@@ -2149,7 +2155,7 @@ struct StudyCourseLessonView: View {
                         progress.setCourseEvaluation(evaluation, for: lesson,
                                                      recordsNewAttempt: isRepeatingLesson)
                         isRepeatingLesson = false
-                        audio.playFeedback(.correct)
+                        audio.playFeedback(.correct, scope: audioScope)
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: evaluation.symbol)
@@ -2236,6 +2242,7 @@ private struct StudyCourseSkipExamView: View {
 
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     let targetCode: String
     let prerequisiteStage: StudyCourseStage
     let onFinish: () -> Void
@@ -2251,7 +2258,7 @@ private struct StudyCourseSkipExamView: View {
     }
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             if finished {
                 resultView
             } else if currentIndex < questions.count {
@@ -2286,8 +2293,8 @@ private struct StudyCourseSkipExamView: View {
                                 guard selectedOptionIndex == nil else { return }
                                 selectedOptionIndex = idx
                                 if opt.isCorrect { correctCount += 1 }
-                                audio.playFeedback(opt.isCorrect ? .correct : .wrong)
-                                audio.speak(opt.hebrew, rate: progress.speechRate)
+                                audio.playFeedback(opt.isCorrect ? .correct : .wrong, scope: audioScope)
+                                audio.speak(opt.hebrew, rate: progress.speechRate, scope: audioScope)
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HebrewText(text: opt.hebrew, size: 19)

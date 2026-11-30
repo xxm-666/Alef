@@ -18,6 +18,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     private var feedbackPlayer: AVAudioPlayer?
     private var utterance: AVSpeechUtterance?
     private var sessionActive = false
+    private(set) var playbackScope: UUID?
 
     @Published private(set) var playbackError: String?
     @Published private(set) var playingPronunciation: String?
@@ -36,7 +37,9 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
                                                name: AVAudioSession.interruptionNotification, object: nil)
     }
 
-    func speak(_ text: String, rate: Double, bundledOnly: Bool = false, allowDownloadedRecording: Bool = false) {
+    func speak(_ text: String, rate: Double, bundledOnly: Bool = false, allowDownloadedRecording: Bool = false,
+               scope: UUID) {
+        beginPlayback(in: scope)
         stopPronunciation()
         playbackError = nil
         let safeRate = min(1.5, max(0.5, rate.isFinite ? rate : 1))
@@ -94,10 +97,11 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         return false
     }
 
-    func playFeedback(_ kind: Feedback) {
+    func playFeedback(_ kind: Feedback, scope: UUID) {
         triggerHaptic(for: kind)
         guard feedbackEnabled, let url = Bundle.main.url(forResource: kind.rawValue, withExtension: "wav", subdirectory: "StudyAssets/audio"),
               let feedback = try? AVAudioPlayer(contentsOf: url) else { return }
+        beginPlayback(in: scope)
         do {
             try activateSession()
             feedbackPlayer?.stop()
@@ -135,17 +139,28 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     func stop() {
+        playbackScope = nil
         stopPronunciation()
         feedbackPlayer?.stop()
         feedbackPlayer = nil
         releaseSessionIfIdle()
     }
 
-    func waitForPronunciationToFinish() async {
-        guard playingPronunciation != nil else { return }
+    func stop(scope: UUID) {
+        guard playbackScope == scope else { return }
+        stop()
+    }
+
+    func waitForPronunciationToFinish(scope: UUID) async {
+        guard playbackScope == scope, playingPronunciation != nil else { return }
         await withCheckedContinuation { continuation in
             pronunciationCompletions.append(continuation)
         }
+    }
+
+    private func beginPlayback(in scope: UUID) {
+        if let playbackScope, playbackScope != scope { stop() }
+        playbackScope = scope
     }
 
     private func resumePronunciationCompletions() {
@@ -159,11 +174,12 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
 
     private func stopPronunciation() {
         let current = player
+        let hadUtterance = utterance != nil
         player = nil
         utterance = nil
         playingPronunciation = nil
         current?.stop()
-        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        if hadUtterance || synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         resumePronunciationCompletions()
     }
 

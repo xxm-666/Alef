@@ -154,6 +154,7 @@ struct RainyTransferSession {
 struct StudyRainyTransferView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -179,7 +180,7 @@ struct StudyRainyTransferView: View {
     private var isPlayingSequence: Bool { playingID != nil }
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             if session.phase == .summary {
                 summaryCard
                 transcriptCard
@@ -229,7 +230,7 @@ struct StudyRainyTransferView: View {
         .onAppear { if optionIDs.isEmpty { shuffleChoices() } }
         .onChange(of: audio.playingPronunciation) { previous, current in
             if let playingID, current == nil, previous == phrase(playingID)?.hebrew {
-                if scenePhase == .active {
+                if scenePhase == .active, audio.playbackScope == audioScope {
                     playNext()
                 } else {
                     cancelAudio()
@@ -304,7 +305,7 @@ struct StudyRainyTransferView: View {
                         phraseRow(line) {
                             let exchange = session.chooseLine(id)
                             if exchange.isEmpty {
-                                audio.playFeedback(.wrong)
+                                audio.playFeedback(.wrong, scope: audioScope)
                             } else {
                                 startAudio(exchange)
                             }
@@ -361,7 +362,7 @@ struct StudyRainyTransferView: View {
                         ForEach(waitOptions, id: \.self) { minutes in
                             actionButton("\(minutes) 分钟", symbol: "clock") {
                                 let correct = session.chooseWait(minutes)
-                                audio.playFeedback(correct ? .correct : .wrong)
+                                audio.playFeedback(correct ? .correct : .wrong, scope: audioScope)
                             }
                         }
                     }
@@ -574,7 +575,7 @@ struct StudyRainyTransferView: View {
 
     private func selectStop(_ stop: RainyTransferSession.Stop) {
         let correct = session.chooseStop(stop)
-        audio.playFeedback(correct ? .correct : .wrong)
+        audio.playFeedback(correct ? .correct : .wrong, scope: audioScope)
     }
 
     private func playAnnouncement() {
@@ -604,7 +605,7 @@ struct StudyRainyTransferView: View {
         while !queuedAudio.isEmpty {
             let id = queuedAudio.removeFirst()
             guard let line = phrase(id) else { continue }
-            audio.speak(line.hebrew, rate: progress.speechRate, bundledOnly: true)
+            audio.speak(line.hebrew, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
             if audio.playingPronunciation == line.hebrew {
                 playingID = id
                 return
@@ -626,7 +627,7 @@ struct StudyRainyTransferView: View {
         playingID = nil
         queuedAudio = []
         audioCompletion = nil
-        audio.stop()
+        audio.stop(scope: audioScope)
     }
 }
 

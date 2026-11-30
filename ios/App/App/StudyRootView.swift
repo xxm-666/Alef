@@ -377,21 +377,42 @@ extension StudyTheme {
     }
 }
 
+private struct StudyAudioScopeKey: EnvironmentKey {
+    static let defaultValue: UUID? = nil
+}
+
+private extension EnvironmentValues {
+    var studyAudioScope: UUID? {
+        get { self[StudyAudioScopeKey.self] }
+        set { self[StudyAudioScopeKey.self] = newValue }
+    }
+}
+
 struct StudyPage<Content: View>: View {
     private enum ScrollTarget: Hashable { case top }
 
     @Environment(StudyProgress.self) private var progress
+    @EnvironmentObject private var audio: StudyAudio
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var scrollSpace
     @State private var isAwayFromTop = false
+    @State private var defaultAudioScope = UUID()
     var maxWidth: CGFloat = 620
     var keyboardDismissMode: ScrollDismissesKeyboardMode = .interactively
     var verticalBounce: ScrollBounceBehavior = .basedOnSize
     var showsScrollToTop = false
+    var audioScope: UUID? = nil
     @ViewBuilder let content: () -> Content
 
-    @ViewBuilder
     var body: some View {
+        let scope = audioScope ?? defaultAudioScope
+        page
+            .environment(\.studyAudioScope, scope)
+            .onDisappear { audio.stop(scope: scope) }
+    }
+
+    @ViewBuilder
+    private var page: some View {
         if showsScrollToTop {
             ScrollViewReader { scroll in
                 scrollView
@@ -1212,6 +1233,7 @@ private struct StudyHomeBars: ViewModifier {
 struct PronunciationButton: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @Environment(\.studyAudioScope) private var audioScope
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let hebrew: String
     var iconOnly = false
@@ -1264,8 +1286,9 @@ struct PronunciationButton: View {
     }
 
     private func play() {
+        guard let audioScope else { return }
         audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly,
-                    allowDownloadedRecording: allowDownloadedRecording)
+                    allowDownloadedRecording: allowDownloadedRecording, scope: audioScope)
     }
 }
 

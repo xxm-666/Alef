@@ -80,6 +80,7 @@ private struct DailyVocabularyView: View {
 
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
@@ -130,7 +131,7 @@ private struct DailyVocabularyView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 actionBar(group: group, day: current.day)
             }
-            .sheet(item: $reviewingGroup, onDismiss: { audio.stop() }) { group in
+            .sheet(item: $reviewingGroup) { group in
                 groupWordReview(group)
             }
             .sheet(isPresented: $showsPackPicker) {
@@ -164,7 +165,6 @@ private struct DailyVocabularyView: View {
                     progress.prepareDailyVocabulary(words: content.dailyVocabularyWords(in: progress))
                 }
             }
-            .onDisappear { audio.stop() }
     }
 
     private func scrollingPage(group: DailyVocabularyGroup?, index: Int?, day: String) -> some View {
@@ -208,7 +208,7 @@ private struct DailyVocabularyView: View {
     }
 
     private func studyPage(group: DailyVocabularyGroup?, index: Int?, day: String) -> some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             if let group, let index {
                 let title: String = "第 \(index + 1) 组"
                 StudySectionTitle(title)
@@ -543,7 +543,7 @@ private struct DailyVocabularyView: View {
                     guard progress.answerDailyVocabularyChoice(group, day: actionDay(day, on: now),
                                                               selectedWordID: option.id, date: now) else { return }
                     audio.stop()
-                    audio.playFeedback(option.id == word.id ? .correct : .wrong)
+                    audio.playFeedback(option.id == word.id ? .correct : .wrong, scope: audioScope)
                 }
             }
             if let selected, selected != word.id {
@@ -844,7 +844,7 @@ private struct DailyVocabularyView: View {
         retryMatched = false
         retryComparison = nil
         celebration = (answer.correct && !answer.wasPeeked) ? StudyAnswerCelebration(combo: progress.dailyVocabulary.answerCombo) : nil
-        audio.playFeedback(answer.correct ? .correct : .wrong)
+        audio.playFeedback(answer.correct ? .correct : .wrong, scope: audioScope)
     }
 
     private func actionDay(_ displayedDay: String, on date: Date = .now) -> String {
@@ -861,10 +861,10 @@ private struct DailyVocabularyView: View {
         if word.acceptsSpelling(trimmed) {
             retryMatched = true
             retryComparison = nil
-            audio.playFeedback(.correct)
+            audio.playFeedback(.correct, scope: audioScope)
         } else {
             retryComparison = word.spellingComparison(for: trimmed)
-            audio.playFeedback(.wrong)
+            audio.playFeedback(.wrong, scope: audioScope)
         }
     }
 }

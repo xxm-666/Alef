@@ -937,6 +937,7 @@ struct StudyScenarioComicView: View {
 private struct StudyDialogueComicView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
     let scenario: StudyDialogueScenario
@@ -992,7 +993,7 @@ private struct StudyDialogueComicView: View {
     }
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             if phase == .summary {
                 summaryView
             } else {
@@ -1037,7 +1038,6 @@ private struct StudyDialogueComicView: View {
         .onDisappear {
             animationTask?.cancel()
             burstTask?.cancel()
-            audio.stop()
         }
     }
 
@@ -1482,7 +1482,7 @@ private struct StudyDialogueComicView: View {
                     } else {
                         phase = .summary
                         celebration = StudyAnswerCelebration(combo: acts.count)
-                        audio.playFeedback(.correct)
+                        audio.playFeedback(.correct, scope: audioScope)
                     }
                 } label: {
                     Text(actIndex < acts.count - 1
@@ -1627,7 +1627,7 @@ private struct StudyDialogueComicView: View {
         if choice.isCorrect {
             lastWrongChoice = nil
             lastWrongPhrase = nil
-            audio.playFeedback(.correct)
+            audio.playFeedback(.correct, scope: audioScope)
             celebration = StudyAnswerCelebration(combo: 0)
             history.append(ScenarioTranscriptEntry(
                 isUser: false,
@@ -1663,7 +1663,7 @@ private struct StudyDialogueComicView: View {
             lastWrongChoice = choice
             lastWrongPhrase = phrase
             shakeTrigger += 1
-            audio.playFeedback(.wrong)
+            audio.playFeedback(.wrong, scope: audioScope)
             activeFrames = []
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
                 phase = .wrong
@@ -1712,7 +1712,7 @@ private struct StudyDialogueComicView: View {
         if !collectedProps.contains(where: { $0.id == prop.id }) {
             collectedProps.append(prop)
         }
-        audio.playFeedback(.flip)
+        audio.playFeedback(.flip, scope: audioScope)
         if interaction.opensPopupCard {
             withAnimation(reduceMotion ? nil : .snappy(duration: 0.28)) {
                 showPopupCard = true
@@ -1762,7 +1762,7 @@ private struct StudyDialogueComicView: View {
 
     private func speakIfAvailable(_ hebrew: String) {
         guard audio.referenceRecordingURL(for: hebrew) != nil else { return }
-        audio.speak(hebrew, rate: progress.speechRate, bundledOnly: true)
+        audio.speak(hebrew, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
     }
 }
 

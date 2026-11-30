@@ -214,6 +214,7 @@ struct StudyComicMotion<Value: Equatable>: ViewModifier {
 struct StudyGameView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @Namespace private var spellingTiles
@@ -227,7 +228,7 @@ struct StudyGameView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 if let round {
                     if let turn = round.current {
                         header(round, retry: turn.isRetry).id("game-top")
@@ -257,7 +258,6 @@ struct StudyGameView: View {
         .onAppear {
             if round == nil { start(newQuestions) }
         }
-        .onDisappear { audio.stop() }
     }
 
     private func header(_ round: StudyGameRound, retry: Bool) -> some View {
@@ -524,7 +524,7 @@ struct StudyGameView: View {
         }
         answerRun.record(correct: correct, in: progress, isRetry: turn.isRetry)
         audio.stop()
-        audio.playFeedback(correct ? .correct : .wrong)
+        audio.playFeedback(correct ? .correct : .wrong, scope: audioScope)
     }
 
     private var newQuestions: [StudyGameQuestion] {
@@ -623,6 +623,7 @@ struct StudyMatchingGameView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     let content: StudyContent
     @State private var deck = StudyMatchingDeck.letters
     @State private var round = StudyMatchingRound(cards: [])
@@ -630,7 +631,7 @@ struct StudyMatchingGameView: View {
     @State private var started = false
 
     var body: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             StudySegments(title: "配对内容", options: [(.letters, "字形"), (.words, "词义")], selection: $deck)
             if !round.cards.isEmpty {
                 StudyCard(padding: 10) {
@@ -678,7 +679,6 @@ struct StudyMatchingGameView: View {
             }
         }
         .onChange(of: deck, initial: true) { _, _ in start() }
-        .onDisappear { audio.stop() }
     }
 
     private func tile(_ card: StudyMatchingCard, position: Int) -> some View {
@@ -695,7 +695,7 @@ struct StudyMatchingGameView: View {
                 }
                 answerRun.record(correct: result, in: progress)
             }
-            audio.playFeedback(result.map { $0 ? .correct : .wrong } ?? .flip)
+            audio.playFeedback(result.map { $0 ? .correct : .wrong } ?? .flip, scope: audioScope)
         } label: {
             ZStack {
                 if revealed {

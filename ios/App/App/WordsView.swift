@@ -57,6 +57,7 @@ struct WordPreferences: Codable {
 struct WordsView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
     @FocusState private var searchFocused: Bool
@@ -85,7 +86,7 @@ struct WordsView: View {
             !content.isFreeEdition || content.isFreePack(pack) ? pack.offlineAudioPackID : nil
         }
         StudyPage(keyboardDismissMode: .immediately, verticalBounce: searchFocused ? .always : .basedOnSize,
-                  showsScrollToTop: true) {
+                  showsScrollToTop: true, audioScope: audioScope) {
             StudyHeading(title: "内容库", eyebrow: "LIBRARY")
             if let activePack, activePack.kind != .course, !content.isFreeEdition || content.isFreePack(activePack) {
                 searchControls(for: activePack.kind)
@@ -751,7 +752,7 @@ struct WordsView: View {
                 PronunciationButton(hebrew: phrase.hebrew, iconOnly: true, title: "播放短语原音")
                 Menu {
                     Button("慢速播放（0.68×）", systemImage: "tortoise") {
-                        audio.speak(phrase.hebrew, rate: 0.68)
+                        audio.speak(phrase.hebrew, rate: 0.68, scope: audioScope)
                     }
                     Button(isShadowing ? "收起跟读" : "跟读", systemImage: "mic") {
                         shadowingPhraseId = isShadowing ? nil : phrase.id
@@ -1391,6 +1392,7 @@ struct WordReviewView: View {
 struct WordQuizView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     let content: StudyContent
     let words: [StudyWord]
@@ -1426,7 +1428,7 @@ struct WordQuizView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 if showsSummary {
                     summary
                 } else if let target {
@@ -1484,7 +1486,6 @@ struct WordQuizView: View {
             queue = words
             next(play: false)
         }
-        .onDisappear { audio.stop() }
     }
 
     private var quizHeader: some View {
@@ -1652,7 +1653,7 @@ struct WordQuizView: View {
             progress.recordWordPractice(target.id, correct: success)
         }
         answerRun.record(correct: success, in: progress, isRetry: isRetryAnswer)
-        audio.playFeedback(success ? .correct : .wrong)
+        audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
     }
 
     private func next(play: Bool) {
@@ -1680,7 +1681,7 @@ struct WordQuizView: View {
             options = ([target] + content.distractors(for: target, listening: kind == .listening)).shuffled()
         }
         if kind == .listening, play {
-            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true, allowDownloadedRecording: true)
+            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true, allowDownloadedRecording: true, scope: audioScope)
         }
     }
 }
@@ -2303,6 +2304,7 @@ private struct StudyWordPackPreview: View {
 private struct PhrasePackDetailView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     let pack: StudyWordPack
     let content: StudyContent
     @Binding var showNiqqud: Bool
@@ -2315,7 +2317,7 @@ private struct PhrasePackDetailView: View {
         let categories = content.phraseCategories.keys.sorted()
         let favorites: [String] = progress.read("alef.native.phraseFavorites.v1", default: [])
         let pinned = progress.isWordPackPinned(pack.id)
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             StudyCard(highlighted: true, padding: 12) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -2382,7 +2384,7 @@ private struct PhrasePackDetailView: View {
                             PronunciationButton(hebrew: phrase.hebrew, iconOnly: true, title: "播放短语原音")
                             Menu {
                                 Button("慢速播放（0.68×）", systemImage: "tortoise") {
-                                    audio.speak(phrase.hebrew, rate: 0.68)
+                                    audio.speak(phrase.hebrew, rate: 0.68, scope: audioScope)
                                 }
                                 Button(isShadowing ? "收起跟读" : "跟读", systemImage: "mic") {
                                     shadowingPhraseId = isShadowing ? nil : phrase.id

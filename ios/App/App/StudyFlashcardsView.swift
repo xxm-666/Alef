@@ -194,6 +194,7 @@ private struct FlashcardPreferences: Codable {
 struct StudyFlashcardsView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
@@ -209,7 +210,7 @@ struct StudyFlashcardsView: View {
     var body: some View {
         let cards = deck
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 if let current = cards[safe: index] {
                     cardProgress(count: cards.count).id("flashcard-top")
                     studyCard(current)
@@ -256,7 +257,6 @@ struct StudyFlashcardsView: View {
         }
         .onChange(of: preferences.deckScope) { _, _ in resetDeck(shuffle: false) }
         .onChange(of: preferences.frontType) { _, _ in flipped = false }
-        .onDisappear { audio.stop() }
     }
 
     private var deckOptions: some View {
@@ -445,7 +445,7 @@ struct StudyFlashcardsView: View {
                 flipped.toggle()
             }
         }
-        audio.playFeedback(.flip)
+        audio.playFeedback(.flip, scope: audioScope)
     }
 
     @ViewBuilder private func backFace(_ letter: StudyLetter) -> some View {
@@ -514,6 +514,7 @@ struct LetterReviewView: View {
 private struct FlashQuizView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     let letters: [StudyLetter]
     let allLetters: [StudyLetter]
     @Environment(\.dismiss) private var dismiss
@@ -555,7 +556,7 @@ private struct FlashQuizView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 if showsSummary {
                     summary
                 } else if let question {
@@ -597,7 +598,6 @@ private struct FlashQuizView: View {
             queue = letters
             next()
         }
-        .onDisappear { audio.stop() }
     }
 
     private var quizHeader: some View {
@@ -749,7 +749,7 @@ private struct FlashQuizView: View {
             progress.recordLetterPractice(question.letter.id, correct: success)
         }
         answerRun.record(correct: success, in: progress, isRetry: isRetryAnswer)
-        audio.playFeedback(success ? .correct : .wrong)
+        audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
     }
 
     private func prompt(for kind: LetterQuizKind) -> String {
@@ -845,6 +845,7 @@ private struct FlashQuizView: View {
 private struct MinimalPairQuizView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     let content: StudyContent
 
@@ -869,7 +870,7 @@ private struct MinimalPairQuizView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 if showsSummary {
                     StudyQuizSummary(title: "完成辨音练习", correct: correct, answered: total)
                 } else if let question {
@@ -910,7 +911,6 @@ private struct MinimalPairQuizView: View {
         .task {
             if question == nil { next(play: false) }
         }
-        .onDisappear { audio.stop() }
     }
 
     private var headerStatus: some View {
@@ -1020,7 +1020,7 @@ private struct MinimalPairQuizView: View {
         if success { correct += 1 }
         progress.recordWordPractice(question.target.id, correct: success)
         answerRun.record(correct: success, in: progress)
-        audio.playFeedback(success ? .correct : .wrong)
+        audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
     }
 
     private func next(play: Bool) {
@@ -1043,7 +1043,7 @@ private struct MinimalPairQuizView: View {
         selectedId = nil
         submittedId = nil
         if play {
-            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true)
+            audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
         }
     }
 }

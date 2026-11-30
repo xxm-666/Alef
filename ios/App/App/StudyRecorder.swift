@@ -166,6 +166,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         segmentPlayback = Task { [weak self] in
             guard let self else { return }
             do {
+                try Task.checkCancellation()
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
                 try session.setActive(true)
@@ -635,6 +636,7 @@ struct ShadowingPracticeCard: View {
     var recordingState: Binding<Bool>? = nil
     var referenceTitle: String? = nil
     @State private var recorder = StudyVoiceRecorder()
+    @State private var audioScope = UUID()
     @State private var comparison: (recording: URL, result: Result<StudyRhythmComparison, StudyRecordingIssue>)?
     @State private var showsComparisonDetails = false
 
@@ -733,10 +735,12 @@ struct ShadowingPracticeCard: View {
             aiResults.removeValue(forKey: .openRouter)
         }
         .onChange(of: hebrew) { _, _ in
+            audio.stop(scope: audioScope)
             resetAIComparison()
             recorder.cleanup()
         }
         .onDisappear {
+            audio.stop(scope: audioScope)
             recordingState?.wrappedValue = false
             resetAIComparison()
             recorder.cleanup()
@@ -764,7 +768,8 @@ struct ShadowingPracticeCard: View {
             Button {
                 recorder.pauseForReferencePlayback()
                 audio.speak(hebrew, rate: referenceURL == nil ? progress.speechRate : 1,
-                            bundledOnly: referenceURL != nil || referenceTitle != nil, allowDownloadedRecording: true)
+                            bundledOnly: referenceURL != nil || referenceTitle != nil,
+                            allowDownloadedRecording: true, scope: audioScope)
             } label: {
                 Label(referenceTitle ?? "原音", systemImage: "speaker.wave.2").frame(maxWidth: .infinity)
             }

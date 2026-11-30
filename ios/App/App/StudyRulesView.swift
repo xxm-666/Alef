@@ -3,6 +3,7 @@ import SwiftUI
 struct StudyRulesView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
     let topic: String?
@@ -45,7 +46,7 @@ struct StudyRulesView: View {
     }
 
     private var overview: some View {
-        StudyPage {
+        StudyPage(audioScope: audioScope) {
             StudyHeading(title: "规则", eyebrow: "RULES & LAB")
             StudyHeroCard(colors: progress.theme.indigoGradient, spacing: 12) {
                 HStack(alignment: .top) {
@@ -72,7 +73,7 @@ struct StudyRulesView: View {
                     HStack(spacing: 8) {
                         ForEach(quickSyllables, id: \.syllable) { syllable, sound in
                             Button {
-                                audio.speak(syllable, rate: progress.speechRate, bundledOnly: true)
+                                audio.speak(syllable, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
                             } label: {
                                 VStack(spacing: 2) {
                                     Text(syllable)
@@ -502,6 +503,7 @@ struct RootFamilyView: View {
 private struct StudySyllablesView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
+    @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var previewCardHeight: CGFloat = 196
     @ScaledMetric(relativeTo: .body) private var previewGlyphHeight: CGFloat = 84
@@ -527,7 +529,7 @@ private struct StudySyllablesView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StudyPage {
+            StudyPage(audioScope: audioScope) {
                 StudySegments(title: "拼读模式", options: [(false, "拼读探索"), (true, "听音测验")], selection: $quizzing)
                 if quizzing {
                     if let question { quiz(question) }
@@ -565,7 +567,6 @@ private struct StudySyllablesView: View {
             if active { next() }
             else { audio.stop() }
         }
-        .onDisappear { audio.stop() }
     }
 
     @ViewBuilder private func exploration(_ consonant: StudyConsonant, vowel: StudyVowel) -> some View {
@@ -628,7 +629,7 @@ private struct StudySyllablesView: View {
                 Button {
                     vowelID = item.id
                     if item.id != "shva" {
-                        audio.speak(word(consonant, item), rate: progress.speechRate, bundledOnly: true)
+                        audio.speak(word(consonant, item), rate: progress.speechRate, bundledOnly: true, scope: audioScope)
                     }
                 } label: {
                     StudyCard(highlighted: selected, padding: 6) {
@@ -703,7 +704,7 @@ private struct StudySyllablesView: View {
         total += 1
         let success = choice == solution
         if success { correct += 1 }
-        audio.playFeedback(success ? .correct : .wrong)
+        audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
         progress.recordStudy()
         answerRun.record(correct: success, in: progress)
     }
@@ -731,6 +732,6 @@ private struct StudySyllablesView: View {
         question = Question(consonant: consonant, choices: choices, solution: solution)
         selection = nil
         answer = nil
-        audio.speak(word(consonant, solution), rate: progress.speechRate, bundledOnly: true)
+        audio.speak(word(consonant, solution), rate: progress.speechRate, bundledOnly: true, scope: audioScope)
     }
 }

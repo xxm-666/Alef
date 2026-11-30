@@ -5,6 +5,31 @@ import UserNotifications
 import XCTest
 @testable import App
 
+final class StudyAudioTests: XCTestCase {
+    @MainActor
+    func testLeavingPageStopsOnlyPlaybackOwnedByThatPage() {
+        let firstPage = UUID()
+        let secondPage = UUID()
+        let audio = StudyAudio(recordings: [
+            "first": "audio/correct.wav",
+            "second": "audio/wrong.wav"
+        ])
+        defer { audio.stop() }
+
+        audio.speak("first", rate: 1, bundledOnly: true, scope: firstPage)
+        XCTAssertEqual(audio.playingPronunciation, "first")
+        audio.stop(scope: firstPage)
+        XCTAssertNil(audio.playingPronunciation)
+
+        audio.speak("first", rate: 1, bundledOnly: true, scope: firstPage)
+        audio.speak("second", rate: 1, bundledOnly: true, scope: secondPage)
+        audio.stop(scope: firstPage)
+        XCTAssertEqual(audio.playingPronunciation, "second")
+        audio.stop(scope: secondPage)
+        XCTAssertNil(audio.playingPronunciation)
+    }
+}
+
 final class StudyCourseAudioStorageTests: XCTestCase {
     func testInvalidUpdateLeavesOfflinePackPlayable() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
