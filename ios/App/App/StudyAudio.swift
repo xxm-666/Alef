@@ -46,7 +46,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
             let recordingFirst = prefersRecordings || bundledOnly
             let includeDownloaded = !bundledOnly || allowDownloadedRecording
             if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded) { return }
-            let canSynthesize = !bundledOnly || (StudyDistribution.isAppStore && referenceRecordingURL(for: text) == nil)
+            let canSynthesize = !bundledOnly || referenceRecordingURL(for: text) == nil
             if canSynthesize, let hebrewVoice = AVSpeechSynthesisVoice(language: "he-IL") {
                 let spoken = AVSpeechUtterance(string: text)
                 spoken.voice = hebrewVoice

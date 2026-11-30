@@ -22,16 +22,13 @@ const summary = await validateStudyContent(content, { rootUrl: root });
 const audioSources = new Map(
   Array.from(new Set(Object.values(content.audio)), (name) => [name, new URL(`public/${name}`, root)]),
 );
-if (appStore) await selectAppStoreAudio(content, audioSources);
+await selectAppStoreAudio(content, audioSources);
 if (courseAudioCatalogUrl) {
   try {
     const response = await fetch(courseAudioCatalogUrl, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const catalog = await response.json();
-    const publicContent = appStore ? content : structuredClone(content);
-    const publicSources = appStore ? audioSources : new Map(audioSources);
-    if (!appStore) await selectAppStoreAudio(publicContent, publicSources);
-    await excludePublishedLibraryAudio(content, audioSources, publicContent, publicSources, catalog);
+    await excludePublishedLibraryAudio(content, audioSources, catalog);
   } catch (error) {
     console.warn(`Keeping bundled recordings because the audio catalog could not be verified: ${error.message}`);
   }

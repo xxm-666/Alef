@@ -94,10 +94,10 @@ test('library publishing and bundling keep starter recordings and move verified 
   const matching = { bytes: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), recordingCount: 3 };
   const catalog = { version: 1, baseUrl: 'https://example.com/packs/',
     packs: { 'pack-top2001-plus': { ...matching, sha256: '0'.repeat(64) } } };
-  await excludePublishedLibraryAudio(content, sources, content, sources, catalog);
+  await excludePublishedLibraryAudio(content, sources, catalog);
   assert.equal(sources.size, 3);
   catalog.packs['pack-top2001-plus'] = matching;
-  await excludePublishedLibraryAudio(content, sources, content, sources, catalog);
+  await excludePublishedLibraryAudio(content, sources, catalog);
   assert.deepEqual([...sources.keys()], ['starter.mp3']);
   assert.deepEqual(content.audio, { [starter.hebrew]: 'starter.mp3' });
 });

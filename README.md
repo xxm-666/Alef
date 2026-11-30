@@ -21,7 +21,7 @@
 
 ### 4. 发音规则、拼读实验室与离线音频
 - **规则速查与拼读实验室**：涵盖 Sofit 词尾形、Begadkefat 软硬音、易混字母、喉音与 Niqqud 元音点；支持自由组合辅音与元音试听，并提供听音辨音练习。
-- **离线音频**：侧载打包脚本将 2,613 段真人或合成发音 MP3 和提示音效集成至 `StudyAssets`。无录音时回退至 iOS `he-IL` 系统语音。[音频来源](public/audio/CREDITS.md)
+- **离线音频**：侧载版和 App Store 版使用同一套有明确来源的录音。基础入门录音和提示音效随 App 提供，其他已发布录音可按需下载。无录音时回退至 iOS `he-IL` 系统语音。[音频来源](public/audio/CREDITS.md)
 
 ### 5. 本地学习提醒、主题、小组件与数据备份
 - **本地提醒**：基于 `UNUserNotificationCenter` 离线安排每日固定时段提醒，支持“仅在有到期复习时提醒”与点击跳转。
@@ -78,7 +78,7 @@ npm ci
 ALEF_DEVELOPMENT_TEAM=YOURTEAMID ALEF_BUILD_NUMBER=1 bash build/archive-app-store.sh
 ```
 
-归档和 IPA 默认写到 `release/app-store/`。再次构建可以用 `ALEF_ARCHIVE_OUTPUT` 指定新的目录，用 `ALEF_MARKETING_VERSION` 设置版本。若本机已安装两份分发描述文件与证书，也可同时指定 `ALEF_APP_PROFILE` 和 `ALEF_WIDGET_PROFILE` 进行手动签名。切回侧载开发前运行 `npm run prepare:ios` 恢复完整的本地音频包。
+归档和 IPA 默认写到 `release/app-store/`。再次构建可以用 `ALEF_ARCHIVE_OUTPUT` 指定新的目录，用 `ALEF_MARKETING_VERSION` 设置版本。若本机已安装两份分发描述文件与证书，也可同时指定 `ALEF_APP_PROFILE` 和 `ALEF_WIDGET_PROFILE` 进行手动签名。使用相同的音频目录配置时，侧载与 App Store 构建生成相同的音频资源。
 
 ### 提交审核前
 

@@ -92,7 +92,16 @@ jobs:
           test -s "$app/StudyAssets/privacy.txt"
           test -s "$app/PrivacyInfo.xcprivacy"
           test -s "$app/StudyAssets/GveretLevin-Regular.ttf"
-          test -s "$app/StudyAssets/audio/he_2e0fc6efece8.mp3"
+          node --input-type=module -e '
+            import { readFileSync, statSync } from "node:fs";
+            import { join } from "node:path";
+            const assets = process.argv[1];
+            const { audio } = JSON.parse(readFileSync(join(assets, "content.json"), "utf8"));
+            const recordings = new Set(Object.values(audio));
+            if (!recordings.size || [...recordings].some(file => !statSync(join(assets, file)).size)) {
+              throw new Error("Bundled audio files are missing or empty");
+            }
+          ' "$app/StudyAssets"
           test -s "$app/StudyAssets/audio/correct.wav"
           test -x "$widget/DailyLetterWidget"
           test -s "$widget/widget-words.json"

@@ -70,13 +70,14 @@ async function loadPackRecordings(keys, paths, loaded) {
   return recordings;
 }
 
-export async function excludePublishedLibraryAudio(content, sources, publicContent, publicSources, catalog) {
+export async function excludePublishedLibraryAudio(content, sources, catalog) {
   if (catalog?.version !== 1 || !catalog.packs) return;
   httpsDirectory(catalog.baseUrl);
   if (catalog.packBaseUrls) {
     for (const url of Object.values(catalog.packBaseUrls)) httpsDirectory(url);
   }
-  const paths = new Map(Object.entries(publicContent.audio).map(([text, name]) => [keyFor(text), publicSources.get(name)]));
+  const entries = Object.entries(content.audio);
+  const paths = new Map(entries.map(([text, name]) => [keyFor(text), sources.get(name)]));
   const loaded = new Map();
   const available = new Set();
   const keep = introductoryAudioTexts(content);
@@ -95,7 +96,6 @@ export async function excludePublishedLibraryAudio(content, sources, publicConte
     for (const key of keys) keep.add(key);
   }
 
-  const entries = Object.entries(content.audio);
   const bundledFiles = new Set(entries.filter(([text, name]) => {
     const key = keyFor(text);
     return keep.has(key) || !available.has(key) || String(sources.get(name)) !== String(paths.get(key));
