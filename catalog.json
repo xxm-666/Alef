@@ -3,7 +3,13 @@
   "baseUrl": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-20261130/",
   "packBaseUrls": {
     "pack-featured-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/",
-    "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/"
+    "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/",
+    "pack-top1000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-top1001-2000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-top2001-plus": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-top2000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-common": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-readings": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/"
   },
   "packs": {
     "pre-a1-u01": {
@@ -175,6 +181,36 @@
       "bytes": 8668360,
       "sha256": "9c573a0a7b15c0b9245d1dce701ab46007b4b5310f959d1cd289ccd78ce6ff87",
       "recordingCount": 1103
+    },
+    "pack-top1000": {
+      "bytes": 1787925,
+      "sha256": "e7aaeeef8033e29fe6b9e85d5a8e495941fa9e3edd421e2b275752f6c3544ec7",
+      "recordingCount": 243
+    },
+    "pack-top1001-2000": {
+      "bytes": 1128397,
+      "sha256": "3d61d49c93dfd8495fc820d8f0e9b0502156752f61b32a3f0313084645d9f1cb",
+      "recordingCount": 141
+    },
+    "pack-top2001-plus": {
+      "bytes": 5760409,
+      "sha256": "b696c55b66bfd2e01b8ed49498169b9bc5fbb9cbf1511c46582b500b8d9317b3",
+      "recordingCount": 720
+    },
+    "pack-top2000": {
+      "bytes": 2916292,
+      "sha256": "60d6a446cb8f1adff482e417d02e5c08ef72f1c55d76bb82b94937d3734ef920",
+      "recordingCount": 384
+    },
+    "pack-common": {
+      "bytes": 2482185,
+      "sha256": "05ea44f5ad20fa12ff4ee4db56e35565951be73efeca6bdee4b668ec905cea69",
+      "recordingCount": 328
+    },
+    "pack-readings": {
+      "bytes": 350149,
+      "sha256": "b6c86917cce2fe1bc8a45d7f1798ac3c34dc633af059c051423001580b1979fa",
+      "recordingCount": 14
     }
   }
 }
