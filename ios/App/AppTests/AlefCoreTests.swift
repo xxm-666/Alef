@@ -36,6 +36,17 @@ final class StudyAudioTests: XCTestCase {
 }
 
 final class StudyCourseAudioStorageTests: XCTestCase {
+    func testPublishedAudioCatalogHasASeparateGitHubHostForFallback() throws {
+        let published = try XCTUnwrap(URL(string: "https://raw.githubusercontent.com/xxm-666/Alef/course-audio-catalog/catalog.json"))
+        let configured = try XCTUnwrap(URL(string: "https://audio.example.org/catalog.json"))
+        let requests = StudyCourseAudioCatalog.requests(for: published)
+
+        XCTAssertEqual(requests.map(\.url?.host), ["raw.githubusercontent.com", "api.github.com"])
+        XCTAssertEqual(requests.last?.url?.query, "ref=course-audio-catalog")
+        XCTAssertEqual(requests.last?.value(forHTTPHeaderField: "Accept"), "application/vnd.github.raw+json")
+        XCTAssertEqual(StudyCourseAudioCatalog.requests(for: configured).map(\.url), [configured])
+    }
+
     func testInvalidUpdateLeavesOfflinePackPlayable() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

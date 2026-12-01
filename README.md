@@ -98,7 +98,7 @@ ALEF_DEVELOPMENT_TEAM=YOURTEAMID ALEF_BUILD_NUMBER=1 bash build/archive-app-stor
 
 ## 发布课程离线音频
 
-工作流进入默认分支后，在 GitHub Actions 运行 **Publish course audio**。工作流将按单元打包的 MP3 发布到带版本号的 GitHub Release，随后更新 `course-audio-catalog` 分支的 `catalog.json`。用户打开课程单元或课次时，App 会自动下载可用的新版音频。工具栏会显示下载进度，校验完成后显示「音频已就绪」，遇到错误时可点「重试音频」。下载内容在设备本地保存，课程进度独立保存。
+工作流进入默认分支后，在 GitHub Actions 运行 **Publish course audio**。工作流将按单元打包的 MP3 发布到带版本号的 GitHub Release，随后更新 `course-audio-catalog` 分支的 `catalog.json`。用户打开课程单元或课次时，App 会自动下载可用的新版音频。标题下方会显示下载进度，校验完成后显示「音频已就绪」，遇到错误时可点「重试音频」。下载内容在设备本地保存，课程进度独立保存。
 
 - 默认使用当前公开仓库的 Releases。如果源码仓库是私有的，用一个已初始化的公开仓库承载音频，设置 Actions 变量 `ALEF_COURSE_AUDIO_REPOSITORY`（`owner/repo`）和密钥 `ALEF_COURSE_AUDIO_PUBLISH_TOKEN`（具备目标仓库 `Contents: write` 权限）。下载链接无需 GitHub 登录，公开发布的素材应具备公开分发授权。
 - 首次可用仓库内按 App Store 规则筛选的现有录音试下载。发布新增录音时，在 `public/course-audio/recordings.json` 提供「课程播放用希伯来语原文 → MP3 文件路径」的完整清单，路径相对于清单文件。保留原文的元音点和标点以区分不同的播放键。清单涵盖该次发布希望上线的全部单元，新录音不会加入 IPA。素材有署名要求时，将署名写入清单同目录的 `CREDITS.md`，随 Release 上传。

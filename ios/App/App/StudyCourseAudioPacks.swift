@@ -19,11 +19,22 @@ struct StudyCourseAudioOffer: Codable, Equatable, Sendable {
     func filename(for unitID: String) -> String { "\(unitID)-\(sha256).alefaudio" }
 }
 
-private struct CourseAudioCatalog: Decodable {
+struct StudyCourseAudioCatalog: Decodable {
+    private static let publishedURL = "https://raw.githubusercontent.com/xxm-666/Alef/course-audio-catalog/catalog.json"
+    private static let contentsAPI = URL(string: "https://api.github.com/repos/xxm-666/Alef/contents/catalog.json?ref=course-audio-catalog")
+
     let version: Int
     let baseUrl: URL?
     let packBaseUrls: [String: URL]?
     let packs: [String: StudyCourseAudioOffer]
+
+    static func requests(for url: URL) -> [URLRequest] {
+        let primary = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        guard url.absoluteString == publishedURL, let contentsAPI else { return [primary] }
+        var fallback = URLRequest(url: contentsAPI, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        fallback.setValue("application/vnd.github.raw+json", forHTTPHeaderField: "Accept")
+        return [primary, fallback]
+    }
 }
 
 struct StudyCourseAudioJob: Codable, Sendable {
@@ -45,7 +56,7 @@ struct StudyCourseAudioInstallation: Codable, Sendable {
 }
 
 enum StudyCourseAudioPackError: Error {
-    case invalidCatalog, invalidPackage
+    case invalidPackage
 }
 
 struct StudyCourseAudioStorage: Sendable {
@@ -177,6 +188,10 @@ struct StudyCourseAudioStorage: Sendable {
 
 @MainActor
 final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloadDelegate {
+    enum CatalogStatus: Equatable {
+        case unconfigured, checking, ready, failed
+    }
+
     static let shared = StudyCourseAudioPacks()
     static let sessionID = "com.xxm666.alef.course-audio"
     nonisolated static let automaticDownloadPreferenceKey = "alef.offlineAudio.automaticDownload"
@@ -187,7 +202,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     @Published private(set) var installed: [String: StudyCourseAudioInstallation]
     @Published private(set) var progress: [String: Double] = [:]
     @Published private(set) var errors: [String: String] = [:]
-    @Published private(set) var catalogError = false
+    @Published private(set) var catalogStatus: CatalogStatus = .unconfigured
     @Published private(set) var isReady = false
 
     nonisolated private let storage: StudyCourseAudioStorage
@@ -227,8 +242,11 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     func configure(catalogURL: URL?) {
-        self.catalogURL = catalogURL.flatMap { Self.isHTTPS($0) ? $0 : nil }
-        if self.catalogURL != nil { connect() }
+        let url = catalogURL.flatMap { Self.isHTTPS($0) ? $0 : nil }
+        guard self.catalogURL != url else { return }
+        self.catalogURL = url
+        catalogStatus = url == nil ? .unconfigured : .checking
+        if url != nil { connect() }
     }
 
     private func connect() {
@@ -261,6 +279,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         }
         guard let catalogURL,
               force || lastRefresh.map({ Date().timeIntervalSince($0) >= 300 }) != false else { return }
+        catalogStatus = .checking
         let task = Task { await fetchCatalog(from: catalogURL) }
         catalogRequest = task
         await task.value
@@ -268,50 +287,54 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     private func fetchCatalog(from catalogURL: URL) async {
-        do {
-            let request = URLRequest(url: catalogURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, http.url.map(Self.isHTTPS) == true else {
-                throw StudyCourseAudioPackError.invalidCatalog
-            }
-            if http.statusCode == 404, offers.isEmpty {
+        let requests = StudyCourseAudioCatalog.requests(for: catalogURL)
+        for request in requests {
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                guard let http = response as? HTTPURLResponse, http.url.map(Self.isHTTPS) == true else {
+                    continue
+                }
+                if http.statusCode == 404, requests.count == 1, offers.isEmpty {
+                    lastRefresh = Date()
+                    catalogStatus = .ready
+                    return
+                }
+                guard http.statusCode == 200, data.count <= 1024 * 1024 else { continue }
+                let catalog = try JSONDecoder().decode(StudyCourseAudioCatalog.self, from: data)
+                let base = catalog.baseUrl ?? catalogURL.deletingLastPathComponent().appendingPathComponent("packs", isDirectory: true)
+                let overrides = catalog.packBaseUrls ?? [:]
+                guard catalog.version == 1, Self.isPackBase(base),
+                      overrides.allSatisfy({ catalog.packs[$0.key] != nil && Self.isPackBase($0.value) }),
+                      catalog.packs.allSatisfy({ StudyCourseAudioJob(unitID: $0.key, offer: $0.value).isValid }) else {
+                    continue
+                }
+                packBaseURL = base
+                packBaseURLs = overrides
+                offers = catalog.packs
                 lastRefresh = Date()
-                catalogError = false
+                catalogStatus = .ready
+                startQueuedAutomaticDownloads()
                 return
+            } catch {
+                continue
             }
-            guard http.statusCode == 200, data.count <= 1024 * 1024 else { throw StudyCourseAudioPackError.invalidCatalog }
-            let catalog = try JSONDecoder().decode(CourseAudioCatalog.self, from: data)
-            let base = catalog.baseUrl ?? catalogURL.deletingLastPathComponent().appendingPathComponent("packs", isDirectory: true)
-            let overrides = catalog.packBaseUrls ?? [:]
-            guard catalog.version == 1, Self.isPackBase(base),
-                  overrides.allSatisfy({ catalog.packs[$0.key] != nil && Self.isPackBase($0.value) }),
-                  catalog.packs.allSatisfy({ StudyCourseAudioJob(unitID: $0.key, offer: $0.value).isValid }) else {
-                throw StudyCourseAudioPackError.invalidCatalog
-            }
-            packBaseURL = base
-            packBaseURLs = overrides
-            offers = catalog.packs
-            lastRefresh = Date()
-            catalogError = false
-            startQueuedAutomaticDownloads()
-        } catch {
-            catalogError = true
         }
+        catalogStatus = .failed
     }
 
-    func enqueueAutomaticDownloads(_ packIDs: [String]) {
+    func enqueueAutomaticDownloads(_ packIDs: [String], forceCatalogRefresh: Bool = false) {
         guard catalogURL != nil, automaticDownloadsEnabled, !packIDs.isEmpty else { return }
         queuedAutomaticDownloads.formUnion(packIDs)
-        Task { await retryQueuedAutomaticDownloads() }
+        Task { await retryQueuedAutomaticDownloads(forceCatalogRefresh: forceCatalogRefresh) }
     }
 
-    func retryQueuedAutomaticDownloads() async {
+    func retryQueuedAutomaticDownloads(forceCatalogRefresh: Bool = false) async {
         guard !queuedAutomaticDownloads.isEmpty else { return }
         guard automaticDownloadsEnabled else {
             queuedAutomaticDownloads.removeAll()
             return
         }
-        await refreshCatalog()
+        await refreshCatalog(force: forceCatalogRefresh)
         startQueuedAutomaticDownloads()
     }
 
@@ -328,7 +351,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
             queuedAutomaticDownloads.removeAll()
             return
         }
-        guard isReady, lastRefresh != nil, !catalogError else { return }
+        guard isReady, catalogStatus == .ready else { return }
         for id in queuedAutomaticDownloads.sorted() {
             download(unitID: id)
             queuedAutomaticDownloads.remove(id)
@@ -379,7 +402,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         }
     }
 
-    private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?) {
+    private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?, error: String? = nil) {
         let unitID = job.unitID
         guard taskIDs[unitID] == nil || taskIDs[unitID] == id else { return }
         taskIDs[unitID] = nil
@@ -389,7 +412,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
             errors[unitID] = nil
             refreshLookup()
         } else {
-            errors[unitID] = "音频下载或校验失败，请重试。"
+            errors[unitID] = error ?? "音频校验或安装失败。"
         }
     }
 
@@ -413,22 +436,26 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
                                 didFinishDownloadingTo location: URL) {
         let id = downloadTask.taskIdentifier
         guard let job = storage.job(for: id, requestURL: downloadTask.originalRequest?.url) else { return }
-        let pack: StudyCourseAudioInstallation?
+        var pack: StudyCourseAudioInstallation?
+        var error: String?
         if let response = downloadTask.response as? HTTPURLResponse,
            (200 ... 299).contains(response.statusCode), response.url?.scheme == "https" {
             pack = try? storage.install(job, from: location)
+        } else if let status = (downloadTask.response as? HTTPURLResponse)?.statusCode {
+            error = "音频下载失败（HTTP \(status)）。"
         } else {
-            pack = nil
+            error = "未收到有效的音频下载响应。"
         }
         storage.clearJob(id)
-        DispatchQueue.main.async { self.finished(id, job: job, pack: pack) }
+        DispatchQueue.main.async { [pack, error] in self.finished(id, job: job, pack: pack, error: error) }
     }
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let id = task.taskIdentifier
-        guard error != nil, let job = storage.job(for: id, requestURL: task.originalRequest?.url) else { return }
+        guard let error, let job = storage.job(for: id, requestURL: task.originalRequest?.url) else { return }
         storage.clearJob(id)
-        DispatchQueue.main.async { self.finished(id, job: job, pack: nil) }
+        let message = "音频下载连接失败（\((error as NSError).code)）。"
+        DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: message) }
     }
 
     nonisolated func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {

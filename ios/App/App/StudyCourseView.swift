@@ -718,6 +718,7 @@ struct StudyCourseUnitView: View {
                 Text(unit.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
+                StudyCourseUnitAudioStatus(unitID: unit.id)
                 if stage.code != "C2" {
                     unitOverview
                 }
@@ -802,7 +803,7 @@ struct StudyCourseUnitView: View {
         .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                StudyAudioDownloadingBadge(packIDs: [unit.id], showsUnitStatus: true)
+                StudyAudioDownloadingBadge(packIDs: [unit.id])
             }
         }
         .loadsOfflineAudioPack(unit.id)
@@ -912,24 +913,71 @@ struct StudyPackPinButton<Label: View>: View {
 }
 
 private struct StudyOfflineAudioPackLoader: ViewModifier {
-    private struct Load: Equatable {
-        let packID: String
-        let canAutomaticallyDownload: Bool
-    }
-
     @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
     let packID: String?
 
     func body(content: Content) -> some View {
-        let load = packID.map { id in
-            Load(packID: id, canAutomaticallyDownload: courseAudio.isReady && courseAudio.offers[id] != nil)
+        content.task(id: packID) {
+            if let packID {
+                courseAudio.enqueueAutomaticDownloads([packID])
+            }
         }
-        return content.task(id: load) {
-            guard let load else { return }
-            await courseAudio.refreshCatalog()
-            guard !Task.isCancelled else { return }
-            if courseAudio.isReady && courseAudio.offers[load.packID] != nil {
-                courseAudio.download(unitID: load.packID)
+    }
+}
+
+private struct StudyCourseUnitAudioStatus: View {
+    @Environment(StudyProgress.self) private var progress
+    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    let unitID: String
+
+    var body: some View {
+        Group {
+            if let fraction = courseAudio.progress[unitID] {
+                HStack(spacing: 8) {
+                    ProgressView(value: fraction)
+                        .frame(width: 56)
+                        .accessibilityHidden(true)
+                    Text(fraction >= 1 ? "正在校验音频" : "正在下载音频 \(Int(fraction * 100))%")
+                        .monospacedDigit()
+                }
+                .foregroundStyle(progress.theme.accent)
+            } else {
+                switch courseAudio.catalogStatus {
+                case .unconfigured:
+                    Label("此版本未配置离线音频", systemImage: "speaker.slash")
+                case .checking:
+                    Label("正在检查音频", systemImage: "arrow.down.circle")
+                case .failed:
+                    retry("无法连接音频目录", refresh: true)
+                case .ready:
+                    if let error = courseAudio.errors[unitID] {
+                        retry(error, refresh: false)
+                    } else if let offer = courseAudio.offers[unitID] {
+                        if courseAudio.installed[unitID]?.offer == offer {
+                            Label("音频已就绪", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(progress.theme.success)
+                        } else if courseAudio.isReady {
+                            Button("下载离线音频", systemImage: "arrow.down.circle") {
+                                courseAudio.enqueueAutomaticDownloads([unitID])
+                            }
+                        } else {
+                            Label("正在准备音频下载", systemImage: "arrow.down.circle")
+                        }
+                    } else {
+                        Label("本单元暂无离线音频", systemImage: "speaker.slash")
+                    }
+                }
+            }
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(progress.theme.mutedInk)
+    }
+
+    private func retry(_ message: String, refresh: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(message)
+            Button("重试音频", systemImage: "arrow.clockwise") {
+                courseAudio.enqueueAutomaticDownloads([unitID], forceCatalogRefresh: refresh)
             }
         }
     }
@@ -939,7 +987,6 @@ struct StudyAudioDownloadingBadge: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
     let packIDs: [String]
-    var showsUnitStatus = false
 
     private var activeProgress: Double? {
         let fractions = packIDs.compactMap { courseAudio.progress[$0] }
@@ -966,23 +1013,6 @@ struct StudyAudioDownloadingBadge: View {
             .frame(width: 22, height: 22)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(clamped >= 1 ? "正在校验音频" : "正在下载音频 \(Int(clamped * 100))%")
-        } else if showsUnitStatus, let unitID = packIDs.first {
-            if courseAudio.catalogError || courseAudio.errors[unitID] != nil {
-                Button {
-                    Task {
-                        await courseAudio.refreshCatalog(force: true)
-                        guard !courseAudio.catalogError else { return }
-                        courseAudio.download(unitID: unitID)
-                    }
-                } label: {
-                    Label("重试音频", systemImage: "arrow.clockwise")
-                }
-                .accessibilityHint(courseAudio.catalogError ? "重新检查音频目录" : "重新下载该单元的音频")
-            } else if let offer = courseAudio.offers[unitID], courseAudio.installed[unitID]?.offer == offer {
-                Label("音频已就绪", systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(progress.theme.success)
-            }
         }
     }
 }
@@ -1205,6 +1235,7 @@ struct StudyCourseLessonView: View {
                 Text(lesson.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
+                StudyCourseUnitAudioStatus(unitID: unit.id)
             }
 
             switch act {
@@ -1225,7 +1256,7 @@ struct StudyCourseLessonView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                StudyAudioDownloadingBadge(packIDs: [unit.id], showsUnitStatus: true)
+                StudyAudioDownloadingBadge(packIDs: [unit.id])
 
                 if lessonHasPointedText {
                     Button {
