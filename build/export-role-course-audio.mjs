@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { courseAudioTexts, createAudioPack, mergeAudioCatalog } from './export-course-audio.mjs';
+import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, mergeAudioCatalog } from './export-course-audio.mjs';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
 
 const { values } = parseArgs({ options: {
@@ -46,8 +46,11 @@ const content = await loadStudyContent(root);
 await validateStudyContent(content, { rootUrl: root });
 const stage = content.courses.find(course => course.code === level);
 assert(stage, `Unknown course stage ${level}`);
-const bundled = new Set(Object.keys(content.audio).map(textKey));
 const previous = await readJSON(catalog);
+const vocabularySources = new Map(Object.entries(content.audio).map(([text, name]) => [textKey(text), new URL(`public/${name}`, root)]));
+const bundledSources = new Map(Object.values(content.audio).map(name => [name, new URL(`public/${name}`, root)]));
+const library = await excludePublishedLibraryAudio(content, bundledSources, previous);
+const bundled = new Set(Object.keys(content.audio).map(textKey));
 const current = { version: 1, baseUrl, packs: {} };
 const used = new Set();
 const summaries = [];
@@ -113,6 +116,7 @@ for (const unit of stage.units) {
   const recordings = new Map();
   const prior = await previousRecordings(unit.id);
   let reused = 0;
+  let reusedLibrary = 0;
   let bundledFallbacks = 0;
   for (const text of base) {
     if (direct.has(text)) {
@@ -120,6 +124,11 @@ for (const unit of stage.units) {
     } else if (prior.has(text)) {
       recordings.set(text, prior.get(text));
       reused += 1;
+    } else if (library[text]) {
+      const data = await readFile(vocabularySources.get(text));
+      assert.equal(`${sha256(data)}.mp3`, library[text].filename, text);
+      recordings.set(text, data);
+      reusedLibrary += 1;
     } else {
       assert(bundled.has(text), `Missing existing fallback in ${unit.id}: ${text}`);
       bundledFallbacks += 1;
@@ -133,7 +142,7 @@ for (const unit of stage.units) {
   current.packs[unit.id] = offer;
   const index = JSON.parse(data.subarray(4, 4 + data.readUInt32BE(0))).recordings;
   for (const [key, recording] of recordings) assert.equal(index[key], `${sha256(recording)}.mp3`);
-  summaries.push({ unitID: unit.id, scoped: scoped.size, reused, bundledFallbacks, ...offer });
+  summaries.push({ unitID: unit.id, scoped: scoped.size, reused, reusedLibrary, bundledFallbacks, ...offer });
 }
 assert.equal(used.size, supplied.size, 'Every reviewed recording must be included');
 assert.equal(summaries.reduce((sum, item) => sum + item.scoped, 0), locations.length);
@@ -141,6 +150,7 @@ assert.equal(summaries.reduce((sum, item) => sum + item.scoped, 0), locations.le
 const voices = [...new Set(Object.values(items).map(item => item.voiceName).filter(Boolean))];
 await writeFile(join(output, 'CREDITS.md'), [
   `# Alef ${level} 角色录音`, '', `已校对的角色录音使用 Fish Audio（${model}），音色包括 ${voices.join('、')}。`, '',
+  '部分词汇复用 Alef 已公开发布的词包录音，来源见[音频署名](https://github.com/xxm-666/Alef/blob/ios-native-v4.0/public/audio/CREDITS.md)。', '',
   '沿用旧包的录音及其署名见下方原发布记录。', '',
   (await readFile(join(previousPacks, '..', 'CREDITS.md'), 'utf8')).trim(), '',
 ].join('\n'));
