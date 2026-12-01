@@ -1,7 +1,8 @@
 import SwiftUI
 
 private enum CourseRecordingField: String {
-    case coreWords, activeVocab, receptiveVocab, recycledVocab, dialogue, challengeOptions, demonstration
+    case coreWords, activeVocab, receptiveVocab, recycledVocab
+    case dialogue, variantDialogue, thirdDialogue, challengeOptions, demonstration
 
     func key(owner: String, index: Int, text: String) -> String {
         "course|\(owner)|\(rawValue)|\(index + 1)|\(text.trimmingCharacters(in: .whitespacesAndNewlines))"
@@ -1186,9 +1187,17 @@ struct StudyCourseLessonView: View {
         let recordingKey: String?
     }
 
+    private struct DialogueVariant {
+        let label: String
+        let subtitle: String?
+        let lines: [StudyCourseDialogueLine]
+        let recordingField: CourseRecordingField?
+    }
+
     private func dialogueRecordingKey(_ line: StudyCourseDialogueLine, at index: Int, scene: Int) -> String? {
-        guard scene == 0 else { return nil }
-        return CourseRecordingField.dialogue.key(owner: lesson.id, index: index, text: line.hebrew)
+        let variants = dialogueVariants
+        guard variants.indices.contains(scene) else { return nil }
+        return variants[scene].recordingField?.key(owner: lesson.id, index: index, text: line.hebrew)
     }
 
     private var dialogueMode: DialogueMode {
@@ -1199,19 +1208,23 @@ struct StudyCourseLessonView: View {
         lesson.dialoguePractice.flatMap { $0.indices.contains(dialogueIndex) ? $0[dialogueIndex] : nil }
     }
 
-    private var dialogueVariants: [(label: String, subtitle: String?, lines: [StudyCourseDialogueLine])] {
+    private var dialogueVariants: [DialogueVariant] {
         let isRoleSwap = lesson.variantDialogueTitle == "换角再说"
-        var list: [(String, String?, [StudyCourseDialogueLine])] = [
-            (isRoleSwap ? "主对话" : "对话 1", lesson.dialogueTitle, lesson.dialogue)
+        var list: [DialogueVariant] = [
+            DialogueVariant(label: isRoleSwap ? "主对话" : "对话 1", subtitle: lesson.dialogueTitle,
+                            lines: lesson.dialogue, recordingField: .dialogue)
         ]
         if let variant = lesson.variantDialogue, !variant.isEmpty {
-            list.append((isRoleSwap ? "换角再说" : "对话 2", lesson.variantDialogueTitle, variant))
+            list.append(DialogueVariant(label: isRoleSwap ? "换角再说" : "对话 2",
+                                        subtitle: lesson.variantDialogueTitle, lines: variant, recordingField: .variantDialogue))
         }
         if let third = lesson.thirdDialogue, !third.isEmpty {
-            list.append(("第三场", lesson.thirdDialogueTitle, third))
+            list.append(DialogueVariant(label: "第三场", subtitle: lesson.thirdDialogueTitle,
+                                        lines: third, recordingField: .thirdDialogue))
         }
         for dialogue in lesson.additionalDialogues ?? [] {
-            list.append(("第 \(list.count + 1) 场", dialogue.title, dialogue.lines))
+            list.append(DialogueVariant(label: "第 \(list.count + 1) 场", subtitle: dialogue.title,
+                                        lines: dialogue.lines, recordingField: nil))
         }
         return list
     }
@@ -1222,7 +1235,7 @@ struct StudyCourseLessonView: View {
         return allVocab.contains { $0.hebrew != $0.unpointed } || allLines.contains { $0.hebrew != $0.unpointed }
     }
 
-    private var currentDialogueVariant: (label: String, subtitle: String?, lines: [StudyCourseDialogueLine]) {
+    private var currentDialogueVariant: DialogueVariant {
         let variants = dialogueVariants
         let safeIndex = min(max(0, dialogueIndex), variants.count - 1)
         return variants[safeIndex]
@@ -2397,7 +2410,7 @@ private struct StudyCourseSkipExamView: View {
         let id: String
         let unitTitle: String
         let prompt: String
-        let options: [StudyCourseChallengeOption]
+        let options: [(offset: Int, element: StudyCourseChallengeOption)]
     }
 
     @Environment(StudyProgress.self) private var progress
@@ -2446,7 +2459,8 @@ private struct StudyCourseSkipExamView: View {
                             .foregroundStyle(progress.theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        ForEach(Array(q.options.enumerated()), id: \.offset) { idx, opt in
+                        ForEach(Array(q.options.enumerated()), id: \.offset) { idx, entry in
+                            let opt = entry.element
                             let isPicked = selectedOptionIndex == idx
                             let revealed = selectedOptionIndex != nil
                             Button {
@@ -2454,7 +2468,9 @@ private struct StudyCourseSkipExamView: View {
                                 selectedOptionIndex = idx
                                 if opt.isCorrect { correctCount += 1 }
                                 audio.playFeedback(opt.isCorrect ? .correct : .wrong, scope: audioScope)
-                                audio.speak(opt.hebrew, rate: progress.speechRate, scope: audioScope)
+                                audio.speak(opt.hebrew, rate: progress.speechRate, scope: audioScope,
+                                            recordingKey: CourseRecordingField.challengeOptions.key(
+                                                owner: q.id, index: entry.offset, text: opt.hebrew))
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HebrewText(text: opt.hebrew, size: 19)
@@ -2579,7 +2595,7 @@ private struct StudyCourseSkipExamView: View {
                 id: lesson.id,
                 unitTitle: "单元 \(String(format: "%02d", unit.number)) · \(unit.title)",
                 prompt: lesson.challengePrompt,
-                options: lesson.challengeOptions.shuffled()
+                options: Array(lesson.challengeOptions.enumerated()).shuffled()
             )
         }
         return Array(perUnit.shuffled().prefix(6))
