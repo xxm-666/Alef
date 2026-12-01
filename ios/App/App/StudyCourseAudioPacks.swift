@@ -1,6 +1,6 @@
-import Combine
 import CryptoKit
 import Foundation
+import Observation
 
 struct StudyCourseAudioOffer: Codable, Equatable, Sendable {
     let bytes: Int
@@ -187,7 +187,7 @@ struct StudyCourseAudioStorage: Sendable {
 }
 
 @MainActor
-final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloadDelegate {
+@Observable final class StudyCourseAudioPacks: NSObject, URLSessionDownloadDelegate {
     enum CatalogStatus: Equatable {
         case unconfigured, checking, ready, failed
     }
@@ -197,20 +197,22 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     nonisolated static let automaticDownloadPreferenceKey = "alef.offlineAudio.automaticDownload"
     nonisolated static let automaticDownloadDefault = true
     private static let queuedDownloadsKey = "alef.offlineAudio.queuedDownloads"
+    private static let maximumConcurrentDownloads = 2
 
-    @Published private(set) var offers: [String: StudyCourseAudioOffer] = [:]
-    @Published private(set) var installed: [String: StudyCourseAudioInstallation]
-    @Published private(set) var progress: [String: Double] = [:]
-    @Published private(set) var errors: [String: String] = [:]
-    @Published private(set) var catalogStatus: CatalogStatus = .unconfigured
-    @Published private(set) var isReady = false
+    private(set) var offers: [String: StudyCourseAudioOffer] = [:]
+    private(set) var installed: [String: StudyCourseAudioInstallation]
+    private(set) var progress: [String: Double] = [:]
+    private(set) var errors: [String: String] = [:]
+    private(set) var catalogStatus: CatalogStatus = .unconfigured
+    private(set) var isReady = false
 
     nonisolated private let storage: StudyCourseAudioStorage
     private var playableClips: [String: URL] = [:]
-    private var taskIDs: [String: Int] = [:]
+    @ObservationIgnored private var activeJobs: [Int: StudyCourseAudioJob] = [:]
+    @ObservationIgnored private var lastProgressUpdate: [String: ContinuousClock.Instant] = [:]
+    @ObservationIgnored private var preferredUnitID: String?
     private var queuedAutomaticDownloads: Set<String> {
-        get { Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? []) }
-        set { UserDefaults.standard.set(newValue.sorted(), forKey: Self.queuedDownloadsKey) }
+        didSet { UserDefaults.standard.set(queuedAutomaticDownloads.sorted(), forKey: Self.queuedDownloadsKey) }
     }
     private var catalogURL: URL?
     private var packBaseURL: URL?
@@ -219,7 +221,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     private var catalogRequest: Task<Void, Never>?
     private var hasConnected = false
     private var backgroundCompletion: (() -> Void)?
-    private lazy var session: URLSession = {
+    @ObservationIgnored private lazy var session: URLSession = {
         let configuration = URLSessionConfiguration.background(withIdentifier: Self.sessionID)
         configuration.sessionSendsLaunchEvents = true
         return URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
@@ -229,6 +231,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         let storage = StudyCourseAudioStorage(directory: URL.applicationSupportDirectory.appendingPathComponent("CourseAudio", isDirectory: true))
         self.storage = storage
         installed = storage.installedPacks()
+        queuedAutomaticDownloads = Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? [])
         super.init()
         refreshLookup()
     }
@@ -258,7 +261,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
                 guard let self else { return }
                 for (id, url) in requests {
                     guard let job = self.storage.job(for: id, requestURL: url) else { continue }
-                    self.taskIDs[job.unitID] = id
+                    self.activeJobs[id] = job
                     if self.progress[job.unitID] == nil { self.progress[job.unitID] = 0 }
                 }
                 self.isReady = true
@@ -322,10 +325,16 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         catalogStatus = .failed
     }
 
-    func enqueueAutomaticDownloads(_ packIDs: [String], forceCatalogRefresh: Bool = false) {
+    func enqueueAutomaticDownloads(_ packIDs: [String], prioritize: Bool = false, forceCatalogRefresh: Bool = false) {
         guard catalogURL != nil, automaticDownloadsEnabled, !packIDs.isEmpty else { return }
-        queuedAutomaticDownloads.formUnion(packIDs)
+        if prioritize { preferredUnitID = packIDs.first }
+        let pending = queuedAutomaticDownloads.union(packIDs)
+        if pending != queuedAutomaticDownloads { queuedAutomaticDownloads = pending }
         Task { await retryQueuedAutomaticDownloads(forceCatalogRefresh: forceCatalogRefresh) }
+    }
+
+    func isQueued(_ unitID: String) -> Bool {
+        queuedAutomaticDownloads.contains(unitID)
     }
 
     func retryQueuedAutomaticDownloads(forceCatalogRefresh: Bool = false) async {
@@ -346,27 +355,40 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         true
     }
 
+    private func taskID(for unitID: String) -> Int? {
+        activeJobs.first { $0.value.unitID == unitID }?.key
+    }
+
     private func startQueuedAutomaticDownloads() {
         guard automaticDownloadsEnabled else {
             queuedAutomaticDownloads.removeAll()
             return
         }
         guard isReady, catalogStatus == .ready else { return }
-        for id in queuedAutomaticDownloads.sorted() {
-            download(unitID: id)
-            queuedAutomaticDownloads.remove(id)
+        var pending = queuedAutomaticDownloads.filter { id in
+            guard taskID(for: id) == nil, let offer = offers[id] else { return false }
+            return installed[id]?.offer != offer
         }
+        if activeJobs.count < Self.maximumConcurrentDownloads, let id = preferredUnitID, pending.remove(id) != nil {
+            download(unitID: id)
+        }
+        for id in pending.sorted() {
+            guard activeJobs.count < Self.maximumConcurrentDownloads else { break }
+            download(unitID: id)
+            pending.remove(id)
+        }
+        if pending != queuedAutomaticDownloads { queuedAutomaticDownloads = pending }
     }
 
-    func download(unitID: String) {
-        guard isReady, taskIDs[unitID] == nil, let offer = offers[unitID],
+    private func download(unitID: String) {
+        guard isReady, taskID(for: unitID) == nil, let offer = offers[unitID],
               let base = packBaseURLs[unitID] ?? packBaseURL,
               installed[unitID]?.offer != offer else { return }
         let job = StudyCourseAudioJob(unitID: unitID, offer: offer)
         let task = session.downloadTask(with: base.appendingPathComponent(offer.filename(for: unitID)))
         do {
             try storage.save(job, for: task.taskIdentifier)
-            taskIDs[unitID] = task.taskIdentifier
+            activeJobs[task.taskIdentifier] = job
             progress[unitID] = 0
             errors[unitID] = nil
             task.resume()
@@ -377,7 +399,7 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     func remove(unitID: String) {
-        guard installed[unitID] != nil, taskIDs[unitID] == nil else { return }
+        guard installed[unitID] != nil, taskID(for: unitID) == nil else { return }
         do {
             try storage.remove(unitID: unitID)
             installed[unitID] = nil
@@ -393,19 +415,21 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
     }
 
     private func refreshLookup() {
-        playableClips.removeAll(keepingCapacity: true)
+        var lookup: [String: URL] = [:]
         for unit in installed.keys.sorted() {
             guard let pack = installed[unit] else { continue }
             for (text, name) in pack.recordings {
-                playableClips[text] = storage.clipURL(unitID: unit, offer: pack.offer, name: name)
+                lookup[text] = storage.clipURL(unitID: unit, offer: pack.offer, name: name)
             }
         }
+        playableClips = lookup
     }
 
     private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?, error: String? = nil) {
         let unitID = job.unitID
-        guard taskIDs[unitID] == nil || taskIDs[unitID] == id else { return }
-        taskIDs[unitID] = nil
+        activeJobs[id] = nil
+        guard taskID(for: unitID) == nil else { return }
+        lastProgressUpdate[unitID] = nil
         progress[unitID] = nil
         if let pack {
             installed[unitID] = pack
@@ -414,21 +438,27 @@ final class StudyCourseAudioPacks: NSObject, ObservableObject, URLSessionDownloa
         } else {
             errors[unitID] = error ?? "音频校验或安装失败。"
         }
+        startQueuedAutomaticDownloads()
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                                 didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
                                 totalBytesExpectedToWrite: Int64) {
         let id = downloadTask.taskIdentifier
-        guard let job = storage.job(for: id, requestURL: downloadTask.originalRequest?.url) else { return }
-        guard totalBytesWritten <= Int64(job.offer.bytes) else {
-            downloadTask.cancel()
-            return
-        }
-        let fraction = min(1, Double(totalBytesWritten) / Double(job.offer.bytes))
         DispatchQueue.main.async {
-            guard self.taskIDs[job.unitID] == id else { return }
-            self.progress[job.unitID] = fraction
+            guard let job = self.activeJobs[id] else { return }
+            guard totalBytesWritten <= Int64(job.offer.bytes) else {
+                downloadTask.cancel()
+                return
+            }
+            let unitID = job.unitID
+            let fraction = Double(totalBytesWritten) / Double(job.offer.bytes)
+            guard fraction > (self.progress[unitID] ?? 0) else { return }
+            let now = ContinuousClock.now
+            if fraction < 1, let previous = self.lastProgressUpdate[unitID],
+               previous.duration(to: now) < .milliseconds(250) { return }
+            self.lastProgressUpdate[unitID] = now
+            self.progress[unitID] = fraction
         }
     }
 

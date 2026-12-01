@@ -72,7 +72,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .environment(reminders)
                 .environment(folderSync)
                 .environmentObject(audio)
-                .environmentObject(courseAudio))
+                .environment(courseAudio))
             if progress.needsLegacyMigration {
                 let migration = LegacyStudyImport(progress: progress)
                 legacyImport = migration

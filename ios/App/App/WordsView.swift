@@ -66,7 +66,6 @@ struct WordsView: View {
     @State private var phraseCategory = "all"
     @State private var hidePhraseTranslation = false
     @State private var shadowingPhraseId: String?
-    @State private var displayLimit = 40
 
     private var pinnedPacks: [StudyWordPack] {
         progress.pinnedWordPackIds.compactMap { content.wordPack(id: $0) }
@@ -130,7 +129,6 @@ struct WordsView: View {
         .loadsOfflineAudioPack(offlinePackID)
         .onChange(of: currentPack?.id) { _, _ in
             searchFocused = false
-            displayLimit = 40
             if let topic = preferences.selectedTopic,
                let pack = currentPack,
                !pack.subcategories.isEmpty,
@@ -143,7 +141,6 @@ struct WordsView: View {
                 progress.write(state, for: "alef.wordsState.v1")
             }
         }
-        .onChange(of: filterSignature) { _, _ in displayLimit = 40 }
         .onDisappear { searchFocused = false }
         .navigationDestination(item: $openedWordID) { id in
             if let word = content.words.first(where: { $0.id == id }) {
@@ -249,7 +246,7 @@ struct WordsView: View {
         }
     }
 
-    private var filterSignature: String {
+    private var filterSignature: [String] {
         let s = preferences
         return [
             s.searchQuery,
@@ -261,7 +258,7 @@ struct WordsView: View {
             s.difficulty?.rawValue ?? "",
             s.sortOrder,
             s.usesCards ? "cards" : "list",
-        ].joined(separator: "|")
+        ]
     }
 
     private var frequencyTierBar: some View {
@@ -447,14 +444,15 @@ struct WordsView: View {
             case "due_srs": schedule[word.id]?.isDue == true
             default: true
             }
+            guard include, topic == nil || word.category == topic,
+                  settings.frequency == nil || word.frequency == settings.frequency,
+                  settings.difficulty == nil || word.difficulty == settings.difficulty,
+                  settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter) else { return false }
+            if query.isEmpty { return true }
             let searchable = [word.hebrew, word.hebrewUnpointed, word.transliteration, word.meaningZh, word.root ?? "", word.ipa]
                 + (word.alternateSpellings ?? [])
-            return include && (topic == nil || word.category == topic)
-                && (settings.frequency == nil || word.frequency == settings.frequency)
-                && (settings.difficulty == nil || word.difficulty == settings.difficulty)
-                && (settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter))
-                && (query.isEmpty || searchable.contains { $0.localizedStandardContains(query) }
-                    || (!unpointedQuery.isEmpty && word.hebrewUnpointed.localizedStandardContains(unpointedQuery)))
+            return searchable.contains { $0.localizedStandardContains(query) }
+                || (!unpointedQuery.isEmpty && word.hebrewUnpointed.localizedStandardContains(unpointedQuery))
         }
         let words = scope == "all" ? StudyContent.uniqueVocabulary(matches) : matches
         switch settings.sortOrder {
@@ -478,7 +476,6 @@ struct WordsView: View {
         }
         let activePack = currentPack
         let showRank = activePack != nil || prefs.sortOrder == "frequency"
-        let visibleWords = Array(words.prefix(displayLimit))
         HStack(spacing: 8) {
             if let activePack {
                 Text("\(activePack.title) · 共 \(words.count) 词")
@@ -512,46 +509,11 @@ struct WordsView: View {
                 .buttonStyle(StudyButtonStyle())
             }
         } else {
-            let lastVisibleId = visibleWords.last?.id
-            if prefs.usesCards {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 280 : 152), spacing: 8)], spacing: 8) {
-                    ForEach(visibleWords) { word in
-                        wordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id),
-                                stacked: true, showNiqqud: prefs.showNiqqud, showCursive: prefs.showCursive, showRank: showRank)
-                            .onAppear {
-                                if word.id == lastVisibleId, displayLimit < words.count {
-                                    DispatchQueue.main.async {
-                                        displayLimit = min(words.count, displayLimit + 40)
-                                    }
-                                }
-                            }
-                    }
-                }
-            } else {
-                LazyVStack(spacing: 7) {
-                    ForEach(visibleWords) { word in
-                        wordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id),
-                                stacked: typeSize.isAccessibilitySize, showNiqqud: prefs.showNiqqud, showCursive: prefs.showCursive, showRank: showRank)
-                            .onAppear {
-                                if word.id == lastVisibleId, displayLimit < words.count {
-                                    DispatchQueue.main.async {
-                                        displayLimit = min(words.count, displayLimit + 40)
-                                    }
-                                }
-                            }
-                    }
-                }
-            }
-            if visibleWords.count < words.count {
-                HStack(spacing: 8) {
-                    ProgressView()
-                        .controlSize(.small)
-                    Text("正在加载更多… (\(visibleWords.count)/\(words.count))")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(progress.theme.mutedInk)
-                        .monospacedDigit()
-                }
-                .frame(maxWidth: .infinity, minHeight: 40)
+            StudyPaginatedWords(words: words, filters: filterSignature + [activePack?.id ?? ""],
+                                gridMinimumWidth: prefs.usesCards ? (typeSize.isAccessibilitySize ? 280 : 152) : nil) { word in
+                wordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id),
+                        stacked: prefs.usesCards || typeSize.isAccessibilitySize,
+                        showNiqqud: prefs.showNiqqud, showCursive: prefs.showCursive, showRank: showRank)
             }
         }
     }
@@ -1740,6 +1702,53 @@ struct WordSpellingInput: View {
     }
 }
 
+private struct StudyPaginatedWords<Row: View>: View {
+    @Environment(StudyProgress.self) private var progress
+    @State private var displayLimit = 40
+    let words: [StudyWord]
+    let filters: [String]
+    var gridMinimumWidth: CGFloat?
+    @ViewBuilder let row: (StudyWord) -> Row
+
+    var body: some View {
+        Group {
+            if let gridMinimumWidth {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: gridMinimumWidth), spacing: 8)], spacing: 8) {
+                    rows
+                }
+            } else {
+                LazyVStack(spacing: 7) {
+                    rows
+                }
+            }
+            if displayLimit < words.count {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("正在加载更多… (\(displayLimit)/\(words.count))")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .monospacedDigit()
+                }
+                .frame(maxWidth: .infinity, minHeight: 40)
+            }
+        }
+        .onChange(of: filters) { _, _ in displayLimit = 40 }
+    }
+
+    private var rows: some View {
+        let limit = displayLimit
+        let visibleWords = words.prefix(limit)
+        let lastID = visibleWords.last?.id
+        return ForEach(visibleWords) { word in
+            row(word)
+                .onAppear {
+                    guard word.id == lastID, displayLimit == limit, limit < words.count else { return }
+                    displayLimit = min(words.count, limit + 40)
+                }
+        }
+    }
+}
+
 private struct TopicPackDetailView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -1752,7 +1761,6 @@ private struct TopicPackDetailView: View {
     @State private var selectedSubcategory: String? = nil
     @State private var sortByFrequency = true
     @State private var unmasteredOnly = false
-    @State private var displayLimit = 40
 
     private var packWords: [StudyWord] {
         content.words(inPack: pack.id)
@@ -1763,17 +1771,16 @@ private struct TopicPackDetailView: View {
         return packWords.filter { $0.category == selectedSubcategory }
     }
 
-    private var filteredWords: [StudyWord] {
+    private func filteredWords(from words: [StudyWord]) -> [StudyWord] {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         let unpointedQuery = withoutHebrewMarks(query)
-        let base = scopedPackWords.filter { word in
-            let matchesMastery = !unmasteredOnly || progress.effectiveWordMastery(word.id) != .mastered
+        let base = words.filter { word in
+            guard !unmasteredOnly || progress.effectiveWordMastery(word.id) != .mastered else { return false }
+            if query.isEmpty { return true }
             let searchable = [word.hebrew, word.hebrewUnpointed, word.transliteration, word.meaningZh, word.root ?? "", word.ipa]
                 + (word.alternateSpellings ?? [])
-            let matchesQuery = query.isEmpty
-                || searchable.contains { $0.localizedStandardContains(query) }
+            return searchable.contains { $0.localizedStandardContains(query) }
                 || (!unpointedQuery.isEmpty && word.hebrewUnpointed.localizedStandardContains(unpointedQuery))
-            return matchesMastery && matchesQuery
         }
         if sortByFrequency {
             return base.sorted {
@@ -1787,13 +1794,12 @@ private struct TopicPackDetailView: View {
 
     var body: some View {
         let allWords = scopedPackWords
-        let words = filteredWords
+        let words = filteredWords(from: allWords)
         let masteredCount = allWords.reduce(into: 0) { count, word in
             if progress.effectiveWordMastery(word.id) == .mastered { count += 1 }
         }
         let ratio = allWords.isEmpty ? 0.0 : Double(masteredCount) / Double(allWords.count)
         let favorites = Set(progress.favorites)
-        let visibleWords = Array(words.prefix(displayLimit))
         let pinned = progress.isWordPackPinned(pack.id)
         let isDailyTarget = progress.dailyVocabularyPackId == pack.id
 
@@ -1946,38 +1952,13 @@ private struct TopicPackDetailView: View {
             if words.isEmpty {
                 ContentUnavailableView("没有匹配的单词", systemImage: "magnifyingglass")
             } else {
-                let lastVisibleId = visibleWords.last?.id
-                LazyVStack(spacing: 7) {
-                    ForEach(visibleWords) { word in
-                        packWordRow(word, favorite: favorites.contains(word.id),
-                                    mastery: progress.effectiveWordMastery(word.id))
-                            .onAppear {
-                                if word.id == lastVisibleId, displayLimit < words.count {
-                                    DispatchQueue.main.async {
-                                        displayLimit = min(words.count, displayLimit + 40)
-                                    }
-                                }
-                            }
-                    }
-                }
-                if visibleWords.count < words.count {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                            .controlSize(.small)
-                        Text("正在加载更多… (\(visibleWords.count)/\(words.count))")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(progress.theme.mutedInk)
-                            .monospacedDigit()
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 40)
+                StudyPaginatedWords(words: words, filters: [searchQuery, selectedSubcategory ?? "", String(unmasteredOnly)]) { word in
+                    packWordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id))
                 }
             }
         }
         .studyDetail(pack.title, showsTabBar: true)
         .loadsOfflineAudioPack(pack.offlineAudioPackID)
-        .onChange(of: searchQuery) { _, _ in displayLimit = 40 }
-        .onChange(of: selectedSubcategory) { _, _ in displayLimit = 40 }
-        .onChange(of: unmasteredOnly) { _, _ in displayLimit = 40 }
     }
 
     private func togglePill(_ label: String, symbol: String? = nil, active: Bool, action: @escaping () -> Void) -> some View {

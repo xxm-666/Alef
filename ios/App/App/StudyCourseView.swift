@@ -37,7 +37,7 @@ private struct CourseStageRoadmap: Identifiable {
 
 struct StudyCoursePackPreviewView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let pack: StudyWordPack
     let content: StudyContent
 
@@ -171,7 +171,7 @@ struct StudyCoursePackPreviewView: View {
 struct StudyCourseHomeView: View {
     @Environment(StudyProgress.self) private var progress
     @EnvironmentObject private var audio: StudyAudio
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let pack: StudyWordPack?
     let content: StudyContent
     @State private var selectedCode: String = "Pre-A1"
@@ -894,7 +894,7 @@ extension View {
 
 struct StudyPackPinButton<Label: View>: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let pack: StudyWordPack
     let content: StudyContent
     @ViewBuilder let label: () -> Label
@@ -913,13 +913,13 @@ struct StudyPackPinButton<Label: View>: View {
 }
 
 private struct StudyOfflineAudioPackLoader: ViewModifier {
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let packID: String?
 
     func body(content: Content) -> some View {
         content.task(id: packID) {
             if let packID {
-                courseAudio.enqueueAutomaticDownloads([packID])
+                courseAudio.enqueueAutomaticDownloads([packID], prioritize: true)
             }
         }
     }
@@ -927,7 +927,7 @@ private struct StudyOfflineAudioPackLoader: ViewModifier {
 
 private struct StudyCourseUnitAudioStatus: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let unitID: String
 
     var body: some View {
@@ -956,9 +956,11 @@ private struct StudyCourseUnitAudioStatus: View {
                         if courseAudio.installed[unitID]?.offer == offer {
                             Label("音频已就绪", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(progress.theme.success)
+                        } else if courseAudio.isQueued(unitID) {
+                            Label("等待下载音频", systemImage: "clock")
                         } else if courseAudio.isReady {
                             Button("下载离线音频", systemImage: "arrow.down.circle") {
-                                courseAudio.enqueueAutomaticDownloads([unitID])
+                                courseAudio.enqueueAutomaticDownloads([unitID], prioritize: true)
                             }
                         } else {
                             Label("正在准备音频下载", systemImage: "arrow.down.circle")
@@ -977,7 +979,7 @@ private struct StudyCourseUnitAudioStatus: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(message)
             Button("重试音频", systemImage: "arrow.clockwise") {
-                courseAudio.enqueueAutomaticDownloads([unitID], forceCatalogRefresh: refresh)
+                courseAudio.enqueueAutomaticDownloads([unitID], prioritize: true, forceCatalogRefresh: refresh)
             }
         }
     }
@@ -985,7 +987,7 @@ private struct StudyCourseUnitAudioStatus: View {
 
 struct StudyAudioDownloadingBadge: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var courseAudio: StudyCourseAudioPacks
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let packIDs: [String]
 
     private var activeProgress: Double? {
