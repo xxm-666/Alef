@@ -109,6 +109,7 @@ private struct DailyVocabularyView: View {
         let group = index.map { current.groups[$0] }
 
         scrollingPage(group: group, index: index, day: current.day)
+            .loadsOfflineAudioPack(content.dailyVocabularyPack(in: progress)?.offlineAudioPackID)
             .studyDetail("今日记词", showsTabBar: group == nil || group?.isComplete == true)
             .studyAnswerCelebration(celebration)
             .toolbar {
@@ -648,6 +649,7 @@ private struct DailyVocabularyView: View {
                     Divider()
                     VStack(spacing: 4) {
                         HebrewText(text: sentence.hebrew, cursive: progress.showCursive, size: 22)
+                        PronunciationButton(hebrew: sentence.hebrew, iconOnly: true, title: "播放例句")
                         Text(sentence.meaningZh)
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)

@@ -24,11 +24,12 @@ function difficultyFor(word: HebrewWord, forms: string[]): WordDifficulty {
   return 'intermediate';
 }
 
-export function classifyWord(word: HebrewWord): ClassifiedHebrewWord {
+export function classifyWord(word: HebrewWord, topic: string): ClassifiedHebrewWord {
   const forms = word.hebrewUnpointed.normalize('NFC').trim().split(/[\s־]+/u);
   const frequencyRank = frequencyRankFor(forms);
   return {
     ...word,
+    topic,
     frequency: frequencyFor(forms),
     difficulty: difficultyFor(word, forms),
     ...(frequencyRank !== undefined ? { frequencyRank } : {}),

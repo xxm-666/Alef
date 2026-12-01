@@ -55,13 +55,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         do {
             let content = try StudyContent.load()
             let progress = StudyProgress(letterIDs: Set(content.letters.map(\.id)),
-                                         wordIDs: Set(content.words.map(\.id)))
+                                         wordIDs: Set(content.words.map(\.id)),
+                                         retiredWordIds: content.retiredWordIds)
             self.progress = progress
             progress.widgetRequest = connectionOptions.urlContexts.lazy
                 .compactMap { StudyWidgetRoute(url: $0.url) }.first
             let courseAudio = StudyCourseAudioPacks.shared
             courseAudio.configure(catalogURL: content.courseAudioCatalogUrl)
-            let audio = StudyAudio(recordings: content.audio, courseAudio: courseAudio)
+            let audio = StudyAudio(recordings: content.audio, courseAudio: courseAudio,
+                                   downloadedLibraryAudio: content.downloadedLibraryAudio)
             self.audio = audio
             let reminders = StudyReminderManager()
             self.reminders = reminders

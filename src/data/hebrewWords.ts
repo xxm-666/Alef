@@ -15,6 +15,7 @@ import { WORD_PACK_COLLOQUIAL } from './words/packColloquial';
 import { WORD_PACK_HEALTH } from './words/packHealth';
 import { WORD_PACK_BUSINESS } from './words/packBusiness';
 import { classifyWord } from './words/classification';
+import { WORD_TOPIC_BY_ID } from './words/topics';
 
 export const WORD_CATEGORY_META: Record<WordCategory, { label: string; badge: string }> = {
   greetings: { label: '日常问候', badge: '问候' },
@@ -239,7 +240,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     hebrewUnpointed: 'יופי',
     transliteration: 'Yofi',
     ipa: '/ˈjofi/',
-    meaningZh: '太好了、真棒、美',
+    meaningZh: '太好了、真棒（感叹词）；美、美丽（名词）',
     partOfSpeech: '名词 / 感叹词',
     grammarTag: '口语高频赞叹',
     category: 'greetings',
@@ -1843,6 +1844,7 @@ const EQUIVALENT_WORD_IDS: Partial<Record<string, string>> = {
   'pack_health_chom_guf': 'chom',
   'pack_health_shena': 'shenah',
   'pack_news_mishpat': 'mishpat',
+  'pack_news_hevre': 'chevrah',
   'pack_tech_hodaah': 'hodaah',
   'pack_tech_solela': 'solelah',
   'pack_tech_miten': 'maten',
@@ -1871,6 +1873,7 @@ const EQUIVALENT_WORD_IDS: Partial<Record<string, string>> = {
   'pack_health_miyun': 'kheder-miyun',
   'pack_health_hachlama': 'hachlama',
   'pack_health_neshima': 'neshima',
+  'pack_health_lachatz': 'lachatz',
   'pack_biz_revach': 'revach',
   'pack_tech_machshev_nayad': 'machshev-nayad',
   'pack_tech_idkun': 'idkun',
@@ -1901,6 +1904,11 @@ const EQUIVALENT_WORD_IDS: Partial<Record<string, string>> = {
   'pack_biz_iska': 'iskah',
 };
 
+export const RETIRED_WORD_IDS = {
+  pack_coll_yofi: 'yofi',
+  pack_tech_sisma: 'sismah',
+};
+
 const seenIds = new Set<string>();
 export const HEBREW_WORDS: ClassifiedHebrewWord[] = ALL_RAW_WORDS.filter((w) => {
   if (seenIds.has(w.id)) return false;
@@ -1908,6 +1916,8 @@ export const HEBREW_WORDS: ClassifiedHebrewWord[] = ALL_RAW_WORDS.filter((w) => 
   return true;
 }).map((word) => {
   const equivalentTo = EQUIVALENT_WORD_IDS[word.id];
-  const classified = classifyWord(word);
+  const topic = WORD_TOPIC_BY_ID.get(word.id);
+  if (!topic) throw new Error(`Missing vocabulary topic for ${word.id}`);
+  const classified = classifyWord(word, topic);
   return equivalentTo ? { ...classified, equivalentTo } : classified;
 });

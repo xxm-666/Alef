@@ -175,7 +175,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     hebrewUnpointed: 'לחץ',
     transliteration: 'Lachatz',
     ipa: '/ˈlaχats/',
-    meaningZh: '压力、血压',
+    meaningZh: '压力、紧张',
     partOfSpeech: '名词',
     grammarTag: '阳性单数',
     category: 'health',

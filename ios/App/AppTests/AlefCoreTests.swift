@@ -125,6 +125,30 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(StudyContent.uniqueVocabulary([alias]).map(\.id), [alias.id])
     }
 
+    func testRetiredVocabularyIdsPreserveSavedWordState() {
+        let retired = "pack_coll_yofi"
+        let current = "yofi"
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let review = ReviewSchedule(nextReviewAt: 1_700_086_400_000, intervalDays: 1, updatedAt: date)
+        progress.write([retired, current], for: "alef.favoriteWords.v1")
+        progress.write([retired: Mastery.mastered, current: .learning], for: "alef.wordMastery.v1")
+        progress.write([retired: review], for: "alef.wordSrs.v1")
+        progress.write(DailyVocabularyPlan(day: DailyVocabularyPlan.dayKey(for: date), groups: [
+            DailyVocabularyGroup(wordIds: [retired, current, "shalom"], studied: 2),
+        ]), for: DailyVocabularyPlan.storageKey)
+        progress.write(StudyReviewBatch(kind: .spelling, itemIDs: [retired, current]), for: StudyReviewBatch.storageKey)
+
+        let loaded = StudyProgress(defaults: defaults, wordIDs: [current, "shalom"], retiredWordIds: [retired: current])
+        XCTAssertEqual(loaded.favorites, [current])
+        XCTAssertEqual(loaded.wordMastery, [current: .mastered])
+        XCTAssertEqual(loaded.schedule, [current: review])
+        XCTAssertEqual(loaded.dailyVocabulary.groups.first?.wordIds, [current, "shalom"])
+        XCTAssertEqual(loaded.dailyVocabulary.groups.first?.studied, 1)
+        XCTAssertTrue(loaded.dailyVocabulary.isValid)
+        let batch: StudyReviewBatch? = loaded.read(StudyReviewBatch.storageKey, default: nil)
+        XCTAssertEqual(batch?.itemIDs, [current])
+    }
+
     func testFreeEditionKeepsTheCompleteBeginnerPathAndPreservesPaidStudyData() throws {
         let content = try StudyContent.load()
         let free = content.edition(hasFullAccess: false)

@@ -53,6 +53,7 @@ export type WordFrequency = 'common' | 'regular' | 'extended';
 export type WordDifficulty = 'beginner' | 'intermediate' | 'advanced';
 
 export interface ClassifiedHebrewWord extends HebrewWord {
+  topic: string;
   frequency: WordFrequency;
   difficulty: WordDifficulty;
   frequencyRank?: number;

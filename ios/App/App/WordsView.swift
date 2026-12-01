@@ -81,6 +81,7 @@ struct WordsView: View {
 
     var body: some View {
         let activePack = currentPack
+        let topics = activePack.map(packTopics) ?? []
         let offlinePackID = activePack.flatMap { pack in
             !content.isFreeEdition || content.isFreePack(pack) ? pack.offlineAudioPackID : nil
         }
@@ -103,8 +104,8 @@ struct WordsView: View {
                     StudyReadingLibrary(content: content, showNiqqud: setting(\.showNiqqud), showCursive: setting(\.showCursive),
                                         searchQuery: preferences.searchQuery)
                 case .words:
-                    if !activePack.subcategories.isEmpty {
-                        packSubcategoryBar(for: activePack)
+                    if !topics.isEmpty {
+                        packSubcategoryBar(topics)
                     }
                     quickTogglesBar
                     if hasFilters { activeFilters }
@@ -129,10 +130,8 @@ struct WordsView: View {
         .loadsOfflineAudioPack(offlinePackID)
         .onChange(of: currentPack?.id) { _, _ in
             searchFocused = false
-            if let topic = preferences.selectedTopic,
-               let pack = currentPack,
-               !pack.subcategories.isEmpty,
-               !pack.subcategories.contains(where: { $0.id == topic }) {
+            if let topic = preferences.selectedTopic, !topics.isEmpty,
+               !topics.contains(where: { $0.id == topic }) {
                 var state = preferences
                 state.topic = nil
                 if !WordPreferences.scopes.contains(where: { $0.0 == state.activeFilter }) {
@@ -143,7 +142,7 @@ struct WordsView: View {
         }
         .onDisappear { searchFocused = false }
         .navigationDestination(item: $openedWordID) { id in
-            if let word = content.words.first(where: { $0.id == id }) {
+            if let word = content.word(for: id) {
                 WordDetailView(word: word, content: content, showNiqqud: preferences.showNiqqud,
                                showCursive: preferences.showCursive)
             }
@@ -314,7 +313,13 @@ struct WordsView: View {
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
-    private func packSubcategoryBar(for pack: StudyWordPack) -> some View {
+    private func packTopics(_ pack: StudyWordPack) -> [StudyWordPackSubcategory] {
+        guard !pack.subcategories.isEmpty else { return [] }
+        if content.wordTopics.isEmpty { return pack.subcategories }
+        return content.wordTopics(in: content.words(inPack: pack.id))
+    }
+
+    private func packSubcategoryBar(_ topics: [StudyWordPackSubcategory]) -> some View {
         let selectedTopic = preferences.selectedTopic
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
@@ -326,7 +331,7 @@ struct WordsView: View {
                     }
                     progress.write(state, for: "alef.wordsState.v1")
                 }
-                ForEach(pack.subcategories) { sub in
+                ForEach(topics) { sub in
                     let isSelected = selectedTopic == sub.id
                     quickPill(sub.shortTitle, symbol: sub.symbol, active: isSelected) {
                         var state = preferences
@@ -420,7 +425,7 @@ struct WordsView: View {
         if let packId = settings.activePackId, let pack = content.wordPack(id: packId) {
             labels.append(pack.title)
         }
-        if let topic = settings.selectedTopic { labels.append(content.wordCategories[topic]?.label ?? topic) }
+        if let topic = settings.selectedTopic { labels.append(content.wordTopicTitle(topic) ?? topic) }
         if let frequency = settings.frequency { labels.append(frequency.label) }
         if let difficulty = settings.difficulty { labels.append(difficulty.label) }
         if settings.initialLetter != "all" { labels.append("首字母 \(settings.initialLetter)") }
@@ -444,7 +449,7 @@ struct WordsView: View {
             case "due_srs": schedule[word.id]?.isDue == true
             default: true
             }
-            guard include, topic == nil || word.category == topic,
+            guard include, topic.map(word.matchesTopic) ?? true,
                   settings.frequency == nil || word.frequency == settings.frequency,
                   settings.difficulty == nil || word.difficulty == settings.difficulty,
                   settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter) else { return false }
@@ -769,8 +774,14 @@ private struct WordFilterSheet: View {
             StudySectionTitle("主题")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 245 : 100), spacing: 7)], spacing: 7) {
                 topicButton("不限主题", key: nil)
-                ForEach(content.wordCategories.keys.sorted(), id: \.self) { key in
-                    topicButton(content.wordCategories[key]?.label ?? key, key: key)
+                if content.wordTopics.isEmpty {
+                    ForEach(content.wordCategories.keys.sorted(), id: \.self) { key in
+                        topicButton(content.wordTopicTitle(key) ?? key, key: key)
+                    }
+                } else {
+                    ForEach(content.wordTopics) { topic in
+                        topicButton(topic.title, key: topic.id)
+                    }
                 }
             }
             StudySectionTitle("首字母")
@@ -912,7 +923,7 @@ struct WordDetailView: View {
             StudyCard {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        let tag = [content.wordCategories[word.category]?.label, word.partOfSpeech, word.grammarTag]
+                        let tag = [content.wordTopicTitle(word.topic ?? word.category), word.partOfSpeech, word.grammarTag]
                             .compactMap { $0 }
                             .filter { !$0.isEmpty }
                             .joined(separator: " · ")
@@ -1768,7 +1779,7 @@ private struct TopicPackDetailView: View {
 
     private var scopedPackWords: [StudyWord] {
         guard let selectedSubcategory else { return packWords }
-        return packWords.filter { $0.category == selectedSubcategory }
+        return packWords.filter { $0.matchesTopic(selectedSubcategory) }
     }
 
     private func filteredWords(from words: [StudyWord]) -> [StudyWord] {
@@ -1884,13 +1895,15 @@ private struct TopicPackDetailView: View {
             }
 
             if !pack.subcategories.isEmpty {
+                let topics = content.wordTopics.isEmpty ? pack.subcategories : content.wordTopics(in: packWords)
+                let counts = Dictionary(grouping: packWords, by: { $0.topic ?? $0.category }).mapValues(\.count)
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
                         togglePill("全部 (\(packWords.count))", active: selectedSubcategory == nil) {
                             selectedSubcategory = nil
                         }
-                        ForEach(pack.subcategories) { sub in
-                            let subCount = packWords.filter { $0.category == sub.id }.count
+                        ForEach(topics) { sub in
+                            let subCount = counts[sub.id, default: 0]
                             let isSelected = selectedSubcategory == sub.id
                             togglePill("\(sub.shortTitle) \(subCount)", symbol: sub.symbol, active: isSelected) {
                                 selectedSubcategory = isSelected ? nil : sub.id

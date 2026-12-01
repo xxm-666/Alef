@@ -37,7 +37,7 @@ struct StudyRootView: View {
             NavigationStack(path: $wordPath) {
                 WordsView(content: content)
                     .navigationDestination(for: String.self) { id in
-                        if let word = content.words.first(where: { $0.id == id }) {
+                        if let word = content.word(for: id) {
                             WordDetailView(word: word, content: content)
                         }
                     }

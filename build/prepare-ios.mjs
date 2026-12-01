@@ -1,6 +1,5 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
-import { selectAppStoreAudio } from './app-store-audio.mjs';
 import { excludePublishedLibraryAudio } from './export-course-audio.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -23,13 +22,13 @@ const summary = await validateStudyContent(content, { rootUrl: root });
 const audioSources = new Map(
   Array.from(new Set(Object.values(content.audio)), (name) => [name, new URL(`public/${name}`, root)]),
 );
-await selectAppStoreAudio(content, audioSources);
+let downloadedLibraryAudio = {};
 if (courseAudioCatalogUrl) {
   try {
     const response = await fetch(courseAudioCatalogUrl, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const catalog = await response.json();
-    await excludePublishedLibraryAudio(content, audioSources, catalog);
+    downloadedLibraryAudio = await excludePublishedLibraryAudio(content, audioSources, catalog);
   } catch (error) {
     console.warn(`Keeping bundled recordings because the audio catalog could not be verified: ${error.message}`);
   }
@@ -82,7 +81,7 @@ const courseCatalog = courses.map((stage) => {
   };
 });
 const { courses: _splitCourses, ...baseContentPayload } = content;
-await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog,
+await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, downloadedLibraryAudio,
   ...(courseAudioCatalogUrl ? { courseAudioCatalogUrl } : {}),
 }));
 const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>

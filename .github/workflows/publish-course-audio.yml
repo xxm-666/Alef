@@ -6,7 +6,7 @@ on:
       audio_scope:
         description: Which recordings to publish
         type: choice
-        options: [courses, library, topic-words]
+        options: [courses, library, vocabulary, topic-words]
         default: courses
 
 permissions:
@@ -60,6 +60,7 @@ jobs:
               if [ -f public/library-audio/recordings.json ]; then
                 args+=(--recordings public/library-audio/recordings.json)
               fi ;;
+            vocabulary) args+=(--vocabulary-packs) ;;
             topic-words) args+=(--word-packs) ;;
             courses)
               if [ -f public/course-audio/recordings.json ]; then

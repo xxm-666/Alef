@@ -410,8 +410,14 @@ struct StudyCourseAudioStorage: Sendable {
         }
     }
 
-    func recordingURL(for text: String) -> URL? {
-        playableClips[text.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping]
+    func recordingURL(for text: String, matching filename: String? = nil) -> URL? {
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+        let preferred = playableClips[key]
+        guard let filename, preferred?.lastPathComponent != filename else { return preferred }
+        for (unitID, pack) in installed where pack.recordings[key] == filename {
+            return storage.clipURL(unitID: unitID, offer: pack.offer, name: filename)
+        }
+        return nil
     }
 
     private func refreshLookup() {

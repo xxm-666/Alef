@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import { selectAppStoreAudio } from './app-store-audio.mjs';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
 import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, libraryAudioTexts,
   mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
@@ -73,34 +72,51 @@ test('merging topic audio preserves published course links and replaces only upd
 
 test('library publishing and bundling keep starter recordings and move verified pack recordings', async () => {
   const audioURL = new URL('public/audio/he_530072a42045.mp3', rootUrl);
-  const starter = { id: 'starter', hebrew: 'שָׁלוֹם', difficulty: 'beginner', frequencyRank: 2400 };
-  const advanced = { id: 'advanced', hebrew: 'לָצֵאת', difficulty: 'advanced', frequencyRank: 2700 };
+  const starter = { id: 'starter', hebrew: 'שָׁלוֹם', difficulty: 'beginner', frequencyRank: 2400, sentence: { hebrew: 'שָׁלוֹם לְךָ.' } };
+  const advanced = { id: 'advanced', hebrew: 'לָצֵאת', difficulty: 'advanced', frequencyRank: 2700, sentence: { hebrew: 'הוּא רוֹצֶה לָצֵאת.' } };
+  const alphabetExample = { id: 'alphabet-example', hebrew: 'אָב', difficulty: 'intermediate', frequencyRank: 2800 };
   const form = 'יָצָא';
   const content = {
-    words: [starter, advanced],
+    words: [starter, advanced, alphabetExample],
+    letters: [{ nameHebrew: 'אָלֶף', examples: [alphabetExample] }],
     inflections: { advanced: { kind: 'four-form', past3ms: { hebrew: form } } },
     phrases: [{ hebrew: 'לַיְלָה טוֹב' }],
     readings: [{ id: 'reading', sentences: [{ hebrew: 'בֹּקֶר טוֹב' }] }],
     learningPath: [],
     minimalPairs: [],
-    audio: { [starter.hebrew]: 'starter.mp3', [advanced.hebrew]: 'advanced.mp3', [form]: 'form.mp3' },
+    audio: {
+      [starter.hebrew]: 'starter.mp3', [starter.sentence.hebrew]: 'starter-sentence.mp3',
+      [alphabetExample.hebrew]: 'alphabet-example.mp3',
+      [advanced.hebrew]: 'advanced.mp3', [advanced.sentence.hebrew]: 'advanced-sentence.mp3', [form]: 'form.mp3',
+    },
   };
   const packs = libraryAudioTexts(content);
   assert.deepEqual([...packs.get('pack-phrases')], ['לַיְלָה טוֹב'.normalize('NFC')]);
   assert.deepEqual([...packs.get('pack-readings')], ['בֹּקֶר טוֹב'.normalize('NFC')]);
   assert.equal(packs.has('pack-beginner'), false);
+  assert.deepEqual(packs.get('pack-top2001-plus'), new Set([advanced.hebrew, advanced.sentence.hebrew, form]
+    .map(text => text.normalize('NFC'))));
   const sources = new Map(Object.values(content.audio).map(name => [name, audioURL]));
   const mp3 = await readFile(audioURL);
   const pack = createAudioPack(new Map([...packs.get('pack-top2001-plus')].map(key => [key, mp3])));
   const matching = { bytes: pack.length, sha256: createHash('sha256').update(pack).digest('hex'), recordingCount: 3 };
   const catalog = { version: 1, baseUrl: 'https://example.com/packs/',
     packs: { 'pack-top2001-plus': { ...matching, sha256: '0'.repeat(64) } } };
-  await excludePublishedLibraryAudio(content, sources, catalog);
-  assert.equal(sources.size, 3);
+  assert.deepEqual(await excludePublishedLibraryAudio(content, sources, catalog), {});
+  assert.equal(sources.size, 6);
   catalog.packs['pack-top2001-plus'] = matching;
-  await excludePublishedLibraryAudio(content, sources, catalog);
-  assert.deepEqual([...sources.keys()], ['starter.mp3']);
-  assert.deepEqual(content.audio, { [starter.hebrew]: 'starter.mp3' });
+  const name = `${createHash('sha256').update(mp3).digest('hex')}.mp3`;
+  const clip = { filename: name, packID: 'pack-top2001-plus' };
+  assert.deepEqual(await excludePublishedLibraryAudio(content, sources, catalog), {
+    [advanced.hebrew.normalize('NFC')]: clip,
+    [advanced.sentence.hebrew.normalize('NFC')]: clip,
+    [form.normalize('NFC')]: clip,
+  });
+  assert.deepEqual([...sources.keys()], ['starter.mp3', 'starter-sentence.mp3', 'alphabet-example.mp3']);
+  assert.deepEqual(content.audio, {
+    [starter.hebrew]: 'starter.mp3', [starter.sentence.hebrew]: 'starter-sentence.mp3',
+    [alphabetExample.hebrew]: 'alphabet-example.mp3',
+  });
 });
 const baseContent = await loadStudyContent(rootUrl);
 
@@ -108,17 +124,27 @@ function cloneContent() {
   return structuredClone(baseContent);
 }
 
-test('iOS source selection retains an offline recording for every vocabulary headword', async () => {
-  const content = cloneContent();
-  const sources = new Map([...new Set(Object.values(content.audio))]
-    .map(name => [name, new URL(`public/${name}`, rootUrl)]));
-  await selectAppStoreAudio(content, sources);
-
-  const audio = new Map(Object.entries(content.audio).map(([text, name]) => [text.normalize('NFC'), name]));
-  const missing = content.words.filter(word => !audio.has(word.hebrew.normalize('NFC')));
+test('the shared iOS audio library contains human recordings and Drama 3 clips', async () => {
+  const [credits, fish] = await Promise.all([
+    readFile(new URL('public/audio/CREDITS.md', rootUrl), 'utf8'),
+    readFile(new URL('public/audio/FISH-AUDIO.csv', rootUrl), 'utf8'),
+  ]);
+  const human = new Set([...credits.matchAll(/^\| `(he_[a-f0-9]{12}\.mp3)` \|/gm)].map(([, name]) => name));
+  const drama = new Map(fish.trim().split(/\r?\n/).slice(1).map((line) => line.split(','))
+    .filter(([, model]) => model === 'fish-audio/drama-3').map(([name, , digest]) => [name, digest]));
+  const audio = new Map(Object.entries(baseContent.audio).map(([text, name]) => [text.normalize('NFC'), name]));
+  const missing = baseContent.words.filter(word => !audio.has(word.hebrew.normalize('NFC')));
   assert.deepEqual(missing.map(word => word.id), []);
+  for (const file of new Set(audio.values())) {
+    const name = file.slice('audio/'.length);
+    if (human.has(name)) continue;
+    const digest = drama.get(name);
+    assert.ok(digest, `Missing Drama 3 or human recording provenance for "${file}"`);
+    const bytes = await readFile(new URL(`public/${file}`, rootUrl));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, file);
+  }
 
-  const wordById = new Map(content.words.map(word => [word.id, word]));
+  const wordById = new Map(baseContent.words.map(word => [word.id, word]));
   const nation = wordById.get('am');
   const withSomeone = wordById.get('im');
   assert.equal(nation.hebrewUnpointed, withSomeone.hebrewUnpointed);
@@ -158,6 +184,32 @@ test('explicit vocabulary aliases point to a primary entry with the same pointed
     assert.equal(primary.equivalentTo, undefined, `Alias chain at ${alias.id}`);
     assert.equal(alias.hebrew.normalize('NFC'), primary.hebrew.normalize('NFC'), alias.id);
   }
+});
+
+test('reviewed vocabulary has one study topic and resolves retired duplicate IDs', () => {
+  const words = new Map(baseContent.words.map((word) => [word.id, word]));
+  assert.equal(baseContent.wordTopics.length, 28);
+  assert.deepEqual(new Set(baseContent.words.map(({ topic }) => topic)), new Set(baseContent.wordTopics.map(({ id }) => id)));
+  for (const [oldID, id] of Object.entries({ pack_coll_yofi: 'yofi', pack_tech_sisma: 'sismah' })) {
+    assert.ok(!words.has(oldID));
+    assert.equal(baseContent.retiredWordIds[oldID], id);
+    assert.ok(words.has(id));
+  }
+  for (const [id, topic] of Object.entries({
+    beemet: 'reasoning', betach: 'conversation', beetzem: 'reasoning', lamrot: 'reasoning',
+    mamash: 'reasoning', stam: 'conversation', neshima: 'body', shenah: 'body',
+    lachatz: 'feelings', mishpat: 'learning', hodaah: 'language', kadur: 'culture',
+    chevrah: 'work', 'orech-din': 'society', magniv: 'conversation', madhim: 'description',
+    metoraf: 'description', kotel: 'home', 'lachats-dam': 'health',
+  })) {
+    assert.equal(words.get(id)?.topic, `topic_${topic}`);
+  }
+  assert.equal(words.get('pack_health_lachatz')?.meaningZh, words.get('lachatz')?.meaningZh);
+  assert.equal(words.get('pack_health_lachatz')?.equivalentTo, 'lachatz');
+  assert.equal(words.get('lachats-dam')?.meaningZh, '血压');
+  assert.equal(words.get('sismah')?.hebrew, 'סִסְמָה');
+  assert.equal(words.get('kotel')?.meaningZh, '墙、墙壁');
+  assert.equal(words.get('pack_tech_anan')?.meaningZh, '计算云、云端');
 });
 
 test('rejects duplicate word IDs', async () => {

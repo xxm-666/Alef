@@ -675,6 +675,7 @@ struct StudyReviewBatch: Codable, Hashable {
     private let defaults: UserDefaults
     private let letterIDs: Set<String>
     private let wordIDs: Set<String>
+    private let retiredWordIds: [String: String]
     @ObservationIgnored private var entries: [String: Data]
     @ObservationIgnored private var readCache: [String: (Data, Any)] = [:]
     private(set) var restorePoint: BackupUndo?
@@ -710,16 +711,19 @@ struct StudyReviewBatch: Codable, Hashable {
     private var phraseFavoritesVersion = 0
     private var otherKeyVersion = 0
 
-    init(defaults: UserDefaults = .standard, letterIDs: Set<String> = [], wordIDs: Set<String> = []) {
+    init(defaults: UserDefaults = .standard, letterIDs: Set<String> = [], wordIDs: Set<String> = [],
+         retiredWordIds: [String: String] = [:]) {
         self.defaults = defaults
         self.letterIDs = letterIDs
         self.wordIDs = wordIDs
+        self.retiredWordIds = retiredWordIds
         entries = defaults.dictionary(forKey: Self.storageKey) as? [String: Data] ?? [:]
         restorePoint = defaults.data(forKey: Self.restoreKey).flatMap { try? JSONDecoder().decode(BackupUndo.self, from: $0) }
         localUpdatedAt = (defaults.object(forKey: Self.localUpdatedAtKey) as? NSNumber)?.int64Value ?? 0
-        let storedAchievements = entries[StudyAchievement.storageKey]
+        let loaded = entries
+        entries = replacingRetiredWordIds(in: loaded)
         refreshCachedState(changedKeys: nil)
-        if entries[StudyAchievement.storageKey] != storedAchievements { save() }
+        if entries != loaded { save() }
     }
 
     var letterMastery: [String: Mastery] { cachedLetterMastery }
@@ -1490,7 +1494,7 @@ struct StudyReviewBatch: Codable, Hashable {
                   (try? validateBackupEntry(key, data: data)) != nil else { continue }
             migrated[key] = data
         }
-        saveLocalEntries(migrated)
+        saveLocalEntries(replacingRetiredWordIds(in: migrated))
         defaults.set(true, forKey: Self.migrationKey)
     }
 
@@ -1537,7 +1541,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func backupRestoreEntries(_ backup: [String: Data], mode: BackupRestoreMode) -> [String: Data] {
-        let incoming = backup.filter { $0.key != StudySyncMerger.itemVersionsKey }
+        let incoming = replacingRetiredWordIds(in: backup.filter { $0.key != StudySyncMerger.itemVersionsKey })
         let hasIncomingLearning = incoming.keys.contains(where: Self.learningBackupKeys.contains)
         if mode == .restoreSnapshot {
             let base = hasIncomingLearning ? entries.filter { !Self.learningBackupKeys.contains($0.key) } : entries
@@ -1643,7 +1647,7 @@ struct StudyReviewBatch: Codable, Hashable {
         }
         var restored = entries.merging(restorePoint.previous) { _, incoming in incoming }
         for key in restorePoint.absent { restored.removeValue(forKey: key) }
-        saveLocalEntries(restored)
+        saveLocalEntries(replacingRetiredWordIds(in: restored))
         self.restorePoint = nil
         defaults.removeObject(forKey: Self.restoreKey)
         return true
@@ -1662,7 +1666,7 @@ struct StudyReviewBatch: Codable, Hashable {
             nextEntries[Self.lastBackupAtKey] = encodedBackup
         }
         readCache.removeAll()
-        entries = nextEntries
+        entries = replacingRetiredWordIds(in: nextEntries)
         refreshCachedState(changedKeys: nil)
         observeSyncTimestamp(updatedAt)
         save()
@@ -1758,6 +1762,94 @@ struct StudyReviewBatch: Codable, Hashable {
         entries = updated
         refreshCachedState(changedKeys: changedKeys)
         save()
+    }
+
+    private func replacingRetiredWordIds(in source: [String: Data]) -> [String: Data] {
+        guard !retiredWordIds.isEmpty else { return source }
+        var result = source
+        let decoder = JSONDecoder()
+        let encoder = JSONEncoder()
+
+        func replace<Value: Codable & Equatable>(_ key: String, as type: Value.Type, with transform: (Value) -> Value) {
+            guard let data = source[key], let value = try? decoder.decode(type, from: data) else { return }
+            let updated = transform(value)
+            if updated != value, let encoded = try? encoder.encode(updated) { result[key] = encoded }
+        }
+
+        func canonical(_ id: String) -> String { retiredWordIds[id] ?? id }
+        func unique(_ ids: [String]) -> [String] {
+            var seen = Set<String>()
+            return ids.map(canonical).filter { seen.insert($0).inserted }
+        }
+
+        replace("alef.favoriteWords.v1", as: [String].self, with: unique)
+        replace("alef.wordMastery.v1", as: [String: Mastery].self) { stored in
+            var mastery = stored
+            for (old, current) in retiredWordIds {
+                guard let prior = mastery.removeValue(forKey: old) else { continue }
+                let currentMastery = mastery[current]
+                if currentMastery == nil || currentMastery == .unlearned || prior == .mastered {
+                    mastery[current] = prior
+                }
+            }
+            return mastery
+        }
+        replace("alef.wordSrs.v1", as: [String: ReviewSchedule].self) { stored in
+            var schedules = stored
+            for (old, current) in retiredWordIds {
+                guard let prior = schedules.removeValue(forKey: old) else { continue }
+                if let existing = schedules[current] {
+                    let oldDate = prior.updatedAt ?? prior.lastReview?.date ?? .distantPast
+                    let currentDate = existing.updatedAt ?? existing.lastReview?.date ?? .distantPast
+                    if oldDate <= currentDate { continue }
+                }
+                schedules[current] = prior
+            }
+            return schedules
+        }
+        replace(StudyReviewBatch.storageKey, as: StudyReviewBatch.self) { batch in
+            batch.kind == .letters ? batch : StudyReviewBatch(kind: batch.kind, itemIDs: unique(batch.itemIDs))
+        }
+        replace(StudyWordMistake.storageKey, as: [StudyWordMistake].self) { stored in
+            guard stored.contains(where: { retiredWordIds[$0.wordID] != nil }) else { return stored }
+            var merged: [StudyWordMistake] = []
+            for item in stored {
+                let id = canonical(item.wordID)
+                if let index = merged.firstIndex(where: { $0.wordID == id && $0.kind == item.kind }) {
+                    merged[index].count = max(merged[index].count, item.count)
+                    merged[index].lastMissedAt = max(merged[index].lastMissedAt, item.lastMissedAt)
+                } else {
+                    merged.append(StudyWordMistake(wordID: id, kind: item.kind, count: item.count, lastMissedAt: item.lastMissedAt))
+                }
+            }
+            return merged
+        }
+        replace(DailyVocabularyPlan.storageKey, as: DailyVocabularyPlan.self) { plan in
+            guard plan.isValid, plan.groups.contains(where: { $0.wordIds.contains { retiredWordIds[$0] != nil } }) else { return plan }
+            var assigned = Set<String>()
+            var updated = plan
+            updated.groups = plan.groups.compactMap { group in
+                let ids = group.wordIds.map(canonical)
+                let kept = ids.indices.filter { assigned.insert(ids[$0]).inserted }
+                guard !kept.isEmpty else { return nil }
+                if kept.count == ids.count {
+                    var choices = group.choices
+                    if let selected = choices?.selectedWordID { choices?.selectedWordID = canonical(selected) }
+                    return DailyVocabularyGroup(wordIds: ids, studied: group.studied, answers: group.answers,
+                                                feedbackPending: group.feedbackPending, practiceRound: group.practiceRound,
+                                                choices: choices, spellingPeeked: group.spellingPeeked)
+                }
+                return DailyVocabularyGroup(
+                    wordIds: kept.map { ids[$0] },
+                    studied: kept.filter { $0 < group.studied }.count,
+                    answers: kept.filter { $0 < group.answers.count }.map { group.answers[$0] },
+                    feedbackPending: group.feedbackPending && kept.contains(group.answers.count - 1),
+                    practiceRound: group.practiceRound
+                )
+            }
+            return updated
+        }
+        return result
     }
 
     private func refreshCachedState(changedKeys: Set<String>?) {

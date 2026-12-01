@@ -28,9 +28,13 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     var feedbackEnabled = true
     var hapticsEnabled = true
 
-    init(recordings: [String: String], courseAudio: StudyCourseAudioPacks? = nil) {
+    private let downloadedLibraryAudio: [String: StudyDownloadedLibraryClip]
+
+    init(recordings: [String: String], courseAudio: StudyCourseAudioPacks? = nil,
+         downloadedLibraryAudio: [String: StudyDownloadedLibraryClip] = [:]) {
         self.recordings = recordings
         self.courseAudio = courseAudio
+        self.downloadedLibraryAudio = downloadedLibraryAudio
         super.init()
         synthesizer.delegate = self
         synthesizer.usesApplicationAudioSession = true
@@ -50,6 +54,10 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
             let recordingFirst = prefersRecordings || bundledOnly
             let includeDownloaded = !bundledOnly || allowDownloadedRecording
             if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded, recordingKey: recordingKey) { return }
+            if recordingFirst, includeDownloaded, let clip = downloadedLibraryAudio[text.trimmingCharacters(in: .whitespacesAndNewlines)],
+               !hasDownloadedRecording(for: text) {
+                courseAudio?.enqueueAutomaticDownloads([clip.packID], prioritize: true)
+            }
             let canSynthesize = !bundledOnly || referenceRecordingURL(for: text) == nil
             if canSynthesize, let hebrewVoice = AVSpeechSynthesisVoice(language: "he-IL") {
                 let spoken = AVSpeechUtterance(string: text)
@@ -73,20 +81,22 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     func referenceRecordingURL(for text: String, includeDownloaded: Bool = false) -> URL? {
-        if includeDownloaded, let url = courseAudio?.recordingURL(for: text) { return url }
-        guard let asset = recordings[text.trimmingCharacters(in: .whitespacesAndNewlines)] else { return nil }
-        return Bundle.main.resourceURL?.appendingPathComponent("StudyAssets", isDirectory: true)
-            .appendingPathComponent(asset)
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let asset = recordings[key] {
+            return Bundle.main.resourceURL?.appendingPathComponent("StudyAssets", isDirectory: true).appendingPathComponent(asset)
+        }
+        return includeDownloaded ? courseAudio?.recordingURL(for: key, matching: downloadedLibraryAudio[key]?.filename) : nil
     }
 
     func hasDownloadedRecording(for text: String) -> Bool {
-        courseAudio?.recordingURL(for: text) != nil
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return courseAudio?.recordingURL(for: key, matching: downloadedLibraryAudio[key]?.filename) != nil
     }
 
     private func playRecording(_ text: String, rate: Double, includeDownloaded: Bool, recordingKey: String?) -> Bool {
         let contextual = includeDownloaded ? recordingKey.flatMap { courseAudio?.recordingURL(for: $0) } : nil
-        let downloaded = includeDownloaded ? courseAudio?.recordingURL(for: text) : nil
-        for url in [contextual, downloaded, referenceRecordingURL(for: text)].compactMap({ $0 }) {
+        let reference = referenceRecordingURL(for: text, includeDownloaded: includeDownloaded)
+        for url in [contextual, reference].compactMap({ $0 }) {
             guard let recording = try? AVAudioPlayer(contentsOf: url) else { continue }
             recording.enableRate = true
             recording.rate = Float(rate)

@@ -12,6 +12,8 @@ export async function loadStudyContent(rootUrl = new URL('../', import.meta.url)
       contents: `
         export { HEBREW_LETTERS as letters, NIQQUD_ITEMS as niqqud, CONFUSABLE_GROUPS as confusables } from './src/data/hebrewLetters';
         export { HEBREW_WORDS as words, WORD_CATEGORY_META as wordCategories } from './src/data/hebrewWords';
+        export { RETIRED_WORD_IDS as retiredWordIds } from './src/data/hebrewWords';
+        export { WORD_TOPICS as wordTopics } from './src/data/words/topics';
         export { HEBREW_PHRASES as phrases, PHRASE_SCENARIO_META as phraseCategories } from './src/data/hebrewPhrases';
         export { HEBREW_READINGS as readings, READING_CATEGORIES as readingCategories } from './src/data/hebrewReadings';
         export { WORD_INFLECTIONS as inflections } from './src/data/wordInflections';
@@ -68,6 +70,7 @@ export async function validateStudyContent(
   const phrases = Array.isArray(content?.phrases) ? content.phrases : [];
   const readings = Array.isArray(content?.readings) ? content.readings : [];
   const wordCategories = content?.wordCategories ?? {};
+  const wordTopics = new Set((content?.wordTopics ?? []).map(({ id }) => id));
   const phraseCategories = content?.phraseCategories ?? {};
   const readingCategories = content?.readingCategories ?? {};
   const inflections = content?.inflections ?? {};
@@ -164,6 +167,9 @@ export async function validateStudyContent(
     if (!Object.prototype.hasOwnProperty.call(wordCategories, word.category)) {
       errors.push(`Word "${word.id}" has unknown category "${word.category}"`);
     }
+    if (!wordTopics.has(word.topic)) {
+      errors.push(`Word "${word.id}" has unknown topic "${word.topic}"`);
+    }
     if (!['common', 'regular', 'extended'].includes(word.frequency)) {
       errors.push(`Word "${word.id}" has unknown frequency "${word.frequency}"`);
     }
@@ -172,6 +178,11 @@ export async function validateStudyContent(
     }
     if (isNonEmptyString(word.hebrew) && !audioNfc.has(word.hebrew.normalize('NFC'))) {
       errors.push(`Word "${word.id}" (${word.hebrew}) is missing an entry in audioManifest`);
+    }
+  }
+  for (const [oldID, currentID] of Object.entries(content?.retiredWordIds ?? {})) {
+    if (wordIds.has(oldID) || !wordIds.has(currentID)) {
+      errors.push(`Invalid retired word ID mapping: "${oldID}" to "${currentID}"`);
     }
   }
 

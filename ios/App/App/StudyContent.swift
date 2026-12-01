@@ -7,6 +7,8 @@ struct StudyContent: Decodable {
     private let allWords: [StudyWord]
     private let beginnerWords: [StudyWord]
     let wordCategories: [String: StudyCategory]
+    let wordTopics: [StudyWordPackSubcategory]
+    let retiredWordIds: [String: String]
     let phrases: [StudyPhrase]
     let phraseCategories: [String: StudyCategory]
     let readings: [StudyReading]
@@ -15,6 +17,7 @@ struct StudyContent: Decodable {
     let confusables: [StudyComparison]
     let inflections: [String: [String: StudyInflection]]
     let audio: [String: String]
+    let downloadedLibraryAudio: [String: StudyDownloadedLibraryClip]
     let courseAudioCatalogUrl: URL?
     let consonants: [StudyConsonant]
     let vowels: [StudyVowel]
@@ -32,6 +35,7 @@ struct StudyContent: Decodable {
 
     enum CodingKeys: CodingKey {
         case courseAudioCatalogUrl
+        case wordTopics, retiredWordIds, downloadedLibraryAudio
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
         case grammarAffixes, grammarBinyanim, minimalPairs, learningPath, courses, courseCatalog
@@ -54,6 +58,8 @@ struct StudyContent: Decodable {
             Set(entries.map(\.meaningZh)).count > 1 ? spelling : nil
         })
         wordCategories = try container.decode([String: StudyCategory].self, forKey: .wordCategories)
+        wordTopics = try container.decodeIfPresent([StudyWordPackSubcategory].self, forKey: .wordTopics) ?? []
+        retiredWordIds = try container.decodeIfPresent([String: String].self, forKey: .retiredWordIds) ?? [:]
         phrases = try container.decode([StudyPhrase].self, forKey: .phrases)
         phraseCategories = try container.decode([String: StudyCategory].self, forKey: .phraseCategories)
         readings = try container.decode([StudyReading].self, forKey: .readings)
@@ -62,6 +68,7 @@ struct StudyContent: Decodable {
         confusables = try container.decode([StudyComparison].self, forKey: .confusables)
         inflections = try container.decode([String: StudyInflectionGroup].self, forKey: .inflections).mapValues(\.forms)
         audio = try container.decode([String: String].self, forKey: .audio)
+        downloadedLibraryAudio = try container.decodeIfPresent([String: StudyDownloadedLibraryClip].self, forKey: .downloadedLibraryAudio) ?? [:]
         courseAudioCatalogUrl = try container.decodeIfPresent(URL.self, forKey: .courseAudioCatalogUrl)
         consonants = try container.decode([StudyConsonant].self, forKey: .consonants)
         vowels = try container.decode([StudyVowel].self, forKey: .vowels)
@@ -123,7 +130,22 @@ struct StudyContent: Decodable {
     }
 
     func savedDailyWord(_ id: String) -> StudyWord? {
-        allWords.first { $0.id == id }
+        let currentID = retiredWordIds[id] ?? id
+        return allWords.first { $0.id == currentID }
+    }
+
+    func word(for id: String) -> StudyWord? {
+        let currentID = retiredWordIds[id] ?? id
+        return words.first { $0.id == currentID }
+    }
+
+    func wordTopicTitle(_ id: String) -> String? {
+        wordTopics.first { $0.id == id }?.title ?? wordCategories[id]?.label
+    }
+
+    func wordTopics(in words: [StudyWord]) -> [StudyWordPackSubcategory] {
+        let present = Set(words.compactMap(\.topic))
+        return wordTopics.filter { present.contains($0.id) }
     }
 
     func dailyVocabularyPack(in progress: StudyProgress) -> StudyWordPack? {
@@ -337,6 +359,11 @@ struct StudyCategory: Decodable {
     let label: String
 }
 
+struct StudyDownloadedLibraryClip: Decodable {
+    let filename: String
+    let packID: String
+}
+
 enum StudyWordPackKind: String, Hashable {
     case words, phrases, readings, course
 }
@@ -356,7 +383,7 @@ enum StudyWordPackGroup: String, CaseIterable, Identifiable {
     }
 }
 
-struct StudyWordPackSubcategory: Identifiable, Hashable {
+struct StudyWordPackSubcategory: Decodable, Identifiable, Hashable {
     let id: String
     let title: String
     let shortTitle: String
@@ -630,12 +657,17 @@ struct StudyWord: Decodable, Identifiable {
     let partOfSpeech: String
     let grammarTag: String
     let category: String
+    var topic: String? = nil
     let frequency: WordFrequency
     let difficulty: WordDifficulty
     let frequencyRank: Int?
     let root: String?
     let note: String
     let sentence: Sentence?
+
+    func matchesTopic(_ id: String) -> Bool {
+        id.hasPrefix("topic_") ? topic == id : category == id
+    }
 
     var rootKeys: [String] {
         guard let root else { return [] }

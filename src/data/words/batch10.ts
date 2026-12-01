@@ -20,7 +20,7 @@ const entries: CompactWordEntry[] = [
   ['litzpot', 'לִצְפּוֹת', 'לצפות', 'Litzpot', '/litsˈpot/', '观看、期待', '动词', 'Pa’al 不定式', 'verbs'],
   ['lesheavar', 'לְשֶׁעָבַר', 'לשעבר', 'Le-sheavar', '/leʃeaˈvar/', '以前的、前任的', '形容词', '修饰短语', 'time'],
   ['adon', 'אָדוֹן', 'אדון', 'Adon', '/aˈdon/', '先生、阁下', '名词', '阳性单数', 'family'],
-  ['lachatz', 'לַחַץ', 'לחץ', 'Lachatz', '/ˈlaχats/', '压力、紧张', '名词', '阳性单数', 'body'],
+  ['lachatz', 'לַחַץ', 'לחץ', 'Lachatz', '/ˈlaχats/', '压力、紧张', '名词', '阳性单数', 'body', 'ל-ח-ץ', '常指物理或心理压力。「血压」用完整词组 לַחַץ דָּם。'],
   ['agav', 'אַגַּב', 'אגב', 'Agav', '/aˈɡav/', '顺便说一下', '副词', '话语衔接词', 'greetings'],
   ['letaken', 'לְתַקֵּן', 'לתקן', 'Letaken', '/letaˈken/', '修理、纠正', '动词', 'Pi’el 不定式', 'verbs'],
   ['bevadai', 'בְּוַדַּאי', 'בוודאי', 'Be-vadai', '/bevaˈdaj/', '当然、一定', '副词', '语气副词', 'greetings'],
