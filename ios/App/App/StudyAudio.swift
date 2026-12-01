@@ -197,9 +197,10 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     private func activateSession() throws {
-        guard !sessionActive else { return }
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playback, options: .mixWithOthers)
+        if !sessionActive || session.category != .playback || session.categoryOptions != .mixWithOthers {
+            try session.setCategory(.playback, options: .mixWithOthers)
+        }
         try session.setActive(true)
         sessionActive = true
     }

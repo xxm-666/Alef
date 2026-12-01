@@ -132,6 +132,7 @@ private struct DailyVocabularyView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 actionBar(group: group, day: current.day)
             }
+            .environment(\.studyAudioScope, audioScope)
             .sheet(item: $reviewingGroup) { group in
                 groupWordReview(group)
             }

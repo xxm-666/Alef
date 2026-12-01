@@ -381,7 +381,7 @@ private struct StudyAudioScopeKey: EnvironmentKey {
     static let defaultValue: UUID? = nil
 }
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
     var studyAudioScope: UUID? {
         get { self[StudyAudioScopeKey.self] }
         set { self[StudyAudioScopeKey.self] = newValue }
@@ -1235,6 +1235,7 @@ struct PronunciationButton: View {
     @EnvironmentObject private var audio: StudyAudio
     @Environment(\.studyAudioScope) private var audioScope
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var fallbackAudioScope = UUID()
     let hebrew: String
     var iconOnly = false
     var rate: Double?
@@ -1244,6 +1245,10 @@ struct PronunciationButton: View {
     var bundledOnly = false
     var allowDownloadedRecording = false
     var recordingKey: String? = nil
+
+    private var effectiveAudioScope: UUID {
+        audioScope ?? fallbackAudioScope
+    }
 
     private var isPlaying: Bool {
         audio.playingPronunciation == hebrew
@@ -1284,12 +1289,16 @@ struct PronunciationButton: View {
             }
         }
         .accessibilityLabel(title)
+        .onDisappear {
+            if audioScope == nil {
+                audio.stop(scope: fallbackAudioScope)
+            }
+        }
     }
 
     private func play() {
-        guard let audioScope else { return }
         audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly,
-                    allowDownloadedRecording: allowDownloadedRecording, scope: audioScope, recordingKey: recordingKey)
+                    allowDownloadedRecording: allowDownloadedRecording, scope: effectiveAudioScope, recordingKey: recordingKey)
     }
 }
 
