@@ -10,10 +10,18 @@
     "pre-a1-u06": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-role-20261201/",
     "pre-a1-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-role-20261201/",
     "pre-a1-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-role-20261201/",
-    "a1-u03": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a1-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a1-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a1-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
+    "a1-u01": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u02": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u03": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u04": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u05": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u06": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u11": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
+    "a1-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
     "a2-u01": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
     "a2-u02": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
     "a2-u04": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
@@ -74,64 +82,64 @@
       "recordingCount": 100
     },
     "a1-u01": {
-      "bytes": 2475605,
-      "sha256": "e9ab3b11f3394e9b11dcc22fd0d3783f5ac7e81539204db196255b3547daa501",
-      "recordingCount": 55
+      "sha256": "767a0ecf783663471a4a27062f3465bd5e57061b5184c47c8a4595f5c84b2cb6",
+      "bytes": 2821113,
+      "recordingCount": 131
     },
     "a1-u02": {
-      "bytes": 2444186,
-      "sha256": "4098653ae5ae5c4d081b2fdf647b4a94c2d2d74b8f1c67080c290fe9596a21ab",
-      "recordingCount": 52
+      "sha256": "f1de7732fba0bcca84e10abb4e956a86aa1a7aad427e31e71f57f2bead5c5266",
+      "bytes": 2680216,
+      "recordingCount": 120
     },
     "a1-u03": {
-      "bytes": 2340329,
-      "sha256": "e4c295bab998cd6076d27b0b8b6b1cb46d25e1bbadcd10b135d4df43bb8fa8d2",
-      "recordingCount": 49
+      "sha256": "102b687bd212a7e41b5e9cbaa4c549ee77ecb8657858a2a03d8db7678f81e363",
+      "bytes": 2624441,
+      "recordingCount": 107
     },
     "a1-u04": {
-      "bytes": 2233532,
-      "sha256": "33281b446198a26ad8fb3d42b5dd9d9968bcfbc19099b02d23994acd4b577886",
-      "recordingCount": 48
+      "sha256": "42b493cf80a057eb8a82c946cae5937f88f6d8c5bf53108d0b4881abe01e1144",
+      "bytes": 2795647,
+      "recordingCount": 121
     },
     "a1-u05": {
-      "bytes": 2524251,
-      "sha256": "4f305ced3b81dd75ede208b82ecfdbbd7e38260c830660b4663e086a0bfa32a3",
-      "recordingCount": 51
+      "sha256": "449c78532eb1126f60f5d3a1bb3b4dfb627ca01c6bc4010142d4b09625f80223",
+      "bytes": 2979492,
+      "recordingCount": 121
     },
     "a1-u06": {
-      "bytes": 2297328,
-      "sha256": "a2a4b9e781b601f8c7254f059f792058c3d5f4b332826809167583753dfa1a62",
-      "recordingCount": 51
+      "sha256": "fb8c32e9688b850712f3b1d7b666b47b9e7af4a9b536589f7e99efbf13781758",
+      "bytes": 2570474,
+      "recordingCount": 120
     },
     "a1-u07": {
-      "bytes": 3258576,
-      "sha256": "02bec22d8699954214995fb056b5b19be6ecb7bfb02d53796efec696ff09c4ae",
-      "recordingCount": 62
+      "sha256": "f6eb58cacae9a2c5396196559b77e87042b491b21a83c81bed58db180cb53fae",
+      "bytes": 3626920,
+      "recordingCount": 153
     },
     "a1-u08": {
-      "bytes": 2703038,
-      "sha256": "e1807f785f26de65e1791bcb1bc32e7b05cc8eb68e9729522dcb9a3aaa4e11af",
-      "recordingCount": 54
+      "sha256": "614b126212a8fbf45992da3015f610cf55592143197bf2741631bb17c38ec351",
+      "bytes": 3173208,
+      "recordingCount": 129
     },
     "a1-u09": {
-      "bytes": 2840372,
-      "sha256": "479311975cfa9fff593165ca022e1b521f19b1439b65b639beed02db5f15e5ff",
-      "recordingCount": 55
+      "sha256": "b22f09e7d9d7adf2cfaad1b6133d13928fc22e7243ab82a21574fe389e172194",
+      "bytes": 3169836,
+      "recordingCount": 134
     },
     "a1-u10": {
-      "bytes": 2456263,
-      "sha256": "bba05340a5eaae046f8284cc640c8401f61dae8c6701ee775795c15f238bc65f",
-      "recordingCount": 53
+      "sha256": "0f5ab2dbaa07dc22cffd3925c98be1591ce667d1c3cf51aa295eb51dcc886188",
+      "bytes": 2816900,
+      "recordingCount": 126
     },
     "a1-u11": {
-      "bytes": 2681069,
-      "sha256": "83217a20d8c7bbb734345cba7f203fb1f2d74037bc0fe6c38993d83ae058c9e1",
-      "recordingCount": 51
+      "sha256": "45c02ff8bd65d4b899c833b19eb886a7bf875f9c19c338b0a0bed9fe352a67a3",
+      "bytes": 2932533,
+      "recordingCount": 119
     },
     "a1-u12": {
-      "bytes": 2883267,
-      "sha256": "2e5b01508e1e80b54c96a8d040c087b5eb266b860e1a1ee48fb5540c30a7df64",
-      "recordingCount": 51
+      "sha256": "0470575b29d4497046c6bc5e4b2fd5300d4a1af3e9ca4cdece9fb9c29bbbd4ef",
+      "bytes": 3330162,
+      "recordingCount": 125
     },
     "a2-u01": {
       "bytes": 3818070,
