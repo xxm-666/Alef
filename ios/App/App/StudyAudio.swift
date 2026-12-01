@@ -39,7 +39,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     func speak(_ text: String, rate: Double, bundledOnly: Bool = false, allowDownloadedRecording: Bool = false,
-               scope: UUID) {
+               scope: UUID, recordingKey: String? = nil) {
         beginPlayback(in: scope)
         stopPronunciation()
         playbackError = nil
@@ -49,7 +49,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
 
             let recordingFirst = prefersRecordings || bundledOnly
             let includeDownloaded = !bundledOnly || allowDownloadedRecording
-            if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded) { return }
+            if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded, recordingKey: recordingKey) { return }
             let canSynthesize = !bundledOnly || referenceRecordingURL(for: text) == nil
             if canSynthesize, let hebrewVoice = AVSpeechSynthesisVoice(language: "he-IL") {
                 let spoken = AVSpeechUtterance(string: text)
@@ -61,7 +61,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
                 synthesizer.speak(spoken)
                 return
             }
-            if !recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded) { return }
+            if !recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded, recordingKey: recordingKey) { return }
             playbackError = !canSynthesize
                 ? "无法播放此发音的内置音频。"
                 : "没有可播放的希伯来语音频。可在 iOS 的辅助功能语音设置中下载希伯来语。"
@@ -83,9 +83,10 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         courseAudio?.recordingURL(for: text) != nil
     }
 
-    private func playRecording(_ text: String, rate: Double, includeDownloaded: Bool) -> Bool {
+    private func playRecording(_ text: String, rate: Double, includeDownloaded: Bool, recordingKey: String?) -> Bool {
+        let contextual = includeDownloaded ? recordingKey.flatMap { courseAudio?.recordingURL(for: $0) } : nil
         let downloaded = includeDownloaded ? courseAudio?.recordingURL(for: text) : nil
-        for url in [downloaded, referenceRecordingURL(for: text)].compactMap({ $0 }) {
+        for url in [contextual, downloaded, referenceRecordingURL(for: text)].compactMap({ $0 }) {
             guard let recording = try? AVAudioPlayer(contentsOf: url) else { continue }
             recording.enableRate = true
             recording.rate = Float(rate)

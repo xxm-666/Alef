@@ -1243,6 +1243,7 @@ struct PronunciationButton: View {
     var prominent = false
     var bundledOnly = false
     var allowDownloadedRecording = false
+    var recordingKey: String? = nil
 
     private var isPlaying: Bool {
         audio.playingPronunciation == hebrew
@@ -1288,7 +1289,7 @@ struct PronunciationButton: View {
     private func play() {
         guard let audioScope else { return }
         audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly,
-                    allowDownloadedRecording: allowDownloadedRecording, scope: audioScope)
+                    allowDownloadedRecording: allowDownloadedRecording, scope: audioScope, recordingKey: recordingKey)
     }
 }
 

@@ -1,5 +1,13 @@
 import SwiftUI
 
+private enum CourseRecordingField: String {
+    case coreWords, activeVocab, receptiveVocab, recycledVocab, dialogue, challengeOptions, demonstration
+
+    func key(owner: String, index: Int, text: String) -> String {
+        "course|\(owner)|\(rawValue)|\(index + 1)|\(text.trimmingCharacters(in: .whitespacesAndNewlines))"
+    }
+}
+
 private struct CourseStageRoadmap: Identifiable {
     let code: String
     let name: String
@@ -842,9 +850,10 @@ struct StudyCourseUnitView: View {
         StudySectionTitle("本单元核心词（点按发音）")
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(unit.coreWords) { item in
+                ForEach(Array(unit.coreWords.enumerated()), id: \.offset) { index, item in
                     Button {
-                        audio.speak(item.hebrew, rate: progress.speechRate, scope: audioScope)
+                        audio.speak(item.hebrew, rate: progress.speechRate, scope: audioScope,
+                                    recordingKey: CourseRecordingField.coreWords.key(owner: unit.id, index: index, text: item.hebrew))
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
@@ -1158,7 +1167,7 @@ struct StudyCourseLessonView: View {
     @State private var wrongReplyIndex: Int?
     @State private var revealedLineIndices: Set<Int> = []
     @State private var peekedHintIndices: Set<Int> = []
-    @State private var selectedNoteLine: StudyCourseDialogueLine?
+    @State private var selectedNoteLine: DialogueNote?
     @State private var pickedChallengeIndex: Int?
     @State private var showTransferReference = false
     @State private var replyTask: Task<Void, Never>?
@@ -1169,6 +1178,17 @@ struct StudyCourseLessonView: View {
 
     private var effectiveRate: Double {
         slowAudio ? 0.68 : progress.speechRate
+    }
+
+    private struct DialogueNote: Identifiable {
+        let id: Int
+        let line: StudyCourseDialogueLine
+        let recordingKey: String?
+    }
+
+    private func dialogueRecordingKey(_ line: StudyCourseDialogueLine, at index: Int, scene: Int) -> String? {
+        guard scene == 0 else { return nil }
+        return CourseRecordingField.dialogue.key(owner: lesson.id, index: index, text: line.hebrew)
     }
 
     private var dialogueMode: DialogueMode {
@@ -1374,7 +1394,8 @@ struct StudyCourseLessonView: View {
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
         }
-        .sheet(item: $selectedNoteLine, onDismiss: { audio.stop(scope: noteAudioScope) }) { line in
+        .sheet(item: $selectedNoteLine, onDismiss: { audio.stop(scope: noteAudioScope) }) { entry in
+            let line = entry.line
             NavigationStack {
                 StudyPage(audioScope: noteAudioScope) {
                     StudyCard(highlighted: true, padding: 14, spacing: 10) {
@@ -1388,7 +1409,8 @@ struct StudyCourseLessonView: View {
                         Text(line.meaningZh)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(progress.theme.ink)
-                        PronunciationButton(hebrew: line.hebrew, rate: effectiveRate, title: "播放此句", prominent: true)
+                        PronunciationButton(hebrew: line.hebrew, rate: effectiveRate, title: "播放此句", prominent: true,
+                                            recordingKey: entry.recordingKey)
                     }
                     if let note = line.note {
                         StudyCard(padding: 14, spacing: 6) {
@@ -1531,9 +1553,11 @@ struct StudyCourseLessonView: View {
 
     @ViewBuilder
     private var lessonVocabulary: some View {
-        let extraItems: [(item: StudyCourseWordItem, tag: String)] =
-            lesson.receptiveVocab.map { ($0, "听懂即可") } +
-            lesson.recycledVocab.map { ($0, "复习旧词") }
+        let extraItems = lesson.receptiveVocab.enumerated().map { entry in
+            (item: entry.element, tag: "听懂即可", field: CourseRecordingField.receptiveVocab, index: entry.offset)
+        } + lesson.recycledVocab.enumerated().map { entry in
+            (item: entry.element, tag: "复习旧词", field: CourseRecordingField.recycledVocab, index: entry.offset)
+        }
 
         if !lesson.activeVocab.isEmpty || !extraItems.isEmpty {
             StudyCard(padding: 12, spacing: 8) {
@@ -1541,8 +1565,8 @@ struct StudyCourseLessonView: View {
                     Text("试着说")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.mutedInk)
-                    ForEach(lesson.activeVocab) { item in
-                        vocabRow(item)
+                    ForEach(Array(lesson.activeVocab.enumerated()), id: \.offset) { index, item in
+                        vocabRow(item, field: .activeVocab, index: index)
                     }
                 }
 
@@ -1554,7 +1578,7 @@ struct StudyCourseLessonView: View {
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(Array(extraItems.enumerated()), id: \.offset) { _, entry in
-                                vocabRow(entry.item, tag: entry.tag)
+                                vocabRow(entry.item, field: entry.field, index: entry.index, tag: entry.tag)
                             }
                         }
                         .padding(.top, 8)
@@ -1575,9 +1599,10 @@ struct StudyCourseLessonView: View {
         }
     }
 
-    private func vocabRow(_ item: StudyCourseWordItem, tag: String? = nil) -> some View {
+    private func vocabRow(_ item: StudyCourseWordItem, field: CourseRecordingField, index: Int, tag: String? = nil) -> some View {
         Button {
-            audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope)
+            audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope,
+                        recordingKey: field.key(owner: lesson.id, index: index, text: item.hebrew))
         } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -1721,14 +1746,15 @@ struct StudyCourseLessonView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let cue = practice.cue {
                 StudyCard(padding: 14, spacing: 10) {
-                    ForEach(Array(lines.prefix(cue.afterLineCount).enumerated()), id: \.offset) { _, line in
+                    ForEach(Array(lines.prefix(cue.afterLineCount).enumerated()), id: \.offset) { index, line in
                         Text(line.speaker)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(progress.theme.mutedInk)
                         HStack(alignment: .top, spacing: 8) {
                             HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
-                            PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36)
+                            PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36,
+                                                recordingKey: dialogueRecordingKey(line, at: index, scene: dialogueIndex))
                         }
                     }
                     Label("先开口", systemImage: "mic")
@@ -1809,6 +1835,7 @@ struct StudyCourseLessonView: View {
 
     private func completedDialogueBubble(index: Int, line: StudyCourseDialogueLine) -> some View {
         let isBlindHidden = dialogueMode == .blind && !revealedLineIndices.contains(index)
+        let recordingKey = dialogueRecordingKey(line, at: index, scene: dialogueIndex)
         return VStack(alignment: line.isLearner ? .trailing : .leading, spacing: 4) {
             Text(line.speaker)
                 .font(.caption2.weight(.semibold))
@@ -1819,7 +1846,7 @@ struct StudyCourseLessonView: View {
                 if isBlindHidden {
                     HStack(spacing: 10) {
                         Button {
-                            audio.speak(line.hebrew, rate: effectiveRate, scope: audioScope)
+                            audio.speak(line.hebrew, rate: effectiveRate, scope: audioScope, recordingKey: recordingKey)
                         } label: {
                             Label("播放语音", systemImage: "speaker.wave.2.fill")
                                 .font(.caption.weight(.bold))
@@ -1837,7 +1864,8 @@ struct StudyCourseLessonView: View {
                     HStack(alignment: .top, spacing: 8) {
                         HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                        PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36)
+                        PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36,
+                                            recordingKey: recordingKey)
                     }
                     if let tr = line.transliteration {
                         Text(tr)
@@ -1852,7 +1880,7 @@ struct StudyCourseLessonView: View {
                         if line.note != nil {
                             Button {
                                 stopForLessonTransition()
-                                selectedNoteLine = line
+                                selectedNoteLine = DialogueNote(id: index, line: line, recordingKey: recordingKey)
                             } label: {
                                 Label("语言点", systemImage: "lightbulb.fill")
                                     .font(.caption2.weight(.bold))
@@ -2071,16 +2099,24 @@ struct StudyCourseLessonView: View {
         }
         let lines = dialogueVariants.first?.lines ?? []
         guard !lines.isEmpty else { return }
+        let text = lines.map(\.hebrew).joined(separator: " ")
+        let wholeKey = CourseRecordingField.demonstration.key(owner: lesson.id, index: 0, text: text)
+        let clips: [(text: String, key: String?)]
+        if audio.prefersRecordings && audio.hasDownloadedRecording(for: wholeKey) {
+            clips = [(text, wholeKey)]
+        } else {
+            clips = lines.enumerated().map { ($0.element.hebrew, dialogueRecordingKey($0.element, at: $0.offset, scene: 0)) }
+        }
         cancelDialoguePlayback()
         isPlayingWarmupDialogue = true
         let cancellationID = audio.playbackCancellationID
         warmupDialogueTask = Task { @MainActor in
-            for (index, line) in lines.enumerated() {
+            for (index, clip) in clips.enumerated() {
                 guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
-                audio.speak(line.hebrew, rate: effectiveRate, scope: audioScope)
+                audio.speak(clip.text, rate: effectiveRate, scope: audioScope, recordingKey: clip.key)
                 await audio.waitForPronunciationToFinish(scope: audioScope)
                 guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
-                if index + 1 < lines.count {
+                if index + 1 < clips.count {
                     try? await Task.sleep(for: .milliseconds(250))
                 }
             }
@@ -2127,11 +2163,13 @@ struct StudyCourseLessonView: View {
 
     private func completeLearnerTurn(in lines: [StudyCourseDialogueLine]) {
         guard visibleDialogueCount < lines.count else { return }
-        let myLine = lines[visibleDialogueCount]
+        let index = visibleDialogueCount
+        let myLine = lines[index]
         wrongReplyIndex = nil
         visibleDialogueCount += 1
         audio.playFeedback(.correct, scope: audioScope)
-        audio.speak(myLine.hebrew, rate: effectiveRate, scope: audioScope)
+        audio.speak(myLine.hebrew, rate: effectiveRate, scope: audioScope,
+                    recordingKey: dialogueRecordingKey(myLine, at: index, scene: dialogueIndex))
         scheduleDialogueReplies(in: lines)
     }
 
@@ -2152,9 +2190,11 @@ struct StudyCourseLessonView: View {
                     return
                 }
                 partnerTyping = false
-                let reply = lines[visibleDialogueCount]
+                let index = visibleDialogueCount
+                let reply = lines[index]
                 visibleDialogueCount += 1
-                audio.speak(reply.hebrew, rate: effectiveRate, scope: audioScope)
+                audio.speak(reply.hebrew, rate: effectiveRate, scope: audioScope,
+                            recordingKey: dialogueRecordingKey(reply, at: index, scene: dialogueIndex))
                 if !roleplay { break }
             }
             replyTask = nil
@@ -2178,7 +2218,8 @@ struct StudyCourseLessonView: View {
                     Button {
                         pickedChallengeIndex = idx
                         audio.playFeedback(option.isCorrect ? .correct : .wrong, scope: audioScope)
-                        audio.speak(option.hebrew, rate: effectiveRate, scope: audioScope)
+                        audio.speak(option.hebrew, rate: effectiveRate, scope: audioScope,
+                                    recordingKey: CourseRecordingField.challengeOptions.key(owner: lesson.id, index: idx, text: option.hebrew))
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             HebrewText(text: option.hebrew, size: 19)
@@ -2316,8 +2357,8 @@ struct StudyCourseLessonView: View {
                     Text("回顾本课表达 · 点击跟读")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.mutedInk)
-                    ForEach(lesson.activeVocab) { item in
-                        vocabRow(item)
+                    ForEach(Array(lesson.activeVocab.enumerated()), id: \.offset) { index, item in
+                        vocabRow(item, field: .activeVocab, index: index)
                     }
                 }
             }
