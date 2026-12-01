@@ -23,13 +23,13 @@
     "a2-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
     "a2-u11": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
     "a2-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "pack-featured-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/",
-    "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-topics-20261130/",
-    "pack-top1000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
-    "pack-top1001-2000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
-    "pack-top2001-plus": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
-    "pack-top2000": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
-    "pack-common": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/",
+    "pack-featured-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-top1000": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-top1001-2000": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-top2001-plus": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-top2000": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
+    "pack-common": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
     "pack-readings": "https://github.com/xxm-666/Alef/releases/download/library-audio-20261130/"
   },
   "packs": {
@@ -194,39 +194,39 @@
       "recordingCount": 67
     },
     "pack-featured-topics": {
-      "bytes": 391492,
-      "sha256": "1558e690ac4e4c713474e4e789729667c5497c7b20c9ddc9286a970a8c4255f9",
-      "recordingCount": 49
+      "bytes": 12862229,
+      "sha256": "973c8cc15ecda0455827e1daef71d59563502b62bc8a67541d961c878cc26fd4",
+      "recordingCount": 376
     },
     "pack-core-topics": {
-      "bytes": 8668360,
-      "sha256": "9c573a0a7b15c0b9245d1dce701ab46007b4b5310f959d1cd289ccd78ce6ff87",
-      "recordingCount": 1103
+      "bytes": 14154070,
+      "sha256": "3446fbf2bcd71be41c9dd0f61b6ffb6166fe4c3f7343e4dcf3165892a38fc9d6",
+      "recordingCount": 781
     },
     "pack-top1000": {
-      "bytes": 1787925,
-      "sha256": "e7aaeeef8033e29fe6b9e85d5a8e495941fa9e3edd421e2b275752f6c3544ec7",
-      "recordingCount": 243
+      "bytes": 6104507,
+      "sha256": "bb1b731a1277e06767aa03804da63d7e1e13717e3b2b4e95bccf5d8ca2f17be0",
+      "recordingCount": 266
     },
     "pack-top1001-2000": {
-      "bytes": 1128397,
-      "sha256": "3d61d49c93dfd8495fc820d8f0e9b0502156752f61b32a3f0313084645d9f1cb",
-      "recordingCount": 141
+      "bytes": 2951100,
+      "sha256": "5b5f6be311f99ae852f34dec5394906cb59be30d0d7a89d3d7eb0ca3a0ce6597",
+      "recordingCount": 139
     },
     "pack-top2001-plus": {
-      "bytes": 5760409,
-      "sha256": "b696c55b66bfd2e01b8ed49498169b9bc5fbb9cbf1511c46582b500b8d9317b3",
-      "recordingCount": 720
+      "bytes": 17135562,
+      "sha256": "d92aa7a45c895d65fcaa84a48126c3147c357982652b0756b9bfa762cb97d14c",
+      "recordingCount": 705
     },
     "pack-top2000": {
-      "bytes": 2916292,
-      "sha256": "60d6a446cb8f1adff482e417d02e5c08ef72f1c55d76bb82b94937d3734ef920",
-      "recordingCount": 384
+      "bytes": 9055577,
+      "sha256": "9b45b16ccae627ab61c7a083bfa8df4f1a54aa42cd7ea7891003374cbace968b",
+      "recordingCount": 405
     },
     "pack-common": {
-      "bytes": 2482185,
-      "sha256": "05ea44f5ad20fa12ff4ee4db56e35565951be73efeca6bdee4b668ec905cea69",
-      "recordingCount": 328
+      "bytes": 8334359,
+      "sha256": "6ab045e3dbcf529a6b90ffd87e9054b8adc8e366af5f4f8a16aabec3ac3d3d19",
+      "recordingCount": 369
     },
     "pack-readings": {
       "bytes": 350149,
