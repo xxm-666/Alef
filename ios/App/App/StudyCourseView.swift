@@ -1,7 +1,7 @@
 import SwiftUI
 
 private enum CourseRecordingField: String {
-    case coreWords, activeVocab, receptiveVocab, recycledVocab
+    case coreWords, materialA, materialB, activeVocab, receptiveVocab, recycledVocab
     case dialogue, variantDialogue, thirdDialogue, challengeOptions, demonstration
 
     func key(owner: String, index: Int, text: String) -> String {
@@ -841,7 +841,7 @@ struct StudyCourseUnitView: View {
     @ViewBuilder
     private var unitResources: some View {
         if unit.materialA != nil || unit.materialB != nil {
-            StudyCourseMaterialsView(materialA: unit.materialA, materialB: unit.materialB)
+            StudyCourseMaterialsView(unitID: unit.id, materialA: unit.materialA, materialB: unit.materialB)
         }
 
         if let literacyTip = unit.literacyTip {
@@ -1035,6 +1035,7 @@ private struct StudyCourseMaterialsView: View {
     }
 
     @Environment(StudyProgress.self) private var progress
+    let unitID: String
     let materialA: StudyCourseMaterial?
     let materialB: StudyCourseMaterial?
     @State private var materialTab: MaterialTab = .first
@@ -1051,22 +1052,27 @@ private struct StudyCourseMaterialsView: View {
                 compact: true
             )
             if (materialTab == .first || materialTab == .both), let matA = materialA {
-                materialCard(matA)
+                materialCard(matA, field: .materialA)
             }
             if (materialTab == .second || materialTab == .both), let matB = materialB {
-                materialCard(matB)
+                materialCard(matB, field: .materialB)
             }
         }
     }
 
-    private func materialCard(_ material: StudyCourseMaterial) -> some View {
+    private func materialCard(_ material: StudyCourseMaterial, field: CourseRecordingField) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(material.title)
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(progress.theme.accent)
                 Spacer()
-                PronunciationButton(hebrew: material.hebrew, iconOnly: true, minimumHitSize: 32)
+                PronunciationButton(
+                    hebrew: material.hebrew,
+                    iconOnly: true,
+                    minimumHitSize: 32,
+                    recordingKey: field.key(owner: unitID, index: 0, text: material.hebrew)
+                )
             }
             HebrewText(text: material.hebrew, size: 17)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1501,7 +1507,7 @@ struct StudyCourseLessonView: View {
             if lesson.dialoguePractice != nil, unit.materialA != nil || unit.materialB != nil {
                 StudyCard(padding: 14, spacing: 8) {
                     DisclosureGroup(stage.code == "C2" ? "初听后查看材料甲、乙" : "查看材料甲、乙") {
-                        StudyCourseMaterialsView(materialA: unit.materialA, materialB: unit.materialB)
+                        StudyCourseMaterialsView(unitID: unit.id, materialA: unit.materialA, materialB: unit.materialB)
                             .padding(.top, 8)
                     }
                     .tint(progress.theme.accent)

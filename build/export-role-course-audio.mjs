@@ -20,10 +20,12 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const textKey = text => text.trim().normalize('NFC');
 const readJSON = async file => JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
 const fields = new Map([
-  ['单元核心词', 'coreWords'], ['主动词汇', 'activeVocab'], ['理解词汇', 'receptiveVocab'],
+  ['单元核心词', 'coreWords'], ['材料甲', 'materialA'], ['材料乙', 'materialB'],
+  ['主动词汇', 'activeVocab'], ['理解词汇', 'receptiveVocab'],
   ['复现词汇', 'recycledVocab'], ['主对话', 'dialogue'], ['变式对话', 'variantDialogue'],
   ['第三段对话', 'thirdDialogue'], ['挑战选项', 'challengeOptions'], ['整段示范', 'demonstration'],
 ]);
+const singletonFields = new Set(['materialA', 'materialB', 'demonstration']);
 const dialogueScenes = new Map([['dialogue', 1], ['variantDialogue', 2], ['thirdDialogue', 3]]);
 
 const { level, items, locations, model } = await readJSON(join(source, 'audio-manifest.json'));
@@ -88,8 +90,8 @@ for (const unit of stage.units) {
     const lessonID = location['课次 ID'];
     const lesson = unit.lessons.find(candidate => candidate.id === lessonID);
     const owner = lessonID ? lesson : unit;
-    const order = field === 'demonstration' ? 1 : location['序号'];
-    const line = owner?.[field]?.[order - 1];
+    const order = singletonFields.has(field) ? 1 : location['序号'];
+    const line = singletonFields.has(field) ? owner?.[field] : owner?.[field]?.[order - 1];
     const expected = field === 'demonstration' ? lesson?.dialogue.map(line => line.hebrew).join(' ') : line?.hebrew;
     assert(expected && field && item, `Unknown playback location ${id} (${location['使用位置']})`);
     const text = textKey(expected);
