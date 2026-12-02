@@ -22,15 +22,18 @@
     "a1-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
     "a1-u11": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
     "a1-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-a1-role-20261201/",
-    "a2-u01": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u02": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u04": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u05": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u11": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
-    "a2-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-pre-a1-a2-revised-20261130/",
+    "a2-u01": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u02": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u03": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u04": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u05": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u06": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u11": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
+    "a2-u12": "https://github.com/xxm-666/Alef/releases/download/course-audio-a2-role-20261202/",
     "pack-featured-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
     "pack-core-topics": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
     "pack-top1000": "https://github.com/xxm-666/Alef/releases/download/word-audio-drama3-20261201/",
@@ -142,64 +145,64 @@
       "recordingCount": 125
     },
     "a2-u01": {
-      "bytes": 3818070,
-      "sha256": "a34d92f39c2cf1de7ac5c64aa8d0bde9a467fb8db83a85024e67e5afa512b5cf",
-      "recordingCount": 59
+      "sha256": "54fee8649d2a9dbf30b2b131d43a9785e5a4a2d4a77bd065b4d4252285c22190",
+      "bytes": 4310878,
+      "recordingCount": 128
     },
     "a2-u02": {
-      "bytes": 3747524,
-      "sha256": "5f7839fa7cedcd1ebc6bd98a8fd3cb59995daec432aab75ffb6264e21912f2c5",
-      "recordingCount": 61
+      "sha256": "6692d81acad4521c2edff0d6e65ee0479a2fe13262f83b590fc48386115e35e9",
+      "bytes": 4160302,
+      "recordingCount": 133
     },
     "a2-u03": {
-      "bytes": 3805196,
-      "sha256": "80ae7e020afd207bc73c8a321f809578d812fe6faee0b336f6c666cd0548721e",
-      "recordingCount": 62
+      "sha256": "2381bf287eda00e902036ad7a504b013ffa96863680ae738e167bc43345f94c6",
+      "bytes": 4339970,
+      "recordingCount": 136
     },
     "a2-u04": {
-      "bytes": 3844839,
-      "sha256": "0f814c83e47a69d0a1c987e33f01215d3dca426877e8e7a11633a3e4dfdb2e0d",
-      "recordingCount": 67
+      "sha256": "f3ddf95cf43b82011e1289e8d70a6a2105a84231ebc663c4cc93bff4c2c6054c",
+      "bytes": 4365956,
+      "recordingCount": 144
     },
     "a2-u05": {
-      "bytes": 3808158,
-      "sha256": "f9a04221940686a2afdaab41d10bab77970fb5f640c3c77018778d52c5fd578b",
-      "recordingCount": 64
+      "sha256": "92137b24291eddb1b4026f8a5cff51092af523decd0d0dab32aeb320daae71ad",
+      "bytes": 4374465,
+      "recordingCount": 138
     },
     "a2-u06": {
-      "bytes": 3471892,
-      "sha256": "797014fcef61edbbd3eaf34fa8a4b879ccd3fe71412e1cc8ee8c405d57ee8424",
-      "recordingCount": 62
+      "sha256": "404973cfb64a8a655f5bf0ed132de429292fe7cbeb3a2d19e856a05cc322ea7b",
+      "bytes": 4000018,
+      "recordingCount": 136
     },
     "a2-u07": {
-      "bytes": 3550172,
-      "sha256": "8bf93edd3e07a3959649f157f149edc16bdc5e4de421504744326442d111232d",
-      "recordingCount": 63
+      "sha256": "ebbbb85e76657392ca96b358f1ca0635013f403564eb811a0335bf82b210a32b",
+      "bytes": 3907608,
+      "recordingCount": 135
     },
     "a2-u08": {
-      "bytes": 3841301,
-      "sha256": "49e0d7c1d740b2b2ac6142d1a54c1475bc9015d40b0a627fde086424397f60ee",
-      "recordingCount": 62
+      "sha256": "7ae941541d04fad51da8f9808c5d670aebafd03d1a8a512c8d34c921e134f4e8",
+      "bytes": 4278861,
+      "recordingCount": 137
     },
     "a2-u09": {
-      "bytes": 3461308,
-      "sha256": "9b824a85995494724e941f0f7ab7da6d7725b4209627c2b57e0392e0d151ef4e",
-      "recordingCount": 58
+      "sha256": "599c1a0cf3590dfc073383832999a9ae835337de492ca53ebe8f2247f4944320",
+      "bytes": 3926429,
+      "recordingCount": 130
     },
     "a2-u10": {
-      "bytes": 3673794,
-      "sha256": "9a64efb3231bc6d510f1d276d159658efc944e9980c5d69546a7319b355ddbfa",
-      "recordingCount": 61
+      "sha256": "b4be55d9d3c04941b0362ab3e40fde9bae130d0edd4a563c06f396760ff3cb08",
+      "bytes": 4125164,
+      "recordingCount": 134
     },
     "a2-u11": {
-      "bytes": 3557727,
-      "sha256": "6066f6931743fe0549be9529f3b32ff49e55c5cc3c24b056f7f10c3f17f70ed0",
-      "recordingCount": 59
+      "sha256": "038e513189aefea485e88b2b6be60aa35bab6e79deb7ca0237e3dba63efa3d85",
+      "bytes": 4063197,
+      "recordingCount": 130
     },
     "a2-u12": {
-      "bytes": 3868545,
-      "sha256": "b9f2aa5b62d68accd7b555d0e5748c11699b1888e7ab08e12934530fc5a2b6d5",
-      "recordingCount": 67
+      "sha256": "5d3eac15a6a6c38086ab0daa3b8968e2b335c53af56ef3fc468986bc85b2b4c5",
+      "bytes": 4293855,
+      "recordingCount": 144
     },
     "pack-featured-topics": {
       "bytes": 12862229,
