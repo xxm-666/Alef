@@ -103,7 +103,7 @@ ALEF_DEVELOPMENT_TEAM=YOURTEAMID ALEF_BUILD_NUMBER=1 bash build/archive-app-stor
 - 默认使用当前公开仓库的 Releases。如果源码仓库是私有的，用一个已初始化的公开仓库承载音频，设置 Actions 变量 `ALEF_COURSE_AUDIO_REPOSITORY`（`owner/repo`）和密钥 `ALEF_COURSE_AUDIO_PUBLISH_TOKEN`（具备目标仓库 `Contents: write` 权限）。下载链接无需 GitHub 登录，公开发布的素材应具备公开分发授权。
 - 首次可用素材库已有的录音试下载。发布新增录音时，在 `public/course-audio/recordings.json` 提供「课程播放用希伯来语原文 → MP3 文件路径」的完整清单，路径相对于清单文件。保留原文的元音点和标点以区分不同的播放键。清单涵盖该次发布希望上线的全部单元，新录音不会加入 IPA。素材有署名要求时，将署名写入清单同目录的 `CREDITS.md`，随 Release 上传。
 - 本地运行 `npm run export:course-audio` 会生成 `release/course-audio/catalog.json` 和 `release/course-audio/packs/`。可用 `--recordings <清单>` 指定录音清单，用 `--base-url <HTTPS目录>` 指定包的下载目录。本地构建默认使用 Alef 的公开目录，GitHub 构建默认使用发布仓库的目录。可通过 `ALEF_COURSE_AUDIO_CATALOG_URL` 指定其他 HTTPS `catalog.json` 地址，或将该变量设为空以禁用在线目录。
-- 角色录音可用 `node build/export-role-course-audio.mjs --source <已校对目录> --catalog <线上目录副本> --previous-packs <旧音频包目录> --output <发布目录> --base-url <HTTPS目录>` 导出。打包时核对希伯来语原文、角色、场次和录音校验值。
+- 角色录音可用 `node build/export-role-course-audio.mjs --source <已校对目录> --catalog <线上目录副本> [--previous-packs <旧音频包目录>] --output <发布目录> --base-url <HTTPS目录>` 导出。打包时核对希伯来语原文、角色、场次和录音校验值；首次发布全新阶段时可省略 `--previous-packs`。
 - 只更新云端词包时，在工作流中选择 `vocabulary`，或在本地传入 `--vocabulary-packs`。普通词条的词头、词形和例句随同一词包下载。情景短语和分级阅读也要更新时，可选 `library` 或 `--library-packs`。补充录音可放在 `public/library-audio/`，同目录的 `recordings.json` 把希伯来语播放文本映射到 MP3 路径，`CREDITS.md` 记录来源和许可。
 - 首次固定学习包时，App 也会自动下载可用的离线录音。
 - 字母和拼读录音、基础词头和词形及例句、入门学习路径及辨音练习的录音随 App 提供。打包脚本核对线上目录，只在可从云端下载相同版本时移出其余录音。

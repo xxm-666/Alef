@@ -11,8 +11,8 @@ const { values } = parseArgs({ options: {
   'previous-packs': { type: 'string' },
 } });
 const { source, catalog, output, 'base-url': baseUrl, 'previous-packs': previousPacks } = values;
-if (!source || !catalog || !output || !baseUrl || !previousPacks) {
-  throw new Error('Usage: export-role-course-audio.mjs --source DIR --catalog PREVIOUS_JSON --previous-packs DIR --output DIR --base-url HTTPS_URL');
+if (!source || !catalog || !output || !baseUrl) {
+  throw new Error('Usage: export-role-course-audio.mjs --source DIR --catalog PREVIOUS_JSON [--previous-packs DIR] --output DIR --base-url HTTPS_URL');
 }
 
 const root = new URL('../', import.meta.url);
@@ -62,6 +62,7 @@ await mkdir(join(output, 'packs'), { recursive: true });
 async function previousRecordings(unitID) {
   const offer = previous.packs[unitID];
   if (!offer) return new Map();
+  assert(previousPacks, `Missing --previous-packs for existing unit ${unitID}`);
   const path = join(previousPacks, `${unitID}-${offer.sha256}.alefaudio`);
   const pack = await readFile(path);
   assert.equal(pack.length, offer.bytes, path);
@@ -150,12 +151,19 @@ assert.equal(used.size, supplied.size, 'Every reviewed recording must be include
 assert.equal(summaries.reduce((sum, item) => sum + item.scoped, 0), locations.length);
 
 const voices = [...new Set(Object.values(items).map(item => item.voiceName).filter(Boolean))];
-await writeFile(join(output, 'CREDITS.md'), [
-  `# Alef ${level} 角色录音`, '', `已校对的角色录音使用 Fish Audio（${model}），音色包括 ${voices.join('、')}。`, '',
-  '部分词汇复用 Alef 已公开发布的词包录音，来源见[音频署名](https://github.com/xxm-666/Alef/blob/ios-native-v4.0/public/audio/CREDITS.md)。', '',
-  '沿用旧包的录音及其署名见下方原发布记录。', '',
-  (await readFile(join(previousPacks, '..', 'CREDITS.md'), 'utf8')).trim(), '',
-].join('\n'));
+const credits = [
+  `# Alef ${level} 角色录音`, '',
+  `已校对的角色录音使用 Fish Audio（${model}），音色包括 ${voices.join('、')}。`,
+];
+if (summaries.some(item => item.reusedLibrary > 0)) {
+  credits.push('', '部分词汇复用 Alef 已公开发布的词包录音，来源见[音频署名](https://github.com/xxm-666/Alef/blob/ios-native-v4.0/public/audio/CREDITS.md)。');
+}
+if (summaries.some(item => item.reused > 0)) {
+  assert(previousPacks, 'Missing --previous-packs for reused recordings');
+  credits.push('', '沿用旧包的录音及其署名见下方原发布记录。', '',
+    (await readFile(join(previousPacks, '..', 'CREDITS.md'), 'utf8')).trim());
+}
+await writeFile(join(output, 'CREDITS.md'), [...credits, ''].join('\n'));
 await writeFile(join(output, 'catalog.json'), JSON.stringify(mergeAudioCatalog(previous, current), null, 2) + '\n');
 console.log(JSON.stringify({ level, approvedMP3s: used.size, locations: locations.length,
   lessons: stage.units.reduce((count, unit) => count + unit.lessons.length, 0), packs: summaries,
