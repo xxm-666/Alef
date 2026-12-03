@@ -943,8 +943,8 @@ struct StudySofitView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("\(letter.nameChinese)，\(form.medialGlyph) 的词尾形是 \(form.finalGlyph)")
-                            PronunciationButton(hebrew: form.exampleWord.hebrew,
-                                                iconOnly: true, title: "朗读\(letter.studyName)的词尾例词")
+                            PronunciationButton(hebrew: letter.nameHebrew,
+                                                iconOnly: true, title: "朗读字母名 \(letter.studyName)")
                         }
                     }
                 }
