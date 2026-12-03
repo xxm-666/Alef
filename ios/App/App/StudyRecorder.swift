@@ -15,12 +15,18 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         let object: Object
     }
 
+    static let maxRecordingDuration: TimeInterval = 10
+
     private(set) var state: State = .idle
     private(set) var permissionDenied = false
     private(set) var errorMessage: String?
+    private(set) var recordingElapsed: TimeInterval = 0
+    private(set) var lastRecordingDuration: TimeInterval?
+    private(set) var waveformSamples: [CGFloat] = Array(repeating: 0.16, count: 24)
 
     private var recorder: AVAudioRecorder?
     @ObservationIgnored private var pendingCapture: UUID?
+    @ObservationIgnored private var meteringTask: Task<Void, Never>?
     private var player: AVAudioPlayer?
     private var segmentPlayback: Task<Void, Never>?
     private(set) var playingSegment: Int?
@@ -86,14 +92,19 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
             try session.setActive(true)
             let audioRecorder = try AVAudioRecorder(url: url, settings: settings)
             audioRecorder.delegate = self
-            guard audioRecorder.record(forDuration: 10) else {
+            audioRecorder.isMeteringEnabled = true
+            guard audioRecorder.record(forDuration: Self.maxRecordingDuration) else {
                 errorMessage = "无法开始录音，请重试。"
                 releaseSession()
                 return
             }
             recorder = audioRecorder
             recordingURL = url
+            recordingElapsed = 0
+            lastRecordingDuration = nil
+            waveformSamples = Array(repeating: 0.16, count: 24)
             state = .recording
+            startMetering()
         } catch {
             errorMessage = "麦克风暂时不可用，请重试。"
             releaseSession()
@@ -102,6 +113,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
 
     func stopRecording() {
         guard state == .recording, let recorder else { return }
+        stopMetering()
         // Capture currentTime before stop() resets the recorder.
         let duration = recorder.currentTime
         recorder.stop()
@@ -109,6 +121,9 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         if duration < StudySpeechRhythm.minimumCaptureDuration {
             deleteRecordingFile()
             errorMessage = StudyRecordingIssue.tooShort.message
+        } else {
+            lastRecordingDuration = duration
+            recordingElapsed = duration
         }
         state = hasRecording ? .recorded : .idle
         releaseSession()
@@ -222,11 +237,36 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         }
     }
 
+    private func startMetering() {
+        stopMetering()
+        meteringTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(80))
+                guard !Task.isCancelled, let self, self.state == .recording, let recorder = self.recorder else { break }
+                recorder.updateMeters()
+                let power = recorder.averagePower(forChannel: 0)
+                let normalized = CGFloat(max(0.14, min(1.0, (power + 52) / 46)))
+                var next = self.waveformSamples
+                if !next.isEmpty { next.removeFirst() }
+                next.append(normalized)
+                self.waveformSamples = next
+                self.recordingElapsed = min(Self.maxRecordingDuration, recorder.currentTime)
+            }
+        }
+    }
+
+    private func stopMetering() {
+        meteringTask?.cancel()
+        meteringTask = nil
+    }
+
     private func deleteRecordingFile() {
         if let recordingURL {
             try? FileManager.default.removeItem(at: recordingURL)
         }
         recordingURL = nil
+        recordingElapsed = 0
+        lastRecordingDuration = nil
     }
 
     private func releaseSession() {
@@ -237,12 +277,16 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         let box = CallbackBox(object: recorder)
         Task { @MainActor in
             guard self.recorder === box.object else { return }
+            self.stopMetering()
             self.recorder = nil
             if !flag {
                 self.deleteRecordingFile()
                 self.state = .idle
                 self.errorMessage = "录音未能完整保存。"
             } else {
+                if self.lastRecordingDuration == nil {
+                    self.lastRecordingDuration = max(self.recordingElapsed, StudySpeechRhythm.minimumCaptureDuration)
+                }
                 self.state = self.hasRecording ? .recorded : .idle
             }
             self.releaseSession()
@@ -612,7 +656,84 @@ struct StudyRhythmComparison: Sendable {
     }
 }
 
+private struct ShadowingRTLFlowLayout: Layout {
+    var horizontalSpacing: CGFloat = 6
+    var verticalSpacing: CGFloat = 7
+
+    private struct RowItem {
+        let index: Int
+        let size: CGSize
+    }
+
+    private struct Row {
+        var items: [RowItem] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .greatestFiniteMagnitude
+        let rows = computeRows(maxWidth: maxWidth, subviews: subviews)
+        let totalHeight = rows.reduce(CGFloat.zero) { $0 + $1.height }
+            + CGFloat(max(0, rows.count - 1)) * verticalSpacing
+        let resolvedWidth = proposal.width ?? (rows.map(\.width).max() ?? 0)
+        return CGSize(width: resolvedWidth, height: totalHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = computeRows(maxWidth: bounds.width, subviews: subviews)
+        var y = bounds.minY
+        for row in rows {
+            var rightEdge = bounds.maxX
+            for item in row.items {
+                let x = rightEdge - item.size.width
+                let itemY = y + (row.height - item.size.height) / 2
+                subviews[item.index].place(
+                    at: CGPoint(x: x, y: itemY),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(item.size)
+                )
+                rightEdge = x - horizontalSpacing
+            }
+            y += row.height + verticalSpacing
+        }
+    }
+
+    private func computeRows(maxWidth: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var current = Row()
+        for (index, subview) in subviews.enumerated() {
+            let measured = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            let width = min(measured.width, maxWidth)
+            let size = CGSize(width: width, height: measured.height)
+            let candidateWidth = current.items.isEmpty ? size.width : current.width + horizontalSpacing + size.width
+            if !current.items.isEmpty && candidateWidth > maxWidth {
+                rows.append(current)
+                current = Row(items: [RowItem(index: index, size: size)], width: size.width, height: size.height)
+            } else {
+                current.items.append(RowItem(index: index, size: size))
+                current.width = candidateWidth
+                current.height = max(current.height, size.height)
+            }
+        }
+        if !current.items.isEmpty { rows.append(current) }
+        return rows
+    }
+}
+
 struct ShadowingPracticeCard: View {
+    private enum RecognitionEngine: String, CaseIterable, Identifiable {
+        case local, cloud
+        var id: Self { self }
+    }
+
+    private struct SelectedToken: Equatable {
+        let isExpected: Bool
+        let id: Int
+        let text: String
+        let status: StudyAITranscriptToken.Status
+    }
+
     private struct AIRequest: Equatable {
         let id = UUID()
         let recording: URL
@@ -637,25 +758,44 @@ struct ShadowingPracticeCard: View {
     @Environment(StudyLocalASRManager.self) private var localASR
     @EnvironmentObject private var audio: StudyAudio
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .title3) private var hebrewTokenSize: CGFloat = 21
+    @ScaledMetric(relativeTo: .body) private var heardTokenSize: CGFloat = 18
+
     let hebrew: String
     var title = "跟读对比"
     var recordingState: Binding<Bool>? = nil
     var referenceTitle: String? = nil
+
     @State private var recorder = StudyVoiceRecorder()
     @State private var audioScope = UUID()
     @State private var comparison: (recording: URL, result: Result<StudyRhythmComparison, StudyRecordingIssue>)?
     @State private var showsComparisonDetails = false
 
+    @State private var preferredEngine: RecognitionEngine = .local
+    @State private var selectedToken: SelectedToken?
     @State private var localRequest: LocalASRRequest?
     @State private var localResult: Result<StudyAITranscript, Error>?
     @State private var showsAIProviders = false
     @State private var aiRequest: AIRequest?
     @State private var aiResults: [StudyAIProvider: Result<StudyAITranscript, StudyAIError>] = [:]
+    @State private var lastCloudProvider: StudyAIProvider?
     @State private var configuredProviders: [StudyAIProvider] = []
 
     private var referenceURL: URL? { audio.referenceRecordingURL(for: hebrew, includeDownloaded: true) }
+
+    private var cloudEnabled: Bool { !StudyDistribution.isAppStore && aiEnabled }
+
+    private var activeEngine: RecognitionEngine {
+        if localASREnabled && cloudEnabled { return preferredEngine }
+        return localASREnabled ? .local : .cloud
+    }
+
+    private var isPlayingReference: Bool {
+        audio.playbackScope == audioScope && audio.playingPronunciation == hebrew
+    }
 
     private var currentComparison: Result<StudyRhythmComparison, StudyRecordingIssue>? {
         guard let recording = recorder.completedRecordingURL, comparison?.recording == recording else { return nil }
@@ -668,44 +808,58 @@ struct ShadowingPracticeCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: "mic")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(progress.theme.ink)
-            if let statusText {
-                Text(statusText)
-                    .font(.caption)
-                    .foregroundStyle(recorder.state == .recording ? progress.theme.error : progress.theme.mutedInk)
-            }
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            studioDockSection
 
             if recorder.permissionDenied {
-                microphonePermission
+                microphonePermissionBanner
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
             } else if let error = recorder.errorMessage {
-                Text(error)
-                    .font(.subheadline)
-                    .foregroundStyle(progress.theme.error)
+                issueBanner(title: "录音提示", message: error, isError: true)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
+            } else if case .failure(let issue)? = currentComparison {
+                issueBanner(
+                    title: issue == .noReference ? "暂无节奏评分" : "这次暂不评分",
+                    message: issue.message,
+                    isError: issue != .noReference
+                )
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
             }
-            if recorder.completedRecordingURL != nil {
-                comparisonSummary
-            }
-            playbackControls
-            recordButton
-            if case .success(let result)? = currentComparison {
-                comparisonDetails(result)
-            }
+
             if let recording = recorder.completedRecordingURL,
                canRecognize(recording),
-               localASREnabled || (!StudyDistribution.isAppStore && aiEnabled) {
-                if localASREnabled {
-                    localASRComparisonView(recording: recording)
-                }
-                if !StudyDistribution.isAppStore && aiEnabled {
-                    aiComparisonView(recording: recording)
+               localASREnabled || cloudEnabled {
+                sectionDivider
+                unifiedAISection(recording: recording)
+            }
+
+            if recorder.completedRecordingURL != nil {
+                switch currentComparison {
+                case .success(let result)?:
+                    sectionDivider
+                    rhythmDashboardSection(result)
+                case nil:
+                    sectionDivider
+                    HStack(spacing: 10) {
+                        ProgressView()
+                            .tint(progress.theme.accent)
+                        Text("正在分析节奏与声学特征…")
+                            .font(.footnote)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    .padding(14)
+                case .failure?:
+                    EmptyView()
                 }
             }
         }
-        .padding(10)
-        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12))
+        .background(progress.theme.cardSurface, in: shape)
+        .overlay(shape.strokeBorder(progress.theme.outline.opacity(0.9), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 3)
         .task(id: recorder.completedRecordingURL) {
             guard let recording = recorder.completedRecordingURL else { return }
             let result = await StudyRhythmComparison.analyze(recording: recording, reference: referenceURL)
@@ -734,10 +888,12 @@ struct ShadowingPracticeCard: View {
                 )
                 guard !Task.isCancelled, aiRequest == request else { return }
                 aiResults[request.provider] = .success(result)
+                lastCloudProvider = request.provider
                 aiRequest = nil
             } catch {
                 guard !Task.isCancelled, aiRequest == request else { return }
                 aiResults[request.provider] = .failure(error as? StudyAIError ?? .requestFailed)
+                lastCloudProvider = request.provider
                 aiRequest = nil
             }
         }
@@ -782,11 +938,265 @@ struct ShadowingPracticeCard: View {
         }
     }
 
-    private var microphonePermission: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("请在系统设置中允许使用麦克风。")
-                .font(.subheadline)
-                .foregroundStyle(progress.theme.error)
+    // MARK: - Zone A: Studio Dock
+
+    private var sectionDivider: some View {
+        Divider()
+            .overlay(progress.theme.outline.opacity(0.7))
+            .padding(.horizontal, 14)
+    }
+
+    private var studioDockSection: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 8) {
+                HStack(spacing: 7) {
+                    Image(systemName: "mic.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .background(
+                            LinearGradient(
+                                colors: progress.theme.heroGradient,
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        )
+                    Text(title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                statusBadge
+            }
+
+            if recorder.state == .recording {
+                liveWaveformStrip
+            }
+
+            studioControls
+        }
+        .padding(14)
+    }
+
+    private var statusBadge: some View {
+        let isRecording = recorder.state == .recording
+        let isPlaying = recorder.state == .playing || isPlayingReference
+        let foreground: Color = isRecording
+            ? progress.theme.error
+            : (isPlaying ? progress.theme.success : progress.theme.mutedInk)
+        let background: Color = isRecording
+            ? progress.theme.errorSurface
+            : (isPlaying ? progress.theme.successSurface : progress.theme.insetSurface)
+
+        return HStack(spacing: 5) {
+            if isRecording {
+                Circle()
+                    .fill(progress.theme.error)
+                    .frame(width: 7, height: 7)
+            }
+            Text(statusBadgeText)
+                .font(.caption2.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+        }
+        .foregroundStyle(foreground)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(background, in: Capsule())
+    }
+
+    private var statusBadgeText: String {
+        switch recorder.state {
+        case .recording:
+            let elapsed = recorder.recordingElapsed
+            let secs = Int(elapsed)
+            let tenths = Int((elapsed * 10).truncatingRemainder(dividingBy: 10))
+            return String(format: "00:%02d.%d / 00:10", secs, tenths)
+        case .playing:
+            if let segment = recorder.playingSegment {
+                let names = ["开头", "中段", "结尾"]
+                let label = names.indices.contains(segment) ? names[segment] : "分段"
+                return "分段对比 · \(label)"
+            }
+            return "正在回放"
+        case .recorded:
+            if isPlayingReference { return "正在播放原音" }
+            if let dur = recorder.lastRecordingDuration {
+                return "已录 \(dur.formatted(.number.precision(.fractionLength(1))))s"
+            }
+            return "已完成录音"
+        case .idle:
+            return isPlayingReference ? "正在播放原音" : "仅本机暂存 · 10s"
+        }
+    }
+
+    private var liveWaveformStrip: some View {
+        let progressRatio = min(1, max(0, recorder.recordingElapsed / StudyVoiceRecorder.maxRecordingDuration))
+        return VStack(spacing: 7) {
+            HStack(alignment: .center, spacing: 3) {
+                ForEach(Array(recorder.waveformSamples.enumerated()), id: \.offset) { _, sample in
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [progress.theme.error.opacity(0.75), progress.theme.error],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(maxWidth: .infinity)
+                        .frame(height: max(5, sample * 30))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: sample)
+                }
+            }
+            .frame(height: 32)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(progress.theme.outline.opacity(0.6))
+                    Capsule()
+                        .fill(progress.theme.error)
+                        .frame(width: geo.size.width * progressRatio)
+                }
+            }
+            .frame(height: 3)
+
+            HStack {
+                Text("自然完整读一遍即可")
+                Spacer()
+                Text("\(recorder.recordingElapsed.formatted(.number.precision(.fractionLength(1))))s / 10.0s")
+                    .monospacedDigit()
+            }
+            .font(.caption2)
+            .foregroundStyle(progress.theme.mutedInk)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var studioControls: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        let recording = recorder.state == .recording
+        let hasRec = recorder.completedRecordingURL != nil
+        let playingRecording = recorder.state == .playing && recorder.playingSegment == nil
+        let retrying = recorder.hasRecording || shouldRetake
+        let isPrimaryMic = !recorder.permissionDenied && (!recorder.hasRecording || shouldRetake)
+
+        return layout {
+            Button {
+                playReferenceAudio()
+            } label: {
+                Label(referenceTitle ?? "原音", systemImage: "speaker.wave.2")
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(isPlayingReference ? progress.theme.success : progress.theme.ink)
+                    .background(
+                        isPlayingReference ? progress.theme.successSurface : progress.theme.insetSurface,
+                        in: RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .strokeBorder(
+                                isPlayingReference ? progress.theme.success.opacity(0.35) : progress.theme.outline.opacity(0.75),
+                                lineWidth: 1
+                            )
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(recording)
+            .opacity(recording ? 0.45 : 1)
+
+            Button {
+                audio.stop()
+                Task { await recorder.toggleRecording() }
+            } label: {
+                Label(
+                    recording ? "停止" : (shouldRetake ? "重新录音" : (retrying ? "重录" : "开始录音")),
+                    systemImage: recording ? "stop.fill" : (retrying && !shouldRetake ? "arrow.counterclockwise" : "mic.fill")
+                )
+                .font(.footnote.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle((recording || isPrimaryMic) ? Color.white : progress.theme.accent)
+                .background {
+                    if recording {
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .fill(progress.theme.error)
+                    } else if isPrimaryMic {
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: progress.theme.heroGradient,
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    } else {
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .fill(progress.theme.cardSurface)
+                    }
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .strokeBorder(
+                            (recording || isPrimaryMic) ? Color.clear : progress.theme.accent.opacity(0.35),
+                            lineWidth: 1.25
+                        )
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                audio.stop()
+                if recorder.playingSegment != nil { recorder.stopPlayback() }
+                recorder.togglePlayback()
+            } label: {
+                Label(playingRecording ? "停止" : "回放",
+                      systemImage: playingRecording ? "stop.fill" : "play.fill")
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(playingRecording ? progress.theme.success : progress.theme.ink)
+                    .background(
+                        playingRecording ? progress.theme.successSurface : progress.theme.insetSurface,
+                        in: RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .strokeBorder(
+                                playingRecording ? progress.theme.success.opacity(0.35) : progress.theme.outline.opacity(0.75),
+                                lineWidth: 1
+                            )
+                    )
+            }
+            .buttonStyle(.plain)
+            .disabled(!hasRec)
+            .opacity(hasRec ? 1 : 0.42)
+        }
+    }
+
+    private func playReferenceAudio() {
+        recorder.pauseForReferencePlayback()
+        audio.speak(
+            hebrew,
+            rate: referenceURL == nil ? progress.speechRate : 1,
+            bundledOnly: referenceURL != nil || referenceTitle != nil,
+            allowDownloadedRecording: true,
+            scope: audioScope
+        )
+    }
+
+    private var microphonePermissionBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            issueBanner(title: "需要麦克风权限", message: "请在系统设置中允许 Alef 使用麦克风，以便进行跟读对比。", isError: true)
             Button("打开系统设置", systemImage: "gear") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
@@ -794,185 +1204,788 @@ struct ShadowingPracticeCard: View {
         }
     }
 
-    private var playbackControls: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 6))
-        let playingRecording = recorder.state == .playing && recorder.playingSegment == nil
-        return layout {
-            Button {
-                recorder.pauseForReferencePlayback()
-                audio.speak(hebrew, rate: referenceURL == nil ? progress.speechRate : 1,
-                            bundledOnly: referenceURL != nil || referenceTitle != nil,
-                            allowDownloadedRecording: true, scope: audioScope)
-            } label: {
-                Label(referenceTitle ?? "原音", systemImage: "speaker.wave.2").frame(maxWidth: .infinity)
+    private func issueBanner(title: String, message: String, isError: Bool) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: isError ? "exclamationmark.circle.fill" : "info.circle.fill")
+                .font(.subheadline)
+                .foregroundStyle(isError ? progress.theme.error : progress.theme.mutedInk)
+                .frame(width: 26, height: 26)
+                .background(
+                    (isError ? progress.theme.error.opacity(0.14) : progress.theme.cardSurface),
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous)
+                )
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(isError ? progress.theme.error : progress.theme.ink)
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(progress.theme.mutedInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(StudyButtonStyle())
-            .disabled(recorder.state == .recording)
-
-            if recorder.completedRecordingURL != nil {
-                Button {
-                    audio.stop()
-                    if recorder.playingSegment != nil { recorder.stopPlayback() }
-                    recorder.togglePlayback()
-                } label: {
-                    Label(playingRecording ? "停止回放" : "我的录音",
-                          systemImage: playingRecording ? "stop.circle" : "play.circle")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle(selected: playingRecording))
-            }
+            Spacer(minLength: 0)
         }
+        .padding(11)
+        .background(
+            isError ? progress.theme.errorSurface : progress.theme.insetSurface,
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(isError ? progress.theme.error.opacity(0.25) : progress.theme.outline, lineWidth: 1)
+        )
     }
 
-    private var recordButton: some View {
-        let recording = recorder.state == .recording
-        let retrying = recorder.hasRecording || shouldRetake
-        return Button {
-            audio.stop()
-            Task { await recorder.toggleRecording() }
-        } label: {
-            Label(recording ? "停止录音" : (retrying ? "重录" : "开始录音"),
-                  systemImage: recording ? "stop.fill" : "mic.fill")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(StudyButtonStyle(learningAction: !recorder.permissionDenied &&
-                                    (recording || !recorder.hasRecording || shouldRetake)))
-    }
+    // MARK: - Zone B: Unified AI Word-by-Word Comparison
 
-    private var comparisonSummary: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            switch currentComparison {
-            case .success(let result)?:
-                Text("节奏相似度 \(result.score) / 100")
-                    .font(.subheadline.weight(.semibold))
+    private func unifiedAISection(recording: URL) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Label("AI 逐词转写对比", systemImage: "sparkles")
+                    .font(.footnote.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
-                Text(result.feedback)
-            case .failure(let issue)?:
-                Text(issue == .noReference ? "暂无对比分数" : "这次暂不评分")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(issue == .noReference ? progress.theme.ink : progress.theme.error)
-                Text(issue.message)
-            case nil:
-                ProgressView("正在对比读音…")
+                Spacer(minLength: 4)
+                engineHeaderControl
+            }
+
+            if activeEngine == .local {
+                localEngineBody(recording: recording)
+            } else {
+                cloudEngineBody(recording: recording)
             }
         }
-        .font(.footnote)
-        .foregroundStyle(progress.theme.mutedInk)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 8))
+        .padding(14)
     }
 
-    private func comparisonDetails(_ result: StudyRhythmComparison) -> some View {
-        DisclosureGroup("查看对比详情", isExpanded: $showsComparisonDetails) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("原音 \(result.referenceDuration.formatted(.number.precision(.fractionLength(2)))) 秒 · 录音 \(result.recordingDuration.formatted(.number.precision(.fractionLength(2)))) 秒")
-                Text("语速 \(result.paceScore) · 停顿 \(result.pauseScore)（原音 \(result.referencePauseCount) 次，你的录音 \(result.recordingPauseCount) 次）")
-                if let acoustic = result.acoustic {
-                    soundComparison(acoustic)
-                } else {
-                    Text("有效声音片段太短，只显示节奏分。")
+    @ViewBuilder
+    private var engineHeaderControl: some View {
+        if localASREnabled && cloudEnabled {
+            HStack(spacing: 2) {
+                engineSegmentButton(.local, title: "本地离线", symbol: "lock.shield")
+                engineSegmentButton(.cloud, title: "云端 AI", symbol: "icloud")
+            }
+            .padding(3)
+            .background(progress.theme.insetSurface, in: Capsule())
+            .overlay(Capsule().strokeBorder(progress.theme.outline.opacity(0.75), lineWidth: 1))
+        } else if localASREnabled {
+            Label("Ivrit 本地 · 零上传", systemImage: "lock.shield")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(progress.theme.accent)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(progress.theme.insetSurface, in: Capsule())
+        } else {
+            Label(activeCloudBadgeTitle, systemImage: "icloud")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(progress.theme.accent)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(progress.theme.insetSurface, in: Capsule())
+        }
+    }
+
+    private func engineSegmentButton(_ engine: RecognitionEngine, title: String, symbol: String) -> some View {
+        let selected = activeEngine == engine
+        return Button {
+            selectedToken = nil
+            if reduceMotion {
+                preferredEngine = engine
+            } else {
+                withAnimation(.easeInOut(duration: 0.18)) { preferredEngine = engine }
+            }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(selected ? progress.theme.accent : progress.theme.mutedInk)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(selected ? progress.theme.cardSurface : Color.clear, in: Capsule())
+                .shadow(color: selected ? Color.black.opacity(0.08) : .clear, radius: 3, y: 1)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var activeCloudBadgeTitle: String {
+        if let lastCloudProvider { return lastCloudProvider.title }
+        if configuredProviders.count == 1, let only = configuredProviders.first { return only.title }
+        return "云端 AI"
+    }
+
+    @ViewBuilder
+    private func localEngineBody(recording: URL) -> some View {
+        if !localASR.isInstalled {
+            setupGuideCard(
+                title: "尚未下载离线语音模型（Ivrit）",
+                message: "请先到「我的 → \(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别")」下载离线模型，下载后即可全程设备端离线转写。"
+            )
+        } else if localRequest != nil {
+            aiLoadingCard(message: "正在设备端用 Ivrit 离线转写…")
+        } else if let localResult {
+            switch localResult {
+            case .success(let transcript):
+                transcriptDiffCanvas(
+                    transcript: transcript,
+                    engineLabel: "Ivrit 离线",
+                    onRetest: { startLocalASRComparison(recording: recording) }
+                )
+            case .failure(let error):
+                VStack(alignment: .leading, spacing: 8) {
+                    issueBanner(title: "本地识别未完成", message: error.localizedDescription, isError: true)
+                    aiTriggerButton(
+                        title: "重新进行本地离线识别",
+                        subtitle: "Ivrit · 零上传",
+                        symbol: "waveform",
+                        action: { startLocalASRComparison(recording: recording) }
+                    )
                 }
             }
-            .padding(.top, 4)
+        } else {
+            aiTriggerButton(
+                title: "本地离线逐词识别",
+                subtitle: "Ivrit · 零上传",
+                symbol: "waveform",
+                action: { startLocalASRComparison(recording: recording) }
+            )
         }
-        .font(.footnote)
-        .foregroundStyle(progress.theme.mutedInk)
-        .frame(minHeight: 44)
     }
 
-    private func soundComparison(_ result: StudySoundComparison) -> some View {
-        let names = ["开头", "中段", "结尾"]
-        return VStack(alignment: .leading, spacing: 5) {
-            Text("声音相似度 \(result.score) / 100")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(progress.theme.ink)
-            Text("点按一段，先听原音，再听你的录音。")
-            ForEach(result.segments.indices, id: \.self) { index in
-                let segment = result.segments[index]
-                let playing = recorder.playingSegment == index
-                Button {
-                    guard let referenceURL else { return }
-                    audio.stop()
-                    recorder.toggleSegment(index, segment: segment, referenceURL: referenceURL)
-                } label: {
-                    HStack(spacing: 8) {
-                        ProgressView(value: Double(segment.score), total: 100) {
-                            Text(names[index])
-                        } currentValueLabel: {
-                            Text("\(segment.score) / 100")
-                        }
-                        Image(systemName: playing ? "stop.circle" : "play.circle")
-                            .font(.title3)
+    @ViewBuilder
+    private func cloudEngineBody(recording: URL) -> some View {
+        let displayProvider = lastCloudProvider ?? configuredProviders.first { aiResults[$0] != nil }
+
+        VStack(alignment: .leading, spacing: 10) {
+            if configuredProviders.isEmpty {
+                setupGuideCard(
+                    title: "尚未配置云端 AI 服务",
+                    message: "请在「我的 → AI 与语音识别」中启用云端服务并保存密钥后再试。"
+                )
+            } else if let req = aiRequest {
+                aiLoadingCard(message: "正在通过 \(req.provider.title) 识别录音…")
+            } else if let provider = displayProvider, let result = aiResults[provider] {
+                switch result {
+                case .success(let transcript):
+                    transcriptDiffCanvas(
+                        transcript: transcript,
+                        engineLabel: provider.title,
+                        onRetest: { showsAIProviders = true }
+                    )
+                case .failure(let error):
+                    VStack(alignment: .leading, spacing: 8) {
+                        issueBanner(title: "\(provider.title) 识别失败", message: error.localizedDescription, isError: true)
+                        aiTriggerButton(
+                            title: "重新用云端 AI 识别",
+                            subtitle: "发送前确认 ›",
+                            symbol: "icloud",
+                            action: { showsAIProviders = true }
+                        )
                     }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                }
+            } else {
+                aiTriggerButton(
+                    title: "用云端 AI 逐词识别",
+                    subtitle: "发送前确认 ›",
+                    symbol: "icloud",
+                    action: { showsAIProviders = true }
+                )
+            }
+        }
+        .confirmationDialog("发送本次跟读录音？", isPresented: $showsAIProviders, titleVisibility: .visible) {
+            ForEach(configuredProviders) { provider in
+                Button("同意并发送至 \(provider.title)") {
+                    startAIComparison(recording: recording, provider: provider)
+                }
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text(aiUploadDisclosure)
+        }
+    }
+
+    private func aiTriggerButton(title: String, subtitle: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Label(title, systemImage: symbol)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(progress.theme.accent)
+                Spacer(minLength: 4)
+                Text(subtitle)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(progress.theme.highlightedSurface.opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(progress.theme.accent.opacity(0.24), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func aiLoadingCard(message: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(progress.theme.accent)
+                Text(message)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(progress.theme.accent)
+            }
+            VStack(alignment: .trailing, spacing: 7) {
+                Capsule().fill(progress.theme.outline.opacity(0.55)).frame(height: 12).frame(maxWidth: .infinity)
+                Capsule().fill(progress.theme.outline.opacity(0.4)).frame(width: 170, height: 12)
+            }
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+    }
+
+    private func setupGuideCard(title: String, message: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(progress.theme.ink)
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(progress.theme.mutedInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(progress.theme.outline, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        )
+    }
+
+    private func transcriptDiffCanvas(
+        transcript: StudyAITranscript,
+        engineLabel: String,
+        onRetest: @escaping () -> Void
+    ) -> some View {
+        let isPerfect = transcript.isExactMatch
+        let diffCount = transcript.missingWords.count + transcript.extraWords.count
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                HStack(spacing: 5) {
+                    Image(systemName: isPerfect ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .font(.caption2.weight(.bold))
+                    Text(
+                        isPerfect
+                            ? "全句一致 · \(transcript.matchedWordCount)/\(max(1, transcript.expectedWordCount)) 词"
+                            : "命中 \(transcript.matchedWordCount)/\(max(1, transcript.expectedWordCount)) 词 · \(diffCount) 处差异"
+                    )
+                    .font(.caption.weight(.bold))
+                    .monospacedDigit()
+                }
+                .foregroundStyle(isPerfect ? progress.theme.success : progress.theme.reminder)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    isPerfect ? progress.theme.successSurface : progress.theme.reminderSurface,
+                    in: Capsule()
+                )
+                .overlay(
+                    Capsule().strokeBorder(
+                        (isPerfect ? progress.theme.success : progress.theme.reminder).opacity(0.28),
+                        lineWidth: 1
+                    )
+                )
+
+                Spacer(minLength: 4)
+
+                Button(action: onRetest) {
+                    Label("重测", systemImage: "arrow.counterclockwise")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(progress.theme.cardSurface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(progress.theme.outline, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
-                .tint(progress.theme.learningAction)
-                .accessibilityLabel("\(playing ? "停止" : "重听")\(names[index])，\(segment.score) 分")
             }
-            if let weakest = result.segments.indices.min(by: { result.segments[$0].score < result.segments[$1].score }),
-               let highest = result.segments.map(\.score).max(), highest - result.segments[weakest].score >= 12 {
-                Text("可以先重听\(names[weakest])，这里和原音的差异最明显。")
+
+            // Expected sentence RTL word-by-word card
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
+                    Text("原句逐词对照（点词查看说明）")
+                    Spacer(minLength: 4)
+                    Text(engineLabel)
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(progress.theme.mutedInk)
+
+                ShadowingRTLFlowLayout(horizontalSpacing: 6, verticalSpacing: 7) {
+                    ForEach(transcript.expectedTokens) { token in
+                        tokenChip(token: token, isExpected: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .leftToRight)
+
+                if let selected = selectedToken {
+                    tokenInspectorStrip(selected)
+                }
             }
-            Text("声音相似度也会受嗓音、麦克风和环境噪声影响，仅供跟读参考。")
+            .padding(11)
+            .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(progress.theme.outline.opacity(0.85), lineWidth: 1)
+            )
+
+            // AI heard strip (shown when there are differences)
+            if !isPerfect {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("AI 听到的内容")
+                        Spacer(minLength: 4)
+                        Text("已标出多读 / 替换词")
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(progress.theme.mutedInk)
+
+                    ShadowingRTLFlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                        ForEach(transcript.recognizedTokens) { token in
+                            tokenChip(token: token, isExpected: false)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+                .padding(10)
+                .background(progress.theme.cardSurface.opacity(0.65), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(progress.theme.outline.opacity(0.6), lineWidth: 1)
+                )
+            }
+
+            // Legend + disclaimer
+            HStack(spacing: 10) {
+                legendDot(color: progress.theme.success, title: "命中")
+                if !transcript.missingWords.isEmpty {
+                    legendDot(color: progress.theme.error, title: "漏读/替换")
+                }
+                if !transcript.extraWords.isEmpty {
+                    legendDot(color: progress.theme.reminder, title: "多读")
+                }
+                Spacer(minLength: 4)
+                Text("识别仅供参考")
+                    .font(.caption2)
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+        }
+        .padding(12)
+        .background(
+            isPerfect ? progress.theme.successSurface.opacity(0.55) : progress.theme.insetSurface,
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(
+                    isPerfect ? progress.theme.success.opacity(0.28) : progress.theme.outline.opacity(0.8),
+                    lineWidth: 1
+                )
+        )
+    }
+
+    private func tokenChip(token: StudyAITranscriptToken, isExpected: Bool) -> some View {
+        let isSelected = selectedToken?.isExpected == isExpected && selectedToken?.id == token.id
+        let fontSize = isExpected ? hebrewTokenSize : heardTokenSize
+        let foreground: Color = switch token.status {
+        case .matched: progress.theme.ink
+        case .missing: progress.theme.error
+        case .extra: progress.theme.reminder
+        }
+        let background: Color = switch token.status {
+        case .matched: Color.clear
+        case .missing: progress.theme.errorSurface
+        case .extra: progress.theme.reminderSurface
+        }
+        let border: Color = switch token.status {
+        case .matched: Color.clear
+        case .missing: progress.theme.error.opacity(0.32)
+        case .extra: progress.theme.reminder.opacity(0.35)
+        }
+
+        return Button {
+            let candidate = SelectedToken(isExpected: isExpected, id: token.id, text: token.text, status: token.status)
+            if reduceMotion {
+                selectedToken = selectedToken == candidate ? nil : candidate
+            } else {
+                withAnimation(.easeInOut(duration: 0.16)) {
+                    selectedToken = selectedToken == candidate ? nil : candidate
+                }
+            }
+        } label: {
+            Text(token.text)
+                .underline(token.status == .missing, pattern: .dot, color: progress.theme.error)
+                .font(.system(size: fontSize, weight: isExpected ? .semibold : .medium, design: .serif))
+                .foregroundStyle(foreground)
+                .environment(\.layoutDirection, .rightToLeft)
+                .padding(.horizontal, token.status == .matched ? 3 : 7)
+                .padding(.vertical, 2)
+                .background(background, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(alignment: .bottom) {
+                    if token.status == .matched && isExpected {
+                        Capsule()
+                            .fill(progress.theme.success.opacity(0.35))
+                            .frame(height: 2)
+                            .padding(.horizontal, 2)
+                    }
+                }
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(isSelected ? progress.theme.accent : border, lineWidth: isSelected ? 1.5 : 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(token.text)，\(tokenStatusLabel(token.status))")
+    }
+
+    private func tokenStatusLabel(_ status: StudyAITranscriptToken.Status) -> String {
+        switch status {
+        case .matched: "已命中"
+        case .missing: "疑似漏读或替换"
+        case .extra: "疑似多读或替换"
         }
     }
+
+    private func tokenInspectorStrip(_ token: SelectedToken) -> some View {
+        let message: String = switch token.status {
+        case .matched:
+            "「\(token.text)」发音清晰命中。"
+        case .missing:
+            "「\(token.text)」疑似漏读或被替换，可点右侧原音重点对照。"
+        case .extra:
+            "「\(token.text)」是识别到的多读或替换词，请结合原音核对。"
+        }
+
+        return HStack(spacing: 8) {
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(progress.theme.ink)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button {
+                playReferenceAudio()
+            } label: {
+                Label("原音", systemImage: "speaker.wave.2")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(progress.theme.accent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(progress.theme.cardSurface, in: Capsule())
+                    .overlay(Capsule().strokeBorder(progress.theme.outline, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private func legendDot(color: Color, title: String) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 7, height: 7)
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(progress.theme.mutedInk)
+        }
+    }
+
+    // MARK: - Zone C: Compact Rhythm Ring & 3-Tile Segment Equalizer
+
+    private func scoreTint(for score: Int) -> Color {
+        if score >= 85 { return progress.theme.success }
+        if score >= 70 { return progress.theme.reminder }
+        return progress.theme.error
+    }
+
+    private func rhythmDashboardSection(_ result: StudyRhythmComparison) -> some View {
+        let ringColor = scoreTint(for: result.score)
+        return VStack(alignment: .leading, spacing: 11) {
+            Button {
+                if reduceMotion {
+                    showsComparisonDetails.toggle()
+                } else {
+                    withAnimation(.easeInOut(duration: 0.2)) { showsComparisonDetails.toggle() }
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        Circle()
+                            .stroke(progress.theme.insetSurface, lineWidth: 4.5)
+                        Circle()
+                            .trim(from: 0, to: CGFloat(max(0, min(100, result.score))) / 100)
+                            .stroke(ringColor, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text("\(result.score)")
+                            .font(.subheadline.weight(.heavy))
+                            .monospacedDigit()
+                            .foregroundStyle(progress.theme.ink)
+                    }
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("节奏与声音对比")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                        Text(result.feedback)
+                            .font(.caption)
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 5) {
+                            metricChip(label: "语速", value: result.paceScore)
+                            metricChip(label: "停顿", value: result.pauseScore)
+                            if let acoustic = result.acoustic {
+                                metricChip(label: "声音", value: acoustic.score)
+                            }
+                        }
+                    }
+
+                    Spacer(minLength: 4)
+
+                    HStack(spacing: 3) {
+                        Text(showsComparisonDetails ? "收起" : "分段")
+                        Image(systemName: showsComparisonDetails ? "chevron.up" : "chevron.down")
+                            .font(.caption2.weight(.bold))
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(progress.theme.mutedInk)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 5)
+                    .background(progress.theme.insetSurface, in: Capsule())
+                }
+                .frame(minHeight: 50)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("节奏相似度 \(result.score) 分，\(result.feedback)，\(showsComparisonDetails ? "收起" : "展开")分段详情")
+
+            if showsComparisonDetails {
+                rhythmDetailsPanel(result)
+            }
+        }
+        .padding(14)
+    }
+
+    private func metricChip(label: String, value: Int) -> some View {
+        HStack(spacing: 3) {
+            Text(label)
+                .foregroundStyle(progress.theme.mutedInk)
+            Text("\(value)")
+                .fontWeight(.bold)
+                .foregroundStyle(progress.theme.ink)
+                .monospacedDigit()
+        }
+        .font(.caption2)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2.5)
+        .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+    }
+
+    private func rhythmDetailsPanel(_ result: StudyRhythmComparison) -> some View {
+        let maxDuration = max(result.referenceDuration, result.recordingDuration, 0.1)
+        return VStack(alignment: .leading, spacing: 10) {
+            Divider()
+                .overlay(progress.theme.outline.opacity(0.65))
+
+            VStack(spacing: 6) {
+                durationBarRow(
+                    label: "原音",
+                    duration: result.referenceDuration,
+                    ratio: result.referenceDuration / maxDuration,
+                    color: progress.theme.accent
+                )
+                durationBarRow(
+                    label: "录音",
+                    duration: result.recordingDuration,
+                    ratio: result.recordingDuration / maxDuration,
+                    color: progress.theme.learningAction
+                )
+                HStack {
+                    Text("停顿对比：原音 \(result.referencePauseCount) 次 · 录音 \(result.recordingPauseCount) 次")
+                    Spacer(minLength: 4)
+                    if let acoustic = result.acoustic {
+                        Text("声音 \(acoustic.score)/100")
+                            .monospacedDigit()
+                    }
+                }
+                .font(.caption2)
+                .foregroundStyle(progress.theme.mutedInk)
+                .padding(.top, 2)
+            }
+            .padding(10)
+            .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+
+            if let acoustic = result.acoustic {
+                soundComparisonTiles(acoustic)
+            } else {
+                Text("有效声音片段较短，本次仅展示节奏对比。")
+                    .font(.caption)
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+        }
+    }
+
+    private func durationBarRow(label: String, duration: Double, ratio: Double, color: Color) -> some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(progress.theme.mutedInk)
+                .frame(width: 34, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(progress.theme.outline.opacity(0.45))
+                    Capsule()
+                        .fill(color)
+                        .frame(width: max(6, geo.size.width * CGFloat(min(1, max(0, ratio)))))
+                }
+            }
+            .frame(height: 6)
+            Text("\(duration.formatted(.number.precision(.fractionLength(2))))s")
+                .font(.caption2.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(progress.theme.ink)
+                .frame(width: 42, alignment: .trailing)
+        }
+    }
+
+    private func soundComparisonTiles(_ result: StudySoundComparison) -> some View {
+        let names = ["开头", "中段", "结尾"]
+        let weakestIndex: Int? = {
+            guard let minIdx = result.segments.indices.min(by: { result.segments[$0].score < result.segments[$1].score }),
+                  let maxScore = result.segments.map(\.score).max(),
+                  maxScore - result.segments[minIdx].score >= 12 else { return nil }
+            return minIdx
+        }()
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("分段听辨对比")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(progress.theme.ink)
+                Spacer(minLength: 4)
+                Text("点按先听原音，再听录音")
+                    .font(.caption2)
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+
+            layout {
+                ForEach(result.segments.indices, id: \.self) { index in
+                    let segment = result.segments[index]
+                    let name = names.indices.contains(index) ? names[index] : "第 \(index + 1) 段"
+                    let playing = recorder.playingSegment == index
+                    let isWeak = weakestIndex == index
+                    let tint = scoreTint(for: segment.score)
+
+                    Button {
+                        guard let referenceURL else { return }
+                        audio.stop()
+                        recorder.toggleSegment(index, segment: segment, referenceURL: referenceURL)
+                    } label: {
+                        VStack(spacing: 5) {
+                            HStack {
+                                Text(name)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(progress.theme.ink)
+                                Spacer(minLength: 2)
+                                Image(systemName: playing ? "stop.fill" : "play.fill")
+                                    .font(.caption2)
+                                    .foregroundStyle(playing ? progress.theme.success : progress.theme.accent)
+                            }
+                            Text("\(segment.score)")
+                                .font(.title3.weight(.heavy))
+                                .monospacedDigit()
+                                .foregroundStyle(tint)
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(progress.theme.outline.opacity(0.45))
+                                    Capsule()
+                                        .fill(tint)
+                                        .frame(width: geo.size.width * CGFloat(max(0, min(100, segment.score))) / 100)
+                                }
+                            }
+                            .frame(height: 4)
+                            Text(playing ? "播放中…" : (isWeak ? "建议重听" : "点击对比"))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(
+                                    playing ? progress.theme.success : (isWeak ? progress.theme.reminder : progress.theme.mutedInk)
+                                )
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(progress.theme.cardSurface, in: Capsule())
+                        }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 9)
+                        .frame(maxWidth: .infinity, minHeight: 86)
+                        .background(
+                            playing
+                                ? progress.theme.successSurface
+                                : (isWeak ? progress.theme.reminderSurface : progress.theme.insetSurface),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(
+                                    playing
+                                        ? progress.theme.success.opacity(0.4)
+                                        : (isWeak ? progress.theme.reminder.opacity(0.35) : progress.theme.outline.opacity(0.8)),
+                                    lineWidth: playing ? 1.5 : 1
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(playing ? "停止" : "重听")\(name)，\(segment.score) 分\(isWeak ? "，建议重听" : "")")
+                }
+            }
+
+            Text("声音相似度也会受嗓音、麦克风和环境噪声影响，仅供跟读参考。")
+                .font(.caption2)
+                .foregroundStyle(progress.theme.mutedInk)
+        }
+    }
+
+    // MARK: - AI Coordination Helpers
 
     private func reloadAIConfiguration() {
         resetAIComparison()
-        configuredProviders = aiEnabled && !StudyDistribution.isAppStore ? StudyAIProvider.allCases.filter { provider in
+        configuredProviders = cloudEnabled ? StudyAIProvider.allCases.filter { provider in
             (try? provider.endpoint(gateway: aiGateway)) != nil &&
                 (try? StudyAIKeychain.read(for: provider)) != nil
         } : []
     }
 
     private func resetAIComparison() {
+        selectedToken = nil
         localRequest = nil
         localResult = nil
         showsAIProviders = false
         aiRequest = nil
         aiResults = [:]
+        lastCloudProvider = nil
     }
 
     private func startLocalASRComparison(recording: URL) {
         guard localASREnabled, localASR.isInstalled, recorder.completedRecordingURL == recording,
               canRecognize(recording), localRequest == nil else { return }
+        selectedToken = nil
         localResult = nil
         localRequest = LocalASRRequest(recording: recording, expected: hebrew)
-    }
-
-    private func localASRComparisonView(recording: URL) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if localASR.isInstalled {
-                Button {
-                    startLocalASRComparison(recording: recording)
-                } label: {
-                    Label("本地离线识别", systemImage: "waveform")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle())
-                .disabled(localRequest != nil)
-                if localRequest != nil {
-                    ProgressView("正在本地识别录音…")
-                } else if let localResult {
-                    Label("本地离线转写（Ivrit）", systemImage: "lock.shield")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(progress.theme.accent)
-                    transcriptResultView(localResult)
-                }
-            } else {
-                Text("本地离线识别已开启，请先到「我的 → \(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别")」下载离线模型。")
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(progress.theme.mutedInk)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func canRecognize(_ recording: URL) -> Bool {
@@ -986,52 +1999,11 @@ struct ShadowingPracticeCard: View {
     private func startAIComparison(recording: URL, provider: StudyAIProvider) {
         guard aiEnabled, recorder.completedRecordingURL == recording, canRecognize(recording),
               configuredProviders.contains(provider), aiRequest == nil else { return }
+        selectedToken = nil
         aiResults.removeValue(forKey: provider)
+        lastCloudProvider = provider
         aiRequest = AIRequest(recording: recording, expected: hebrew, provider: provider,
                               openRouterModel: openRouterModel, gateway: aiGateway)
-    }
-
-    private func aiComparisonView(recording: URL) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !configuredProviders.isEmpty {
-                Button {
-                    showsAIProviders = true
-                } label: {
-                    Label(localASREnabled ? "用云端 AI 识别" : "用AI识别", systemImage: "icloud")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(StudyButtonStyle())
-                .disabled(aiRequest != nil)
-                .confirmationDialog("发送本次跟读录音？", isPresented: $showsAIProviders, titleVisibility: .visible) {
-                    ForEach(configuredProviders) { provider in
-                        Button("同意并发送至 \(provider.title)") {
-                            startAIComparison(recording: recording, provider: provider)
-                        }
-                    }
-                    Button("取消", role: .cancel) {}
-                } message: {
-                    Text(aiUploadDisclosure)
-                }
-            } else {
-                Text("请在「我的 → AI 与语音识别」保存云端服务的配置。")
-            }
-
-            ForEach(configuredProviders) { provider in
-                if aiRequest?.provider == provider {
-                    ProgressView("正在识别录音…")
-                } else if let result = aiResults[provider] {
-                    if configuredProviders.count > 1 {
-                        Text(provider.title).fontWeight(.semibold)
-                    }
-                    aiTranscriptView(result)
-                }
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(progress.theme.mutedInk)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private var aiUploadDisclosure: String {
@@ -1045,49 +2017,5 @@ struct ShadowingPracticeCard: View {
             sections.append("阿里云选项会先将录音发送至你配置的网关 \(host)。")
         }
         return sections.joined(separator: "\n")
-    }
-
-    @ViewBuilder private func aiTranscriptView(_ result: Result<StudyAITranscript, StudyAIError>) -> some View {
-        switch result {
-        case .success(let transcript):
-            transcriptSuccessView(transcript)
-        case .failure(let error):
-            Text(error.localizedDescription).foregroundStyle(progress.theme.error)
-        }
-    }
-
-    @ViewBuilder private func transcriptResultView(_ result: Result<StudyAITranscript, Error>) -> some View {
-        switch result {
-        case .success(let transcript):
-            transcriptSuccessView(transcript)
-        case .failure(let error):
-            Text(error.localizedDescription).foregroundStyle(progress.theme.error)
-        }
-    }
-
-    @ViewBuilder private func transcriptSuccessView(_ transcript: StudyAITranscript) -> some View {
-        Text("原句").fontWeight(.semibold)
-        Text(hebrew).textSelection(.enabled)
-        Text("识别结果").fontWeight(.semibold)
-        Text(transcript.text).textSelection(.enabled)
-        if transcript.missingWords.isEmpty && transcript.extraWords.isEmpty {
-            Text("识别结果与原句一致。")
-        }
-        if !transcript.missingWords.isEmpty {
-            Text("疑似漏读或替换：\(transcript.missingWords.joined(separator: " · "))")
-        }
-        if !transcript.extraWords.isEmpty {
-            Text("疑似多读或替换：\(transcript.extraWords.joined(separator: " · "))")
-        }
-        Text("识别可能有误，请结合原音和回放判断。")
-    }
-
-    private var statusText: String? {
-        switch recorder.state {
-        case .idle: "最长 10 秒，仅本机暂存"
-        case .recording: "正在录音…"
-        case .recorded: nil
-        case .playing: recorder.playingSegment == nil ? "正在播放你的录音" : "正在播放分段对比"
-        }
     }
 }

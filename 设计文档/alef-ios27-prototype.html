@@ -589,6 +589,10 @@
     shadowState: 'idle', // idle | recording | recorded | playing
     shadowScore: 88,
     shadowAiResult: null,
+    shadowEngine: 'local', // local | cloud
+    shadowDetailsOpen: false,
+    shadowAiLoading: false,
+    shadowPlayingSeg: null,
 
     // Practice / Review / Mistakes / Daily Vocab / Flashcards / Quiz / Games
     mistakes: [
@@ -1708,41 +1712,137 @@
     document.getElementById('btn-wf-apply')?.addEventListener('click', () => { closeSheet(); renderAll(); });
   }
 
-  // Shadowing Practice Card (Rhythm + Segment Scores + AI Recognition)
+  // Shadowing Practice Card (Redesigned iOS 27: Studio Dock + Unified Local/Cloud AI Word Diff + Score Ring & 3-Tile Segments)
   function renderShadowingCard(hebrew, title = '跟读录音对比') {
     const s = state.shadowState;
+    const hasRec = s === 'recorded' || s === 'playing';
+    const words = String(hebrew || '').trim().split(/\s+/).filter(Boolean);
+    const radius = 19, circ = (2 * Math.PI * radius).toFixed(1);
+    const offset = (2 * Math.PI * radius * (1 - state.shadowScore / 100)).toFixed(1);
+    const scoreClr = state.shadowScore >= 85 ? 'var(--p-success)' : (state.shadowScore >= 70 ? 'var(--p-warn)' : 'var(--p-error)');
+    const segs = [['开头', 92], ['中段', 76], ['结尾', 89]];
+    const statusText = s === 'recording' ? '● 正在录音 · 最长 10s'
+      : s === 'playing' ? (state.shadowPlayingSeg !== null ? `分段对比 · ${segs[state.shadowPlayingSeg][0]}` : '正在回放我的录音')
+      : hasRec ? '已录 2.4s' : '仅本机暂存 · 最长 10s';
+
     return `
-      <div class="p-3 rounded-2xl space-y-2.5 text-xs" style="background: var(--p-inset);">
-        <div class="flex items-center justify-between">
-          <span class="font-bold">${title}</span>
-          <span class="text-[10px]" style="color: var(--p-muted);">${s === 'recording' ? '正在录音… (最长 10s)' : s === 'recorded' ? '已完成录音' : s === 'playing' ? '正在回放…' : '仅本机暂存'}</span>
-        </div>
-        <div class="flex gap-2">
-          <button id="btn-sh-ref" class="spring-tap flex-1 py-2 rounded-full font-bold" style="background: var(--p-surface); color: var(--p-accent);">🔊 原音</button>
-          <button id="btn-sh-rec" class="spring-tap flex-1 py-2 rounded-full font-bold text-white" style="background: ${s === 'recording' ? 'var(--p-error)' : 'var(--p-accent-2)'};">${s === 'recording' ? '⏹ 停止录音' : (s === 'recorded' ? '🎙 重录' : '🎙 开始录音')}</button>
-          ${s === 'recorded' || s === 'playing' ? `<button id="btn-sh-play" class="spring-tap flex-1 py-2 rounded-full font-bold" style="background: var(--p-surface);">▶ 我的录音</button>` : ''}
-        </div>
-        ${s === 'recorded' || s === 'playing' ? `
-          <div class="p-3 rounded-xl space-y-2" style="background: var(--p-surface);">
-            <div class="flex items-center justify-between">
-              <span class="font-bold">节奏相似度 ${state.shadowScore} / 100</span>
-              <span class="text-[11px]" style="color: var(--p-success);">语速稳定 · 停顿自然</span>
+      <div class="rounded-[20px] overflow-hidden text-xs" style="background: var(--p-surface); border: 1px solid var(--p-border); box-shadow: var(--p-card-shadow);">
+        <!-- Zone A: Header + Studio Audio Dock -->
+        <div class="p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg text-white text-[11px] flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to));">🎙</span>
+              <span class="font-bold text-[13px]">${title}</span>
             </div>
-            <div class="space-y-1.5 pt-1 border-t" style="border-color: var(--p-border);">
-              <p class="font-semibold text-[11px]" style="color: var(--p-muted);">分段对比（点击先听原音再听你的录音）</p>
-              ${[['开头', 92], ['中段', 84], ['结尾', 89]].map(([seg, sc]) => `
-                <button onclick="window.__alefSpeak('${hebrew}','${seg}对比')" class="w-full flex items-center gap-2 text-[11px]">
-                  <span class="w-8 text-left">${seg}</span>
-                  <div class="flex-1 h-1.5 rounded-full overflow-hidden" style="background:var(--p-inset);"><div class="h-full rounded-full" style="width:${sc}%;background:var(--p-accent);"></div></div>
-                  <span class="tabular-nums font-bold">${sc}</span>
-                </button>
-              `).join('')}
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold tabular-nums" style="background:${s === 'recording' ? 'var(--p-error-bg)' : (s === 'playing' ? 'var(--p-success-bg)' : 'var(--p-inset)')}; color:${s === 'recording' ? 'var(--p-error)' : (s === 'playing' ? 'var(--p-success)' : 'var(--p-muted)')};">${statusText}</span>
+          </div>
+
+          ${s === 'recording' ? `
+            <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--p-inset);">
+              <div class="flex items-center justify-center gap-1 h-7">
+                ${[40, 75, 55, 95, 65, 85, 100, 60, 80, 50, 90, 70, 45, 85, 60, 40].map((h, i) => `
+                  <span class="w-1 rounded-full animate-pulse" style="height:${h}%; background: var(--p-error); animation-delay:${i * 60}ms;"></span>
+                `).join('')}
+              </div>
+              <div class="flex justify-between text-[10.5px]" style="color: var(--p-muted);">
+                <span>自然完整读一遍即可</span><span class="tabular-nums font-semibold">最长 10.0s</span>
+              </div>
             </div>
-            <button id="btn-sh-ai" class="spring-tap w-full py-2 rounded-full font-bold" style="background: var(--p-inset); color: var(--p-accent);">✨ 用 AI 识别 (${state.aiProvider.toUpperCase()})</button>
-            ${state.shadowAiResult ? `
-              <div class="p-2.5 rounded-xl text-[11px] space-y-1" style="background: var(--p-success-bg); color: var(--p-success);">
-                <p class="font-bold">识别结果：<span class="hebrew-print text-sm">${state.shadowAiResult}</span></p>
-                <p>✓ 识别结果与原句一致，发音清晰。</p>
+          ` : ''}
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-sh-ref" class="spring-tap py-2.5 rounded-xl font-bold text-[12px]" style="background: var(--p-inset); color: var(--p-ink); border: 1px solid var(--p-border);" ${s === 'recording' ? 'disabled' : ''}>🔊 原音</button>
+            <button id="btn-sh-rec" class="spring-tap py-2.5 rounded-xl font-bold text-[12px]" style="${s === 'recording' ? 'background: var(--p-error); color: #fff;' : (hasRec ? 'background: var(--p-surface); color: var(--p-accent); border: 1.5px solid var(--p-border);' : 'background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to)); color: #fff;')}">${s === 'recording' ? '⏹ 停止' : (hasRec ? '↻ 重录' : '🎙 开始录音')}</button>
+            <button id="btn-sh-play" class="spring-tap py-2.5 rounded-xl font-bold text-[12px]" style="background: ${s === 'playing' && state.shadowPlayingSeg === null ? 'var(--p-success-bg)' : 'var(--p-inset)'}; color: ${s === 'playing' && state.shadowPlayingSeg === null ? 'var(--p-success)' : 'var(--p-ink)'}; border: 1px solid var(--p-border); opacity: ${hasRec ? 1 : 0.42};" ${!hasRec ? 'disabled' : ''}>${s === 'playing' && state.shadowPlayingSeg === null ? '⏹ 停止' : '▶ 回放'}</button>
+          </div>
+        </div>
+
+        ${hasRec ? `
+          <!-- Zone B: Unified AI Recognition & Word-by-Word RTL Diff -->
+          <div class="mx-3.5 h-px" style="background: var(--p-border);"></div>
+          <div class="p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-[12px]">✨ AI 逐词转写对比</span>
+              <div class="inline-flex p-0.5 rounded-full text-[10.5px] font-bold" style="background: var(--p-inset); border: 1px solid var(--p-border);">
+                <button data-sh-eng="local" class="px-2.5 py-1 rounded-full transition" style="${state.shadowEngine === 'local' ? 'background: var(--p-surface); color: var(--p-accent);' : 'color: var(--p-muted);'}">🛡 本地离线</button>
+                <button data-sh-eng="cloud" class="px-2.5 py-1 rounded-full transition" style="${state.shadowEngine === 'cloud' ? 'background: var(--p-surface); color: var(--p-accent);' : 'color: var(--p-muted);'}">☁ 云端 AI</button>
+              </div>
+            </div>
+
+            ${state.shadowAiLoading ? `
+              <div class="p-3 rounded-2xl space-y-2" style="background: var(--p-inset);">
+                <p class="font-semibold text-[11.5px]" style="color: var(--p-accent);">〰 ${state.shadowEngine === 'local' ? '正在设备端用 Ivrit 离线转写…' : `正在通过 ${state.aiProvider.toUpperCase()} 识别…`}</p>
+                <div class="h-3 rounded-full w-4/5 ml-auto animate-pulse" style="background: var(--p-border);"></div>
+              </div>
+            ` : state.shadowAiResult ? `
+              <div class="p-3 rounded-2xl space-y-2.5" style="background: var(--p-inset); border: 1px solid var(--p-border);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background: var(--p-success-bg); color: var(--p-success);">✓ 全句一致 · ${words.length}/${words.length} 词</span>
+                  <button id="btn-sh-ai" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold" style="background: var(--p-surface); color: var(--p-muted); border: 1px solid var(--p-border);">↻ 重测</button>
+                </div>
+                <div class="p-2.5 rounded-xl space-y-1.5" style="background: var(--p-surface); border: 1px solid var(--p-border);">
+                  <div class="flex justify-between text-[10px] font-semibold" style="color: var(--p-muted);">
+                    <span>原句逐词对照</span>
+                    <span>${state.shadowEngine === 'local' ? 'Ivrit 本地 · 零上传' : state.aiProvider.toUpperCase()}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5" dir="rtl">
+                    ${words.map(w => `<span class="hebrew-print text-[20px] font-bold px-1.5 py-0.5 rounded-md" style="border-bottom: 2px solid var(--p-success);">${w}</span>`).join('')}
+                  </div>
+                </div>
+                <p class="text-[10.5px]" style="color: var(--p-muted);">识别结果与原句一致，发音清晰（识别仅供参考）。</p>
+              </div>
+            ` : `
+              <button id="btn-sh-ai" class="spring-tap w-full px-3.5 py-2.5 rounded-xl font-bold flex items-center justify-between" style="background: var(--p-inset); color: var(--p-accent); border: 1px solid var(--p-border);">
+                <span>${state.shadowEngine === 'local' ? '〰 本地离线逐词识别' : '✨ 用云端 AI 逐词识别'}</span>
+                <span class="text-[10.5px] font-semibold" style="color: var(--p-muted);">${state.shadowEngine === 'local' ? 'Ivrit · 零上传' : state.aiProvider.toUpperCase() + ' ›'}</span>
+              </button>
+            `}
+          </div>
+
+          <!-- Zone C: Compact Rhythm Ring + Expandable 3-Tile Segments -->
+          <div class="mx-3.5 h-px" style="background: var(--p-border);"></div>
+          <div class="p-3.5 space-y-2.5">
+            <button id="btn-sh-details" class="w-full flex items-center gap-3 text-left">
+              <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                  <circle cx="24" cy="24" r="${radius}" fill="none" stroke="var(--p-inset)" stroke-width="4.5" />
+                  <circle cx="24" cy="24" r="${radius}" fill="none" stroke="${scoreClr}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+                </svg>
+                <span class="absolute text-sm font-extrabold tabular-nums">${state.shadowScore}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="font-bold text-[12.5px]">节奏与声音对比</p>
+                <p class="text-[11px] truncate" style="color: var(--p-muted);">时长和停顿与原音接近</p>
+                <div class="flex gap-1.5 mt-1 text-[10px]">
+                  <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background: var(--p-inset); color: var(--p-muted);">语速 <b style="color:var(--p-ink);">91</b></span>
+                  <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background: var(--p-inset); color: var(--p-muted);">停顿 <b style="color:var(--p-ink);">85</b></span>
+                  <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background: var(--p-inset); color: var(--p-muted);">声音 <b style="color:var(--p-ink);">86</b></span>
+                </div>
+              </div>
+              <span class="px-2 py-1 rounded-full text-[10.5px] font-semibold shrink-0" style="background: var(--p-inset); color: var(--p-muted);">${state.shadowDetailsOpen ? '收起 ⌃' : '分段 ⌄'}</span>
+            </button>
+
+            ${state.shadowDetailsOpen ? `
+              <div class="pt-2 space-y-2 border-t border-dashed" style="border-color: var(--p-border);">
+                <div class="flex justify-between text-[10.5px]" style="color: var(--p-muted);">
+                  <span class="font-semibold" style="color: var(--p-ink);">分段听辨对比</span>
+                  <span>点按先听原音，再听录音</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${segs.map(([seg, sc], idx) => {
+                    const weak = idx === 1;
+                    const playing = state.shadowPlayingSeg === idx;
+                    const c = sc >= 85 ? 'var(--p-success)' : 'var(--p-warn)';
+                    return `
+                      <button data-sh-seg="${idx}" class="spring-tap p-2 rounded-xl flex flex-col items-center gap-1" style="background:${playing ? 'var(--p-success-bg)' : (weak ? 'var(--p-warn-bg)' : 'var(--p-inset)')}; border: 1px solid var(--p-border);">
+                        <div class="w-full flex justify-between text-[10.5px] font-bold"><span>${seg}</span><span style="color:var(--p-accent);">${playing ? '⏹' : '▶'}</span></div>
+                        <span class="text-base font-extrabold tabular-nums" style="color:${c};">${sc}</span>
+                        <div class="w-full h-1 rounded-full overflow-hidden" style="background: rgba(128,128,128,0.18);"><div class="h-full rounded-full" style="width:${sc}%; background:${c};"></div></div>
+                        <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded-full" style="background:var(--p-surface); color:${weak ? 'var(--p-warn)' : 'var(--p-muted)'};">${playing ? '播放中' : (weak ? '建议重听' : '点击对比')}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
               </div>
             ` : ''}
           </div>
@@ -1754,20 +1854,45 @@
   function bindShadowEvents(hebrew) {
     document.getElementById('btn-sh-ref')?.addEventListener('click', () => speakDemo(hebrew, '原音示范'));
     document.getElementById('btn-sh-rec')?.addEventListener('click', () => {
+      state.shadowPlayingSeg = null;
       state.shadowState = state.shadowState === 'recording' ? 'recorded' : 'recording';
+      if (state.shadowState === 'recording') { state.shadowAiResult = null; state.shadowAiLoading = false; }
       playTone(state.shadowState === 'recording' ? 500 : 650, 0.1);
       renderAll();
     });
     document.getElementById('btn-sh-play')?.addEventListener('click', () => {
+      state.shadowPlayingSeg = null;
       state.shadowState = state.shadowState === 'playing' ? 'recorded' : 'playing';
       speakDemo(hebrew, '我的跟读录音');
       renderAll();
     });
+    document.querySelectorAll('[data-sh-eng]').forEach(b => b.addEventListener('click', () => {
+      state.shadowEngine = b.getAttribute('data-sh-eng');
+      playTone(560, 0.06);
+      renderAll();
+    }));
     document.getElementById('btn-sh-ai')?.addEventListener('click', () => {
-      state.shadowAiResult = hebrew;
-      playTone(720, 0.14);
+      state.shadowAiLoading = true;
+      playTone(620, 0.08);
+      renderAll();
+      setTimeout(() => {
+        state.shadowAiLoading = false;
+        state.shadowAiResult = hebrew;
+        playTone(720, 0.14);
+        renderAll();
+      }, 650);
+    });
+    document.getElementById('btn-sh-details')?.addEventListener('click', () => {
+      state.shadowDetailsOpen = !state.shadowDetailsOpen;
       renderAll();
     });
+    document.querySelectorAll('[data-sh-seg]').forEach(b => b.addEventListener('click', () => {
+      const idx = Number(b.getAttribute('data-sh-seg'));
+      state.shadowPlayingSeg = state.shadowPlayingSeg === idx ? null : idx;
+      state.shadowState = state.shadowPlayingSeg !== null ? 'playing' : 'recorded';
+      speakDemo(hebrew, ['开头对比', '中段对比', '结尾对比'][idx]);
+      renderAll();
+    }));
   }
 
   function renderWordDetail() {

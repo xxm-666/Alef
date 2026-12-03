@@ -1221,7 +1221,27 @@ final class AlefCoreTests: XCTestCase {
         let repeated = try StudyAITranscript(text: "שלום שלום חבר", expected: "שלום חבר")
         XCTAssertEqual(repeated.extraWords, ["שלום"])
         XCTAssertTrue(repeated.missingWords.isEmpty)
+        XCTAssertFalse(repeated.isExactMatch)
         XCTAssertThrowsError(try StudyAITranscript(text: " ", expected: "שלום"))
+    }
+
+    func testAITranscriptWordTokensPreserveNiqqudAndFlagMissingOrExtraWords() throws {
+        let exact = try StudyAITranscript(text: "שלום מה נשמע היום", expected: "שָׁלוֹם, מָה נִשְׁמַע הַיּוֹם?")
+        XCTAssertTrue(exact.isExactMatch)
+        XCTAssertEqual(exact.expectedWordCount, 4)
+        XCTAssertEqual(exact.matchedWordCount, 4)
+        XCTAssertEqual(exact.expectedTokens.map(\.text), ["שָׁלוֹם,", "מָה", "נִשְׁמַע", "הַיּוֹם?"])
+        XCTAssertTrue(exact.expectedTokens.allSatisfy { $0.status == .matched })
+
+        let diff = try StudyAITranscript(
+            text: "אני רוצה כוס קפה מים בבקשה",
+            expected: "אֲנִי רוֹצֶה כּוֹס קָפֶה עִם חָלָב בְּבַקָּשָׁה"
+        )
+        XCTAssertFalse(diff.isExactMatch)
+        XCTAssertEqual(diff.expectedWordCount, 7)
+        XCTAssertEqual(diff.matchedWordCount, 5)
+        XCTAssertEqual(diff.expectedTokens.map(\.status), [.matched, .matched, .matched, .matched, .missing, .missing, .matched])
+        XCTAssertEqual(diff.recognizedTokens.map(\.status), [.matched, .matched, .matched, .matched, .extra, .matched])
     }
 
     func testShadowingRejectsSilenceSteadyNoiseAndShortTransients() {

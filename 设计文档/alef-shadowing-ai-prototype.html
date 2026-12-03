@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alef · AI 跟读分析 UI 重构原型（iOS 27）</title>
+  <style>
+    :root {
+      --bg-stage: #0B131A;
+      --bg-panel: #111D27;
+      --bg-panel-elev: #172634;
+      --panel-border: rgba(148, 210, 218, 0.14);
+      --panel-ink: #EDF6F8;
+      --panel-muted: #8FA9B5;
+      --panel-accent: #38BDF8;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-hebrew: "Times New Roman", "Frank Ruhl Libre", "Noto Serif Hebrew", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-ui);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 92%, rgba(99, 102, 241, 0.14), transparent 46%),
+        var(--bg-stage);
+      color: var(--panel-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= WORKBENCH LAYOUT ================= */
+    .workbench {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 1024px) {
+      .workbench { grid-template-columns: 1fr; }
+      .sidebar { border-right: none !important; border-bottom: 1px solid var(--panel-border); }
+    }
+
+    .sidebar {
+      background: rgba(15, 26, 35, 0.88);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--panel-border);
+      padding: 22px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0E7490, #2563EB);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-hebrew);
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11.5px; color: var(--panel-muted); margin-top: 2px; }
+
+    .ctrl-group {
+      background: rgba(23, 38, 52, 0.72);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--panel-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: rgba(9, 17, 24, 0.7);
+      padding: 4px;
+      border-radius: 11px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--panel-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn:hover { color: var(--panel-ink); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #0E7490, #2563EB);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.6);
+    }
+
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(9, 17, 24, 0.45);
+      border: 1px solid rgba(148, 210, 218, 0.1);
+      color: var(--panel-ink);
+      border-radius: 11px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preset-btn:hover {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+    .preset-btn.active {
+      background: rgba(14, 116, 144, 0.26);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .preset-name {
+      font-size: 12.5px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .preset-desc { font-size: 11px; color: var(--panel-muted); line-height: 1.35; }
+    .preset-pill {
+      font-size: 10px;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .chip-btn {
+      border: 1px solid rgba(148, 210, 218, 0.12);
+      background: rgba(9, 17, 24, 0.45);
+      color: var(--panel-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+    .chip-btn:hover { color: var(--panel-ink); border-color: rgba(148, 210, 218, 0.28); }
+    .chip-btn.active {
+      background: rgba(14, 116, 144, 0.30);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #E0F2FE;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .theme-swatch {
+      border: 1px solid rgba(148, 210, 218, 0.14);
+      background: rgba(9, 17, 24, 0.45);
+      color: var(--panel-ink);
+      border-radius: 10px;
+      padding: 6px 7px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .theme-swatch.active {
+      border-color: #38BDF8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--panel-muted);
+      padding-top: 2px;
+    }
+    .switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 99px;
+      background: rgba(148, 210, 218, 0.2);
+      position: relative;
+      cursor: pointer;
+      border: none;
+      transition: background 0.18s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease;
+    }
+    .switch.on { background: #0EA5E9; }
+    .switch.on::after { transform: translateX(16px); }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--panel-muted);
+      line-height: 1.45;
+    }
+    .notes-list li {
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+    }
+    .notes-num {
+      width: 17px;
+      height: 17px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .notes-list strong { color: var(--panel-ink); font-weight: 600; }
+
+    /* ================= STAGE AREA ================= */
+    .stage {
+      padding: 28px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    .stage-topbar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stage-hint {
+      font-size: 12.5px;
+      color: var(--panel-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #14B8A6;
+      box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.22);
+    }
+
+    .phones-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 32px;
+      width: 100%;
+    }
+
+    .phone-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .col-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 99px;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .col-badge.new {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.35), rgba(37, 99, 235, 0.35));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+    }
+    .col-badge.old {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #CBD5E1;
+    }
+
+    /* ================= IPHONE FRAME ================= */
+    .phone-bezel {
+      width: 392px;
+      max-width: calc(100vw - 32px);
+      border-radius: 54px;
+      padding: 11px;
+      background: linear-gradient(160deg, #3A424A 0%, #1C2024 45%, #2B3138 100%);
+      box-shadow:
+        0 34px 70px -18px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      position: relative;
+    }
+
+    /* ================= ALEF 6 NATIVE THEMES ================= */
+    .phone-screen {
+      --p-canvas: #F5F7FA;
+      --p-surface: #FFFFFF;
+      --p-inset: #EBF0F5;
+      --p-ink: #112430;
+      --p-muted: #5A707C;
+      --p-border: rgba(17, 36, 48, 0.09);
+      --p-accent: #0F7682;
+      --p-accent-2: #2563EB;
+      --p-hero-from: #0E7490;
+      --p-hero-to: #2563EB;
+      --p-ambient:
+        radial-gradient(circle at 18% 0%, rgba(14, 165, 233, 0.18), transparent 55%),
+        radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.14), transparent 48%);
+      --p-success: #0F766E;
+      --p-success-bg: #CCFBF1;
+      --p-success-border: rgba(15, 118, 110, 0.24);
+      --p-warn: #B45309;
+      --p-warn-bg: #FEF3C7;
+      --p-warn-border: rgba(180, 83, 9, 0.28);
+      --p-error: #BE123C;
+      --p-error-bg: #FFE4E6;
+      --p-error-border: rgba(190, 18, 60, 0.24);
+      --p-card-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.05);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-blur: 18px;
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-edge: rgba(15, 23, 42, 0.09);
+      --glass-specular: rgba(255, 255, 255, 0.85);
+
+      width: 100%;
+      height: 792px;
+      border-radius: 44px;
+      background: var(--p-ambient), var(--p-canvas);
+      color: var(--p-ink);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen[data-theme="white"] {
+      --p-canvas: #F9FBFA;
+      --p-surface: #FFFFFF;
+      --p-inset: #EFF3F2;
+      --p-accent: #17686D;
+      --p-accent-2: #0D9488;
+      --p-hero-from: #155E75;
+      --p-hero-to: #0D9488;
+      --p-ambient: radial-gradient(circle at 20% 0%, rgba(20, 184, 166, 0.14), transparent 55%);
+    }
+
+    .phone-screen[data-theme="parchment"] {
+      --p-canvas: #F7F0E3;
+      --p-surface: #FFFBF3;
+      --p-inset: #EFE4D1;
+      --p-ink: #2C2216;
+      --p-muted: #705F4B;
+      --p-border: rgba(74, 53, 30, 0.11);
+      --p-accent: #17686D;
+      --p-accent-2: #B45309;
+      --p-hero-from: #0F766E;
+      --p-hero-to: #B45309;
+      --p-ambient:
+        radial-gradient(circle at 18% 0%, rgba(217, 119, 6, 0.15), transparent 54%),
+        radial-gradient(circle at 88% 6%, rgba(15, 118, 110, 0.11), transparent 50%);
+      --glass-bg: rgba(255, 249, 238, 0.76);
+    }
+
+    .phone-screen[data-theme="rose"] {
+      --p-canvas: #FBF1F4;
+      --p-surface: #FFFAFC;
+      --p-inset: #F6E5EC;
+      --p-ink: #311724;
+      --p-muted: #795466;
+      --p-border: rgba(137, 59, 88, 0.12);
+      --p-accent: #9D174D;
+      --p-accent-2: #DB2777;
+      --p-hero-from: #9D174D;
+      --p-hero-to: #E11D48;
+      --p-ambient:
+        radial-gradient(circle at 20% 0%, rgba(244, 63, 94, 0.15), transparent 55%),
+        radial-gradient(circle at 86% 6%, rgba(192, 38, 211, 0.10), transparent 50%);
+      --glass-bg: rgba(255, 245, 248, 0.74);
+    }
+
+    .phone-screen[data-theme="violet"] {
+      --p-canvas: #F4F1FA;
+      --p-surface: #FDFAFF;
+      --p-inset: #EAE3F6;
+      --p-ink: #22193A;
+      --p-muted: #625582;
+      --p-border: rgba(93, 70, 133, 0.12);
+      --p-accent: #5B21B6;
+      --p-accent-2: #6366F1;
+      --p-hero-from: #5B21B6;
+      --p-hero-to: #4F46E5;
+      --p-ambient:
+        radial-gradient(circle at 18% 0%, rgba(139, 92, 246, 0.18), transparent 55%),
+        radial-gradient(circle at 86% 8%, rgba(59, 130, 246, 0.14), transparent 50%);
+      --glass-bg: rgba(249, 245, 255, 0.74);
+    }
+
+    .phone-screen[data-theme="dark"] {
+      --p-canvas: #0D1B22;
+      --p-surface: #152832;
+      --p-inset: #1D3542;
+      --p-ink: #EDF6F8;
+      --p-muted: #98B4BF;
+      --p-border: rgba(148, 210, 218, 0.14);
+      --p-accent: #5EEAD4;
+      --p-accent-2: #60A5FA;
+      --p-hero-from: #0F766E;
+      --p-hero-to: #1D4ED8;
+      --p-ambient:
+        radial-gradient(circle at 18% 0%, rgba(45, 212, 191, 0.18), transparent 55%),
+        radial-gradient(circle at 88% 8%, rgba(59, 130, 246, 0.18), transparent 50%);
+      --p-success: #5EEAD4;
+      --p-success-bg: rgba(20, 184, 166, 0.18);
+      --p-success-border: rgba(94, 234, 212, 0.30);
+      --p-warn: #FCD34D;
+      --p-warn-bg: rgba(245, 158, 11, 0.18);
+      --p-warn-border: rgba(252, 211, 77, 0.32);
+      --p-error: #FDA4AF;
+      --p-error-bg: rgba(244, 63, 94, 0.20);
+      --p-error-border: rgba(253, 164, 175, 0.32);
+      --p-card-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.35);
+      --glass-bg: rgba(22, 42, 52, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-edge: rgba(0, 0, 0, 0.40);
+      --glass-specular: rgba(255, 255, 255, 0.16);
+    }
+
+    .phone-screen.reduce-transparency {
+      --glass-blur: 0px !important;
+      --glass-bg: var(--p-surface) !important;
+    }
+
+    /* Status bar & Nav */
+    .ios-statusbar {
+      height: 48px;
+      padding: 12px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+    .dynamic-island {
+      width: 108px;
+      height: 28px;
+      background: #000;
+      border-radius: 99px;
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+    .island-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2A3C58, #06090F);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .ios-nav {
+      padding: 6px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .ios-back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-edge);
+      box-shadow: inset 0 1px 0 var(--glass-specular);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+    .ios-nav-title { font-size: 15px; font-weight: 700; }
+    .ios-nav-right {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: var(--p-inset);
+      color: var(--p-accent);
+    }
+
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 0; }
+
+    /* Context Target Card above shadowing */
+    .context-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      box-shadow: var(--p-card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .context-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--p-muted);
+      font-weight: 600;
+    }
+    .context-tag {
+      background: var(--p-inset);
+      color: var(--p-accent);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+    .hebrew-text {
+      font-family: var(--font-hebrew);
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.5;
+    }
+    .context-hebrew {
+      font-size: 26px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--p-ink);
+      margin-top: 2px;
+    }
+    .context-tr {
+      font-size: 12px;
+      color: var(--p-muted);
+      text-align: right;
+    }
+    .context-zh {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--p-ink);
+      margin-top: 2px;
+    }
+
+    /* ================= NEW REDESIGNED SHADOWING CARD ================= */
+    .sh-card {
+      background: var(--p-surface);
+      border: 1px solid var(--p-border);
+      border-radius: 22px;
+      box-shadow: var(--p-card-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Zone A: Header + Studio Dock */
+    .sh-zone-dock {
+      padding: 14px 14px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sh-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sh-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--p-ink);
+    }
+    .sh-title-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to));
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .sh-status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--p-inset);
+      color: var(--p-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .sh-status-pill.recording {
+      background: var(--p-error-bg);
+      color: var(--p-error);
+    }
+    .sh-status-pill.playing {
+      background: var(--p-success-bg);
+      color: var(--p-success);
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--p-error);
+      animation: blink 1s infinite;
+    }
+
+    /* Live Waveform Strip (Recording / Playing) */
+    .wave-strip {
+      background: var(--p-inset);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .wave-bars {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--p-hero-from), var(--p-hero-to));
+      animation: wavePulse 0.85s ease-in-out infinite;
+    }
+    .wave-strip.recording .wave-bar {
+      background: linear-gradient(180deg, #F43F5E, #BE123C);
+    }
+    .wave-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--p-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .wave-progress {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.18);
+      overflow: hidden;
+    }
+    .wave-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--p-error);
+      transition: width 0.2s linear;
+    }
+
+    /* 3-Column Studio Audio Dock */
+    .studio-dock {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .dock-btn {
+      border: 1px solid var(--p-border);
+      background: var(--p-inset);
+      color: var(--p-ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 650;
+      height: 44px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .dock-btn.active-soft {
+      background: var(--p-success-bg);
+      border-color: var(--p-success-border);
+      color: var(--p-success);
+    }
+    .dock-btn.primary-mic {
+      border: none;
+      background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to));
+      color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(14, 116, 144, 0.55);
+    }
+    .dock-btn.recording-stop {
+      border: none;
+      background: linear-gradient(135deg, #E11D48, #BE123C);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.20), 0 8px 18px -6px rgba(190, 18, 60, 0.55);
+      animation: stopPulse 1.5s infinite;
+    }
+    .dock-btn.retake-calm {
+      background: var(--p-surface);
+      border: 1.5px solid var(--p-border);
+      color: var(--p-accent);
+    }
+
+    /* Divider */
+    .sh-divider {
+      height: 1px;
+      background: var(--p-border);
+      margin: 0 14px;
+    }
+
+    /* Issue Banner (Calm recovery) */
+    .issue-banner {
+      margin: 0 14px 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--p-error-bg);
+      border: 1px solid var(--p-error-border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .issue-banner.neutral {
+      background: var(--p-inset);
+      border-color: var(--p-border);
+    }
+    .issue-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(190, 18, 60, 0.14);
+      color: var(--p-error);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .issue-banner.neutral .issue-icon {
+      background: var(--p-surface);
+      color: var(--p-muted);
+    }
+    .issue-title { font-size: 12.5px; font-weight: 700; color: var(--p-error); }
+    .issue-banner.neutral .issue-title { color: var(--p-ink); }
+    .issue-desc { font-size: 11.5px; color: var(--p-muted); margin-top: 2px; line-height: 1.45; }
+
+    /* ================= ZONE B: AI TRANSCRIPT & WORD DIFF (HERO) ================= */
+    .sh-zone-ai {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: linear-gradient(180deg, transparent, rgba(14, 116, 144, 0.03));
+    }
+
+    .ai-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ai-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--p-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Unified Engine Segmented Capsule */
+    .engine-seg {
+      display: inline-flex;
+      background: var(--p-inset);
+      padding: 3px;
+      border-radius: 99px;
+      border: 1px solid var(--p-border);
+      gap: 2px;
+    }
+    .engine-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--p-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+    .engine-seg-btn.active {
+      background: var(--p-surface);
+      color: var(--p-accent);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+
+    .engine-badge {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--p-inset);
+      color: var(--p-accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Trigger Button (before AI analysis runs) */
+    .ai-trigger-btn {
+      width: 100%;
+      border: 1px solid rgba(15, 118, 130, 0.24);
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.10), rgba(37, 99, 235, 0.08));
+      color: var(--p-accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.14s ease, background 0.18s ease;
+    }
+    .ai-trigger-btn:active { transform: scale(0.985); }
+    .ai-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-trigger-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--p-muted);
+    }
+
+    /* AI Loading Shimmer Card */
+    .ai-loading-box {
+      background: var(--p-inset);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-loading-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--p-accent);
+    }
+    .shimmer-line {
+      height: 14px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, rgba(128,128,128,0.12) 25%, rgba(128,128,128,0.22) 50%, rgba(128,128,128,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    /* Setup Prompt Card (Model not downloaded / Cloud not configured) */
+    .ai-setup-card {
+      background: var(--p-inset);
+      border: 1px dashed var(--p-border);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ai-setup-text { font-size: 11.5px; color: var(--p-muted); line-height: 1.45; }
+    .ai-setup-text strong { color: var(--p-ink); display: block; font-size: 12px; margin-bottom: 2px; }
+    .ai-setup-cta {
+      border: none;
+      background: var(--p-surface);
+      color: var(--p-accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 99px;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ================= WORD-BY-WORD HEBREW DIFF CANVAS ================= */
+    .diff-panel {
+      background: var(--p-inset);
+      border: 1px solid var(--p-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diff-panel.perfect {
+      background: linear-gradient(180deg, var(--p-success-bg), var(--p-inset));
+      border-color: var(--p-success-border);
+    }
+
+    .diff-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .match-badge.perfect {
+      background: var(--p-success-bg);
+      color: var(--p-success);
+      border: 1px solid var(--p-success-border);
+    }
+    .match-badge.partial {
+      background: var(--p-warn-bg);
+      color: var(--p-warn);
+      border: 1px solid var(--p-warn-border);
+    }
+    .recheck-btn {
+      border: none;
+      background: var(--p-surface);
+      color: var(--p-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 650;
+      padding: 4px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid var(--p-border);
+    }
+    .recheck-btn:hover { color: var(--p-accent); }
+
+    /* Expected sentence box with interactive RTL tokens */
+    .diff-block {
+      background: var(--p-surface);
+      border-radius: 13px;
+      padding: 10px 12px;
+      border: 1px solid var(--p-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .diff-block-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--p-muted);
+      letter-spacing: 0.02em;
+    }
+    .rtl-token-flow {
+      display: flex;
+      flex-wrap: wrap;
+      direction: rtl;
+      gap: 6px 7px;
+      align-items: baseline;
+      padding: 2px 0;
+    }
+    .he-tok {
+      font-family: var(--font-hebrew);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.35;
+      padding: 2px 7px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.14s ease;
+      position: relative;
+      border: 1px solid transparent;
+    }
+    .he-tok:active { transform: scale(0.95); }
+    .he-tok.ok {
+      color: var(--p-ink);
+      background: transparent;
+      border-bottom: 2px solid var(--p-success-border);
+      border-radius: 4px 4px 2px 2px;
+      padding-left: 3px;
+      padding-right: 3px;
+    }
+    .he-tok.missing {
+      background: var(--p-error-bg);
+      color: var(--p-error);
+      border-color: var(--p-error-border);
+      text-decoration: underline wavy var(--p-error);
+      text-underline-offset: 4px;
+    }
+    .he-tok.extra {
+      background: var(--p-warn-bg);
+      color: var(--p-warn);
+      border-color: var(--p-warn-border);
+    }
+    .he-tok.selected-tok {
+      box-shadow: 0 0 0 2px var(--p-accent);
+    }
+
+    .tok-inspector {
+      font-size: 11.5px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--p-inset);
+      color: var(--p-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      animation: fadeUp 0.18s ease;
+    }
+
+    /* Recognized speech strip */
+    .heard-strip {
+      background: rgba(128, 128, 128, 0.06);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .heard-strip .he-tok { font-size: 18.5px; font-weight: 600; }
+
+    /* Legend + Disclaimer */
+    .diff-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--p-muted);
+    }
+    .legend-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+    .l-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .l-dot.ok { background: var(--p-success); }
+    .l-dot.miss { background: var(--p-error); }
+    .l-dot.extra { background: var(--p-warn); }
+
+    /* ================= ZONE C: RHYTHM & ACOUSTIC DASHBOARD ================= */
+    .sh-zone-rhythm {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rhythm-summary-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+    }
+    .score-ring {
+      width: 50px;
+      height: 50px;
+      position: relative;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .score-ring svg {
+      width: 50px;
+      height: 50px;
+      transform: rotate(-90deg);
+    }
+    .score-ring-val {
+      position: absolute;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--p-ink);
+    }
+    .rhythm-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rhythm-head-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--p-ink);
+    }
+    .rhythm-feedback {
+      font-size: 11.5px;
+      color: var(--p-muted);
+      line-height: 1.35;
+    }
+    .metric-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .m-chip {
+      font-size: 10.5px;
+      font-weight: 650;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--p-inset);
+      color: var(--p-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .m-chip b { color: var(--p-ink); font-weight: 700; }
+    .chevron-pill {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--p-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: var(--p-inset);
+      flex-shrink: 0;
+    }
+
+    /* Expanded Details */
+    .rhythm-details {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--p-border);
+      animation: fadeUp 0.18s ease;
+    }
+    .duration-card {
+      background: var(--p-inset);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dur-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dur-track {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.16);
+      overflow: hidden;
+    }
+    .dur-fill { height: 100%; border-radius: 99px; }
+    .dur-fill.ref { background: var(--p-accent); }
+    .dur-fill.usr { background: var(--p-accent-2); }
+
+    /* 3-Column Interactive Segment Tiles */
+    .seg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--p-muted);
+    }
+    .seg-header strong { color: var(--p-ink); font-size: 11.5px; }
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .seg-tile {
+      border: 1px solid var(--p-border);
+      background: var(--p-inset);
+      border-radius: 14px;
+      padding: 9px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      color: var(--p-ink);
+      position: relative;
+    }
+    .seg-tile:active { transform: scale(0.96); }
+    .seg-tile.weak {
+      background: var(--p-warn-bg);
+      border-color: var(--p-warn-border);
+    }
+    .seg-tile.playing {
+      background: var(--p-success-bg);
+      border-color: var(--p-success-border);
+      box-shadow: 0 0 0 2px var(--p-success-border);
+    }
+    .seg-tile-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .seg-score {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .seg-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.18);
+      overflow: hidden;
+    }
+    .seg-bar-fill { height: 100%; border-radius: 99px; }
+    .seg-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 99px;
+      background: var(--p-surface);
+      color: var(--p-muted);
+    }
+    .seg-tile.weak .seg-tag { color: var(--p-warn); }
+    .seg-tile.playing .seg-tag { color: var(--p-success); }
+
+    .rhythm-footnote {
+      font-size: 10.5px;
+      color: var(--p-muted);
+      line-height: 1.4;
+    }
+
+    /* ================= OLD UI (FAITHFUL REPRODUCTION OF CURRENT StudyRecorder.swift) ================= */
+    .old-card {
+      background: var(--p-inset);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--p-muted);
+    }
+    .old-title { font-size: 14px; font-weight: 600; color: var(--p-ink); display: flex; align-items: center; gap: 6px; }
+    .old-box {
+      background: var(--p-surface);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--p-muted);
+    }
+    .old-box-title { font-size: 14px; font-weight: 600; color: var(--p-ink); }
+    .old-btn-row { display: flex; gap: 6px; }
+    .old-btn {
+      flex: 1;
+      border: 1px solid var(--p-border);
+      background: var(--p-surface);
+      color: var(--p-ink);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .old-btn.primary {
+      background: var(--p-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .old-prog-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+    }
+    .old-prog-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(128,128,128,0.2);
+      overflow: hidden;
+    }
+    .old-prog-bar > div { height: 100%; background: var(--p-accent); }
+    .old-caption-block {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--p-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ================= IOS PRIVACY CONSENT SHEET ================= */
+    .ios-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 15, 22, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      padding: 12px;
+      z-index: 30;
+      animation: fadeIn 0.16s ease;
+    }
+    .ios-sheet {
+      width: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-title { font-size: 15px; font-weight: 700; text-align: center; color: var(--p-ink); }
+    .sheet-desc { font-size: 11.5px; color: var(--p-muted); text-align: center; line-height: 1.48; padding: 0 4px; }
+    .sheet-action {
+      width: 100%;
+      border: none;
+      background: var(--p-surface);
+      color: var(--p-accent);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 1px solid var(--p-border);
+    }
+    .sheet-action.cancel {
+      background: var(--p-inset);
+      color: var(--p-muted);
+      font-weight: 650;
+    }
+
+    /* Toast */
+    .ios-toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      color: var(--p-ink);
+      font-size: 11.5px;
+      font-weight: 650;
+      padding: 7px 14px;
+      border-radius: 99px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+      z-index: 40;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: fadeUp 0.18s ease;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes stopPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22), 0 8px 18px -6px rgba(190, 18, 60, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.04), 0 8px 18px -6px rgba(190, 18, 60, 0.55); }
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="workbench">
+    <!-- LEFT SIDEBAR: INTERACTIVE DESIGN CONTROLS -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-icon">א</div>
+        <div>
+          <div class="brand-title">AI 跟读分析 · UI 重构原型</div>
+          <div class="brand-sub">ShadowingPracticeCard · iOS 27 视觉升级</div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>视图模式</span><span>Before / After</span></div>
+        <div class="seg-row" id="view-mode-seg">
+          <button class="seg-btn active" data-view="compare">左右对比</button>
+          <button class="seg-btn" data-view="new">仅看新版</button>
+          <button class="seg-btn" data-view="old">仅看旧版</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>典型场景预设</span><span>可点击交互</span></div>
+        <div class="preset-list" id="preset-list"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>识别引擎配置</span><span>对应设置项</span></div>
+        <div class="engine-grid" id="engine-grid"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>Alef 6 套原生主题</span></div>
+        <div class="theme-grid" id="theme-grid"></div>
+        <div class="toggle-row">
+          <span>无障碍：减少透明度</span>
+          <button class="switch" id="btn-reduce-trans" aria-label="减少透明度"></button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label"><span>核心重构要点</span></div>
+        <ul class="notes-list">
+          <li><span class="notes-num">1</span><span><strong>消除套娃卡片</strong>：从“灰底套 3 个白盒 + 4 条通栏按钮”重构为单卡三段分层。</span></li>
+          <li><span class="notes-num">2</span><span><strong>三列录音操控台</strong>：原音 / 居中录音主按钮 / 我的录音，录完自动降噪为「重录」让位分析。</span></li>
+          <li><span class="notes-num">3</span><span><strong>RTL 希伯来逐词 Diff 高亮</strong>：大号衬线字体逐词标注命中、漏读与多读，点词即可查看提示。</span></li>
+          <li><span class="notes-num">4</span><span><strong>统一引擎胶囊</strong>：本地 Ivrit 与云端 AI 合并为紧凑分段切换，不再上下重复堆叠两块。</span></li>
+          <li><span class="notes-num">5</span><span><strong>环形节奏仪 + 三段瓷砖</strong>：默认紧凑一行可扫读，展开后三段并排点按试听并标出最弱段。</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- RIGHT STAGE: REALISTIC IPHONE MOCKUPS -->
+    <main class="stage">
+      <div class="stage-topbar">
+        <div class="stage-hint">
+          <span class="live-dot"></span>
+          <span>右侧手机界面为<strong>全交互原型</strong>：可直接点「原音 / 录音 / 本地或云端识别 / 希伯来高亮词 / 分段试听」体验完整动效。</span>
+        </div>
+      </div>
+      <div class="phones-wrap" id="phones-wrap"></div>
+    </main>
+  </div>
+
+  <script>
+    // ================= REALISTIC SCENARIOS =================
+    const SCENARIOS = [
+      {
+        id: 'partial-diff',
+        name: '长句 · 疑似漏读与替换',
+        pill: '主场景',
+        desc: '展示 RTL 逐词高亮 Diff、缺失词/替换词区分、最弱分段标记',
+        contextType: '情景短句 · 咖啡馆点单',
+        cardTitle: '跟读短句',
+        hebrew: 'אֲנִי רוֹצֶה כּוֹס קָפֶה עִם חָלָב בְּבַקָּשָׁה',
+        tr: 'ani rotse kos kafe im chalav bevakasha',
+        zh: '我想要一杯加奶的咖啡，谢谢。',
+        shadowState: 'recorded',
+        rhythm: {
+          score: 84, paceScore: 88, pauseScore: 79,
+          refDur: 2.64, usrDur: 2.86, refPauses: 1, usrPauses: 2,
+          feedback: '你的录音停顿略多，中段可尝试连读。',
+          acousticScore: 81,
+          segments: [
+            { name: '开头', score: 92 },
+            { name: '中段', score: 69 },
+            { name: '结尾', score: 87 },
+          ]
+        },
+        aiStatus: 'done',
+        aiResult: {
+          expectedTokens: [
+            { text: 'אֲנִי', status: 'ok' },
+            { text: 'רוֹצֶה', status: 'ok' },
+            { text: 'כּוֹס', status: 'ok' },
+            { text: 'קָפֶה', status: 'ok' },
+            { text: 'עִם', status: 'missing', tip: '疑似漏读词：原音中位于 קָפֶה 与 חָלָב 之间，发音为 im。' },
+            { text: 'חָלָב', status: 'missing', tip: '疑似被替换为 מַיִם：注意喉音 ח (ch) 与尾音 ב (v)。' },
+            { text: 'בְּבַקָּשָׁה', status: 'ok' },
+          ],
+          heardTokens: [
+            { text: 'אני', status: 'ok' },
+            { text: 'רוצה', status: 'ok' },
+            { text: 'כוס', status: 'ok' },
+            { text: 'קפה', status: 'ok' },
+            { text: 'מים', status: 'extra', tip: 'AI 听到的替换词（mayim），原句此处应为 עִם חָלָב。' },
+            { text: 'בבקשה', status: 'ok' },
+          ],
+          rawText: 'אני רוצה כוס קפה מים בבקשה',
+          missingWords: ['עם', 'חלב'],
+          extraWords: ['מים'],
+          matchedCount: 5,
+          totalCount: 7,
+        },
+        detailsExpanded: true,
+        issue: null,
+        localModelInstalled: true,
+      },
+      {
+        id: 'perfect-match',
+        name: '短句 · 100% 全句一致',
+        pill: '高分',
+        desc: '展示全部命中时的清爽翠绿正反馈与紧凑收起态',
+        contextType: '日常寒暄 · A1',
+        cardTitle: '跟读短句',
+        hebrew: 'שָׁלוֹם, מָה נִשְׁמַע הַיּוֹם?',
+        tr: 'shalom, ma nishma hayom?',
+        zh: '你好，今天怎么样？',
+        shadowState: 'recorded',
+        rhythm: {
+          score: 95, paceScore: 96, pauseScore: 93,
+          refDur: 1.92, usrDur: 1.98, refPauses: 1, usrPauses: 1,
+          feedback: '时长和停顿与原音非常接近。',
+          acousticScore: 93,
+          segments: [
+            { name: '开头', score: 95 },
+            { name: '中段', score: 91 },
+            { name: '结尾', score: 94 },
+          ]
+        },
+        aiStatus: 'done',
+        aiResult: {
+          expectedTokens: [
+            { text: 'שָׁלוֹם,', status: 'ok' },
+            { text: 'מָה', status: 'ok' },
+            { text: 'נִשְׁמַע', status: 'ok' },
+            { text: 'הַיּוֹם?', status: 'ok' },
+          ],
+          heardTokens: [
+            { text: 'שלום', status: 'ok' },
+            { text: 'מה', status: 'ok' },
+            { text: 'נשמע', status: 'ok' },
+            { text: 'היום', status: 'ok' },
+          ],
+          rawText: 'שלום מה נשמע היום',
+          missingWords: [],
+          extraWords: [],
+          matchedCount: 4,
+          totalCount: 4,
+        },
+        detailsExpanded: false,
+        issue: null,
+        localModelInstalled: true,
+      },
+      {
+        id: 'word-compact',
+        name: '单词详情 · 初始待录 / 待识别',
+        pill: '入口态',
+        desc: '展示刚录完尚未点识别、以及单词详情页中的紧凑比例',
+        contextType: '核心词汇 · 名词',
+        cardTitle: '跟读对比',
+        hebrew: 'הִתְקַדְּמוּת',
+        tr: 'hitkadmut',
+        zh: '进步、进展',
+        shadowState: 'recorded',
+        rhythm: {
+          score: 89, paceScore: 91, pauseScore: 86,
+          refDur: 1.18, usrDur: 1.24, refPauses: 0, usrPauses: 0,
+          feedback: '时长和停顿与原音接近。',
+          acousticScore: 87,
+          segments: [
+            { name: '开头', score: 90 },
+            { name: '中段', score: 85 },
+            { name: '结尾', score: 86 },
+          ]
+        },
+        aiStatus: 'idle',
+        aiResult: {
+          expectedTokens: [{ text: 'הִתְקַדְּמוּת', status: 'ok' }],
+          heardTokens: [{ text: 'התקדמות', status: 'ok' }],
+          rawText: 'התקדמות',
+          missingWords: [],
+          extraWords: [],
+          matchedCount: 1,
+          totalCount: 1,
+        },
+        detailsExpanded: false,
+        issue: null,
+        localModelInstalled: true,
+      },
+      {
+        id: 'recording-live',
+        name: '录音中 · 实时动态波形',
+        pill: '动态',
+        desc: '展示红点计时、实时 24 条声波跳动与醒目停止按钮',
+        contextType: '分级阅读 · 第 2 句',
+        cardTitle: '跟读第 2 句',
+        hebrew: 'הָרַכֶּבֶת מַגִּיעָה בְּעוֹד חָמֵשׁ דַּקּוֹת.',
+        tr: 'harakevet magi’a be’od chamesh dakot.',
+        zh: '火车还有五分钟进站。',
+        shadowState: 'recording',
+        rhythm: {
+          score: 88, paceScore: 90, pauseScore: 85,
+          refDur: 2.30, usrDur: 2.40, refPauses: 0, usrPauses: 0,
+          feedback: '时长和停顿与原音接近。',
+          acousticScore: 86,
+          segments: [{ name: '开头', score: 88 }, { name: '中段', score: 84 }, { name: '结尾', score: 87 }]
+        },
+        aiStatus: 'idle',
+        aiResult: {
+          expectedTokens: [
+            { text: 'הָרַכֶּבֶת', status: 'ok' },
+            { text: 'מַגִּיעָה', status: 'ok' },
+            { text: 'בְּעוֹד', status: 'ok' },
+            { text: 'חָמֵשׁ', status: 'ok' },
+            { text: 'דַּקּוֹת.', status: 'ok' },
+          ],
+          heardTokens: [
+            { text: 'הרכבת', status: 'ok' },
+            { text: 'מגיעה', status: 'ok' },
+            { text: 'בעוד', status: 'ok' },
+            { text: 'חמש', status: 'ok' },
+            { text: 'דקות', status: 'ok' },
+          ],
+          rawText: 'הרכבת מגיעה בעוד חמש דקות',
+          missingWords: [],
+          extraWords: [],
+          matchedCount: 5,
+          totalCount: 5,
+        },
+        detailsExpanded: false,
+        issue: null,
+        localModelInstalled: true,
+      },
+      {
+        id: 'analyzing-loading',
+        name: 'AI 转写中 · 骨架加载态',
+        pill: '加载',
+        desc: '点击识别后的平滑过渡骨架，避免生硬转圈跳动',
+        contextType: '情景短句 · 问路',
+        cardTitle: '跟读短句',
+        hebrew: 'סְלִיחָה, אֵיפֹה תַּחֲנַת הָאוֹטוֹבּוּס?',
+        tr: 'slicha, eifo tachanat ha’otobus?',
+        zh: '打扰一下，公交车站在哪里？',
+        shadowState: 'recorded',
+        rhythm: {
+          score: 86, paceScore: 89, pauseScore: 82,
+          refDur: 2.15, usrDur: 2.31, refPauses: 1, usrPauses: 1,
+          feedback: '时长和停顿与原音接近。',
+          acousticScore: 84,
+          segments: [{ name: '开头', score: 91 }, { name: '中段', score: 80 }, { name: '结尾', score: 83 }]
+        },
+        aiStatus: 'loading',
+        aiResult: {
+          expectedTokens: [
+            { text: 'סְלִיחָה,', status: 'ok' },
+            { text: 'אֵיפֹה', status: 'ok' },
+            { text: 'תַּחֲנַת', status: 'ok' },
+            { text: 'הָאוֹטוֹבּוּס?', status: 'ok' },
+          ],
+          heardTokens: [
+            { text: 'סליחה', status: 'ok' },
+            { text: 'איפה', status: 'ok' },
+            { text: 'תחנת', status: 'ok' },
+            { text: 'האוטובוס', status: 'ok' },
+          ],
+          rawText: 'סליחה איפה תחנת האוטובוס',
+          missingWords: [],
+          extraWords: [],
+          matchedCount: 4,
+          totalCount: 4,
+        },
+        detailsExpanded: false,
+        issue: null,
+        localModelInstalled: true,
+      },
+      {
+        id: 'edge-issues',
+        name: '异常引导 · 声音过轻 / 未下模型',
+        pill: '边界态',
+        desc: '展示温和结构化的重录提示与离线模型下载引导',
+        contextType: '情景短句 · 自我介绍',
+        cardTitle: '跟读短句',
+        hebrew: 'נָעִים מְאוֹד, שְׁמִי דָּנִי.',
+        tr: 'na’im me’od, shmi Dani.',
+        zh: '很高兴认识你，我叫丹尼。',
+        shadowState: 'recorded',
+        rhythm: null,
+        aiStatus: 'idle',
+        aiResult: null,
+        detailsExpanded: false,
+        issue: {
+          title: '未检测到足够发声，暂未评分',
+          message: '请靠近麦克风并完整读一遍后再停止录音。',
+          canRecognize: true,
+        },
+        localModelInstalled: false,
+      }
+    ];
+
+    const ENGINE_MODES = [
+      { id: 'both', label: '本地 + 云端', local: true, cloud: true },
+      { id: 'local', label: '仅本地 Ivrit', local: true, cloud: false },
+      { id: 'cloud', label: '仅云端 AI', local: false, cloud: true },
+      { id: 'appstore', label: 'App Store 版', local: true, cloud: false, appStore: true },
+    ];
+
+    const THEMES = [
+      { id: 'system', label: '跟随系统', dot: 'linear-gradient(135deg,#0E7490,#2563EB)' },
+      { id: 'white', label: '纯白', dot: 'linear-gradient(135deg,#155E75,#0D9488)' },
+      { id: 'parchment', label: '羊皮纸', dot: 'linear-gradient(135deg,#0F766E,#B45309)' },
+      { id: 'rose', label: '玫瑰', dot: 'linear-gradient(135deg,#9D174D,#E11D48)' },
+      { id: 'violet', label: '紫罗兰', dot: 'linear-gradient(135deg,#5B21B6,#4F46E5)' },
+      { id: 'dark', label: '深色', dot: 'linear-gradient(135deg,#0D1B22,#1D4ED8)' },
+    ];
+
+    // ================= STATE =================
+    const state = {
+      viewMode: 'compare', // compare | new | old
+      scenarioId: 'partial-diff',
+      engineMode: 'both',
+      activeEngine: 'local', // local | cloud
+      cloudProvider: 'OpenRouter · Whisper',
+      theme: 'system',
+      reduceTransparency: false,
+      // Live interactive overrides per scenario
+      shadowState: 'recorded', // idle | recording | recorded | playing
+      recSeconds: 3.4,
+      playingRef: false,
+      playingSegment: null,
+      detailsExpanded: true,
+      aiStatus: 'done', // idle | loading | done
+      selectedTokenKey: null,
+      showConsentSheet: false,
+      toast: null,
+    };
+
+    let recTimer = null;
+    let toastTimer = null;
+    let segTimer = null;
+    let audioCtx = null;
+
+    function playTone(freq = 540, dur = 0.09) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      clearTimeout(toastTimer);
+      renderStage();
+      toastTimer = setTimeout(() => {
+        state.toast = null;
+        renderStage();
+      }, 2200);
+    }
+
+    function currentScenario() {
+      return SCENARIOS.find(s => s.id === state.scenarioId) || SCENARIOS[0];
+    }
+
+    function currentEngineCfg() {
+      return ENGINE_MODES.find(e => e.id === state.engineMode) || ENGINE_MODES[0];
+    }
+
+    function loadScenario(id) {
+      clearInterval(recTimer);
+      clearTimeout(segTimer);
+      const sc = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+      state.scenarioId = sc.id;
+      state.shadowState = sc.shadowState;
+      state.recSeconds = sc.shadowState === 'recording' ? 3.4 : (sc.rhythm?.usrDur || 2.1);
+      state.playingRef = false;
+      state.playingSegment = null;
+      state.detailsExpanded = sc.detailsExpanded;
+      state.aiStatus = sc.aiStatus;
+      state.selectedTokenKey = null;
+      state.showConsentSheet = false;
+      if (state.shadowState === 'recording') startRecTicker();
+      renderAll();
+    }
+
+    function startRecTicker() {
+      clearInterval(recTimer);
+      recTimer = setInterval(() => {
+        if (state.shadowState !== 'recording') { clearInterval(recTimer); return; }
+        state.recSeconds = +(state.recSeconds + 0.1).toFixed(1);
+        if (state.recSeconds >= 10.0) {
+          state.recSeconds = 10.0;
+          state.shadowState = 'recorded';
+          clearInterval(recTimer);
+          playTone(660, 0.12);
+          showToast('已达到 10 秒上限，录音已保存');
+        }
+        renderStage();
+      }, 100);
+    }
+
+    // ================= SVG ICONS =================
+    const ICO = {
+      mic: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>`,
+      stop: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>`,
+      speaker: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+      redo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+      shield: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>`,
+      cloud: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+      sparkles: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+      check: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      alert: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,
+      chevronDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      chevronUp: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+      wave: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 12h-1"/></svg>`,
+    };
+
+    function scoreColor(score) {
+      if (score >= 85) return 'var(--p-success)';
+      if (score >= 70) return 'var(--p-warn)';
+      return 'var(--p-error)';
+    }
+
+    function renderWaveBars(count = 24) {
+      const heights = [38, 62, 48, 86, 72, 42, 95, 68, 54, 88, 100, 66, 46, 82, 92, 58, 74, 44, 84, 62, 50, 76, 42, 34];
+      return Array.from({ length: count }, (_, i) => {
+        const h = heights[i % heights.length];
+        const delay = (i * 0.055).toFixed(2);
+        return `<span class="wave-bar" style="height:${h}%; animation-delay:${delay}s;"></span>`;
+      }).join('');
+    }
+
+    // ================= NEW REDESIGNED CARD RENDERER =================
+    function renderNewShadowingCard(sc) {
+      const eng = currentEngineCfg();
+      const s = state.shadowState;
+      const hasRec = s === 'recorded' || s === 'playing';
+      const activeEngine = (eng.local && eng.cloud)
+        ? state.activeEngine
+        : (eng.local ? 'local' : 'cloud');
+
+      // Status pill
+      let statusHtml = `<span class="sh-status-pill">仅本机暂存 · 最长 10s</span>`;
+      if (s === 'recording') {
+        const secs = String(Math.floor(state.recSeconds)).padStart(2, '0');
+        const tenths = Math.floor((state.recSeconds * 10) % 10);
+        statusHtml = `<span class="sh-status-pill recording"><span class="rec-dot"></span>00:${secs}.${tenths} / 00:10</span>`;
+      } else if (state.playingRef) {
+        statusHtml = `<span class="sh-status-pill playing">正在播放原音…</span>`;
+      } else if (s === 'playing') {
+        statusHtml = `<span class="sh-status-pill playing">${state.playingSegment !== null ? `分段对比 · ${sc.rhythm.segments[state.playingSegment].name}` : '正在回放我的录音…'}</span>`;
+      } else if (hasRec) {
+        statusHtml = `<span class="sh-status-pill">已录 ${state.recSeconds.toFixed(1)}s</span>`;
+      }
+
+      // Live waveform when recording
+      const waveHtml = s === 'recording' ? `
+        <div class="wave-strip recording">
+          <div class="wave-bars">${renderWaveBars(26)}</div>
+          <div class="wave-progress"><div class="wave-progress-fill" style="width:${Math.min(100, state.recSeconds * 10)}%"></div></div>
+          <div class="wave-meta">
+            <span>自然完整读一遍即可</span>
+            <span>${state.recSeconds.toFixed(1)}s / 10.0s</span>
+          </div>
+        </div>
+      ` : '';
+
+      // Center mic button style adapts by state
+      let micBtnClass = 'primary-mic';
+      let micBtnBody = `${ICO.mic}<span>开始录音</span>`;
+      if (s === 'recording') {
+        micBtnClass = 'recording-stop';
+        micBtnBody = `${ICO.stop}<span>停止录音</span>`;
+      } else if (hasRec && !sc.issue) {
+        micBtnClass = 'retake-calm';
+        micBtnBody = `${ICO.redo}<span>重录</span>`;
+      } else if (sc.issue) {
+        micBtnClass = 'primary-mic';
+        micBtnBody = `${ICO.mic}<span>重新录音</span>`;
+      }
+
+      // Issue banner if quality check failed
+      const issueHtml = (hasRec && sc.issue) ? `
+        <div class="issue-banner">
+          <div class="issue-icon">${ICO.alert}</div>
+          <div>
+            <div class="issue-title">${sc.issue.title}</div>
+            <div class="issue-desc">${sc.issue.message}</div>
+          </div>
+        </div>
+      ` : '';
+
+      // Zone B: Unified AI Recognition & Word Diff
+      let aiZoneHtml = '';
+      if (hasRec && (eng.local || eng.cloud)) {
+        const engineControl = (eng.local && eng.cloud) ? `
+          <div class="engine-seg">
+            <button class="engine-seg-btn ${activeEngine === 'local' ? 'active' : ''}" data-switch-eng="local">${ICO.shield}<span>本地离线</span></button>
+            <button class="engine-seg-btn ${activeEngine === 'cloud' ? 'active' : ''}" data-switch-eng="cloud">${ICO.cloud}<span>云端 AI</span></button>
+          </div>
+        ` : (activeEngine === 'local'
+          ? `<span class="engine-badge">${ICO.shield} Ivrit 本地 · 零上传</span>`
+          : `<span class="engine-badge">${ICO.cloud} ${state.cloudProvider}</span>`);
+
+        let aiBody = '';
+        if (activeEngine === 'local' && !sc.localModelInstalled) {
+          aiBody = `
+            <div class="ai-setup-card">
+              <div class="ai-setup-text">
+                <strong>尚未下载离线语音模型（Ivrit）</strong>
+                下载一次即可全程设备端离线转写，零隐私外传。
+              </div>
+              <button class="ai-setup-cta" data-action="go-download">去下载 ›</button>
+            </div>
+          `;
+        } else if (state.aiStatus === 'loading') {
+          aiBody = `
+            <div class="ai-loading-box">
+              <div class="ai-loading-head">
+                ${ICO.wave}
+                <span>${activeEngine === 'local' ? '正在设备端用 Ivrit 离线转写…' : `正在通过 ${state.cloudProvider} 识别…`}</span>
+              </div>
+              <div class="shimmer-line" style="width:88%; margin-left:auto;"></div>
+              <div class="shimmer-line" style="width:64%; margin-left:auto;"></div>
+            </div>
+          `;
+        } else if (state.aiStatus === 'done' && !sc.aiResult) {
+          aiBody = `
+            <div class="issue-banner" style="margin:0;">
+              <div class="issue-icon">${ICO.alert}</div>
+              <div style="flex:1;">
+                <div class="issue-title">未识别到可对照的希伯来语</div>
+                <div class="issue-desc">本次录音可能声音过轻，请靠近麦克风清楚地重读一遍后再试。</div>
+              </div>
+            </div>
+          `;
+        } else if (state.aiStatus === 'done' && sc.aiResult) {
+          const res = sc.aiResult;
+          const isPerfect = res.missingWords.length === 0 && res.extraWords.length === 0;
+          const badgeHtml = isPerfect
+            ? `<span class="match-badge perfect">${ICO.check} 全句一致 · ${res.matchedCount}/${res.totalCount} 词</span>`
+            : `<span class="match-badge partial">命中 ${res.matchedCount}/${res.totalCount} 词 · ${res.missingWords.length + res.extraWords.length} 处差异</span>`;
+
+          // Find selected token tip if any
+          let tipHtml = '';
+          if (state.selectedTokenKey) {
+            const [group, idxStr] = state.selectedTokenKey.split(':');
+            const list = group === 'exp' ? res.expectedTokens : res.heardTokens;
+            const tok = list[Number(idxStr)];
+            if (tok) {
+              const msg = tok.tip || (tok.status === 'ok'
+                ? `「${tok.text}」发音清晰命中！`
+                : `建议点按上方「原音」重点对照该词发音。`);
+              tipHtml = `
+                <div class="tok-inspector">
+                  <span>${msg}</span>
+                  <button class="recheck-btn" data-action="play-ref" style="flex-shrink:0;">🔊 听原音</button>
+                </div>
+              `;
+            }
+          }
+
+          aiBody = `
+            <div class="diff-panel ${isPerfect ? 'perfect' : ''}">
+              <div class="diff-status-row">
+                ${badgeHtml}
+                <button class="recheck-btn" data-action="run-ai">${ICO.redo}<span>重测</span></button>
+              </div>
+
+              <div class="diff-block">
+                <div class="diff-block-label">
+                  <span>原句逐词对照（点击词条看提示）</span>
+                  <span>${activeEngine === 'local' ? 'Ivrit 离线' : state.cloudProvider}</span>
+                </div>
+                <div class="rtl-token-flow">
+                  ${res.expectedTokens.map((t, i) => `
+                    <span class="he-tok ${t.status} ${state.selectedTokenKey === `exp:${i}` ? 'selected-tok' : ''}" data-tok="exp:${i}">${t.text}</span>
+                  `).join('')}
+                </div>
+                ${tipHtml}
+              </div>
+
+              ${!isPerfect ? `
+                <div class="heard-strip">
+                  <div class="diff-block-label">
+                    <span>AI 听到的内容</span>
+                    <span>已标出多读 / 替换词</span>
+                  </div>
+                  <div class="rtl-token-flow">
+                    ${res.heardTokens.map((t, i) => `
+                      <span class="he-tok ${t.status} ${state.selectedTokenKey === `hrd:${i}` ? 'selected-tok' : ''}" data-tok="hrd:${i}">${t.text}</span>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="diff-footer">
+                <div class="legend-row">
+                  <span class="legend-item"><span class="l-dot ok"></span>命中</span>
+                  ${res.missingWords.length ? `<span class="legend-item"><span class="l-dot miss"></span>漏读/替换</span>` : ''}
+                  ${res.extraWords.length ? `<span class="legend-item"><span class="l-dot extra"></span>多读</span>` : ''}
+                </div>
+                <span>识别仅供参考</span>
+              </div>
+            </div>
+          `;
+        } else {
+          // Idle trigger button
+          aiBody = `
+            <button class="ai-trigger-btn" data-action="run-ai">
+              <span class="ai-trigger-left">
+                ${activeEngine === 'local' ? ICO.wave : ICO.sparkles}
+                <span>${activeEngine === 'local' ? '本地离线逐词识别' : '用云端 AI 逐词识别'}</span>
+              </span>
+              <span class="ai-trigger-sub">${activeEngine === 'local' ? 'Ivrit · 零上传' : '发送前确认 ›'}</span>
+            </button>
+          `;
+        }
+
+        aiZoneHtml = `
+          <div class="sh-divider"></div>
+          <div class="sh-zone-ai">
+            <div class="ai-top-row">
+              <span class="ai-section-title">${ICO.sparkles}<span>AI 逐词转写对比</span></span>
+              ${engineControl}
+            </div>
+            ${aiBody}
+          </div>
+        `;
+      }
+
+      // Zone C: Rhythm & 3-Segment Acoustic Comparison
+      let rhythmZoneHtml = '';
+      if (hasRec && sc.rhythm) {
+        const r = sc.rhythm;
+        const radius = 20;
+        const circ = 2 * Math.PI * radius;
+        const offset = circ * (1 - r.score / 100);
+        const weakestIdx = r.segments.reduce((minI, seg, i, arr) => seg.score < arr[minI].score ? i : minI, 0);
+        const maxScore = Math.max(...r.segments.map(x => x.score));
+        const flagWeak = (maxScore - r.segments[weakestIdx].score) >= 12;
+
+        const maxDur = Math.max(r.refDur, r.usrDur, 0.1);
+
+        const detailsHtml = state.detailsExpanded ? `
+          <div class="rhythm-details">
+            <div class="duration-card">
+              <div class="dur-row">
+                <span style="color:var(--p-muted);font-weight:600;">原音</span>
+                <div class="dur-track"><div class="dur-fill ref" style="width:${(r.refDur / maxDur * 100).toFixed(0)}%"></div></div>
+                <span style="text-align:right;font-weight:700;">${r.refDur.toFixed(2)}s</span>
+              </div>
+              <div class="dur-row">
+                <span style="color:var(--p-muted);font-weight:600;">录音</span>
+                <div class="dur-track"><div class="dur-fill usr" style="width:${(r.usrDur / maxDur * 100).toFixed(0)}%"></div></div>
+                <span style="text-align:right;font-weight:700;">${r.usrDur.toFixed(2)}s</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--p-muted);display:flex;justify-content:space-between;padding-top:2px;">
+                <span>停顿对比：原音 ${r.refPauses} 次 · 录音 ${r.usrPauses} 次</span>
+                <span>声音相似度 ${r.acousticScore}/100</span>
+              </div>
+            </div>
+
+            <div class="seg-header">
+              <strong>分段听辨对比</strong>
+              <span>点按先听原音，再听你的录音</span>
+            </div>
+            <div class="seg-grid">
+              ${r.segments.map((seg, idx) => {
+                const isWeak = flagWeak && idx === weakestIdx;
+                const isPlaying = state.playingSegment === idx;
+                return `
+                  <button class="seg-tile ${isWeak ? 'weak' : ''} ${isPlaying ? 'playing' : ''}" data-seg="${idx}">
+                    <div class="seg-tile-top">
+                      <span>${seg.name}</span>
+                      <span style="color:${isPlaying ? 'var(--p-success)' : 'var(--p-accent)'};">${isPlaying ? ICO.stop : ICO.play}</span>
+                    </div>
+                    <div class="seg-score" style="color:${scoreColor(seg.score)};">${seg.score}</div>
+                    <div class="seg-bar"><div class="seg-bar-fill" style="width:${seg.score}%;background:${scoreColor(seg.score)};"></div></div>
+                    <span class="seg-tag">${isPlaying ? '播放中…' : (isWeak ? '建议重听' : '点击对比')}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="rhythm-footnote">声音相似度会受嗓音、麦克风与环境噪声影响，仅供跟读节奏参考。</div>
+          </div>
+        ` : '';
+
+        rhythmZoneHtml = `
+          <div class="sh-divider"></div>
+          <div class="sh-zone-rhythm">
+            <button class="rhythm-summary-btn" data-action="toggle-details">
+              <div class="score-ring">
+                <svg viewBox="0 0 50 50">
+                  <circle cx="25" cy="25" r="${radius}" fill="none" stroke="var(--p-inset)" stroke-width="4.5" />
+                  <circle cx="25" cy="25" r="${radius}" fill="none" stroke="${scoreColor(r.score)}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+                </svg>
+                <span class="score-ring-val">${r.score}</span>
+              </div>
+              <div class="rhythm-mid">
+                <div class="rhythm-head-line">节奏与声音对比</div>
+                <div class="rhythm-feedback">${r.feedback}</div>
+                <div class="metric-chips">
+                  <span class="m-chip">语速 <b>${r.paceScore}</b></span>
+                  <span class="m-chip">停顿 <b>${r.pauseScore}</b></span>
+                  <span class="m-chip">声音 <b>${r.acousticScore}</b></span>
+                </div>
+              </div>
+              <span class="chevron-pill">${state.detailsExpanded ? '收起' : '分段'}${state.detailsExpanded ? ICO.chevronUp : ICO.chevronDown}</span>
+            </button>
+            ${detailsHtml}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="sh-card">
+          <div class="sh-zone-dock">
+            <div class="sh-header">
+              <div class="sh-title-wrap">
+                <span class="sh-title-icon">${ICO.mic}</span>
+                <span>${sc.cardTitle}</span>
+              </div>
+              ${statusHtml}
+            </div>
+            ${waveHtml}
+            <div class="studio-dock">
+              <button class="dock-btn ${state.playingRef ? 'active-soft' : ''}" data-action="play-ref" ${s === 'recording' ? 'disabled' : ''}>
+                ${ICO.speaker}<span>原音</span>
+              </button>
+              <button class="dock-btn ${micBtnClass}" data-action="toggle-rec">
+                ${micBtnBody}
+              </button>
+              <button class="dock-btn ${s === 'playing' && state.playingSegment === null ? 'active-soft' : ''}" data-action="play-usr" ${!hasRec ? 'disabled' : ''}>
+                ${s === 'playing' && state.playingSegment === null ? ICO.stop : ICO.play}<span>${s === 'playing' && state.playingSegment === null ? '停止' : '回放'}</span>
+              </button>
+            </div>
+          </div>
+          ${issueHtml}
+          ${aiZoneHtml}
+          ${rhythmZoneHtml}
+        </div>
+      `;
+    }
+
+    // ================= OLD UI REPRODUCTION (CURRENT StudyRecorder.swift) =================
+    function renderOldShadowingCard(sc) {
+      const eng = currentEngineCfg();
+      const s = state.shadowState;
+      const hasRec = s === 'recorded' || s === 'playing';
+      const r = sc.rhythm;
+
+      return `
+        <div class="old-card">
+          <div class="old-title">🎙 ${sc.cardTitle}</div>
+          ${s === 'recording' ? `<div style="color:var(--p-error);font-size:11.5px;">正在录音…</div>` : (!hasRec ? `<div style="font-size:11.5px;">最长 10 秒，仅本机暂存</div>` : '')}
+
+          ${hasRec ? `
+            <div class="old-box">
+              ${sc.issue ? `
+                <div class="old-box-title" style="color:var(--p-error);">这次暂不评分</div>
+                <div>${sc.issue.message}</div>
+              ` : `
+                <div class="old-box-title">节奏相似度 ${r.score} / 100</div>
+                <div>${r.feedback}</div>
+              `}
+            </div>
+          ` : ''}
+
+          <div class="old-btn-row">
+            <div class="old-btn">🔊 原音</div>
+            ${hasRec ? `<div class="old-btn">▶ 我的录音</div>` : ''}
+          </div>
+          <div class="old-btn ${s === 'recording' || !hasRec ? 'primary' : ''}">
+            ${s === 'recording' ? '⏹ 停止录音' : (hasRec ? '🎙 重录' : '🎙 开始录音')}
+          </div>
+
+          ${hasRec && r ? `
+            <div style="padding:4px 2px;">
+              <div style="display:flex;justify-content:space-between;color:var(--p-muted);font-size:12px;">
+                <span>查看对比详情</span><span>${state.detailsExpanded ? '⌄' : '›'}</span>
+              </div>
+              ${state.detailsExpanded ? `
+                <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;">
+                  <div>原音 ${r.refDur.toFixed(2)} 秒 · 录音 ${r.usrDur.toFixed(2)} 秒</div>
+                  <div>语速 ${r.paceScore} · 停顿 ${r.pauseScore}（原音 ${r.refPauses} 次，你的录音 ${r.usrPauses} 次）</div>
+                  <div class="old-box-title" style="font-size:13px;margin-top:4px;">声音相似度 ${r.acousticScore} / 100</div>
+                  <div>点按一段，先听原音，再听你的录音。</div>
+                  ${r.segments.map(seg => `
+                    <div class="old-prog-row">
+                      <div style="flex:1;">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${seg.name}</span><span>${seg.score} / 100</span></div>
+                        <div class="old-prog-bar"><div style="width:${seg.score}%"></div></div>
+                      </div>
+                      <span style="font-size:16px;color:var(--p-accent);">▷</span>
+                    </div>
+                  `).join('')}
+                  <div>声音相似度也会受嗓音、麦克风和环境噪声影响，仅供跟读参考。</div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${hasRec && eng.local ? `
+            <div class="old-box">
+              ${sc.localModelInstalled ? `
+                <div class="old-btn">〰 本地离线识别</div>
+                ${state.aiStatus === 'loading' ? `<div>◌ 正在本地识别录音…</div>` : (state.aiStatus === 'done' && sc.aiResult ? `
+                  <div style="font-weight:600;color:var(--p-accent);">🛡 本地离线转写（Ivrit）</div>
+                  <div class="old-caption-block">
+                    <div style="font-weight:600;">原句</div>
+                    <div>${sc.hebrew}</div>
+                    <div style="font-weight:600;">识别结果</div>
+                    <div>${sc.aiResult.rawText}</div>
+                    ${sc.aiResult.missingWords.length === 0 && sc.aiResult.extraWords.length === 0 ? `<div>识别结果与原句一致。</div>` : ''}
+                    ${sc.aiResult.missingWords.length ? `<div>疑似漏读或替换：${sc.aiResult.missingWords.join(' · ')}</div>` : ''}
+                    ${sc.aiResult.extraWords.length ? `<div>疑似多读或替换：${sc.aiResult.extraWords.join(' · ')}</div>` : ''}
+                    <div>识别可能有误，请结合原音和回放判断。</div>
+                  </div>
+                ` : '')}
+              ` : `
+                <div>本地离线识别已开启，请先到「我的 → ${eng.appStore ? '本地语音识别' : 'AI 与语音识别'}」下载离线模型。</div>
+              `}
+            </div>
+          ` : ''}
+
+          ${hasRec && eng.cloud ? `
+            <div class="old-box">
+              <div class="old-btn">☁ ${eng.local ? '用云端 AI 识别' : '用AI识别'}</div>
+              ${state.aiStatus === 'done' && sc.aiResult && !eng.local ? `
+                <div class="old-caption-block">
+                  <div style="font-weight:600;">原句</div>
+                  <div>${sc.hebrew}</div>
+                  <div style="font-weight:600;">识别结果</div>
+                  <div>${sc.aiResult.rawText}</div>
+                  ${sc.aiResult.missingWords.length ? `<div>疑似漏读或替换：${sc.aiResult.missingWords.join(' · ')}</div>` : ''}
+                  ${sc.aiResult.extraWords.length ? `<div>疑似多读或替换：${sc.aiResult.extraWords.join(' · ')}</div>` : ''}
+                  <div>识别可能有误，请结合原音和回放判断。</div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ================= PHONE WRAPPER =================
+    function renderPhone(kind) {
+      const sc = currentScenario();
+      const isNew = kind === 'new';
+      const consentHtml = (isNew && state.showConsentSheet) ? `
+        <div class="ios-sheet-backdrop" data-action="close-sheet">
+          <div class="ios-sheet" onclick="event.stopPropagation()">
+            <div class="sheet-title">发送本次跟读录音？</div>
+            <div class="sheet-desc">所选云端服务将收到本次录音并进行转写。Alef 会在设备上将转写结果与原句对比。服务可能留存录音并按用量计费。</div>
+            <button class="sheet-action" data-consent-provider="OpenRouter · Whisper">同意并发送至 OpenRouter</button>
+            <button class="sheet-action" data-consent-provider="OpenAI · Whisper">同意并发送至 OpenAI</button>
+            <button class="sheet-action" data-consent-provider="阿里云网关">同意并发送至阿里云</button>
+            <button class="sheet-action cancel" data-action="close-sheet">取消</button>
+          </div>
+        </div>
+      ` : '';
+
+      const toastHtml = (isNew && state.toast) ? `<div class="ios-toast">${state.toast}</div>` : '';
+
+      return `
+        <div class="phone-col">
+          <div class="col-badge ${isNew ? 'new' : 'old'}">
+            ${isNew ? '✨ 重构后 · iOS 27 新设计（可交互）' : '现状 · 当前 StudyRecorder.swift'}
+          </div>
+          <div class="phone-bezel">
+            <div class="phone-screen ${state.reduceTransparency ? 'reduce-transparency' : ''}" data-theme="${state.theme}">
+              <div class="ios-statusbar">
+                <span>18:28</span>
+                <div class="dynamic-island"><span class="island-lens"></span></div>
+                <span style="font-size:11px;">5G 100%</span>
+              </div>
+              <div class="ios-nav">
+                <span class="ios-back-pill">‹ 返回</span>
+                <span class="ios-nav-title">跟读练习</span>
+                <span class="ios-nav-right">元音点 开</span>
+              </div>
+              <div class="phone-scroll">
+                <div class="context-card">
+                  <div class="context-meta">
+                    <span class="context-tag">${sc.contextType}</span>
+                    <span>支持慢速 / 角色原音</span>
+                  </div>
+                  <div class="hebrew-text context-hebrew">${sc.hebrew}</div>
+                  <div class="context-tr">${sc.tr}</div>
+                  <div class="context-zh">${sc.zh}</div>
+                </div>
+                ${isNew ? renderNewShadowingCard(sc) : renderOldShadowingCard(sc)}
+              </div>
+              ${consentHtml}
+              ${toastHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= RENDER SIDEBAR & STAGE =================
+    function renderSidebar() {
+      document.querySelectorAll('#view-mode-seg .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.viewMode);
+      });
+
+      document.getElementById('preset-list').innerHTML = SCENARIOS.map(sc => `
+        <button class="preset-btn ${sc.id === state.scenarioId ? 'active' : ''}" data-preset="${sc.id}">
+          <div class="preset-name">
+            <span>${sc.name}</span>
+            <span class="preset-pill">${sc.pill}</span>
+          </div>
+          <div class="preset-desc">${sc.desc}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('engine-grid').innerHTML = ENGINE_MODES.map(e => `
+        <button class="chip-btn ${e.id === state.engineMode ? 'active' : ''}" data-eng-mode="${e.id}">${e.label}</button>
+      `).join('');
+
+      document.getElementById('theme-grid').innerHTML = THEMES.map(t => `
+        <button class="theme-swatch ${t.id === state.theme ? 'active' : ''}" data-theme-pick="${t.id}">
+          <span class="swatch-dot" style="background:${t.dot};"></span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('btn-reduce-trans').classList.toggle('on', state.reduceTransparency);
+      bindSidebarEvents();
+    }
+
+    function renderStage() {
+      const wrap = document.getElementById('phones-wrap');
+      if (state.viewMode === 'compare') {
+        wrap.innerHTML = renderPhone('old') + renderPhone('new');
+      } else if (state.viewMode === 'new') {
+        wrap.innerHTML = renderPhone('new');
+      } else {
+        wrap.innerHTML = renderPhone('old');
+      }
+      bindPhoneEvents();
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderStage();
+    }
+
+    // ================= EVENTS =================
+    function bindSidebarEvents() {
+      document.querySelectorAll('#view-mode-seg .seg-btn').forEach(btn => {
+        btn.onclick = () => { state.viewMode = btn.dataset.view; renderAll(); };
+      });
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.onclick = () => loadScenario(btn.dataset.preset);
+      });
+      document.querySelectorAll('[data-eng-mode]').forEach(btn => {
+        btn.onclick = () => {
+          state.engineMode = btn.dataset.engMode;
+          const cfg = currentEngineCfg();
+          if (cfg.local && !cfg.cloud) state.activeEngine = 'local';
+          if (!cfg.local && cfg.cloud) state.activeEngine = 'cloud';
+          renderAll();
+        };
+      });
+      document.querySelectorAll('[data-theme-pick]').forEach(btn => {
+        btn.onclick = () => { state.theme = btn.dataset.themePick; renderAll(); };
+      });
+      document.getElementById('btn-reduce-trans').onclick = () => {
+        state.reduceTransparency = !state.reduceTransparency;
+        renderAll();
+      };
+    }
+
+    function triggerAIRecognition() {
+      const sc = currentScenario();
+      const eng = currentEngineCfg();
+      const activeEngine = (eng.local && eng.cloud) ? state.activeEngine : (eng.local ? 'local' : 'cloud');
+      if (activeEngine === 'cloud' && !state.showConsentSheet) {
+        state.showConsentSheet = true;
+        renderStage();
+        return;
+      }
+      runRecognitionNow();
+    }
+
+    function runRecognitionNow() {
+      state.showConsentSheet = false;
+      state.aiStatus = 'loading';
+      state.selectedTokenKey = null;
+      playTone(620, 0.08);
+      renderStage();
+      setTimeout(() => {
+        state.aiStatus = 'done';
+        playTone(760, 0.12);
+        renderStage();
+      }, 850);
+    }
+
+    function bindPhoneEvents() {
+      document.querySelectorAll('[data-action="play-ref"]').forEach(btn => {
+        btn.onclick = () => {
+          playTone(580, 0.12);
+          state.playingRef = !state.playingRef;
+          state.playingSegment = null;
+          if (state.playingRef) {
+            setTimeout(() => { state.playingRef = false; renderStage(); }, 1600);
+          }
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-action="toggle-rec"]').forEach(btn => {
+        btn.onclick = () => {
+          state.playingRef = false;
+          state.playingSegment = null;
+          if (state.shadowState === 'recording') {
+            clearInterval(recTimer);
+            state.shadowState = 'recorded';
+            state.aiStatus = 'idle';
+            playTone(660, 0.11);
+            showToast(`录音完成 (${state.recSeconds.toFixed(1)}s)，已生成节奏对比`);
+          } else {
+            state.shadowState = 'recording';
+            state.recSeconds = 0.2;
+            state.aiStatus = 'idle';
+            state.selectedTokenKey = null;
+            playTone(480, 0.10);
+            startRecTicker();
+          }
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-action="play-usr"]').forEach(btn => {
+        btn.onclick = () => {
+          if (state.shadowState === 'playing' && state.playingSegment === null) {
+            state.shadowState = 'recorded';
+          } else {
+            state.playingSegment = null;
+            state.shadowState = 'playing';
+            playTone(520, 0.11);
+            setTimeout(() => {
+              if (state.shadowState === 'playing' && state.playingSegment === null) {
+                state.shadowState = 'recorded';
+                renderStage();
+              }
+            }, 1700);
+          }
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-switch-eng]').forEach(btn => {
+        btn.onclick = () => {
+          state.activeEngine = btn.dataset.switchEng;
+          state.selectedTokenKey = null;
+          playTone(560, 0.06);
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-action="run-ai"]').forEach(btn => {
+        btn.onclick = triggerAIRecognition;
+      });
+
+      document.querySelectorAll('[data-consent-provider]').forEach(btn => {
+        btn.onclick = () => {
+          state.cloudProvider = btn.dataset.consentProvider;
+          runRecognitionNow();
+        };
+      });
+
+      document.querySelectorAll('[data-action="close-sheet"]').forEach(el => {
+        el.onclick = () => { state.showConsentSheet = false; renderStage(); };
+      });
+
+      document.querySelectorAll('[data-action="toggle-details"]').forEach(btn => {
+        btn.onclick = () => {
+          state.detailsExpanded = !state.detailsExpanded;
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-tok]').forEach(el => {
+        el.onclick = () => {
+          const key = el.dataset.tok;
+          state.selectedTokenKey = state.selectedTokenKey === key ? null : key;
+          playTone(640, 0.05);
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-seg]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.seg);
+          clearTimeout(segTimer);
+          if (state.playingSegment === idx) {
+            state.playingSegment = null;
+            state.shadowState = 'recorded';
+          } else {
+            state.playingSegment = idx;
+            state.shadowState = 'playing';
+            playTone(600, 0.09);
+            const segName = currentScenario().rhythm.segments[idx].name;
+            showToast(`先播原音「${segName}」→ 再播你的录音`);
+            segTimer = setTimeout(() => {
+              state.playingSegment = null;
+              state.shadowState = 'recorded';
+              renderStage();
+            }, 1900);
+          }
+          renderStage();
+        };
+      });
+
+      document.querySelectorAll('[data-action="go-download"]').forEach(btn => {
+        btn.onclick = () => showToast('将跳转至「我的 → AI 与语音识别」下载 Ivrit 模型');
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

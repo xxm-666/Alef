@@ -145,26 +145,90 @@ enum StudyAIError: LocalizedError {
     }
 }
 
+struct StudyAITranscriptToken: Identifiable, Equatable, Sendable {
+    enum Status: Equatable, Sendable {
+        case matched, missing, extra
+    }
+
+    let id: Int
+    let text: String
+    let status: Status
+}
+
 struct StudyAITranscript: Sendable {
     let text: String
     let missingWords: [String]
     let extraWords: [String]
+    let expectedTokens: [StudyAITranscriptToken]
+    let recognizedTokens: [StudyAITranscriptToken]
+    let expectedWordCount: Int
+    let matchedWordCount: Int
+
+    var isExactMatch: Bool {
+        missingWords.isEmpty && extraWords.isEmpty
+    }
 
     init(text: String, expected: String) throws {
-        let recognized = Self.words(in: text)
+        let recognizedChunks = Self.tokenizeDisplay(text)
+        let recognized = recognizedChunks.flatMap(\.normalized)
         guard recognized.contains(where: { $0.unicodeScalars.contains { (0x05D0...0x05EA).contains($0.value) } }) else {
             throw StudyAIError.noSpeech
         }
+        let expectedChunks = Self.tokenizeDisplay(expected)
+        let expectedWords = expectedChunks.flatMap(\.normalized)
+
         self.text = text
-        let difference = recognized.difference(from: Self.words(in: expected))
-        missingWords = difference.removals.reversed().compactMap {
-            if case let .remove(_, word, _) = $0 { return word }
-            return nil
+        let difference = recognized.difference(from: expectedWords)
+        var removedExpectedOffsets: Set<Int> = []
+        var missing: [String] = []
+        for change in difference.removals.reversed() {
+            if case let .remove(offset, word, _) = change {
+                removedExpectedOffsets.insert(offset)
+                missing.append(word)
+            }
         }
-        extraWords = difference.insertions.compactMap {
-            if case let .insert(_, word, _) = $0 { return word }
-            return nil
+        var insertedRecognizedOffsets: Set<Int> = []
+        var extra: [String] = []
+        for change in difference.insertions {
+            if case let .insert(offset, word, _) = change {
+                insertedRecognizedOffsets.insert(offset)
+                extra.append(word)
+            }
         }
+        missingWords = missing
+        extraWords = extra
+        expectedWordCount = expectedWords.count
+        matchedWordCount = max(0, expectedWords.count - removedExpectedOffsets.count)
+
+        expectedTokens = expectedChunks.enumerated().map { index, chunk in
+            let isMissing = !chunk.wordIndices.isEmpty &&
+                chunk.wordIndices.contains { removedExpectedOffsets.contains($0) }
+            return StudyAITranscriptToken(id: index, text: chunk.display, status: isMissing ? .missing : .matched)
+        }
+        recognizedTokens = recognizedChunks.enumerated().map { index, chunk in
+            let isExtra = !chunk.wordIndices.isEmpty &&
+                chunk.wordIndices.contains { insertedRecognizedOffsets.contains($0) }
+            return StudyAITranscriptToken(id: index, text: chunk.display, status: isExtra ? .extra : .matched)
+        }
+    }
+
+    private struct DisplayChunk {
+        let display: String
+        let normalized: [String]
+        let wordIndices: Range<Int>
+    }
+
+    private static func tokenizeDisplay(_ text: String) -> [DisplayChunk] {
+        var chunks: [DisplayChunk] = []
+        var cursor = 0
+        for part in text.split(whereSeparator: \.isWhitespace) {
+            let display = String(part)
+            let normalized = words(in: display)
+            let range = cursor..<(cursor + normalized.count)
+            cursor += normalized.count
+            chunks.append(DisplayChunk(display: display, normalized: normalized, wordIndices: range))
+        }
+        return chunks
     }
 
     private static func words(in text: String) -> [String] {
