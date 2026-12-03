@@ -105,7 +105,9 @@ jobs:
           test -s "$app/StudyAssets/audio/correct.wav"
           test -x "$widget/DailyLetterWidget"
           test -s "$widget/widget-words.json"
+          test -d "$app/Frameworks/whisper.framework"
           # Keep the App Group in both signatures for sideloading tools to provision when re-signing.
+          find "$app/Frameworks" -maxdepth 1 -name '*.framework' -exec codesign --force --sign - {} +
           codesign --force --sign - --generate-entitlement-der --entitlements "$entitlements" "$widget"
           codesign --force --sign - --generate-entitlement-der --entitlements "$entitlements" "$app"
           codesign --verify --deep "$app"

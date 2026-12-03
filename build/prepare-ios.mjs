@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
 import { excludePublishedLibraryAudio } from './export-course-audio.mjs';
+import { ensureWhisperXCFramework } from './fetch-whisper-framework.mjs';
 
 const root = new URL('../', import.meta.url);
 const assets = new URL('ios/App/App/StudyAssets/', root);
@@ -87,6 +88,7 @@ await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContent
 const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>
   ({ id, hebrew, transliteration, meaningZh }));
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
+await ensureWhisperXCFramework(root);
 console.log(
   `Prepared ${summary.letters} letters, ${summary.words} words, ${summary.phrases} phrases, ` +
     `${summary.readings} readings, ${summary.courses} courses (${summary.courseUnits} units / ${summary.courseLessons} lessons) ` +

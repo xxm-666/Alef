@@ -622,11 +622,19 @@ struct ShadowingPracticeCard: View {
         let gateway: String
     }
 
+    private struct LocalASRRequest: Equatable {
+        let id = UUID()
+        let recording: URL
+        let expected: String
+    }
+
+    @AppStorage(StudyLocalASRSettings.enabledKey) private var localASREnabled = false
     @AppStorage(StudyAIKeychain.enabledKey) private var aiEnabled = false
     @AppStorage(StudyOpenRouterModel.preferenceKey) private var openRouterModel = StudyOpenRouterModel.whisper
     @AppStorage(StudyAIKeychain.gatewayKey) private var aiGateway = ""
     @AppStorage(StudyAIKeychain.revisionKey) private var aiSettingsRevision = 0
     @Environment(StudyProgress.self) private var progress
+    @Environment(StudyLocalASRManager.self) private var localASR
     @EnvironmentObject private var audio: StudyAudio
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
@@ -640,6 +648,8 @@ struct ShadowingPracticeCard: View {
     @State private var comparison: (recording: URL, result: Result<StudyRhythmComparison, StudyRecordingIssue>)?
     @State private var showsComparisonDetails = false
 
+    @State private var localRequest: LocalASRRequest?
+    @State private var localResult: Result<StudyAITranscript, Error>?
     @State private var showsAIProviders = false
     @State private var aiRequest: AIRequest?
     @State private var aiResults: [StudyAIProvider: Result<StudyAITranscript, StudyAIError>] = [:]
@@ -683,9 +693,15 @@ struct ShadowingPracticeCard: View {
             if case .success(let result)? = currentComparison {
                 comparisonDetails(result)
             }
-            if !StudyDistribution.isAppStore, let recording = recorder.completedRecordingURL,
-               aiEnabled && canRecognize(recording) {
-                aiComparisonView(recording: recording)
+            if let recording = recorder.completedRecordingURL,
+               canRecognize(recording),
+               localASREnabled || (!StudyDistribution.isAppStore && aiEnabled) {
+                if localASREnabled {
+                    localASRComparisonView(recording: recording)
+                }
+                if !StudyDistribution.isAppStore && aiEnabled {
+                    aiComparisonView(recording: recording)
+                }
             }
         }
         .padding(10)
@@ -695,6 +711,19 @@ struct ShadowingPracticeCard: View {
             let result = await StudyRhythmComparison.analyze(recording: recording, reference: referenceURL)
             guard !Task.isCancelled, recorder.completedRecordingURL == recording else { return }
             comparison = (recording, result)
+        }
+        .task(id: localRequest) {
+            guard localASREnabled, let request = localRequest, recorder.completedRecordingURL == request.recording else { return }
+            do {
+                let result = try await localASR.transcribe(recording: request.recording, expected: request.expected)
+                guard !Task.isCancelled, localRequest == request else { return }
+                localResult = .success(result)
+                localRequest = nil
+            } catch {
+                guard !Task.isCancelled, localRequest == request else { return }
+                localResult = .failure(error)
+                localRequest = nil
+            }
         }
         .task(id: aiRequest) {
             guard aiEnabled, let request = aiRequest, recorder.completedRecordingURL == request.recording else { return }
@@ -727,6 +756,12 @@ struct ShadowingPracticeCard: View {
         .onChange(of: recorder.completedRecordingURL) { _, _ in
             showsComparisonDetails = false
             resetAIComparison()
+        }
+        .onChange(of: localASREnabled) { _, enabled in
+            if !enabled {
+                localRequest = nil
+                localResult = nil
+            }
         }
         .onChange(of: aiEnabled, initial: true) { _, _ in reloadAIConfiguration() }
         .onChange(of: aiSettingsRevision) { _, _ in reloadAIConfiguration() }
@@ -896,9 +931,48 @@ struct ShadowingPracticeCard: View {
     }
 
     private func resetAIComparison() {
+        localRequest = nil
+        localResult = nil
         showsAIProviders = false
         aiRequest = nil
         aiResults = [:]
+    }
+
+    private func startLocalASRComparison(recording: URL) {
+        guard localASREnabled, localASR.isInstalled, recorder.completedRecordingURL == recording,
+              canRecognize(recording), localRequest == nil else { return }
+        localResult = nil
+        localRequest = LocalASRRequest(recording: recording, expected: hebrew)
+    }
+
+    private func localASRComparisonView(recording: URL) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if localASR.isInstalled {
+                Button {
+                    startLocalASRComparison(recording: recording)
+                } label: {
+                    Label("本地离线识别", systemImage: "waveform")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(StudyButtonStyle())
+                .disabled(localRequest != nil)
+                if localRequest != nil {
+                    ProgressView("正在本地识别录音…")
+                } else if let localResult {
+                    Label("本地离线转写（Ivrit）", systemImage: "lock.shield")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(progress.theme.accent)
+                    transcriptResultView(localResult)
+                }
+            } else {
+                Text("本地离线识别已开启，请先到「我的 → \(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别")」下载离线模型。")
+            }
+        }
+        .font(.caption)
+        .foregroundStyle(progress.theme.mutedInk)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func canRecognize(_ recording: URL) -> Bool {
@@ -923,7 +997,7 @@ struct ShadowingPracticeCard: View {
                 Button {
                     showsAIProviders = true
                 } label: {
-                    Label("用AI识别", systemImage: "waveform")
+                    Label(localASREnabled ? "用云端 AI 识别" : "用AI识别", systemImage: "icloud")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(StudyButtonStyle())
@@ -939,7 +1013,7 @@ struct ShadowingPracticeCard: View {
                     Text(aiUploadDisclosure)
                 }
             } else {
-                Text("请在「我的 → AI 功能」保存识别服务的配置。")
+                Text("请在「我的 → AI 与语音识别」保存云端服务的配置。")
             }
 
             ForEach(configuredProviders) { provider in
@@ -976,23 +1050,36 @@ struct ShadowingPracticeCard: View {
     @ViewBuilder private func aiTranscriptView(_ result: Result<StudyAITranscript, StudyAIError>) -> some View {
         switch result {
         case .success(let transcript):
-            Text("原句").fontWeight(.semibold)
-            Text(hebrew).textSelection(.enabled)
-            Text("识别结果").fontWeight(.semibold)
-            Text(transcript.text).textSelection(.enabled)
-            if transcript.missingWords.isEmpty && transcript.extraWords.isEmpty {
-                Text("识别结果与原句一致。")
-            }
-            if !transcript.missingWords.isEmpty {
-                Text("疑似漏读或替换：\(transcript.missingWords.joined(separator: " · "))")
-            }
-            if !transcript.extraWords.isEmpty {
-                Text("疑似多读或替换：\(transcript.extraWords.joined(separator: " · "))")
-            }
-            Text("识别可能有误，请结合原音和回放判断。")
+            transcriptSuccessView(transcript)
         case .failure(let error):
             Text(error.localizedDescription).foregroundStyle(progress.theme.error)
         }
+    }
+
+    @ViewBuilder private func transcriptResultView(_ result: Result<StudyAITranscript, Error>) -> some View {
+        switch result {
+        case .success(let transcript):
+            transcriptSuccessView(transcript)
+        case .failure(let error):
+            Text(error.localizedDescription).foregroundStyle(progress.theme.error)
+        }
+    }
+
+    @ViewBuilder private func transcriptSuccessView(_ transcript: StudyAITranscript) -> some View {
+        Text("原句").fontWeight(.semibold)
+        Text(hebrew).textSelection(.enabled)
+        Text("识别结果").fontWeight(.semibold)
+        Text(transcript.text).textSelection(.enabled)
+        if transcript.missingWords.isEmpty && transcript.extraWords.isEmpty {
+            Text("识别结果与原句一致。")
+        }
+        if !transcript.missingWords.isEmpty {
+            Text("疑似漏读或替换：\(transcript.missingWords.joined(separator: " · "))")
+        }
+        if !transcript.extraWords.isEmpty {
+            Text("疑似多读或替换：\(transcript.extraWords.joined(separator: " · "))")
+        }
+        Text("识别可能有误，请结合原音和回放判断。")
     }
 
     private var statusText: String? {

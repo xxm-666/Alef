@@ -74,17 +74,16 @@ struct StudySettingsView: View {
                              badgeColors: progress.theme.heroGradient)
                 }
                 .buttonStyle(.plain)
-                if !StudyDistribution.isAppStore {
-                    Divider()
-                    NavigationLink {
-                        StudyAISettingsView()
-                    } label: {
-                        StudyRow(title: "AI 功能", symbol: "waveform.badge.magnifyingglass",
-                                 subtitle: "跟读识别服务",
-                                 badgeColors: progress.theme.indigoGradient)
-                    }
-                    .buttonStyle(.plain)
+                Divider()
+                NavigationLink {
+                    StudyAISettingsView()
+                } label: {
+                    StudyRow(title: StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别",
+                             symbol: "waveform.badge.magnifyingglass",
+                             subtitle: StudyDistribution.isAppStore ? "离线 Ivrit 跟读转写" : "本地离线识别与云端服务",
+                             badgeColors: progress.theme.indigoGradient)
                 }
+                .buttonStyle(.plain)
                 Divider()
                 NavigationLink {
                     StudyBackupView()
@@ -349,6 +348,16 @@ private struct StudyAboutView: View {
                         Label("打开或保存字体许可", systemImage: "square.and.arrow.up")
                     }
                 }
+            }
+            StudyCard {
+                StudySectionTitle("本地离线语音识别")
+                Link("ivrit.ai Whisper Large V3 Turbo（MIT）",
+                     destination: URL(string: "https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml")!)
+                Link("Tagidu Q5_0 量化权重（Apache 2.0）",
+                     destination: URL(string: "https://huggingface.co/tagidu/ivrit-whisper-large-v3-turbo-ggml-quantized")!)
+                Link("whisper.cpp 推理引擎（MIT）",
+                     destination: URL(string: "https://github.com/ggml-org/whisper.cpp")!)
+                Text("启用本地识别后，跟读音频完全在设备本地转写，不会上传至外部服务器。")
             }
         }
         .font(.subheadline)
@@ -1251,6 +1260,8 @@ private struct StudyAISettingsView: View {
     }
 
     @Environment(StudyProgress.self) private var progress
+    @Environment(StudyLocalASRManager.self) private var localASR
+    @AppStorage(StudyLocalASRSettings.enabledKey) private var localASREnabled = false
     @AppStorage(StudyAIKeychain.enabledKey) private var enabled = false
     @AppStorage(StudyAIKeychain.providerKey) private var provider = StudyAIProvider.openAI
     @AppStorage(StudyOpenRouterModel.preferenceKey) private var openRouterModel = StudyOpenRouterModel.whisper
@@ -1262,84 +1273,107 @@ private struct StudyAISettingsView: View {
     @State private var message: String?
     @State private var configurationTest: ConfigurationTest?
     @State private var testResult: (message: String, success: Bool)?
+    @State private var localTestID: UUID?
+    @State private var localTestResult: (message: String, success: Bool)?
+    @State private var showsDeleteLocalModelAlert = false
 
     var body: some View {
         StudyPage {
-            StudyCard {
-                Toggle("启用 AI 功能", isOn: $enabled)
-                Text("录完后选择识别服务，才会发送本次录音。网络和用量费用由所选服务决定。")
-                    .font(.footnote)
-                    .foregroundStyle(progress.theme.mutedInk)
-            }
-            StudyCard {
-                Picker("配置服务", selection: $provider) {
-                    ForEach(StudyAIProvider.allCases) { service in
-                        Text(service.title).tag(service)
-                    }
+            localASRCard
+            if !StudyDistribution.isAppStore {
+                StudyCard {
+                    Toggle("启用云端 AI 识别", isOn: $enabled)
+                    Text("录完后手动选择云端服务才会发送本次录音。网络和用量费用由所选服务决定。")
+                        .font(.footnote)
+                        .foregroundStyle(progress.theme.mutedInk)
                 }
-                if provider == .openRouter {
-                    Picker("转写模型", selection: $openRouterModel) {
-                        ForEach(StudyOpenRouterModel.allCases) { model in
-                            Text(model.title).tag(model)
+                StudyCard {
+                    Picker("配置服务", selection: $provider) {
+                        ForEach(StudyAIProvider.allCases) { service in
+                            Text(service.title).tag(service)
                         }
                     }
-                    Text("切换模型会立即生效，继续使用同一把 OpenRouter API 密钥。")
-                        .font(.footnote)
-                        .foregroundStyle(progress.theme.mutedInk)
-                }
-                if provider == .aliyun {
-                    aliyunKeyInstructions
-                    TextField("HTTPS 测试网关完整地址", text: $gatewayDraft)
-                        .keyboardType(.URL)
+                    if provider == .openRouter {
+                        Picker("转写模型", selection: $openRouterModel) {
+                            ForEach(StudyOpenRouterModel.allCases) { model in
+                                Text(model.title).tag(model)
+                            }
+                        }
+                        Text("切换模型会立即生效，继续使用同一把 OpenRouter API 密钥。")
+                            .font(.footnote)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    if provider == .aliyun {
+                        aliyunKeyInstructions
+                        TextField("HTTPS 测试网关完整地址", text: $gatewayDraft)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                    if hasKey {
+                        Label("密钥已保存在本机钥匙串", systemImage: "lock.fill")
+                            .foregroundStyle(progress.theme.success)
+                    }
+                    SecureField(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥"), text: $draft)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                }
-                if hasKey {
-                    Label("密钥已保存在本机钥匙串", systemImage: "lock.fill")
-                        .foregroundStyle(progress.theme.success)
-                }
-                SecureField(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥"), text: $draft)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .privacySensitive()
-                Button("保存配置") { saveConfiguration() }
-                    .buttonStyle(StudyButtonStyle(prominent: true))
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-                              !(provider == .aliyun && hasKey && gatewayDraft != gateway))
-                if hasKey {
-                    Button("测试已保存的配置", systemImage: "waveform") {
-                        testResult = nil
-                        configurationTest = ConfigurationTest(provider: provider, model: openRouterModel, gateway: gateway)
+                        .privacySensitive()
+                    Button("保存配置") { saveConfiguration() }
+                        .buttonStyle(StudyButtonStyle(prominent: true))
+                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                                  !(provider == .aliyun && hasKey && gatewayDraft != gateway))
+                    if hasKey {
+                        Button("测试已保存的配置", systemImage: "waveform") {
+                            testResult = nil
+                            configurationTest = ConfigurationTest(provider: provider, model: openRouterModel, gateway: gateway)
+                        }
+                        .buttonStyle(StudyButtonStyle())
+                        .disabled(configurationTest != nil)
+                        Text("测试会向所选服务发送内置的「שלום」示例音频，可能产生用量。")
+                            .font(.footnote)
+                            .foregroundStyle(progress.theme.mutedInk)
+                        if configurationTest != nil {
+                            ProgressView("正在测试识别服务…")
+                        } else if let testResult {
+                            Text(testResult.message)
+                                .font(.footnote)
+                                .foregroundStyle(testResult.success ? progress.theme.success : progress.theme.error)
+                        }
+                        Button("移除密钥", role: .destructive) { removeKey() }
                     }
-                    .buttonStyle(StudyButtonStyle())
-                    .disabled(configurationTest != nil)
-                    Text("测试会向所选服务发送内置的「שלום」示例音频，可能产生用量。")
+                    Text("各服务单独保存密钥，不随 iCloud 同步或学习备份迁移。")
                         .font(.footnote)
                         .foregroundStyle(progress.theme.mutedInk)
-                    if configurationTest != nil {
-                        ProgressView("正在测试识别服务…")
-                    } else if let testResult {
-                        Text(testResult.message)
-                            .font(.footnote)
-                            .foregroundStyle(testResult.success ? progress.theme.success : progress.theme.error)
+                    if let message {
+                        Text(message).font(.footnote).foregroundStyle(progress.theme.error)
                     }
-                    Button("移除密钥", role: .destructive) { removeKey() }
-                }
-                Text("各服务单独保存密钥，不随 iCloud 同步或学习备份迁移。")
-                    .font(.footnote)
-                    .foregroundStyle(progress.theme.mutedInk)
-                if let message {
-                    Text(message).font(.footnote).foregroundStyle(progress.theme.error)
                 }
             }
         }
-        .studyDetail("AI 功能")
+        .studyDetail(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别")
         .task(id: configurationTest) {
             if let configurationTest { await runConfigurationTest(configurationTest) }
         }
+        .task(id: localTestID) {
+            if let localTestID { await runLocalASRTest(id: localTestID) }
+        }
+        .alert("删除本地识别模型？", isPresented: $showsDeleteLocalModelAlert) {
+            Button("删除模型", role: .destructive) {
+                localTestID = nil
+                localTestResult = nil
+                Task { await localASR.removeModel() }
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("删除后将释放约 \(localASR.model.formattedSize) 存储空间，之后可随时重新下载。")
+        }
         .onChange(of: openRouterModel) { _, _ in clearConfigurationTest() }
-        .onDisappear { clearConfigurationTest() }
+        .onDisappear {
+            clearConfigurationTest()
+            localTestID = nil
+        }
         .onChange(of: provider, initial: true) { _, _ in
+            guard !StudyDistribution.isAppStore else { return }
             clearConfigurationTest()
             draft = ""
             gatewayDraft = gateway
@@ -1350,6 +1384,96 @@ private struct StudyAISettingsView: View {
                 message = error.localizedDescription
             }
         }
+    }
+
+    private var localASRCard: some View {
+        StudyCard {
+            Label("本地离线识别（Ivrit）", systemImage: "lock.shield")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(progress.theme.accent)
+            Toggle("启用本地离线识别", isOn: $localASREnabled)
+            Text("使用 \(localASR.model.title)（约 \(localASR.model.formattedSize)）在设备本地完成希伯来语转写。录音全程不离开设备，无隐私泄露与 API 费用风险。")
+                .font(.footnote)
+                .foregroundStyle(progress.theme.mutedInk)
+            switch localASR.state {
+            case .notDownloaded:
+                Button("下载本地识别模型（\(localASR.model.formattedSize)）", systemImage: "arrow.down.circle") {
+                    localTestResult = nil
+                    localASR.startDownload()
+                }
+                .buttonStyle(StudyButtonStyle(prominent: localASREnabled))
+            case .downloading(let fraction, let written, let total):
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: fraction)
+                    HStack {
+                        Text("正在下载 \(Int(fraction * 100))%（\(ByteCountFormatter.string(fromByteCount: written, countStyle: .file)) / \(ByteCountFormatter.string(fromByteCount: total, countStyle: .file))）")
+                            .font(.footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(progress.theme.mutedInk)
+                        Spacer(minLength: 4)
+                    }
+                    Button("取消下载", role: .destructive) {
+                        localASR.cancelDownload()
+                    }
+                    .buttonStyle(StudyButtonStyle())
+                }
+            case .verifying:
+                ProgressView("正在校验模型完整性（SHA-256）…")
+                    .font(.footnote)
+            case .installed(let bytes):
+                Label("本地模型已就绪（\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) · 离线可用）",
+                      systemImage: "checkmark.circle.fill")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(progress.theme.success)
+                Button("测试本地识别", systemImage: "waveform") {
+                    localTestResult = nil
+                    localTestID = UUID()
+                }
+                .buttonStyle(StudyButtonStyle())
+                .disabled(localTestID != nil)
+                Text("离线测试使用内置「שלום」示例音频，完全在设备上运行，不消耗流量。")
+                    .font(.footnote)
+                    .foregroundStyle(progress.theme.mutedInk)
+                if localTestID != nil {
+                    ProgressView("正在本地加载模型并识别…")
+                } else if let localTestResult {
+                    Text(localTestResult.message)
+                        .font(.footnote)
+                        .foregroundStyle(localTestResult.success ? progress.theme.success : progress.theme.error)
+                }
+                Button("删除本地模型", role: .destructive) {
+                    showsDeleteLocalModelAlert = true
+                }
+                .disabled(localTestID != nil)
+            }
+            if let error = localASR.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(progress.theme.error)
+            }
+            Text("模型文件不随 iCloud 备份。识别时临时占用约 0.8–1.2 GB 内存，闲置后自动释放；4 GB 内存旧机型建议关闭大型后台应用后使用。")
+                .font(.caption2)
+                .foregroundStyle(progress.theme.mutedInk)
+        }
+    }
+
+    private func runLocalASRTest(id: UUID) async {
+        let sampleURL = FileManager.default.temporaryDirectory.appendingPathComponent("alef-local-asr-\(id).m4a")
+        defer { try? FileManager.default.removeItem(at: sampleURL) }
+        let outcome: (String, Bool)
+        do {
+            guard let asset = NSDataAsset(name: "AIConfigurationSample") else {
+                throw StudyLocalASRError.invalidAudio
+            }
+            try asset.data.write(to: sampleURL, options: .atomic)
+            let transcript = try await localASR.transcribe(recording: sampleURL, expected: "שָׁלוֹם")
+            outcome = ("本地识别成功 · 结果：\(transcript.text)", true)
+        } catch {
+            outcome = (error.localizedDescription, false)
+        }
+        guard !Task.isCancelled, localTestID == id else { return }
+        localTestResult = outcome
+        localTestID = nil
     }
 
     private func clearConfigurationTest() {

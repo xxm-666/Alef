@@ -22,11 +22,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
                      completionHandler: @escaping () -> Void) {
-        guard identifier == StudyCourseAudioPacks.sessionID else {
+        if identifier == StudyCourseAudioPacks.sessionID {
+            StudyCourseAudioPacks.shared.handleBackgroundEvents(completion: completionHandler)
+        } else if identifier == StudyLocalASRManager.sessionID {
+            StudyLocalASRManager.shared.handleBackgroundEvents(completion: completionHandler)
+        } else {
             completionHandler()
-            return
         }
-        StudyCourseAudioPacks.shared.handleBackgroundEvents(completion: completionHandler)
     }
 
     func userNotificationCenter(
@@ -62,6 +64,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .compactMap { StudyWidgetRoute(url: $0.url) }.first
             let courseAudio = StudyCourseAudioPacks.shared
             courseAudio.configure(catalogURL: content.courseAudioCatalogUrl)
+            let localASR = StudyLocalASRManager.shared
             let audio = StudyAudio(recordings: content.audio, courseAudio: courseAudio,
                                    downloadedLibraryAudio: content.downloadedLibraryAudio)
             self.audio = audio
@@ -74,7 +77,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .environment(reminders)
                 .environment(folderSync)
                 .environmentObject(audio)
-                .environment(courseAudio))
+                .environment(courseAudio)
+                .environment(localASR))
             if progress.needsLegacyMigration {
                 let migration = LegacyStudyImport(progress: progress)
                 legacyImport = migration

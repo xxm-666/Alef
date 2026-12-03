@@ -22,6 +22,9 @@
 		A1EF20000000000000000004 /* LegacyStudyImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000003 /* LegacyStudyImport.swift */; };
 		A1EF20000000000000000006 /* StudyAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000005 /* StudyAudio.swift */; };
 		A1EF200000000000000000A2 /* StudyCourseAudioPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */; };
+		A1EF200000000000000000B2 /* StudyLocalASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000B1 /* StudyLocalASR.swift */; };
+		A1EF200000000000000000B4 /* whisper.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000B3 /* whisper.xcframework */; };
+		A1EF200000000000000000B5 /* whisper.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000B3 /* whisper.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A1EF20000000000000000008 /* StudyContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000007 /* StudyContent.swift */; };
 		A1EF2000000000000000000A /* StudyFlashcardsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000009 /* StudyFlashcardsView.swift */; };
 		A1EF2000000000000000000C /* StudyProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF2000000000000000000B /* StudyProgress.swift */; };
@@ -75,6 +78,17 @@
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1EF200000000000000000B6 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				A1EF200000000000000000B5 /* whisper.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -96,6 +110,8 @@
 		A1EF20000000000000000003 /* LegacyStudyImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyStudyImport.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000005 /* StudyAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyAudio.swift; sourceTree = "<group>"; };
 		A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyCourseAudioPacks.swift; sourceTree = "<group>"; };
+		A1EF200000000000000000B1 /* StudyLocalASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyLocalASR.swift; sourceTree = "<group>"; };
+		A1EF200000000000000000B3 /* whisper.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = whisper.xcframework; path = Frameworks/whisper.xcframework; sourceTree = "<group>"; };
 		A1EF20000000000000000007 /* StudyContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyContent.swift; sourceTree = "<group>"; };
 		A1EF20000000000000000009 /* StudyFlashcardsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyFlashcardsView.swift; sourceTree = "<group>"; };
 		A1EF2000000000000000000B /* StudyProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyProgress.swift; sourceTree = "<group>"; };
@@ -126,6 +142,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1EF200000000000000000B4 /* whisper.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -149,6 +166,7 @@
 				A1EF30000000000000000003 /* DailyLetter.swift */,
 				A1EF30000000000000000006 /* StudyWidgetWords.swift */,
 				A1EF30000000000000000007 /* StudyWidgets.entitlements */,
+				A1EF200000000000000000B3 /* whisper.xcframework */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -190,6 +208,7 @@
 				A1EF20000000000000000007 /* StudyContent.swift */,
 				A1EF20000000000000000005 /* StudyAudio.swift */,
 				A1EF200000000000000000A1 /* StudyCourseAudioPacks.swift */,
+				A1EF200000000000000000B1 /* StudyLocalASR.swift */,
 				A1EF20000000000000000003 /* LegacyStudyImport.swift */,
 				A1EF20000000000000000001 /* AlphabetView.swift */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -228,6 +247,7 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				A1EF200000000000000000B6 /* Embed Frameworks */,
 				A1EF10000000000000000004 /* Embed App Extensions */,
 			);
 			buildRules = (
@@ -362,6 +382,7 @@
 				A1EF20000000000000000008 /* StudyContent.swift in Sources */,
 				A1EF20000000000000000006 /* StudyAudio.swift in Sources */,
 				A1EF200000000000000000A2 /* StudyCourseAudioPacks.swift in Sources */,
+				A1EF200000000000000000B2 /* StudyLocalASR.swift in Sources */,
 				A1EF20000000000000000004 /* LegacyStudyImport.swift in Sources */,
 				A1EF20000000000000000002 /* AlphabetView.swift in Sources */,
 			);

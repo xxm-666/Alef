@@ -157,6 +157,83 @@ final class StudyCourseAudioStorageTests: XCTestCase {
         XCTAssertEqual(index["shared"], StudyCourseAudioIndex.Clip(unitID: "a1-u01", sha256: shaA, filename: clipC))
     }
 
+    func testLocalASRModelMetadataAndStorageVerification() throws {
+        let model = StudyLocalASRModel.ivritTurboQ5
+        XCTAssertTrue(StudyCourseAudioOffer.isDigest(model.sha256))
+        XCTAssertGreaterThan(model.bytes, 500_000_000)
+        XCTAssertGreaterThanOrEqual(model.downloadURLs.count, 2)
+        XCTAssertTrue(model.downloadURLs.allSatisfy { $0.scheme == "https" })
+
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let payload = Data(repeating: 0x5A, count: 4096)
+        let digest = hash(payload)
+        let testModel = StudyLocalASRModel(
+            id: "test-ivrit-q5",
+            title: "Test Ivrit",
+            filename: "test-q5_0.bin",
+            bytes: Int64(payload.count),
+            sha256: digest,
+            downloadURLs: model.downloadURLs
+        )
+        let storage = StudyLocalASRStorage(directory: directory.appendingPathComponent("LocalASR"))
+        XCTAssertNil(storage.installedModel(matching: testModel))
+
+        let badSizeFile = directory.appendingPathComponent("bad-size.bin")
+        try Data(repeating: 0x5A, count: 1024).write(to: badSizeFile)
+        XCTAssertThrowsError(try storage.install(from: badSizeFile, model: testModel)) { error in
+            XCTAssertEqual(error as? StudyLocalASRError, .invalidDownload)
+        }
+
+        let badDigestFile = directory.appendingPathComponent("bad-digest.bin")
+        try Data(repeating: 0xA5, count: payload.count).write(to: badDigestFile)
+        XCTAssertThrowsError(try storage.install(from: badDigestFile, model: testModel)) { error in
+            XCTAssertEqual(error as? StudyLocalASRError, .verificationFailed)
+        }
+
+        let validFile = directory.appendingPathComponent("valid.bin")
+        try payload.write(to: validFile)
+        let installed = try storage.install(from: validFile, model: testModel)
+        XCTAssertEqual(installed.sha256, digest)
+        XCTAssertEqual(storage.installedModel(matching: testModel), installed)
+        XCTAssertEqual(try Data(contentsOf: storage.modelURL(for: testModel.filename)), payload)
+
+        try FileManager.default.removeItem(at: storage.modelURL(for: testModel.filename))
+        XCTAssertNil(storage.installedModel(matching: testModel))
+
+        _ = try storage.install(from: validFile, model: testModel)
+        try storage.remove()
+        XCTAssertNil(storage.installedModel(matching: testModel))
+    }
+
+    func testLocalASRDecodesSampleAudioTo16kMonoPCM() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let url = directory.appendingPathComponent("sample.wav")
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 24_000, channels: 1))
+        let frameCount: AVAudioFrameCount = 2_400 // 0.1s at 24kHz
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount))
+        buffer.frameLength = frameCount
+        if let channel = buffer.floatChannelData?[0] {
+            for i in 0 ..< Int(frameCount) {
+                channel[i] = sinf(Float(i) * 2 * .pi * 440 / 24_000) * 0.5
+            }
+        }
+        do {
+            let file = try AVAudioFile(forWriting: url, settings: format.settings)
+            try file.write(from: buffer)
+        }
+
+        let samples = try StudyLocalWhisperEngine.decodePCM16kMono(from: url)
+        // 0.1s at 16kHz should produce ~1600 samples.
+        XCTAssertTrue((1_400 ... 1_800).contains(samples.count), "Unexpected sample count: \(samples.count)")
+        XCTAssertTrue(samples.contains { abs($0) > 0.1 })
+    }
+
     private func hash(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }

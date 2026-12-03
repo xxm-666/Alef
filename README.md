@@ -22,6 +22,7 @@
 ### 4. 发音规则、拼读实验室与离线音频
 - **规则速查与拼读实验室**：涵盖 Sofit 词尾形、Begadkefat 软硬音、易混字母、喉音与 Niqqud 元音点；支持自由组合辅音与元音试听，并提供听音辨音练习。
 - **离线音频**：侧载版和 App Store 版使用同一套有明确来源的录音。基础入门录音和提示音效随 App 提供，其他已发布录音可按需下载。无录音时回退至 iOS `he-IL` 系统语音。[音频来源](public/audio/CREDITS.md)
+- **本地离线语音识别（Ivrit）**：在「我的 → AI 与语音识别」（App Store 版为「本地语音识别」）中可启用并按需下载 `ivrit-ai/whisper-large-v3-turbo` 的 `Q5_0` 量化模型（约 547 MB，下载后经流式 SHA-256 校验并排除 iCloud 备份）。基于 `whisper.cpp`（Metal 加速）在设备本地完成现代希伯来语跟读转写，录音不上传外部服务器，闲置后自动释放模型内存。`npm run prepare:ios` 在 macOS 上会自动下载并校验官方 `whisper.xcframework`。
 
 ### 5. 本地学习提醒、主题、小组件与数据备份
 - **本地提醒**：基于 `UNUserNotificationCenter` 离线安排每日固定时段提醒，支持“仅在有到期复习时提醒”与点击跳转。

@@ -2,5 +2,6 @@ node_modules/
 dist/
 release/
 release-latest/
+ios/App/Frameworks/
 *.log
 .DS_Store
