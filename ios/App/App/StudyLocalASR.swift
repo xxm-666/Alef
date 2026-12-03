@@ -297,15 +297,22 @@ actor StudyLocalWhisperEngine {
 
         while true {
             var convertError: NSError?
-            outputBuffer.frameLength = 0
+            outputBuffer.frameLength = outputChunkCapacity
             let status = converter.convert(to: outputBuffer, error: &convertError) { _, outStatus in
                 if reachedEOF {
                     outStatus.pointee = .endOfStream
                     return nil
                 }
+                let remainingFrames = inputFile.length - inputFile.framePosition
+                if remainingFrames <= 0 {
+                    reachedEOF = true
+                    outStatus.pointee = .endOfStream
+                    return nil
+                }
+                let framesToRead = AVAudioFrameCount(min(Int64(inputChunkCapacity), remainingFrames))
                 do {
                     inputBuffer.frameLength = 0
-                    try inputFile.read(into: inputBuffer)
+                    try inputFile.read(into: inputBuffer, frameCount: framesToRead)
                     if inputBuffer.frameLength == 0 {
                         reachedEOF = true
                         outStatus.pointee = .endOfStream
