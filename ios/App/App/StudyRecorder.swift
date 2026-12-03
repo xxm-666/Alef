@@ -821,6 +821,12 @@ struct ShadowingPracticeCard: View {
         return activeEngine == .local ? (localTranscript ?? cloudTranscript) : (cloudTranscript ?? localTranscript)
     }
 
+    private var isAwaitingLocalAIForScore: Bool {
+        guard let recording = recorder.completedRecordingURL,
+              localASREnabled, localASR.isInstalled, canRecognize(recording) else { return false }
+        return localRequest != nil || (localResult == nil && activeTranscript == nil)
+    }
+
     private var shouldRetake: Bool {
         if case .failure(let issue)? = currentComparison { return issue != .noReference }
         return !recorder.hasRecording && recorder.errorMessage != nil
@@ -859,14 +865,26 @@ struct ShadowingPracticeCard: View {
             if recorder.completedRecordingURL != nil {
                 switch currentComparison {
                 case .success(let result)?:
-                    sectionDivider
-                    rhythmDashboardSection(result)
+                    if !isAwaitingLocalAIForScore {
+                        sectionDivider
+                        rhythmDashboardSection(result)
+                    } else if activeEngine != .local {
+                        sectionDivider
+                        HStack(spacing: 10) {
+                            ProgressView()
+                                .tint(progress.theme.accent)
+                            Text("正在用 Ivrit 离线分析并计算综合评分…")
+                                .font(.footnote)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        .padding(14)
+                    }
                 case nil:
                     sectionDivider
                     HStack(spacing: 10) {
                         ProgressView()
                             .tint(progress.theme.accent)
-                        Text("正在分析节奏与声学特征…")
+                        Text(localASREnabled && localASR.isInstalled ? "正在准备离线语音分析…" : "正在分析节奏与声学特征…")
                             .font(.footnote)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
