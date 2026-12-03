@@ -467,7 +467,10 @@ struct StudySpeechRhythm {
     }
 
     func compare(to reference: Self) -> StudyRhythmComparison {
-        let durationMatch = min(speechDuration, reference.speechDuration) / max(speechDuration, reference.speechDuration)
+        let timingRatio = speechDuration / reference.speechDuration
+        // Learners articulating clearly often read up to ~15% slower than studio native audio.
+        let effectiveRatio = timingRatio > 1 ? max(1.0, timingRatio / 1.15) : timingRatio
+        let durationMatch = min(1.0, effectiveRatio) / max(1.0, effectiveRatio)
         let sampleCount = 100
         var mismatchedPauses = 0
         var longestExtraPause = 0
@@ -481,7 +484,6 @@ struct StudySpeechRhythm {
         }
         let pauseMatch = 1 - Double(mismatchedPauses) / Double(sampleCount)
         let score = Int((100 * (0.65 * durationMatch + 0.35 * pauseMatch)).rounded())
-        let timingRatio = speechDuration / reference.speechDuration
         let feedback: String
         if pauseCount != reference.pauseCount && pauseMatch < 0.95 {
             feedback = pauseCount > reference.pauseCount
@@ -489,7 +491,7 @@ struct StudySpeechRhythm {
                 : "原音停顿更多，可以跟着它的断句。"
         } else if timingRatio < 0.8 {
             feedback = "整体偏快，试着放慢一点。"
-        } else if timingRatio > 1.25 {
+        } else if timingRatio > 1.35 {
             feedback = "整体偏慢，试着跟紧原音。"
         } else if Double(longestExtraPause) / Double(sampleCount) * duration >= 0.18 {
             feedback = "录音中有一段停顿比原音长，再听一次停顿的位置。"
@@ -571,7 +573,7 @@ struct StudySpeechRhythm {
         let mine = spectra[row * spectra.count / count]
         let other = reference.spectra[column * reference.spectra.count / count]
         let overlap = zip(mine, other).reduce(Float.zero) { $0 + $1.0 * $1.1 }
-        return sqrt(max(0, 1 - Double(overlap)))
+        return max(0, 1 - Double(overlap))
     }
 
     private static func similarity(for distance: Double) -> Int {
@@ -802,6 +804,23 @@ struct ShadowingPracticeCard: View {
         return comparison?.result
     }
 
+    private var activeTranscript: StudyAITranscript? {
+        let localTranscript: StudyAITranscript? = {
+            if case .success(let value)? = localResult { return value }
+            return nil
+        }()
+        let cloudTranscript: StudyAITranscript? = {
+            if let provider = lastCloudProvider, case .success(let value)? = aiResults[provider] {
+                return value
+            }
+            for provider in configuredProviders {
+                if case .success(let value)? = aiResults[provider] { return value }
+            }
+            return nil
+        }()
+        return activeEngine == .local ? (localTranscript ?? cloudTranscript) : (cloudTranscript ?? localTranscript)
+    }
+
     private var shouldRetake: Bool {
         if case .failure(let issue)? = currentComparison { return issue != .noReference }
         return !recorder.hasRecording && recorder.errorMessage != nil
@@ -865,6 +884,9 @@ struct ShadowingPracticeCard: View {
             let result = await StudyRhythmComparison.analyze(recording: recording, reference: referenceURL)
             guard !Task.isCancelled, recorder.completedRecordingURL == recording else { return }
             comparison = (recording, result)
+            if localASREnabled && localASR.isInstalled && canRecognize(recording) && localResult == nil && localRequest == nil {
+                startLocalASRComparison(recording: recording)
+            }
         }
         .task(id: localRequest) {
             guard localASREnabled, let request = localRequest, recorder.completedRecordingURL == request.recording else { return }
@@ -1712,7 +1734,24 @@ struct ShadowingPracticeCard: View {
     }
 
     private func rhythmDashboardSection(_ result: StudyRhythmComparison) -> some View {
-        let ringColor = scoreTint(for: result.score)
+        let transcript = activeTranscript
+        let displayScore = transcript?.combinedScore(rhythmScore: result.score) ?? result.score
+        let ringColor = scoreTint(for: displayScore)
+        let titleText = transcript != nil ? "综合跟读评分" : "语速与节奏参考"
+        let summaryText: String = {
+            if let transcript {
+                if transcript.isExactMatch {
+                    return "发音清晰命中 · \(result.feedback)"
+                }
+                let diffCount = transcript.missingWords.count + transcript.extraWords.count
+                return "有 \(diffCount) 处词音差异 · 可对照上方高亮词"
+            }
+            if localRequest != nil {
+                return "正在用 Ivrit 离线识别，完成后更新综合分…"
+            }
+            return result.feedback
+        }()
+
         return VStack(alignment: .leading, spacing: 11) {
             Button {
                 if reduceMotion {
@@ -1726,30 +1765,39 @@ struct ShadowingPracticeCard: View {
                         Circle()
                             .stroke(progress.theme.insetSurface, lineWidth: 4.5)
                         Circle()
-                            .trim(from: 0, to: CGFloat(max(0, min(100, result.score))) / 100)
+                            .trim(from: 0, to: CGFloat(max(0, min(100, displayScore))) / 100)
                             .stroke(ringColor, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        Text("\(result.score)")
+                        Text("\(displayScore)")
                             .font(.subheadline.weight(.heavy))
                             .monospacedDigit()
                             .foregroundStyle(progress.theme.ink)
                     }
                     .frame(width: 48, height: 48)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: displayScore)
                     .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("节奏与声音对比")
+                        Text(titleText)
                             .font(.footnote.weight(.bold))
                             .foregroundStyle(progress.theme.ink)
-                        Text(result.feedback)
+                        Text(summaryText)
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 5) {
-                            metricChip(label: "语速", value: result.paceScore)
-                            metricChip(label: "停顿", value: result.pauseScore)
-                            if let acoustic = result.acoustic {
-                                metricChip(label: "声音", value: acoustic.score)
+                            if let transcript {
+                                metricChip(label: "词准确", value: transcript.wordAccuracyScore)
+                                metricChip(label: "节奏", value: result.score)
+                                if let acoustic = result.acoustic {
+                                    metricChip(label: "声音", value: acoustic.score)
+                                }
+                            } else {
+                                metricChip(label: "语速", value: result.paceScore)
+                                metricChip(label: "停顿", value: result.pauseScore)
+                                if let acoustic = result.acoustic {
+                                    metricChip(label: "声音", value: acoustic.score)
+                                }
                             }
                         }
                     }
@@ -1771,7 +1819,7 @@ struct ShadowingPracticeCard: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("节奏相似度 \(result.score) 分，\(result.feedback)，\(showsComparisonDetails ? "收起" : "展开")分段详情")
+            .accessibilityLabel("\(titleText) \(displayScore) 分，\(summaryText)，\(showsComparisonDetails ? "收起" : "展开")分段详情")
 
             if showsComparisonDetails {
                 rhythmDetailsPanel(result)

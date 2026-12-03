@@ -1242,6 +1242,15 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(diff.matchedWordCount, 5)
         XCTAssertEqual(diff.expectedTokens.map(\.status), [.matched, .matched, .matched, .matched, .missing, .missing, .matched])
         XCTAssertEqual(diff.recognizedTokens.map(\.status), [.matched, .matched, .matched, .matched, .extra, .matched])
+
+        XCTAssertEqual(exact.wordAccuracyScore, 100)
+        XCTAssertEqual(exact.combinedScore(rhythmScore: 60), 92)
+        XCTAssertEqual(diff.wordAccuracyScore, 77)
+        XCTAssertEqual(diff.combinedScore(rhythmScore: 80), 78)
+
+        let wrongWords = try StudyAITranscript(text: "בדיקה אחת שתיים", expected: "שלום חבר יקר")
+        XCTAssertEqual(wrongWords.wordAccuracyScore, 0)
+        XCTAssertEqual(wrongWords.combinedScore(rhythmScore: 95), 19)
     }
 
     func testShadowingRejectsSilenceSteadyNoiseAndShortTransients() {

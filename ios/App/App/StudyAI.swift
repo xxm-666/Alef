@@ -168,6 +168,23 @@ struct StudyAITranscript: Sendable {
         missingWords.isEmpty && extraWords.isEmpty
     }
 
+    /// Symmetric word-level F1 accuracy (0...100) comparing recognized words against expected words.
+    var wordAccuracyScore: Int {
+        let recognizedWordCount = matchedWordCount + extraWords.count
+        let denominator = expectedWordCount + recognizedWordCount
+        guard denominator > 0 else { return 0 }
+        return max(0, min(100, Int((200.0 * Double(matchedWordCount) / Double(denominator)).rounded())))
+    }
+
+    /// Combines AI word-level pronunciation accuracy (80%) with speech rhythm similarity (20%)
+    /// so accurate clear articulation is never penalized by a slightly slower learner pace,
+    /// while garbled speech at matching duration cannot score artificially high.
+    func combinedScore(rhythmScore: Int) -> Int {
+        let clampedRhythm = max(0, min(100, rhythmScore))
+        let blended = 0.80 * Double(wordAccuracyScore) + 0.20 * Double(clampedRhythm)
+        return max(0, min(100, Int(blended.rounded())))
+    }
+
     init(text: String, expected: String) throws {
         let recognizedChunks = Self.tokenizeDisplay(text)
         let recognized = recognizedChunks.flatMap(\.normalized)
