@@ -1,29 +1,42 @@
 import AVFAudio
-import SwiftUI
+import Observation
 import UIKit
 
 @MainActor
-final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
+@Observable
+final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
     enum Feedback: String { case correct, wrong, flip }
 
-    // Keep delegate arguments alive until their identity is checked on the main actor.
-    private struct PlaybackCallback<Object: AnyObject>: @unchecked Sendable {
+    @Observable
+    final class PlaybackIndicator {
+        fileprivate(set) var playingText: String?
+    }
+
+    // Opened players are configured on the main actor after transfer. Delegate
+    // callbacks retain their argument until its identity is checked on that actor.
+    private struct PlaybackObject<Object: AnyObject>: @unchecked Sendable {
         let object: Object
     }
+
+    private static let recordingQueue = DispatchQueue(label: "alef.open-pronunciation", qos: .userInitiated)
 
     private let recordings: [String: String]
     private let courseAudio: StudyCourseAudioPacks?
     private let synthesizer = AVSpeechSynthesizer()
-    private var player: AVAudioPlayer?
-    private var feedbackPlayer: AVAudioPlayer?
-    private var utterance: AVSpeechUtterance?
-    private var sessionActive = false
+    @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var feedbackPlayer: AVAudioPlayer?
+    @ObservationIgnored private var utterance: AVSpeechUtterance?
+    @ObservationIgnored private var sessionActive = false
+    @ObservationIgnored private var idleSessionRelease: Task<Void, Never>?
+    @ObservationIgnored private var pronunciationTask: Task<Void, Never>?
+    @ObservationIgnored private var pronunciationID: UUID?
+    @ObservationIgnored private var playbackIndicator: PlaybackIndicator?
     private(set) var playbackScope: UUID?
-    private(set) var playbackCancellationID = UUID()
+    @ObservationIgnored private(set) var playbackCancellationID = UUID()
 
-    @Published private(set) var playbackError: String?
-    @Published private(set) var playingPronunciation: String?
-    private var pronunciationCompletions: [CheckedContinuation<Void, Never>] = []
+    private(set) var playbackError: String?
+    private(set) var playingPronunciation: String?
+    @ObservationIgnored private var pronunciationCompletions: [CheckedContinuation<Void, Never>] = []
     var prefersRecordings = true
     var feedbackEnabled = true
     var hapticsEnabled = true
@@ -43,40 +56,63 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     func speak(_ text: String, rate: Double, bundledOnly: Bool = false, allowDownloadedRecording: Bool = false,
-               scope: UUID, recordingKey: String? = nil) {
+               scope: UUID, recordingKey: String? = nil, indicator: PlaybackIndicator? = nil) {
         beginPlayback(in: scope)
         stopPronunciation()
-        playbackError = nil
+        dismissError()
+        pronunciationID = UUID()
+        playbackIndicator = indicator
         let safeRate = min(1.5, max(0.5, rate.isFinite ? rate : 1))
-        do {
-            try activateSession()
+        let recordingFirst = prefersRecordings || bundledOnly
+        let includeDownloaded = !bundledOnly || allowDownloadedRecording
+        let contextual = includeDownloaded ? recordingKey.flatMap { courseAudio?.recordingURL(for: $0) } : nil
+        let reference = referenceRecordingURL(for: text, includeDownloaded: includeDownloaded)
+        let urls = [contextual, reference].compactMap { $0 }
+        let canSynthesize = !bundledOnly || referenceRecordingURL(for: text) == nil
+        pronunciationTask = Task { [weak self] in
+            guard let self, !Task.isCancelled else { return }
+            await self.startPronunciation(text, rate: safeRate, urls: urls, recordingFirst: recordingFirst,
+                                          includeDownloaded: includeDownloaded, canSynthesize: canSynthesize)
+        }
+    }
 
-            let recordingFirst = prefersRecordings || bundledOnly
-            let includeDownloaded = !bundledOnly || allowDownloadedRecording
-            if recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded, recordingKey: recordingKey) { return }
+    private func startPronunciation(_ text: String, rate: Double, urls: [URL], recordingFirst: Bool,
+                                    includeDownloaded: Bool, canSynthesize: Bool) async {
+        defer {
+            // A canceled request may resume after its replacement has started.
+            if !Task.isCancelled {
+                pronunciationTask = nil
+                if player == nil, utterance == nil {
+                    finishPronunciation()
+                    releaseSessionIfIdle()
+                }
+            }
+        }
+        do {
+            if recordingFirst, try await playRecording(urls, text: text, rate: rate) { return }
             if recordingFirst, includeDownloaded, let clip = downloadedLibraryAudio[text.trimmingCharacters(in: .whitespacesAndNewlines)],
                !hasDownloadedRecording(for: text) {
                 courseAudio?.enqueueAutomaticDownloads([clip.packID], prioritize: true)
             }
-            let canSynthesize = !bundledOnly || referenceRecordingURL(for: text) == nil
             if canSynthesize, let hebrewVoice = AVSpeechSynthesisVoice(language: "he-IL") {
+                try activateSession()
                 let spoken = AVSpeechUtterance(string: text)
                 spoken.voice = hebrewVoice
                 spoken.rate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate,
-                    AVSpeechUtteranceDefaultSpeechRate * Float(safeRate)))
+                    AVSpeechUtteranceDefaultSpeechRate * Float(rate)))
                 utterance = spoken
-                playingPronunciation = text
+                markPronunciationPlaying(text)
                 synthesizer.speak(spoken)
                 return
             }
-            if !recordingFirst, playRecording(text, rate: safeRate, includeDownloaded: includeDownloaded, recordingKey: recordingKey) { return }
+            if !recordingFirst, try await playRecording(urls, text: text, rate: rate) { return }
             playbackError = !canSynthesize
                 ? "无法播放此发音的内置音频。"
                 : "没有可播放的希伯来语音频。可在 iOS 的辅助功能语音设置中下载希伯来语。"
-            releaseSessionIfIdle()
+        } catch is CancellationError {
+            return
         } catch {
             playbackError = "暂时无法播放发音。请重试，或到「我的」查看发音设置。"
-            releaseSessionIfIdle()
         }
     }
 
@@ -93,17 +129,24 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         return courseAudio?.recordingURL(for: key, matching: downloadedLibraryAudio[key]?.filename) != nil
     }
 
-    private func playRecording(_ text: String, rate: Double, includeDownloaded: Bool, recordingKey: String?) -> Bool {
-        let contextual = includeDownloaded ? recordingKey.flatMap { courseAudio?.recordingURL(for: $0) } : nil
-        let reference = referenceRecordingURL(for: text, includeDownloaded: includeDownloaded)
-        for url in [contextual, reference].compactMap({ $0 }) {
-            guard let recording = try? AVAudioPlayer(contentsOf: url) else { continue }
+    private func playRecording(_ urls: [URL], text: String, rate: Double) async throws -> Bool {
+        for url in urls {
+            try Task.checkCancellation()
+            let opened: PlaybackObject<AVAudioPlayer>? = await withCheckedContinuation { continuation in
+                Self.recordingQueue.async {
+                    let player = try? AVAudioPlayer(contentsOf: url)
+                    continuation.resume(returning: player.map { PlaybackObject(object: $0) })
+                }
+            }
+            try Task.checkCancellation()
+            guard let recording = opened?.object else { continue }
+            try activateSession()
             recording.enableRate = true
             recording.rate = Float(rate)
             recording.delegate = self
             guard recording.play() else { continue }
             player = recording
-            playingPronunciation = text
+            markPronunciationPlaying(text)
             return true
         }
         return false
@@ -156,7 +199,7 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         stopPronunciation()
         feedbackPlayer?.stop()
         feedbackPlayer = nil
-        releaseSessionIfIdle()
+        releaseSessionIfIdle(immediately: true)
     }
 
     func stop(scope: UUID) {
@@ -164,20 +207,46 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         stop()
     }
 
-    func waitForPronunciationToFinish(scope: UUID) async {
-        guard playbackScope == scope, playingPronunciation != nil else { return }
-        await withCheckedContinuation { continuation in
-            pronunciationCompletions.append(continuation)
+    @discardableResult
+    func waitForPronunciationToFinish(scope: UUID) async -> Bool {
+        guard playbackScope == scope, let pronunciationID else { return false }
+        if pronunciationTask != nil || playingPronunciation != nil {
+            await withCheckedContinuation { continuation in
+                pronunciationCompletions.append(continuation)
+            }
         }
+        return !Task.isCancelled && self.pronunciationID == pronunciationID
     }
 
     private func beginPlayback(in scope: UUID) {
         if let playbackScope, playbackScope != scope { stop() }
         playbackScope = scope
+        idleSessionRelease?.cancel()
+        idleSessionRelease = nil
     }
 
-    private func resumePronunciationCompletions() {
-        guard !pronunciationCompletions.isEmpty else { return }
+    private func stopPronunciation() {
+        pronunciationTask?.cancel()
+        pronunciationTask = nil
+        pronunciationID = nil
+        let current = player
+        let hadUtterance = utterance != nil
+        player = nil
+        utterance = nil
+        current?.stop()
+        if hadUtterance || synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
+        finishPronunciation()
+    }
+
+    private func markPronunciationPlaying(_ text: String) {
+        playingPronunciation = text
+        playbackIndicator?.playingText = text
+    }
+
+    private func finishPronunciation() {
+        if playingPronunciation != nil { playingPronunciation = nil }
+        if let playbackIndicator, playbackIndicator.playingText != nil { playbackIndicator.playingText = nil }
+        playbackIndicator = nil
         let continuations = pronunciationCompletions
         pronunciationCompletions.removeAll()
         for continuation in continuations {
@@ -185,34 +254,40 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
         }
     }
 
-    private func stopPronunciation() {
-        let current = player
-        let hadUtterance = utterance != nil
-        player = nil
-        utterance = nil
-        playingPronunciation = nil
-        current?.stop()
-        if hadUtterance || synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
-        resumePronunciationCompletions()
-    }
-
     private func activateSession() throws {
         let session = AVAudioSession.sharedInstance()
-        if !sessionActive || session.category != .playback || session.categoryOptions != .mixWithOthers {
+        let matchesPlayback = session.category == .playback && session.categoryOptions == .mixWithOthers
+        if sessionActive, matchesPlayback { return }
+        if !matchesPlayback {
             try session.setCategory(.playback, options: .mixWithOthers)
         }
         try session.setActive(true)
         sessionActive = true
     }
 
-    private func releaseSessionIfIdle() {
-        guard sessionActive, player == nil, utterance == nil, feedbackPlayer == nil else { return }
-        sessionActive = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    private func releaseSessionIfIdle(immediately: Bool = false) {
+        guard sessionActive, pronunciationTask == nil, player == nil, utterance == nil, feedbackPlayer == nil else { return }
+        if immediately {
+            idleSessionRelease?.cancel()
+            idleSessionRelease = nil
+            sessionActive = false
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        } else if idleSessionRelease == nil {
+            // Reuse the session across the short pauses between dialogue lines.
+            idleSessionRelease = Task { [weak self] in
+                do {
+                    try await Task.sleep(for: .milliseconds(500))
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled else { return }
+                self?.releaseSessionIfIdle(immediately: true)
+            }
+        }
     }
 
     func dismissError() {
-        playbackError = nil
+        if playbackError != nil { playbackError = nil }
     }
 
     @objc nonisolated private func interrupted(_ notification: Notification) {
@@ -222,15 +297,16 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        let completed = PlaybackCallback(object: player)
+        let completed = PlaybackObject(object: player)
         DispatchQueue.main.async {
             if self.player === completed.object {
                 self.player = nil
-                self.playingPronunciation = nil
                 if !flag { self.playbackError = "录音播放失败。" }
-                self.resumePronunciationCompletions()
+                self.finishPronunciation()
             } else if self.feedbackPlayer === completed.object {
                 self.feedbackPlayer = nil
+            } else {
+                return
             }
             self.releaseSessionIfIdle()
         }
@@ -241,12 +317,11 @@ final class StudyAudio: NSObject, ObservableObject, AVAudioPlayerDelegate, AVSpe
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let completed = PlaybackCallback(object: utterance)
+        let completed = PlaybackObject(object: utterance)
         DispatchQueue.main.async {
             guard self.utterance === completed.object else { return }
             self.utterance = nil
-            self.playingPronunciation = nil
-            self.resumePronunciationCompletions()
+            self.finishPronunciation()
             self.releaseSessionIfIdle()
         }
     }

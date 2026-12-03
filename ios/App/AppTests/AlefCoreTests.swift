@@ -7,7 +7,7 @@ import XCTest
 
 final class StudyAudioTests: XCTestCase {
     @MainActor
-    func testLeavingPageStopsOnlyPlaybackOwnedByThatPage() {
+    func testLeavingPageStopsOnlyPlaybackOwnedByThatPage() async {
         let firstPage = UUID()
         let secondPage = UUID()
         let audio = StudyAudio(recordings: [
@@ -17,8 +17,10 @@ final class StudyAudioTests: XCTestCase {
         defer { audio.stop() }
 
         audio.speak("first", rate: 1, bundledOnly: true, scope: firstPage)
-        XCTAssertEqual(audio.playingPronunciation, "first")
+        XCTAssertEqual(audio.playbackScope, firstPage)
         audio.stop(scope: firstPage)
+        let stopped = await audio.waitForPronunciationToFinish(scope: firstPage)
+        XCTAssertFalse(stopped)
         XCTAssertNil(audio.playingPronunciation)
 
         audio.speak("first", rate: 1, bundledOnly: true, scope: firstPage)
@@ -27,11 +29,27 @@ final class StudyAudioTests: XCTestCase {
         let cancellationID = audio.playbackCancellationID
         XCTAssertNotEqual(cancellationID, firstCancellationID)
         audio.stop(scope: firstPage)
-        XCTAssertEqual(audio.playingPronunciation, "second")
+        XCTAssertEqual(audio.playbackScope, secondPage)
         XCTAssertEqual(audio.playbackCancellationID, cancellationID)
+        let finished = await audio.waitForPronunciationToFinish(scope: secondPage)
+        XCTAssertTrue(finished)
+        XCTAssertNil(audio.playbackError)
         audio.stop(scope: secondPage)
         XCTAssertNil(audio.playingPronunciation)
         XCTAssertNotEqual(audio.playbackCancellationID, cancellationID)
+    }
+
+    @MainActor
+    func testWaitingIncludesOpeningTheRecordingAndReportsItsFailure() async {
+        let scope = UUID()
+        let audio = StudyAudio(recordings: ["missing": "audio/missing-test-recording.wav"])
+        audio.speak("missing", rate: 1, bundledOnly: true, scope: scope)
+
+        let finished = await audio.waitForPronunciationToFinish(scope: scope)
+
+        XCTAssertTrue(finished)
+        XCTAssertEqual(audio.playbackError, "无法播放此发音的内置音频。")
+        XCTAssertNil(audio.playingPronunciation)
     }
 }
 

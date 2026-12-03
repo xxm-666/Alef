@@ -199,7 +199,7 @@ struct StudyCoursePackPreviewView: View {
 
 struct StudyCourseHomeView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let pack: StudyWordPack?
     let content: StudyContent
@@ -726,7 +726,7 @@ private struct StudyCoursePracticeCards: View {
 
 struct StudyCourseUnitView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     let stage: StudyCourseStage
     let unit: StudyCourseUnit
@@ -1171,7 +1171,7 @@ struct StudyCourseLessonView: View {
     }
 
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -2151,11 +2151,16 @@ struct StudyCourseLessonView: View {
         isPlayingWarmupDialogue = true
         let cancellationID = audio.playbackCancellationID
         warmupDialogueTask = Task { @MainActor in
+            defer {
+                if !Task.isCancelled {
+                    isPlayingWarmupDialogue = false
+                    warmupDialogueTask = nil
+                }
+            }
             for (index, clip) in clips.enumerated() {
-                guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
+                guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { return }
                 audio.speak(clip.text, rate: effectiveRate, scope: audioScope, recordingKey: clip.key)
-                await audio.waitForPronunciationToFinish(scope: audioScope)
-                guard !Task.isCancelled, audio.playbackCancellationID == cancellationID else { break }
+                guard await audio.waitForPronunciationToFinish(scope: audioScope) else { return }
                 if index + 1 < clips.count {
                     try? await Task.sleep(for: .milliseconds(250))
                 }
@@ -2163,8 +2168,6 @@ struct StudyCourseLessonView: View {
             if !Task.isCancelled && audio.playbackCancellationID == cancellationID {
                 heardWarmupDialogue = true
             }
-            isPlayingWarmupDialogue = false
-            warmupDialogueTask = nil
         }
     }
 
@@ -2441,7 +2444,7 @@ private struct StudyCourseSkipExamView: View {
     }
 
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     let targetCode: String
     let prerequisiteStage: StudyCourseStage

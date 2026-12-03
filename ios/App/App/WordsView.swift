@@ -56,7 +56,7 @@ struct WordPreferences: Codable {
 
 struct WordsView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
@@ -1361,7 +1361,7 @@ struct WordReviewView: View {
 
 struct WordQuizView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     let content: StudyContent
@@ -2290,7 +2290,7 @@ private struct StudyWordPackPreview: View {
 
 private struct PhrasePackDetailView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     let pack: StudyWordPack
     let content: StudyContent

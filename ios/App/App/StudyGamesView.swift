@@ -213,7 +213,7 @@ struct StudyComicMotion<Value: Equatable>: ViewModifier {
 
 struct StudyGameView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -622,7 +622,7 @@ struct StudyMatchingRound {
 struct StudyMatchingGameView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(\.dynamicTypeSize) private var typeSize
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     let content: StudyContent
     @State private var deck = StudyMatchingDeck.letters

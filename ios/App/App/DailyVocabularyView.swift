@@ -79,7 +79,7 @@ private struct DailyVocabularyView: View {
     }
 
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize

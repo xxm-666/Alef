@@ -153,7 +153,7 @@ struct RainyTransferSession {
 
 struct StudyRainyTransferView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -169,15 +169,13 @@ struct StudyRainyTransferView: View {
     @State private var showBroadcastText = false
     @State private var showTranscript = false
     @State private var showFullMap = false
-    @State private var queuedAudio: [String] = []
-    @State private var playingID: String?
-    @State private var audioCompletion: AudioCompletion?
+    @State private var sequenceTask: Task<Void, Never>?
 
     private enum AudioCompletion {
         case announcement, closingLine
     }
 
-    private var isPlayingSequence: Bool { playingID != nil }
+    private var isPlayingSequence: Bool { sequenceTask != nil }
 
     var body: some View {
         StudyPage(audioScope: audioScope) {
@@ -228,15 +226,6 @@ struct StudyRainyTransferView: View {
             }
         }
         .onAppear { if optionIDs.isEmpty { shuffleChoices() } }
-        .onChange(of: audio.playingPronunciation) { previous, current in
-            if let playingID, current == nil, previous == phrase(playingID)?.hebrew {
-                if scenePhase == .active, audio.playbackScope == audioScope {
-                    playNext()
-                } else {
-                    cancelAudio()
-                }
-            }
-        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { cancelAudio() }
         }
@@ -324,7 +313,7 @@ struct StudyRainyTransferView: View {
                 if session.foundStop {
                     StudyNotice(title: "已找到 B 站", symbol: "checkmark.circle", note: "市场旁边的换乘站")
                     actionButton("去 B 站", symbol: "figure.walk") {
-                        audio.stop()
+                        cancelAudio()
                         session.goToStop()
                     }
                 } else if showFullMap {
@@ -595,38 +584,33 @@ struct StudyRainyTransferView: View {
     private func startAudio(_ ids: [String], completion: AudioCompletion? = nil) {
         guard !isPlayingSequence else { return }
         audio.stop()
-        queuedAudio = ids
-        audioCompletion = completion
-        playNext()
-    }
-
-    private func playNext() {
-        playingID = nil
-        while !queuedAudio.isEmpty {
-            let id = queuedAudio.removeFirst()
-            guard let line = phrase(id) else { continue }
-            audio.speak(line.hebrew, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
-            if audio.playingPronunciation == line.hebrew {
-                playingID = id
-                return
+        let cancellationID = audio.playbackCancellationID
+        sequenceTask = Task { @MainActor in
+            defer {
+                if !Task.isCancelled { sequenceTask = nil }
+            }
+            for id in ids {
+                guard !Task.isCancelled, scenePhase == .active, audio.playbackCancellationID == cancellationID else { return }
+                guard let line = phrase(id) else { continue }
+                audio.speak(line.hebrew, rate: progress.speechRate, bundledOnly: true, scope: audioScope)
+                guard await audio.waitForPronunciationToFinish(scope: audioScope) else { return }
+            }
+            guard !Task.isCancelled, scenePhase == .active, audio.playbackCancellationID == cancellationID else { return }
+            switch completion {
+            case .announcement:
+                if audio.playbackError != nil { showBroadcastText = true }
+                session.reviewAnnouncement()
+            case .closingLine:
+                session.finish()
+            case nil:
+                break
             }
         }
-        switch audioCompletion {
-        case .announcement:
-            if audio.playbackError != nil { showBroadcastText = true }
-            session.reviewAnnouncement()
-        case .closingLine:
-            session.finish()
-        case nil:
-            break
-        }
-        audioCompletion = nil
     }
 
     private func cancelAudio() {
-        playingID = nil
-        queuedAudio = []
-        audioCompletion = nil
+        sequenceTask?.cancel()
+        sequenceTask = nil
         audio.stop(scope: audioScope)
     }
 }

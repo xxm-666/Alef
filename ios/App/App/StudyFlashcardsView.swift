@@ -193,7 +193,7 @@ private struct FlashcardPreferences: Codable {
 
 struct StudyFlashcardsView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -513,7 +513,7 @@ struct LetterReviewView: View {
 
 private struct FlashQuizView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     let letters: [StudyLetter]
     let allLetters: [StudyLetter]
@@ -844,7 +844,7 @@ private struct FlashQuizView: View {
 
 private struct MinimalPairQuizView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dismiss) private var dismiss
     let content: StudyContent

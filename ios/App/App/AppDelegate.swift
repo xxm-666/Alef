@@ -76,7 +76,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 .environment(progress)
                 .environment(reminders)
                 .environment(folderSync)
-                .environmentObject(audio)
+                .environment(audio)
                 .environment(courseAudio)
                 .environment(localASR))
             if progress.needsLegacyMigration {

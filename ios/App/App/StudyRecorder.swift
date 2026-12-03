@@ -758,7 +758,7 @@ struct ShadowingPracticeCard: View {
     @AppStorage(StudyAIKeychain.revisionKey) private var aiSettingsRevision = 0
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyLocalASRManager.self) private var localASR
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL

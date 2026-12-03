@@ -936,7 +936,7 @@ struct StudyScenarioComicView: View {
 
 private struct StudyDialogueComicView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent

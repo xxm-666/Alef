@@ -6,7 +6,7 @@ import WidgetKit
 struct StudyRootView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyFolderSyncManager.self) private var folderSync
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(StudyCourseAudioPacks.self) private var courseAudio
     @Environment(\.scenePhase) private var scenePhase
     let content: StudyContent
@@ -21,6 +21,7 @@ struct StudyRootView: View {
 
     var body: some View {
         let content = studyContent
+        let playbackError = audio.playbackError
         TabView(selection: Binding(get: { selectedTab }, set: { progress.write($0, for: "alef.activeView.v1") })) {
             NavigationStack(path: $letterPath) {
                 AlphabetView(content: content)
@@ -129,7 +130,7 @@ struct StudyRootView: View {
         })) {
             Button("好", role: .cancel) {}
         } message: {
-            Text(audio.playbackError ?? "")
+            Text(playbackError ?? "")
         }
         .environment(purchases)
     }
@@ -392,7 +393,7 @@ struct StudyPage<Content: View>: View {
     private enum ScrollTarget: Hashable { case top }
 
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var scrollSpace
     @State private var isAwayFromTop = false
@@ -1232,10 +1233,10 @@ private struct StudyHomeBars: ViewModifier {
 
 struct PronunciationButton: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @Environment(\.studyAudioScope) private var audioScope
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fallbackAudioScope = UUID()
+    @State private var playback = StudyAudio.PlaybackIndicator()
     let hebrew: String
     var iconOnly = false
     var rate: Double?
@@ -1250,18 +1251,14 @@ struct PronunciationButton: View {
         audioScope ?? fallbackAudioScope
     }
 
-    private var isPlaying: Bool {
-        audio.playingPronunciation == hebrew
-    }
-
     var body: some View {
+        let isPlaying = playback.playingText == hebrew
         Group {
             if iconOnly {
                 Button(action: play) {
                     Image(systemName: isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(isPlaying ? Color.white : progress.theme.accent)
-                        .symbolEffect(.variableColor, isActive: isPlaying && !reduceMotion)
                         .frame(width: 34, height: 34)
                         .background(isPlaying ? progress.theme.accent : progress.theme.highlightedSurface, in: Circle())
                         .overlay {
@@ -1281,7 +1278,6 @@ struct PronunciationButton: View {
                         Text(title)
                     } icon: {
                         Image(systemName: isPlaying ? "waveform" : "play.fill")
-                            .symbolEffect(.variableColor, isActive: isPlaying && !reduceMotion)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -1298,7 +1294,8 @@ struct PronunciationButton: View {
 
     private func play() {
         audio.speak(hebrew, rate: rate ?? progress.speechRate, bundledOnly: bundledOnly,
-                    allowDownloadedRecording: allowDownloadedRecording, scope: effectiveAudioScope, recordingKey: recordingKey)
+                    allowDownloadedRecording: allowDownloadedRecording, scope: effectiveAudioScope,
+                    recordingKey: recordingKey, indicator: playback)
     }
 }
 

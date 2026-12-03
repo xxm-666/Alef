@@ -2,7 +2,7 @@ import SwiftUI
 
 struct StudyRulesView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
@@ -502,7 +502,7 @@ struct RootFamilyView: View {
 
 private struct StudySyllablesView: View {
     @Environment(StudyProgress.self) private var progress
-    @EnvironmentObject private var audio: StudyAudio
+    @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var previewCardHeight: CGFloat = 196
