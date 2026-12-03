@@ -24,7 +24,7 @@ const fields = new Map([
   ['主动词汇', 'activeVocab'], ['理解词汇', 'receptiveVocab'],
   ['复现词汇', 'recycledVocab'], ['主对话', 'dialogue'], ['变式对话', 'variantDialogue'],
   ['第三段对话', 'thirdDialogue'], ['追加场次', 'additionalDialogue'],
-  ['挑战选项', 'challengeOptions'], ['整段示范', 'demonstration'],
+  ['挑战选项', 'challengeOptions'], ['独立听力', 'listening'], ['整段示范', 'demonstration'],
 ]);
 const singletonFields = new Set(['materialA', 'materialB', 'demonstration']);
 const dialogueScenes = new Map([['dialogue', 1], ['variantDialogue', 2], ['thirdDialogue', 3]]);
@@ -98,7 +98,11 @@ for (const unit of stage.units) {
     const line = isAdditionalDialogue
       ? lesson?.additionalDialogues?.[additionalIndex]?.lines?.[order - 1]
       : singletonFields.has(field) ? owner?.[field] : owner?.[field]?.[order - 1];
-    const expected = field === 'demonstration' ? lesson?.dialogue.map(line => line.hebrew).join(' ') : line?.hebrew;
+    const expected = field === 'demonstration'
+      ? lesson?.dialogue.map(line => line.hebrew).join(' ')
+      : field === 'listening'
+        ? lesson?.listening?.paragraphs?.[order - 1]
+        : line?.hebrew;
     assert(expected && field && item, `Unknown playback location ${id} (${location['使用位置']})`);
     const text = textKey(expected);
     assert(base.has(text), id);

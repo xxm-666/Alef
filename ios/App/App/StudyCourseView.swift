@@ -4,7 +4,7 @@ private enum CourseRecordingField {
     case coreWords, materialA, materialB, activeVocab, receptiveVocab, recycledVocab
     case dialogue, variantDialogue, thirdDialogue
     case additionalDialogue(Int)
-    case challengeOptions, demonstration
+    case challengeOptions, listening, demonstration
 
     private var name: String {
         switch self {
@@ -19,6 +19,7 @@ private enum CourseRecordingField {
         case .thirdDialogue: "thirdDialogue"
         case .additionalDialogue(let number): "additionalDialogue\(number)"
         case .challengeOptions: "challengeOptions"
+        case .listening: "listening"
         case .demonstration: "demonstration"
         }
     }
@@ -1567,7 +1568,8 @@ struct StudyCourseLessonView: View {
                     PronunciationButton(
                         hebrew: paragraph, rate: effectiveRate,
                         title: listening.paragraphs.count == 1 ? "播放希伯来语" : "播放第 \(index + 1) 段",
-                        prominent: true
+                        prominent: true,
+                        recordingKey: CourseRecordingField.listening.key(owner: lesson.id, index: index, text: paragraph)
                     )
                 }
                 DisclosureGroup(listening.note == nil ? "初听后查看原句" : "查看讲稿与带练说明") {
