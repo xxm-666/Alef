@@ -199,7 +199,18 @@ struct StudyCourseAudioStorage: Sendable {
     }
 
     func remove(unitID: String) throws {
-        try FileManager.default.removeItem(at: unitDirectory(unitID))
+        let target = unitDirectory(unitID)
+        guard FileManager.default.fileExists(atPath: target.path) else { return }
+        try FileManager.default.removeItem(at: target)
+    }
+
+    func removeAll() throws {
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: directory.path) else { return }
+        let items = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        for item in items {
+            try manager.removeItem(at: item)
+        }
     }
 }
 
@@ -287,6 +298,7 @@ struct StudyCourseAudioIndex: Sendable {
     @ObservationIgnored private var hasLoadedInstalled = false
     @ObservationIgnored private var hasLoadedSessionTasks = false
     @ObservationIgnored private var mutatedDuringInitialLoad: Set<String> = []
+    @ObservationIgnored private var clearedDuringInitialLoad = false
     @ObservationIgnored private var backgroundCompletion: (() -> Void)?
     @ObservationIgnored private lazy var session: URLSession = {
         let configuration = URLSessionConfiguration.background(withIdentifier: Self.sessionID)
@@ -309,7 +321,10 @@ struct StudyCourseAudioIndex: Sendable {
     private func finishInitialLoad(_ loaded: [String: StudyCourseAudioInstallation],
                                    index prebuiltIndex: StudyCourseAudioIndex) {
         hasLoadedInstalled = true
-        if mutatedDuringInitialLoad.isEmpty {
+        if clearedDuringInitialLoad {
+            clearedDuringInitialLoad = false
+            mutatedDuringInitialLoad.removeAll()
+        } else if mutatedDuringInitialLoad.isEmpty {
             installed = loaded
             index = prebuiltIndex
         } else {
@@ -493,16 +508,81 @@ struct StudyCourseAudioIndex: Sendable {
         }
     }
 
+    var totalInstalledBytes: Int64 {
+        installed.values.reduce(into: Int64(0)) { $0 += Int64($1.offer.bytes) }
+    }
+
+    var totalInstalledRecordings: Int {
+        installed.values.reduce(0) { $0 + $1.offer.recordingCount }
+    }
+
+    var isDownloading: Bool {
+        !progress.isEmpty
+    }
+
+    func isDownloading(_ unitID: String) -> Bool {
+        progress[unitID] != nil
+    }
+
     func remove(unitID: String) {
-        guard installed[unitID] != nil, taskID(for: unitID) == nil else { return }
-        do {
-            try storage.remove(unitID: unitID)
-            if !hasLoadedInstalled { mutatedDuringInitialLoad.insert(unitID) }
-            installed[unitID] = nil
-            errors[unitID] = nil
+        remove(unitIDs: [unitID])
+    }
+
+    @discardableResult
+    func remove(unitIDs: [String]) -> Int {
+        let targetSet = Set(unitIDs)
+        guard !targetSet.isEmpty else { return 0 }
+        let remainingQueue = queuedAutomaticDownloads.subtracting(targetSet)
+        if remainingQueue != queuedAutomaticDownloads {
+            queuedAutomaticDownloads = remainingQueue
+        }
+        if let preferredUnitID, targetSet.contains(preferredUnitID) {
+            self.preferredUnitID = nil
+        }
+        var removedCount = 0
+        for unitID in targetSet where installed[unitID] != nil && taskID(for: unitID) == nil {
+            do {
+                try storage.remove(unitID: unitID)
+                if !hasLoadedInstalled { mutatedDuringInitialLoad.insert(unitID) }
+                installed[unitID] = nil
+                errors[unitID] = nil
+                removedCount += 1
+            } catch {
+                errors[unitID] = "暂时无法删除此音频包。"
+            }
+        }
+        if removedCount > 0 {
             index.rebuild(from: installed)
+        }
+        return removedCount
+    }
+
+    @discardableResult
+    func removeAll() -> Bool {
+        clearQueuedAutomaticDownloads()
+        preferredUnitID = nil
+        if hasConnected {
+            session.getAllTasks { tasks in
+                for task in tasks where task.state != .completed {
+                    task.cancel()
+                }
+            }
+        }
+        activeJobs.removeAll()
+        lastProgressUpdate.removeAll()
+        progress.removeAll()
+        errors.removeAll()
+        do {
+            try storage.removeAll()
+            if !hasLoadedInstalled {
+                clearedDuringInitialLoad = true
+                mutatedDuringInitialLoad.removeAll()
+            }
+            installed.removeAll()
+            index.rebuild(from: [:])
+            return true
         } catch {
-            errors[unitID] = "暂时无法删除此音频包。"
+            return false
         }
     }
 
@@ -518,7 +598,8 @@ struct StudyCourseAudioIndex: Sendable {
         return nil
     }
 
-    private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?, error: String? = nil) {
+    private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?,
+                          error: String? = nil, cancelled: Bool = false) {
         let unitID = job.unitID
         activeJobs[id] = nil
         guard taskID(for: unitID) == nil else { return }
@@ -530,7 +611,7 @@ struct StudyCourseAudioIndex: Sendable {
             installed[unitID] = pack
             errors[unitID] = nil
             index.apply(unitID: unitID, from: previous, to: pack, installed: installed)
-        } else {
+        } else if !cancelled {
             errors[unitID] = error ?? "音频校验或安装失败。"
         }
         startQueuedAutomaticDownloads()
@@ -579,7 +660,12 @@ struct StudyCourseAudioIndex: Sendable {
         let id = task.taskIdentifier
         guard let error, let job = storage.job(for: id, requestURL: task.originalRequest?.url) else { return }
         storage.clearJob(id)
-        let message = "音频下载连接失败（\((error as NSError).code)）。"
+        let nsError = error as NSError
+        if nsError.code == NSURLErrorCancelled {
+            DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: nil, cancelled: true) }
+            return
+        }
+        let message = "音频下载连接失败（\(nsError.code)）。"
         DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: message) }
     }
 

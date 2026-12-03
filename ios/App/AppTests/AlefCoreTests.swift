@@ -115,6 +115,33 @@ final class StudyCourseAudioStorageTests: XCTestCase {
         XCTAssertNil(storage.installedPacks()[job.unitID])
     }
 
+    func testStorageRemoveAllClearsAllPacksAndMissingUnitIsSafe() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = StudyCourseAudioStorage(directory: directory.appendingPathComponent("audio"))
+
+        // Calling remove / removeAll before anything is installed must succeed cleanly.
+        try storage.remove(unitID: "c1-u99")
+        try storage.removeAll()
+
+        let clip = Data([0xff, 0xfb, 0x90, 0xc0])
+        let name = hash(clip) + ".mp3"
+        let archive = directory.appendingPathComponent("pack")
+        let data = try pack(text: "שלום", filename: name, clip: clip)
+        try data.write(to: archive)
+        let offer = StudyCourseAudioOffer(bytes: data.count, sha256: hash(data), recordingCount: 1)
+
+        _ = try storage.install(StudyCourseAudioJob(unitID: "c1-u01", offer: offer), from: archive)
+        _ = try storage.install(StudyCourseAudioJob(unitID: "pack-top1000", offer: offer), from: archive)
+        try storage.save(StudyCourseAudioJob(unitID: "c1-u02", offer: offer), for: 7)
+        XCTAssertEqual(storage.installedPacks().count, 2)
+
+        try storage.removeAll()
+        XCTAssertTrue(storage.installedPacks().isEmpty)
+        XCTAssertNil(storage.job(for: 7, requestURL: URL(string: "https://example.com/\(offer.filename(for: "c1-u02"))")))
+    }
+
     func testDigestAndUnitIDValidationRejectInvalidInputs() {
         let validDigest = String(repeating: "a", count: 64)
         XCTAssertTrue(StudyCourseAudioOffer.isDigest(validDigest))

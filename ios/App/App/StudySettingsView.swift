@@ -6,6 +6,7 @@ struct StudySettingsView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyPurchases.self) private var purchases
     @Environment(StudyFolderSyncManager.self) private var folderSync
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
@@ -76,6 +77,14 @@ struct StudySettingsView: View {
                 .buttonStyle(.plain)
                 Divider()
                 NavigationLink {
+                    StudyDownloadedAudioView(content: content)
+                } label: {
+                    StudyRow(title: "已下载音频清理", symbol: "arrow.down.circle", subtitle: downloadedAudioSubtitle,
+                             badgeColors: progress.theme.warmGradient)
+                }
+                .buttonStyle(.plain)
+                Divider()
+                NavigationLink {
                     StudyAISettingsView()
                 } label: {
                     StudyRow(title: StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别",
@@ -110,6 +119,21 @@ struct StudySettingsView: View {
     }
 
     private var recordingCount: Int { Set(content.audio.values).count }
+
+    private var downloadedAudioSubtitle: String {
+        let count = courseAudio.installed.count
+        if count > 0 {
+            let sizeText = StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes)
+            if courseAudio.isDownloading {
+                return "正在下载 \(courseAudio.progress.count) 个 · 已占用 \(sizeText)"
+            }
+            return "\(count) 个音频包 · \(sizeText)"
+        }
+        if courseAudio.isDownloading {
+            return "正在下载 \(courseAudio.progress.count) 个音频包"
+        }
+        return "暂无已下载音频"
+    }
 
     private var statistics: some View {
         let masteredLetters = progress.achievementProgress.masteredLetters
@@ -557,11 +581,27 @@ private struct StudyThemeChoices: View {
 
 private struct StudySpeechView: View {
     @Environment(StudyProgress.self) private var progress
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let content: StudyContent
 
     var body: some View {
         StudyPage {
             StudyCard { StudySpeechControls() }
+            StudyCard(padding: 10) {
+                NavigationLink {
+                    StudyDownloadedAudioView(content: content)
+                } label: {
+                    StudyRow(
+                        title: "已下载音频清理",
+                        symbol: "arrow.down.circle",
+                        subtitle: courseAudio.installed.isEmpty
+                            ? "暂无已下载音频"
+                            : "\(courseAudio.installed.count) 个音频包 · \(StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes))",
+                        badgeColors: progress.theme.warmGradient
+                    )
+                }
+                .buttonStyle(.plain)
+            }
             StudyNotice(title: "\(Set(content.audio.values).count) 段内置离线录音", symbol: "waveform",
                         note: progress.prefersRecordings
                             ? "有录音时优先播放录音，缺少录音时使用 iOS 希伯来语语音。"
@@ -570,6 +610,362 @@ private struct StudySpeechView: View {
                         note: "单词听力和拼读示范使用内置音频。情景短语的慢速按钮固定为 0.68×。")
         }
         .studyDetail("发音与音效")
+    }
+}
+
+private struct StudyDownloadedAudioView: View {
+    private struct InstalledPackItem: Identifiable {
+        let id: String
+        let title: String
+        let bytes: Int64
+        let recordingCount: Int
+    }
+
+    private struct InstalledPackGroup: Identifiable {
+        let id: String
+        let title: String
+        let subtitle: String
+        let symbol: String
+        let items: [InstalledPackItem]
+
+        var totalBytes: Int64 {
+            items.reduce(into: Int64(0)) { $0 += $1.bytes }
+        }
+    }
+
+    @Environment(StudyProgress.self) private var progress
+    @Environment(StudyCourseAudioPacks.self) private var courseAudio
+    let content: StudyContent
+
+    @State private var showsClearAllConfirm = false
+    @State private var pendingGroupClear: InstalledPackGroup?
+    @State private var feedbackMessage: String?
+    @State private var feedbackIsError = false
+
+    static func formatBytes(_ bytes: Int64) -> String {
+        guard bytes > 0 else { return "0 KB" }
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useKB, .useMB, .useGB]
+        formatter.countStyle = .file
+        formatter.includesUnit = true
+        formatter.isAdaptive = true
+        return formatter.string(fromByteCount: bytes)
+    }
+
+    var body: some View {
+        let groups = buildGroups()
+        let hasInstalled = !courseAudio.installed.isEmpty
+        let hasActiveOrInstalled = hasInstalled || courseAudio.isDownloading
+        let totalSizeText = Self.formatBytes(courseAudio.totalInstalledBytes)
+
+        StudyPage {
+            StudyCard(padding: 14, spacing: 12) {
+                HStack(spacing: 12) {
+                    StudyIconBadge(symbol: "internaldrive", colors: progress.theme.heroGradient)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("已下载的离线音频")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(progress.theme.ink)
+                        Text("课程单元与词包音频缓存")
+                            .font(.caption)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    Spacer(minLength: 4)
+                    Text(totalSizeText)
+                        .font(.title3.weight(.bold).monospacedDigit())
+                        .foregroundStyle(hasInstalled ? progress.theme.accent : progress.theme.mutedInk)
+                }
+
+                HStack(spacing: 8) {
+                    summaryPill(title: "音频包", value: "\(courseAudio.installed.count)")
+                    summaryPill(title: "录音段数", value: "\(courseAudio.totalInstalledRecordings)")
+                    if courseAudio.isDownloading {
+                        summaryPill(title: "下载中", value: "\(courseAudio.progress.count)")
+                    }
+                }
+
+                if let feedbackMessage {
+                    HStack(spacing: 7) {
+                        Image(systemName: feedbackIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                            .font(.caption)
+                        Text(feedbackMessage)
+                            .font(.caption.weight(.medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(feedbackIsError ? progress.theme.error : progress.theme.success)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        feedbackIsError ? progress.theme.errorSurface : progress.theme.successSurface,
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    )
+                }
+
+                Button(role: .destructive) {
+                    showsClearAllConfirm = true
+                } label: {
+                    Label(
+                        hasInstalled ? "清理全部已下载音频（\(totalSizeText)）" : "取消排队中的音频下载",
+                        systemImage: "trash"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(hasActiveOrInstalled ? progress.theme.error : progress.theme.mutedInk)
+                    .background(
+                        hasActiveOrInstalled ? progress.theme.errorSurface : progress.theme.insetSurface,
+                        in: RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .strokeBorder(
+                                hasActiveOrInstalled ? progress.theme.error.opacity(0.3) : progress.theme.outline.opacity(0.6),
+                                lineWidth: 1
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(!hasActiveOrInstalled)
+            }
+
+            if groups.isEmpty {
+                StudyNotice(
+                    title: courseAudio.isDownloading ? "正在后台下载离线音频" : "当前没有可清理的下载音频",
+                    symbol: courseAudio.isDownloading ? "arrow.down.circle" : "checkmark.circle",
+                    note: courseAudio.isDownloading
+                        ? "下载完成后的音频包会显示在这里，随时可以按阶段或全部清理。"
+                        : "当你学习系统课程单元或下载词库音频包时，相关离线文件会显示在这里，随时可以释放空间。"
+                )
+            } else {
+                ForEach(groups) { group in
+                    groupCard(group)
+                }
+            }
+
+            StudyNotice(
+                title: "清理说明",
+                symbol: "info.circle",
+                note: "清理仅移除从云端下载的课程与词包音频，不会影响学习进度、收藏记录、App 内置基础发音或本地离线语音识别模型；需要时可随时重新下载。"
+            )
+        }
+        .studyDetail("已下载音频清理")
+        .confirmationDialog("清理全部已下载音频？", isPresented: $showsClearAllConfirm, titleVisibility: .visible) {
+            Button("清理全部（释放 \(totalSizeText)）", role: .destructive) {
+                let count = courseAudio.installed.count
+                let freed = totalSizeText
+                let ok = courseAudio.removeAll()
+                feedbackIsError = !ok
+                feedbackMessage = ok
+                    ? (count > 0 ? "已清理 \(count) 个音频包，释放 \(freed) 空间。" : "已取消全部待下载任务。")
+                    : "部分文件清理失败，请稍后重试。"
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("将删除所有已下载的课程单元与词包音频，并取消正在进行的下载任务。不会影响学习进度和内置基础发音。")
+        }
+        .confirmationDialog(
+            "清理「\(pendingGroupClear?.title ?? "")」？",
+            isPresented: Binding(
+                get: { pendingGroupClear != nil },
+                set: { if !$0 { pendingGroupClear = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            if let group = pendingGroupClear {
+                Button("清理本组（释放 \(Self.formatBytes(group.totalBytes))）", role: .destructive) {
+                    let removed = courseAudio.remove(unitIDs: group.items.map(\.id))
+                    let freed = Self.formatBytes(group.totalBytes)
+                    feedbackIsError = removed == 0
+                    feedbackMessage = removed > 0
+                        ? "已清理「\(group.title)」中的 \(removed) 个音频包（约 \(freed)）。"
+                        : "本组音频当前无法清理，请等待下载完成后再试。"
+                    pendingGroupClear = nil
+                }
+            }
+            Button("取消", role: .cancel) { pendingGroupClear = nil }
+        } message: {
+            Text("清理后可随时在对应课程或词库页面重新下载，不会影响学习进度。")
+        }
+    }
+
+    private func summaryPill(title: String, value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(title)
+                .foregroundStyle(progress.theme.mutedInk)
+            Text(value)
+                .fontWeight(.bold)
+                .monospacedDigit()
+                .foregroundStyle(progress.theme.ink)
+        }
+        .font(.caption)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(progress.theme.insetSurface, in: Capsule())
+    }
+
+    private func groupCard(_ group: InstalledPackGroup) -> some View {
+        StudyCard(padding: 12, spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                StudyIconBadge(symbol: group.symbol, colors: progress.theme.indigoGradient)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(group.title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Text("\(group.items.count) 个音频包 · \(Self.formatBytes(group.totalBytes))")
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+                Spacer(minLength: 4)
+                Button {
+                    pendingGroupClear = group
+                } label: {
+                    Text("清理本组")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(progress.theme.error)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(progress.theme.errorSurface, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .frame(minHeight: 36)
+            }
+
+            Divider()
+
+            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
+                if index > 0 { Divider() }
+                let downloading = courseAudio.isDownloading(item.id)
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(progress.theme.ink)
+                        Text("\(item.recordingCount) 段录音 · \(Self.formatBytes(item.bytes))")
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    Spacer(minLength: 4)
+                    if downloading {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(progress.theme.accent)
+                            .frame(width: 44, height: 44)
+                    } else {
+                        Button(role: .destructive) {
+                            let sizeText = Self.formatBytes(item.bytes)
+                            let removed = courseAudio.remove(unitIDs: [item.id])
+                            feedbackIsError = removed == 0
+                            feedbackMessage = removed > 0
+                                ? "已删除「\(item.title)」，释放 \(sizeText)。"
+                                : "暂时无法删除「\(item.title)」。"
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.subheadline)
+                                .foregroundStyle(progress.theme.error)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("删除 \(item.title)")
+                    }
+                }
+            }
+        }
+    }
+
+    private func buildGroups() -> [InstalledPackGroup] {
+        let installed = courseAudio.installed
+        guard !installed.isEmpty else { return [] }
+
+        let wordPackTitles: [String: String] = {
+            var map: [String: String] = [:]
+            for pack in StudyWordPack.catalog + StudyWordPack.legacyCatalog {
+                if let audioID = pack.offlineAudioPackID, map[audioID] == nil {
+                    map[audioID] = pack.title
+                }
+            }
+            return map
+        }()
+
+        var libraryItems: [InstalledPackItem] = []
+        var courseBuckets: [String: [InstalledPackItem]] = [:]
+        var otherItems: [InstalledPackItem] = []
+
+        for unitID in installed.keys.sorted() {
+            guard let pack = installed[unitID] else { continue }
+            let bytes = Int64(pack.offer.bytes)
+            let count = pack.offer.recordingCount
+            if unitID.hasPrefix("pack-") {
+                let title = wordPackTitles[unitID] ?? unitID
+                libraryItems.append(InstalledPackItem(id: unitID, title: title, bytes: bytes, recordingCount: count))
+            } else if let split = parseCourseUnitID(unitID) {
+                let title = "\(split.stageCode) 第 \(split.unitNumber) 单元"
+                courseBuckets[split.stageID, default: []].append(
+                    InstalledPackItem(id: unitID, title: title, bytes: bytes, recordingCount: count)
+                )
+            } else {
+                otherItems.append(InstalledPackItem(id: unitID, title: unitID, bytes: bytes, recordingCount: count))
+            }
+        }
+
+        var groups: [InstalledPackGroup] = []
+        if !libraryItems.isEmpty {
+            groups.append(InstalledPackGroup(
+                id: "library",
+                title: "词库与阅读音频包",
+                subtitle: "高频词包、主题词包与分级阅读",
+                symbol: "books.vertical",
+                items: libraryItems
+            ))
+        }
+
+        var emittedStages: Set<String> = []
+        for summary in content.courseCatalog {
+            let stageKey = summary.code.lowercased()
+            guard let items = courseBuckets[stageKey], !items.isEmpty else { continue }
+            emittedStages.insert(stageKey)
+            groups.append(InstalledPackGroup(
+                id: "course-\(stageKey)",
+                title: "\(summary.code) · \(summary.shortTitle)",
+                subtitle: summary.title,
+                symbol: "graduationcap",
+                items: items
+            ))
+        }
+
+        for stageKey in courseBuckets.keys.sorted() where !emittedStages.contains(stageKey) {
+            guard let items = courseBuckets[stageKey], !items.isEmpty else { continue }
+            groups.append(InstalledPackGroup(
+                id: "course-\(stageKey)",
+                title: "\(stageKey.uppercased()) 课程音频",
+                subtitle: "系统课程单元",
+                symbol: "graduationcap",
+                items: items
+            ))
+        }
+
+        if !otherItems.isEmpty {
+            groups.append(InstalledPackGroup(
+                id: "other",
+                title: "其他已下载音频",
+                subtitle: "离线音频包",
+                symbol: "waveform",
+                items: otherItems
+            ))
+        }
+
+        return groups
+    }
+
+    private func parseCourseUnitID(_ unitID: String) -> (stageID: String, stageCode: String, unitNumber: Int)? {
+        guard let range = unitID.range(of: "-u", options: .backwards) else { return nil }
+        let stageID = String(unitID[..<range.lowerBound]).lowercased()
+        let numberPart = String(unitID[range.upperBound...])
+        guard !stageID.isEmpty, let unitNumber = Int(numberPart) else { return nil }
+        let stageCode = content.courseCatalog.first { $0.code.lowercased() == stageID }?.code ?? stageID.uppercased()
+        return (stageID, stageCode, unitNumber)
     }
 }
 
