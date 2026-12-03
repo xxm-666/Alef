@@ -1287,65 +1287,67 @@ private struct StudyAISettingsView: View {
                         .font(.footnote)
                         .foregroundStyle(progress.theme.mutedInk)
                 }
-                StudyCard {
-                    Picker("配置服务", selection: $provider) {
-                        ForEach(StudyAIProvider.allCases) { service in
-                            Text(service.title).tag(service)
-                        }
-                    }
-                    if provider == .openRouter {
-                        Picker("转写模型", selection: $openRouterModel) {
-                            ForEach(StudyOpenRouterModel.allCases) { model in
-                                Text(model.title).tag(model)
+                if enabled {
+                    StudyCard {
+                        Picker("配置服务", selection: $provider) {
+                            ForEach(StudyAIProvider.allCases) { service in
+                                Text(service.title).tag(service)
                             }
                         }
-                        Text("切换模型会立即生效，继续使用同一把 OpenRouter API 密钥。")
-                            .font(.footnote)
-                            .foregroundStyle(progress.theme.mutedInk)
-                    }
-                    if provider == .aliyun {
-                        aliyunKeyInstructions
-                        TextField("HTTPS 测试网关完整地址", text: $gatewayDraft)
-                            .keyboardType(.URL)
+                        if provider == .openRouter {
+                            Picker("转写模型", selection: $openRouterModel) {
+                                ForEach(StudyOpenRouterModel.allCases) { model in
+                                    Text(model.title).tag(model)
+                                }
+                            }
+                            Text("切换模型会立即生效，继续使用同一把 OpenRouter API 密钥。")
+                                .font(.footnote)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        if provider == .aliyun {
+                            aliyunKeyInstructions
+                            TextField("HTTPS 测试网关完整地址", text: $gatewayDraft)
+                                .keyboardType(.URL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        }
+                        if hasKey {
+                            Label("密钥已保存在本机钥匙串", systemImage: "lock.fill")
+                                .foregroundStyle(progress.theme.success)
+                        }
+                        SecureField(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥"), text: $draft)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                    }
-                    if hasKey {
-                        Label("密钥已保存在本机钥匙串", systemImage: "lock.fill")
-                            .foregroundStyle(progress.theme.success)
-                    }
-                    SecureField(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥"), text: $draft)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .privacySensitive()
-                    Button("保存配置") { saveConfiguration() }
-                        .buttonStyle(StudyButtonStyle(prominent: true))
-                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-                                  !(provider == .aliyun && hasKey && gatewayDraft != gateway))
-                    if hasKey {
-                        Button("测试已保存的配置", systemImage: "waveform") {
-                            testResult = nil
-                            configurationTest = ConfigurationTest(provider: provider, model: openRouterModel, gateway: gateway)
+                            .privacySensitive()
+                        Button("保存配置") { saveConfiguration() }
+                            .buttonStyle(StudyButtonStyle(prominent: true))
+                            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                                      !(provider == .aliyun && hasKey && gatewayDraft != gateway))
+                        if hasKey {
+                            Button("测试已保存的配置", systemImage: "waveform") {
+                                testResult = nil
+                                configurationTest = ConfigurationTest(provider: provider, model: openRouterModel, gateway: gateway)
+                            }
+                            .buttonStyle(StudyButtonStyle())
+                            .disabled(configurationTest != nil)
+                            Text("测试会向所选服务发送内置的「שלום」示例音频，可能产生用量。")
+                                .font(.footnote)
+                                .foregroundStyle(progress.theme.mutedInk)
+                            if configurationTest != nil {
+                                ProgressView("正在测试识别服务…")
+                            } else if let testResult {
+                                Text(testResult.message)
+                                    .font(.footnote)
+                                    .foregroundStyle(testResult.success ? progress.theme.success : progress.theme.error)
+                            }
+                            Button("移除密钥", role: .destructive) { removeKey() }
                         }
-                        .buttonStyle(StudyButtonStyle())
-                        .disabled(configurationTest != nil)
-                        Text("测试会向所选服务发送内置的「שלום」示例音频，可能产生用量。")
+                        Text("各服务单独保存密钥，不随 iCloud 同步或学习备份迁移。")
                             .font(.footnote)
                             .foregroundStyle(progress.theme.mutedInk)
-                        if configurationTest != nil {
-                            ProgressView("正在测试识别服务…")
-                        } else if let testResult {
-                            Text(testResult.message)
-                                .font(.footnote)
-                                .foregroundStyle(testResult.success ? progress.theme.success : progress.theme.error)
+                        if let message {
+                            Text(message).font(.footnote).foregroundStyle(progress.theme.error)
                         }
-                        Button("移除密钥", role: .destructive) { removeKey() }
-                    }
-                    Text("各服务单独保存密钥，不随 iCloud 同步或学习备份迁移。")
-                        .font(.footnote)
-                        .foregroundStyle(progress.theme.mutedInk)
-                    if let message {
-                        Text(message).font(.footnote).foregroundStyle(progress.theme.error)
                     }
                 }
             }
@@ -1366,6 +1368,13 @@ private struct StudyAISettingsView: View {
             Button("取消", role: .cancel) {}
         } message: {
             Text("删除后将释放约 \(localASR.model.formattedSize) 存储空间，之后可随时重新下载。")
+        }
+        .onChange(of: enabled) { _, isOn in
+            if !isOn {
+                clearConfigurationTest()
+                draft = ""
+                message = nil
+            }
         }
         .onChange(of: openRouterModel) { _, _ in clearConfigurationTest() }
         .onDisappear {
