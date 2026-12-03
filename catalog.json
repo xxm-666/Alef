@@ -61,7 +61,16 @@
     "b2-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-b2-role-20261203/",
     "b2-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-b2-role-20261203/",
     "b2-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-b2-role-20261203/",
-    "b2-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-b2-role-20261203/"
+    "b2-u10": "https://github.com/xxm-666/Alef/releases/download/course-audio-b2-role-20261203/",
+    "c1-u01": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u02": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u03": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u04": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u05": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u06": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u07": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u08": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/",
+    "c1-u09": "https://github.com/xxm-666/Alef/releases/download/course-audio-c1-role-20261203/"
   },
   "packs": {
     "pre-a1-u01": {
@@ -363,6 +372,51 @@
       "sha256": "a76a6bbff2cc584bf7d7a74d587045a6cd301f625f55c0d46ed68d3f554f0564",
       "bytes": 15923714,
       "recordingCount": 386
+    },
+    "c1-u01": {
+      "sha256": "3f2eb7cd1702580f939cb1bf1bee39475091a08566ec66015d4af1ed8fd5e1ae",
+      "bytes": 15163099,
+      "recordingCount": 379
+    },
+    "c1-u02": {
+      "sha256": "6c977d0f1c0edc9ebdab96e5c5d4f3f870aaa71565ebcaa86e791f9cce8bbe5b",
+      "bytes": 13609065,
+      "recordingCount": 375
+    },
+    "c1-u03": {
+      "sha256": "202e4373d7082991c8e0cef6d0319ecb2f109170f3c2b15c6c9a171ddc4c34e2",
+      "bytes": 12322600,
+      "recordingCount": 375
+    },
+    "c1-u04": {
+      "sha256": "c4d5e916e81daed04a13dc4d093ab64feea95f505945f927a75dc9c03a34121e",
+      "bytes": 13186100,
+      "recordingCount": 383
+    },
+    "c1-u05": {
+      "sha256": "0af2c3375e72eb2aefe3795564668836d8daef9025bcf7f426b073c84159a6d9",
+      "bytes": 13527340,
+      "recordingCount": 375
+    },
+    "c1-u06": {
+      "sha256": "017fcf9de712a93bb08e2d3700e1711af45c3c8fae1205b74c6208f12dc63650",
+      "bytes": 13822979,
+      "recordingCount": 375
+    },
+    "c1-u07": {
+      "sha256": "6a80f17fad734640d2456d933b61929ad8d07ac2445118f17ed2cac8f3dde02b",
+      "bytes": 13037815,
+      "recordingCount": 374
+    },
+    "c1-u08": {
+      "sha256": "534ca3ab6d1a28ecc819b57823ce246796eece40f137a3292e3112fd5341303e",
+      "bytes": 13566804,
+      "recordingCount": 383
+    },
+    "c1-u09": {
+      "sha256": "236cedff040569512e3fcc544b039b6bf3606642eb9955be81f14cff4f365180",
+      "bytes": 13750967,
+      "recordingCount": 383
     }
   }
 }
