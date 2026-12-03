@@ -255,7 +255,7 @@ extension StudyTheme {
         }
     }
 
-    var accent: Color { palette(light: dayAccent, dark: 0x83D7D3) }
+    var accent: Color { palette(light: dayAccent, dark: 0x5EC9C2) }
     var canvas: Color {
         let light: UInt32 = switch self {
         case .white: 0xF9FBF9
@@ -264,11 +264,11 @@ extension StudyTheme {
         case .violet: 0xF5F1FA
         default: 0xF8F7F3
         }
-        return palette(light: light, dark: 0x11232B)
+        return palette(light: light, dark: 0x101214)
     }
 
-    var ink: Color { palette(light: 0x142B34, dark: 0xEDF5F5) }
-    var mutedInk: Color { palette(light: 0x4F656C, dark: 0xA9C0C7) }
+    var ink: Color { palette(light: 0x142B34, dark: 0xF2F4F7) }
+    var mutedInk: Color { palette(light: 0x4F656C, dark: 0x9BA4B0) }
     var cardSurface: Color {
         let light: UInt32 = switch self {
         case .parchment: 0xFFFBF3
@@ -276,7 +276,7 @@ extension StudyTheme {
         case .violet: 0xFDFAFF
         default: 0xFFFFFD
         }
-        return palette(light: light, dark: 0x1B313A)
+        return palette(light: light, dark: 0x1A1D21)
     }
     var insetSurface: Color {
         let light: UInt32 = switch self {
@@ -285,7 +285,7 @@ extension StudyTheme {
         case .violet: 0xEEE8F7
         default: 0xEFF3F3
         }
-        return palette(light: light, dark: 0x233F49)
+        return palette(light: light, dark: 0x24282E)
     }
     var highlightedSurface: Color {
         let light: UInt32 = switch self {
@@ -293,28 +293,28 @@ extension StudyTheme {
         case .violet: 0xEEE5F8
         default: 0xDDEFF0
         }
-        return palette(light: light, dark: 0x244950)
+        return palette(light: light, dark: 0x1E2C2E)
     }
-    var outline: Color { palette(light: 0xDCE5E4, dark: 0x38535C) }
-    var primaryButton: Color { palette(light: dayAccent, dark: 0x166369) }
-    var learningAction: Color { palette(light: 0x2452A3, dark: 0x3B6BBB) }
-    var success: Color { palette(light: 0x246457, dark: 0xA9E4D0) }
-    var successSurface: Color { palette(light: 0xE3F0E9, dark: 0x24443C) }
-    var error: Color { palette(light: 0x993D45, dark: 0xFFB2B8) }
-    var errorSurface: Color { palette(light: 0xF8E8EA, dark: 0x4E3039) }
-    var reminder: Color { palette(light: 0x88612A, dark: 0xF3C989) }
-    var reminderSurface: Color { palette(light: 0xFBF0DA, dark: 0x473B2D) }
+    var outline: Color { palette(light: 0xDCE5E4, dark: 0x30363F) }
+    var primaryButton: Color { palette(light: dayAccent, dark: 0x177274) }
+    var learningAction: Color { palette(light: 0x2452A3, dark: 0x3B73CC) }
+    var success: Color { palette(light: 0x246457, dark: 0x7CE0B8) }
+    var successSurface: Color { palette(light: 0xE3F0E9, dark: 0x1B2E28) }
+    var error: Color { palette(light: 0x993D45, dark: 0xFF9EA6) }
+    var errorSurface: Color { palette(light: 0xF8E8EA, dark: 0x331E23) }
+    var reminder: Color { palette(light: 0x88612A, dark: 0xF4C57A) }
+    var reminderSurface: Color { palette(light: 0xFBF0DA, dark: 0x30271B) }
 
     func packStyle(for pack: StudyWordPack) -> (label: String, tint: Color) {
         switch pack.kind {
-        case .phrases: return ("短语", palette(light: 0x136762, dark: 0x83D7CB))
-        case .readings: return ("阅读", palette(light: 0x57439A, dark: 0xC7B6FF))
+        case .phrases: return ("短语", palette(light: 0x136762, dark: 0x5EC9C2))
+        case .readings: return ("阅读", palette(light: 0x57439A, dark: 0xBEA8FF))
         case .course: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
         case .words:
             switch pack.group {
-            case .frequency: return ("分级词包", palette(light: 0x24558C, dark: 0xA2C8FF))
-            case .featured: return ("进阶专题", palette(light: 0x904821, dark: 0xFFBD8F))
-            case .core: return ("基础主题", palette(light: 0x426238, dark: 0xAED6A1))
+            case .frequency: return ("分级词包", palette(light: 0x24558C, dark: 0x8EC0FF))
+            case .featured: return ("进阶专题", palette(light: 0x904821, dark: 0xFFB884))
+            case .core: return ("基础主题", palette(light: 0x426238, dark: 0x9AD89B))
             case .content: return ("词汇", accent)
             case .courses: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
             }
@@ -332,26 +332,26 @@ extension StudyTheme {
     var heroGradient: [Color] {
         switch self {
         case .white:
-            return [palette(light: 0x155E75, dark: 0x0F766E), palette(light: 0x0D9488, dark: 0x0284C7)]
+            return [palette(light: 0x155E75, dark: 0x145B63), palette(light: 0x0D9488, dark: 0x1E3A5F)]
         case .parchment:
-            return [palette(light: 0x0F766E, dark: 0x0F766E), palette(light: 0xB45309, dark: 0xD97706)]
+            return [palette(light: 0x0F766E, dark: 0x145B63), palette(light: 0xB45309, dark: 0x9A5B1A)]
         case .rose:
-            return [palette(light: 0x9D174D, dark: 0x9D174D), palette(light: 0xE11D48, dark: 0xBE185D)]
+            return [palette(light: 0x9D174D, dark: 0x881337), palette(light: 0xE11D48, dark: 0x9F1239)]
         case .violet:
-            return [palette(light: 0x5B21B6, dark: 0x5B21B6), palette(light: 0x4F46E5, dark: 0x4338CA)]
+            return [palette(light: 0x5B21B6, dark: 0x4C1D95), palette(light: 0x4F46E5, dark: 0x3730A3)]
         case .dark:
-            return [palette(light: 0x0F766E, dark: 0x0F766E), palette(light: 0x1D4ED8, dark: 0x1D4ED8)]
+            return [palette(light: 0x145B63, dark: 0x145B63), palette(light: 0x1E3A5F, dark: 0x1E3A5F)]
         case .system:
-            return [palette(light: 0x0E7490, dark: 0x0F766E), palette(light: 0x2563EB, dark: 0x1D4ED8)]
+            return [palette(light: 0x0E7490, dark: 0x145B63), palette(light: 0x2563EB, dark: 0x1E3A5F)]
         }
     }
 
     var warmGradient: [Color] {
-        [palette(light: 0xB45309, dark: 0x9A3412), palette(light: 0xC2410C, dark: 0xB45309)]
+        [palette(light: 0xB45309, dark: 0x8C3D18), palette(light: 0xC2410C, dark: 0xA8521A)]
     }
 
     var indigoGradient: [Color] {
-        [palette(light: 0x4F46E5, dark: 0x4338CA), palette(light: 0x0E7490, dark: 0x0F766E)]
+        [palette(light: 0x4F46E5, dark: 0x3D46A8), palette(light: 0x0E7490, dark: 0x185F6B)]
     }
 
     var ambientGlow: Color {
@@ -359,7 +359,7 @@ extension StudyTheme {
         case .parchment: palette(light: 0xD97706, dark: 0xF59E0B).opacity(0.14)
         case .rose: palette(light: 0xF43F5E, dark: 0xFB7185).opacity(0.14)
         case .violet: palette(light: 0x8B5CF6, dark: 0xA78BFA).opacity(0.16)
-        default: palette(light: 0x0EA5E9, dark: 0x2DD4BF).opacity(0.15)
+        default: palette(light: 0x0EA5E9, dark: 0x5EC9C2).opacity(0.12)
         }
     }
 

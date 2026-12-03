@@ -541,7 +541,7 @@ private struct StudyThemeChoices: View {
         case .parchment: Color(red: 0.92, green: 0.86, blue: 0.76)
         case .rose: Color(red: 0.95, green: 0.81, blue: 0.85)
         case .violet: Color(red: 0.86, green: 0.81, blue: 0.94)
-        case .dark: Color(red: 0.07, green: 0.15, blue: 0.18)
+        case .dark: Color(red: 0.10, green: 0.11, blue: 0.13)
         }
     }
 }

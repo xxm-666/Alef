@@ -147,8 +147,8 @@ struct DailyLetterBackground: View {
 
     var body: some View {
         let dark = scheme == .dark
-        let top = dark ? Color(red: 0.08, green: 0.19, blue: 0.24) : Color(red: 0.93, green: 0.98, blue: 0.97)
-        let bottom = dark ? Color(red: 0.14, green: 0.32, blue: 0.36) : Color(red: 0.79, green: 0.92, blue: 0.91)
+        let top = dark ? Color(red: 0.08, green: 0.09, blue: 0.10) : Color(red: 0.93, green: 0.98, blue: 0.97)
+        let bottom = dark ? Color(red: 0.14, green: 0.16, blue: 0.19) : Color(red: 0.79, green: 0.92, blue: 0.91)
         return LinearGradient(colors: [top, bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
             .overlay {
                 GeometryReader { geometry in
@@ -162,7 +162,7 @@ struct DailyLetterBackground: View {
                         path.addLine(to: CGPoint(x: 0, y: height))
                         path.closeSubpath()
                     }
-                    .fill(dark ? Color.white.opacity(0.08) : Color.white.opacity(0.33))
+                    .fill(dark ? Color.white.opacity(0.06) : Color.white.opacity(0.33))
                 }
                 .accessibilityHidden(true)
             }
