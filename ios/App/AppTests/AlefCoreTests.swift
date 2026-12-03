@@ -77,6 +77,86 @@ final class StudyCourseAudioStorageTests: XCTestCase {
         XCTAssertTrue(storage.installedPacks().isEmpty)
     }
 
+    func testInstalledPacksRejectsPackWhenClipFileIsMissing() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = StudyCourseAudioStorage(directory: directory.appendingPathComponent("audio"))
+        let clip = Data([0xff, 0xfb, 0x90, 0xc0])
+        let name = hash(clip) + ".mp3"
+        let text = "שלום"
+        let archive = directory.appendingPathComponent("pack")
+        let data = try pack(text: text, filename: name, clip: clip)
+        try data.write(to: archive)
+        let offer = StudyCourseAudioOffer(bytes: data.count, sha256: hash(data), recordingCount: 1)
+        let job = StudyCourseAudioJob(unitID: "b2-u01", offer: offer)
+        _ = try storage.install(job, from: archive)
+        XCTAssertEqual(storage.installedPacks()[job.unitID]?.offer, offer)
+
+        try FileManager.default.removeItem(at: storage.clipURL(unitID: job.unitID, offer: offer, name: name))
+        XCTAssertNil(storage.installedPacks()[job.unitID])
+    }
+
+    func testDigestAndUnitIDValidationRejectInvalidInputs() {
+        let validDigest = String(repeating: "a", count: 64)
+        XCTAssertTrue(StudyCourseAudioOffer.isDigest(validDigest))
+        XCTAssertFalse(StudyCourseAudioOffer.isDigest(String(repeating: "A", count: 64)))
+        XCTAssertFalse(StudyCourseAudioOffer.isDigest(String(repeating: "a", count: 63)))
+        XCTAssertFalse(StudyCourseAudioOffer.isDigest(validDigest + "\n"))
+
+        XCTAssertTrue(StudyCourseAudioJob.isUnitID("b2-u01"))
+        XCTAssertFalse(StudyCourseAudioJob.isUnitID(""))
+        XCTAssertFalse(StudyCourseAudioJob.isUnitID("B2-u01"))
+        XCTAssertFalse(StudyCourseAudioJob.isUnitID("../b2-u01"))
+        XCTAssertFalse(StudyCourseAudioJob.isUnitID(String(repeating: "a", count: 65)))
+    }
+
+    func testAudioIndexIncrementalUpdatesMatchFullRebuild() {
+        let shaA = String(repeating: "1", count: 64)
+        let shaB = String(repeating: "2", count: 64)
+        let shaB2 = String(repeating: "3", count: 64)
+        let clipA = String(repeating: "a", count: 64) + ".mp3"
+        let clipB = String(repeating: "b", count: 64) + ".mp3"
+        let clipC = String(repeating: "c", count: 64) + ".mp3"
+
+        let packA = StudyCourseAudioInstallation(
+            offer: StudyCourseAudioOffer(bytes: 100, sha256: shaA, recordingCount: 2),
+            recordings: ["shared": clipA, "onlyA": clipA]
+        )
+        let packB = StudyCourseAudioInstallation(
+            offer: StudyCourseAudioOffer(bytes: 120, sha256: shaB, recordingCount: 2),
+            recordings: ["shared": clipB, "onlyB": clipB]
+        )
+
+        var installed: [String: StudyCourseAudioInstallation] = ["a1-u01": packA]
+        var index = StudyCourseAudioIndex(installed: installed)
+        installed["b2-u01"] = packB
+        index.apply(unitID: "b2-u01", from: nil, to: packB, installed: installed)
+        XCTAssertEqual(index.clips, StudyCourseAudioIndex(installed: installed).clips)
+        XCTAssertEqual(index["shared"], StudyCourseAudioIndex.Clip(unitID: "b2-u01", sha256: shaB, filename: clipB))
+
+        // Lower unit ID must not override a higher unit ID's shared clip during incremental apply.
+        let packAUpdated = StudyCourseAudioInstallation(
+            offer: StudyCourseAudioOffer(bytes: 110, sha256: shaA, recordingCount: 2),
+            recordings: ["shared": clipC, "onlyA": clipC]
+        )
+        installed["a1-u01"] = packAUpdated
+        index.apply(unitID: "a1-u01", from: packA, to: packAUpdated, installed: installed)
+        XCTAssertEqual(index.clips, StudyCourseAudioIndex(installed: installed).clips)
+        XCTAssertEqual(index["shared"]?.unitID, "b2-u01")
+        XCTAssertEqual(index["onlyA"]?.filename, clipC)
+
+        // Dropping a key in an updated pack falls back to lower unit's clip cleanly.
+        let packBTrimmed = StudyCourseAudioInstallation(
+            offer: StudyCourseAudioOffer(bytes: 90, sha256: shaB2, recordingCount: 1),
+            recordings: ["onlyB": clipB]
+        )
+        installed["b2-u01"] = packBTrimmed
+        index.apply(unitID: "b2-u01", from: packB, to: packBTrimmed, installed: installed)
+        XCTAssertEqual(index.clips, StudyCourseAudioIndex(installed: installed).clips)
+        XCTAssertEqual(index["shared"], StudyCourseAudioIndex.Clip(unitID: "a1-u01", sha256: shaA, filename: clipC))
+    }
+
     private func hash(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }

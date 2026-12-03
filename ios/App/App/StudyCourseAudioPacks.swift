@@ -13,7 +13,9 @@ struct StudyCourseAudioOffer: Codable, Equatable, Sendable {
     }
 
     static func isDigest(_ value: String) -> Bool {
-        value.range(of: #"\A[a-f0-9]{64}\z"#, options: .regularExpression) != nil
+        value.utf8.count == 64 && value.utf8.allSatisfy {
+            ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102)
+        }
     }
 
     func filename(for unitID: String) -> String { "\(unitID)-\(sha256).alefaudio" }
@@ -46,7 +48,10 @@ struct StudyCourseAudioJob: Codable, Sendable {
     }
 
     static func isUnitID(_ value: String) -> Bool {
-        value.range(of: #"\A[a-z0-9-]{1,64}\z"#, options: .regularExpression) != nil
+        let bytes = value.utf8
+        return (1 ... 64).contains(bytes.count) && bytes.allSatisfy {
+            ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45
+        }
     }
 }
 
@@ -89,22 +94,31 @@ struct StudyCourseAudioStorage: Sendable {
     }
 
     func installedPacks() -> [String: StudyCourseAudioInstallation] {
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        let manager = FileManager.default
+        let names = (try? manager.contentsOfDirectory(atPath: directory.path)) ?? []
+        let decoder = JSONDecoder()
         var packs: [String: StudyCourseAudioInstallation] = [:]
         for unitID in names where StudyCourseAudioJob.isUnitID(unitID) {
             guard let data = try? Data(contentsOf: installedManifest(for: unitID)),
-                  let pack = try? JSONDecoder().decode(StudyCourseAudioInstallation.self, from: data),
-                  pack.offer.isValid, pack.recordings.count == pack.offer.recordingCount,
-                  pack.recordings.values.allSatisfy({ Self.isClipName($0) &&
-                      FileManager.default.fileExists(atPath: clipURL(unitID: unitID, offer: pack.offer, name: $0).path) })
+                  let pack = try? decoder.decode(StudyCourseAudioInstallation.self, from: data),
+                  pack.offer.isValid, pack.recordings.count == pack.offer.recordingCount
             else { continue }
+            let versionPath = unitDirectory(unitID).appendingPathComponent(pack.offer.sha256, isDirectory: true).path
+            guard let files = try? manager.contentsOfDirectory(atPath: versionPath) else { continue }
+            let present = Set(files)
+            let expected = Set(pack.recordings.values)
+            guard expected.allSatisfy({ Self.isClipName($0) && present.contains($0) }) else { continue }
             packs[unitID] = pack
         }
         return packs
     }
 
     func clipURL(unitID: String, offer: StudyCourseAudioOffer, name: String) -> URL {
-        unitDirectory(unitID).appendingPathComponent(offer.sha256, isDirectory: true).appendingPathComponent(name)
+        clipURL(unitID: unitID, sha256: offer.sha256, name: name)
+    }
+
+    func clipURL(unitID: String, sha256: String, name: String) -> URL {
+        unitDirectory(unitID).appendingPathComponent(sha256, isDirectory: true).appendingPathComponent(name)
     }
 
     private func jobURL(for taskID: Int) -> URL {
@@ -126,7 +140,10 @@ struct StudyCourseAudioStorage: Sendable {
     func clearJob(_ taskID: Int) { try? FileManager.default.removeItem(at: jobURL(for: taskID)) }
 
     private static func isClipName(_ name: String) -> Bool {
-        name.hasSuffix(".mp3") && StudyCourseAudioOffer.isDigest(String(name.dropLast(4)))
+        guard name.utf8.count == 68, name.hasSuffix(".mp3") else { return false }
+        return name.utf8.prefix(64).allSatisfy {
+            ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102)
+        }
     }
 
     func install(_ job: StudyCourseAudioJob, from download: URL) throws -> StudyCourseAudioInstallation {
@@ -186,6 +203,53 @@ struct StudyCourseAudioStorage: Sendable {
     }
 }
 
+struct StudyCourseAudioIndex: Sendable {
+    struct Clip: Equatable, Sendable {
+        let unitID: String
+        let sha256: String
+        let filename: String
+    }
+
+    private(set) var clips: [String: Clip] = [:]
+
+    init(installed: [String: StudyCourseAudioInstallation] = [:]) {
+        rebuild(from: installed)
+    }
+
+    mutating func rebuild(from installed: [String: StudyCourseAudioInstallation]) {
+        var next: [String: Clip] = [:]
+        next.reserveCapacity(installed.values.reduce(0) { $0 + $1.recordings.count })
+        for unitID in installed.keys.sorted() {
+            guard let pack = installed[unitID] else { continue }
+            let sha256 = pack.offer.sha256
+            for (text, filename) in pack.recordings {
+                next[text] = Clip(unitID: unitID, sha256: sha256, filename: filename)
+            }
+        }
+        clips = next
+    }
+
+    mutating func apply(unitID: String, from previous: StudyCourseAudioInstallation?,
+                        to pack: StudyCourseAudioInstallation,
+                        installed: [String: StudyCourseAudioInstallation]) {
+        if let previous, previous.recordings.keys.contains(where: { pack.recordings[$0] == nil }) {
+            rebuild(from: installed)
+            return
+        }
+        let sha256 = pack.offer.sha256
+        for (text, filename) in pack.recordings {
+            if let existing = clips[text], existing.unitID > unitID {
+                continue
+            }
+            clips[text] = Clip(unitID: unitID, sha256: sha256, filename: filename)
+        }
+    }
+
+    subscript(key: String) -> Clip? {
+        clips[key]
+    }
+}
+
 @MainActor
 @Observable final class StudyCourseAudioPacks: NSObject, URLSessionDownloadDelegate {
     enum CatalogStatus: Equatable {
@@ -200,27 +264,30 @@ struct StudyCourseAudioStorage: Sendable {
     private static let maximumConcurrentDownloads = 2
 
     private(set) var offers: [String: StudyCourseAudioOffer] = [:]
-    private(set) var installed: [String: StudyCourseAudioInstallation]
+    private(set) var installed: [String: StudyCourseAudioInstallation] = [:]
     private(set) var progress: [String: Double] = [:]
     private(set) var errors: [String: String] = [:]
     private(set) var catalogStatus: CatalogStatus = .unconfigured
     private(set) var isReady = false
 
     nonisolated private let storage: StudyCourseAudioStorage
-    private var playableClips: [String: URL] = [:]
+    @ObservationIgnored private var index = StudyCourseAudioIndex()
     @ObservationIgnored private var activeJobs: [Int: StudyCourseAudioJob] = [:]
     @ObservationIgnored private var lastProgressUpdate: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var preferredUnitID: String?
     private var queuedAutomaticDownloads: Set<String> {
         didSet { UserDefaults.standard.set(queuedAutomaticDownloads.sorted(), forKey: Self.queuedDownloadsKey) }
     }
-    private var catalogURL: URL?
-    private var packBaseURL: URL?
-    private var packBaseURLs: [String: URL] = [:]
-    private var lastRefresh: Date?
-    private var catalogRequest: Task<Void, Never>?
-    private var hasConnected = false
-    private var backgroundCompletion: (() -> Void)?
+    @ObservationIgnored private var catalogURL: URL?
+    @ObservationIgnored private var packBaseURL: URL?
+    @ObservationIgnored private var packBaseURLs: [String: URL] = [:]
+    @ObservationIgnored private var lastRefresh: Date?
+    @ObservationIgnored private var catalogRequest: Task<Void, Never>?
+    @ObservationIgnored private var hasConnected = false
+    @ObservationIgnored private var hasLoadedInstalled = false
+    @ObservationIgnored private var hasLoadedSessionTasks = false
+    @ObservationIgnored private var mutatedDuringInitialLoad: Set<String> = []
+    @ObservationIgnored private var backgroundCompletion: (() -> Void)?
     @ObservationIgnored private lazy var session: URLSession = {
         let configuration = URLSessionConfiguration.background(withIdentifier: Self.sessionID)
         configuration.sessionSendsLaunchEvents = true
@@ -230,10 +297,35 @@ struct StudyCourseAudioStorage: Sendable {
     private override init() {
         let storage = StudyCourseAudioStorage(directory: URL.applicationSupportDirectory.appendingPathComponent("CourseAudio", isDirectory: true))
         self.storage = storage
-        installed = storage.installedPacks()
         queuedAutomaticDownloads = Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? [])
         super.init()
-        refreshLookup()
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let loaded = storage.installedPacks()
+            let prebuiltIndex = StudyCourseAudioIndex(installed: loaded)
+            await self?.finishInitialLoad(loaded, index: prebuiltIndex)
+        }
+    }
+
+    private func finishInitialLoad(_ loaded: [String: StudyCourseAudioInstallation],
+                                   index prebuiltIndex: StudyCourseAudioIndex) {
+        hasLoadedInstalled = true
+        if mutatedDuringInitialLoad.isEmpty {
+            installed = loaded
+            index = prebuiltIndex
+        } else {
+            for (unitID, pack) in loaded where !mutatedDuringInitialLoad.contains(unitID) {
+                installed[unitID] = pack
+            }
+            mutatedDuringInitialLoad.removeAll()
+            index.rebuild(from: installed)
+        }
+        updateReadiness()
+    }
+
+    private func updateReadiness() {
+        guard hasLoadedInstalled && hasLoadedSessionTasks else { return }
+        if !isReady { isReady = true }
+        startQueuedAutomaticDownloads()
     }
 
     private static func isHTTPS(_ url: URL) -> Bool {
@@ -255,17 +347,20 @@ struct StudyCourseAudioStorage: Sendable {
     private func connect() {
         guard !hasConnected else { return }
         hasConnected = true
+        let storage = self.storage
         session.getAllTasks { [weak self] tasks in
-            let requests = tasks.filter { $0.state != .completed }.map { ($0.taskIdentifier, $0.originalRequest?.url) }
+            let jobs = tasks.filter { $0.state != .completed }.compactMap { task -> (Int, StudyCourseAudioJob)? in
+                guard let job = storage.job(for: task.taskIdentifier, requestURL: task.originalRequest?.url) else { return nil }
+                return (task.taskIdentifier, job)
+            }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                for (id, url) in requests {
-                    guard let job = self.storage.job(for: id, requestURL: url) else { continue }
+                for (id, job) in jobs {
                     self.activeJobs[id] = job
                     if self.progress[job.unitID] == nil { self.progress[job.unitID] = 0 }
                 }
-                self.isReady = true
-                self.startQueuedAutomaticDownloads()
+                self.hasLoadedSessionTasks = true
+                self.updateReadiness()
             }
         }
     }
@@ -402,9 +497,10 @@ struct StudyCourseAudioStorage: Sendable {
         guard installed[unitID] != nil, taskID(for: unitID) == nil else { return }
         do {
             try storage.remove(unitID: unitID)
+            if !hasLoadedInstalled { mutatedDuringInitialLoad.insert(unitID) }
             installed[unitID] = nil
             errors[unitID] = nil
-            refreshLookup()
+            index.rebuild(from: installed)
         } catch {
             errors[unitID] = "暂时无法删除此音频包。"
         }
@@ -412,23 +508,14 @@ struct StudyCourseAudioStorage: Sendable {
 
     func recordingURL(for text: String, matching filename: String? = nil) -> URL? {
         let key = text.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
-        let preferred = playableClips[key]
-        guard let filename, preferred?.lastPathComponent != filename else { return preferred }
+        if let preferred = index[key], filename == nil || preferred.filename == filename {
+            return storage.clipURL(unitID: preferred.unitID, sha256: preferred.sha256, name: preferred.filename)
+        }
+        guard let filename else { return nil }
         for (unitID, pack) in installed where pack.recordings[key] == filename {
             return storage.clipURL(unitID: unitID, offer: pack.offer, name: filename)
         }
         return nil
-    }
-
-    private func refreshLookup() {
-        var lookup: [String: URL] = [:]
-        for unit in installed.keys.sorted() {
-            guard let pack = installed[unit] else { continue }
-            for (text, name) in pack.recordings {
-                lookup[text] = storage.clipURL(unitID: unit, offer: pack.offer, name: name)
-            }
-        }
-        playableClips = lookup
     }
 
     private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?, error: String? = nil) {
@@ -438,9 +525,11 @@ struct StudyCourseAudioStorage: Sendable {
         lastProgressUpdate[unitID] = nil
         progress[unitID] = nil
         if let pack {
+            let previous = installed[unitID]
+            if !hasLoadedInstalled { mutatedDuringInitialLoad.insert(unitID) }
             installed[unitID] = pack
             errors[unitID] = nil
-            refreshLookup()
+            index.apply(unitID: unitID, from: previous, to: pack, installed: installed)
         } else {
             errors[unitID] = error ?? "音频校验或安装失败。"
         }
