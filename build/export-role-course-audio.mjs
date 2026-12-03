@@ -23,7 +23,8 @@ const fields = new Map([
   ['单元核心词', 'coreWords'], ['材料甲', 'materialA'], ['材料乙', 'materialB'],
   ['主动词汇', 'activeVocab'], ['理解词汇', 'receptiveVocab'],
   ['复现词汇', 'recycledVocab'], ['主对话', 'dialogue'], ['变式对话', 'variantDialogue'],
-  ['第三段对话', 'thirdDialogue'], ['挑战选项', 'challengeOptions'], ['整段示范', 'demonstration'],
+  ['第三段对话', 'thirdDialogue'], ['追加场次', 'additionalDialogue'],
+  ['挑战选项', 'challengeOptions'], ['整段示范', 'demonstration'],
 ]);
 const singletonFields = new Set(['materialA', 'materialB', 'demonstration']);
 const dialogueScenes = new Map([['dialogue', 1], ['variantDialogue', 2], ['thirdDialogue', 3]]);
@@ -92,7 +93,11 @@ for (const unit of stage.units) {
     const lesson = unit.lessons.find(candidate => candidate.id === lessonID);
     const owner = lessonID ? lesson : unit;
     const order = singletonFields.has(field) ? 1 : location['序号'];
-    const line = singletonFields.has(field) ? owner?.[field] : owner?.[field]?.[order - 1];
+    const isAdditionalDialogue = field === 'additionalDialogue';
+    const additionalIndex = isAdditionalDialogue ? location['场次'] - 4 : -1;
+    const line = isAdditionalDialogue
+      ? lesson?.additionalDialogues?.[additionalIndex]?.lines?.[order - 1]
+      : singletonFields.has(field) ? owner?.[field] : owner?.[field]?.[order - 1];
     const expected = field === 'demonstration' ? lesson?.dialogue.map(line => line.hebrew).join(' ') : line?.hebrew;
     assert(expected && field && item, `Unknown playback location ${id} (${location['使用位置']})`);
     const text = textKey(expected);
@@ -100,15 +105,17 @@ for (const unit of stage.units) {
     assert.equal(text, textKey(location['希伯来语原文']), id);
     assert.equal(text, textKey(item.text), id);
     assert.equal(location.file, item.file, id);
-    if (dialogueScenes.has(field)) {
+    if (dialogueScenes.has(field) || isAdditionalDialogue) {
+      const scene = isAdditionalDialogue ? location['场次'] : dialogueScenes.get(field);
       assert.equal(line.speaker, location['角色或选项'], id);
       assert.equal(item.role, line.speaker, id);
       assert.equal(item.lessonId, lessonID, id);
-      assert.equal(item.scene, dialogueScenes.get(field), id);
+      assert.equal(item.scene, scene, id);
       assert.equal(item.line, order, id);
     }
     // Match CourseRecordingField.key in StudyCourseView.swift.
-    const scope = `course|${owner.id}|${field}|${order}|${text}`;
+    const scopeField = isAdditionalDialogue ? `additionalDialogue${additionalIndex + 1}` : field;
+    const scope = `course|${owner.id}|${scopeField}|${order}|${text}`;
     assert(!scoped.has(scope), scope);
     const bytes = supplied.get(id);
     scoped.set(scope, bytes);

@@ -1,11 +1,30 @@
 import SwiftUI
 
-private enum CourseRecordingField: String {
+private enum CourseRecordingField {
     case coreWords, materialA, materialB, activeVocab, receptiveVocab, recycledVocab
-    case dialogue, variantDialogue, thirdDialogue, challengeOptions, demonstration
+    case dialogue, variantDialogue, thirdDialogue
+    case additionalDialogue(Int)
+    case challengeOptions, demonstration
+
+    private var name: String {
+        switch self {
+        case .coreWords: "coreWords"
+        case .materialA: "materialA"
+        case .materialB: "materialB"
+        case .activeVocab: "activeVocab"
+        case .receptiveVocab: "receptiveVocab"
+        case .recycledVocab: "recycledVocab"
+        case .dialogue: "dialogue"
+        case .variantDialogue: "variantDialogue"
+        case .thirdDialogue: "thirdDialogue"
+        case .additionalDialogue(let number): "additionalDialogue\(number)"
+        case .challengeOptions: "challengeOptions"
+        case .demonstration: "demonstration"
+        }
+    }
 
     func key(owner: String, index: Int, text: String) -> String {
-        "course|\(owner)|\(rawValue)|\(index + 1)|\(text.trimmingCharacters(in: .whitespacesAndNewlines))"
+        "course|\(owner)|\(name)|\(index + 1)|\(text.trimmingCharacters(in: .whitespacesAndNewlines))"
     }
 }
 
@@ -1228,9 +1247,9 @@ struct StudyCourseLessonView: View {
             list.append(DialogueVariant(label: "第三场", subtitle: lesson.thirdDialogueTitle,
                                         lines: third, recordingField: .thirdDialogue))
         }
-        for dialogue in lesson.additionalDialogues ?? [] {
+        for (offset, dialogue) in (lesson.additionalDialogues ?? []).enumerated() {
             list.append(DialogueVariant(label: "第 \(list.count + 1) 场", subtitle: dialogue.title,
-                                        lines: dialogue.lines, recordingField: nil))
+                                        lines: dialogue.lines, recordingField: .additionalDialogue(offset + 1)))
         }
         return list
     }
