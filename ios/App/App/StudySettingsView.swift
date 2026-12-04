@@ -635,8 +635,10 @@ private struct StudyDownloadedAudioView: View {
 
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyCourseAudioPacks.self) private var courseAudio
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
 
+    @State private var expandedGroupIDs: Set<String> = []
     @State private var showsClearAllConfirm = false
     @State private var pendingGroupClear: InstalledPackGroup?
     @State private var feedbackMessage: String?
@@ -754,6 +756,7 @@ private struct StudyDownloadedAudioView: View {
                 let count = courseAudio.installed.count
                 let freed = totalSizeText
                 let ok = courseAudio.removeAll()
+                if ok { expandedGroupIDs.removeAll() }
                 feedbackIsError = !ok
                 feedbackMessage = ok
                     ? (count > 0 ? "已清理 \(count) 个音频包，释放 \(freed) 空间。" : "已取消全部待下载任务。")
@@ -775,6 +778,7 @@ private struct StudyDownloadedAudioView: View {
                 Button("清理本组（释放 \(Self.formatBytes(group.totalBytes))）", role: .destructive) {
                     let removed = courseAudio.remove(unitIDs: group.items.map(\.id))
                     let freed = Self.formatBytes(group.totalBytes)
+                    if removed > 0 { expandedGroupIDs.remove(group.id) }
                     feedbackIsError = removed == 0
                     feedbackMessage = removed > 0
                         ? "已清理「\(group.title)」中的 \(removed) 个音频包（约 \(freed)）。"
@@ -803,20 +807,52 @@ private struct StudyDownloadedAudioView: View {
         .background(progress.theme.insetSurface, in: Capsule())
     }
 
+    private func toggleGroup(_ id: String) {
+        let update = {
+            if expandedGroupIDs.contains(id) {
+                expandedGroupIDs.remove(id)
+            } else {
+                expandedGroupIDs.insert(id)
+            }
+        }
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.easeInOut(duration: 0.2)) { update() }
+        }
+    }
+
     private func groupCard(_ group: InstalledPackGroup) -> some View {
-        StudyCard(padding: 12, spacing: 8) {
-            HStack(alignment: .center, spacing: 10) {
-                StudyIconBadge(symbol: group.symbol, colors: progress.theme.indigoGradient)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(group.title)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(progress.theme.ink)
-                    Text("\(group.items.count) 个音频包 · \(Self.formatBytes(group.totalBytes))")
-                        .font(.caption)
-                        .monospacedDigit()
-                        .foregroundStyle(progress.theme.mutedInk)
+        let isExpanded = expandedGroupIDs.contains(group.id)
+        return StudyCard(padding: 12, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                Button {
+                    toggleGroup(group.id)
+                } label: {
+                    HStack(alignment: .center, spacing: 10) {
+                        StudyIconBadge(symbol: group.symbol, colors: progress.theme.indigoGradient)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(group.title)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                                .multilineTextAlignment(.leading)
+                            Text("\(group.items.count) 个音频包 · \(Self.formatBytes(group.totalBytes))")
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .frame(width: 24, height: 24)
+                            .background(progress.theme.insetSurface, in: Circle())
+                    }
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 4)
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(group.title)，\(group.items.count) 个音频包，\(Self.formatBytes(group.totalBytes))，\(isExpanded ? "收起" : "展开")单元列表")
+
                 Button {
                     pendingGroupClear = group
                 } label: {
@@ -831,44 +867,46 @@ private struct StudyDownloadedAudioView: View {
                 .frame(minHeight: 36)
             }
 
-            Divider()
+            if isExpanded {
+                Divider()
 
-            ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 { Divider() }
-                let downloading = courseAudio.isDownloading(item.id)
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.title)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(progress.theme.ink)
-                        Text("\(item.recordingCount) 段录音 · \(Self.formatBytes(item.bytes))")
-                            .font(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(progress.theme.mutedInk)
-                    }
-                    Spacer(minLength: 4)
-                    if downloading {
-                        ProgressView()
-                            .controlSize(.small)
-                            .tint(progress.theme.accent)
-                            .frame(width: 44, height: 44)
-                    } else {
-                        Button(role: .destructive) {
-                            let sizeText = Self.formatBytes(item.bytes)
-                            let removed = courseAudio.remove(unitIDs: [item.id])
-                            feedbackIsError = removed == 0
-                            feedbackMessage = removed > 0
-                                ? "已删除「\(item.title)」，释放 \(sizeText)。"
-                                : "暂时无法删除「\(item.title)」。"
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.subheadline)
-                                .foregroundStyle(progress.theme.error)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
+                ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider() }
+                    let downloading = courseAudio.isDownloading(item.id)
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(progress.theme.ink)
+                            Text("\(item.recordingCount) 段录音 · \(Self.formatBytes(item.bytes))")
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(progress.theme.mutedInk)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("删除 \(item.title)")
+                        Spacer(minLength: 4)
+                        if downloading {
+                            ProgressView()
+                                .controlSize(.small)
+                                .tint(progress.theme.accent)
+                                .frame(width: 44, height: 44)
+                        } else {
+                            Button(role: .destructive) {
+                                let sizeText = Self.formatBytes(item.bytes)
+                                let removed = courseAudio.remove(unitIDs: [item.id])
+                                feedbackIsError = removed == 0
+                                feedbackMessage = removed > 0
+                                    ? "已删除「\(item.title)」，释放 \(sizeText)。"
+                                    : "暂时无法删除「\(item.title)」。"
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.subheadline)
+                                    .foregroundStyle(progress.theme.error)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("删除 \(item.title)")
+                        }
                     }
                 }
             }
