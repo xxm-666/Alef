@@ -69,6 +69,7 @@ function introductoryAudioTexts(content) {
   for (const letter of content.letters ?? []) {
     keys.add(keyFor(letter.nameHebrew));
     for (const example of letter.examples) keys.add(keyFor(example.hebrew));
+    if (letter.sofitInfo?.nameHebrew) keys.add(keyFor(letter.sofitInfo.nameHebrew));
     if (letter.sofitInfo?.exampleWord) keys.add(keyFor(letter.sofitInfo.exampleWord.hebrew));
   }
   for (const point of content.niqqud ?? []) {

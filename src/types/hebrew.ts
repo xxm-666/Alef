@@ -123,6 +123,10 @@ export interface WordExample {
 export interface SofitInfo {
   medialGlyph: string;
   finalGlyph: string;
+  nameHebrew?: string;
+  nameEnglish?: string;
+  nameChinese?: string;
+  finalIpa?: string;
   sofitGematria: number;
   rule: string;
   exampleWord: WordExample;

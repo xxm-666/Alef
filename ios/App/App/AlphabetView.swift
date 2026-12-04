@@ -800,9 +800,10 @@ struct LetterStudyView: View {
                     )
                     .environment(\.layoutDirection, .rightToLeft)
                 VStack(alignment: .leading, spacing: 5) {
+                    let activeSofit = showsFinalForm ? letter.sofitInfo : nil
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(letter.studyName).font(.title2.bold())
-                        Text(letter.nameHebrew)
+                        Text(activeSofit?.nameEnglish ?? letter.studyName).font(.title2.bold())
+                        Text(activeSofit?.nameHebrew ?? letter.nameHebrew)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(progress.theme.mutedInk)
                         Spacer(minLength: 4)
@@ -815,8 +816,8 @@ struct LetterStudyView: View {
                                 .background(progress.theme.insetSurface, in: Capsule())
                         }
                     }
-                    Text(letter.nameChinese).font(.headline)
-                    Text("现代读音 \(letter.modernIpa)")
+                    Text(activeSofit?.nameChinese ?? letter.nameChinese).font(.headline)
+                    Text(activeSofit?.finalIpa ?? "现代读音 \(letter.modernIpa)")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(progress.theme.accent)
                 }
@@ -827,11 +828,12 @@ struct LetterStudyView: View {
                 letterForm(cursive: false)
                 letterForm(cursive: true)
             }
+            let spokenName = (showsFinalForm ? letter.sofitInfo?.nameHebrew : nil) ?? letter.nameHebrew
             layout {
-                PronunciationButton(hebrew: letter.nameHebrew,
-                                    title: "朗读字母名", prominent: true)
-                PronunciationButton(hebrew: letter.nameHebrew,
-                                    rate: 0.68, title: "慢速字母名")
+                PronunciationButton(hebrew: spokenName,
+                                    title: showsFinalForm ? "朗读词尾名" : "朗读字母名", prominent: true)
+                PronunciationButton(hebrew: spokenName,
+                                    rate: 0.68, title: showsFinalForm ? "慢速词尾名" : "慢速字母名")
             }
         }
     }
@@ -896,6 +898,15 @@ struct LetterStudyView: View {
                 letterForms("词尾形", glyph: form.finalGlyph)
             }
             .frame(maxWidth: .infinity)
+            if let sofitNameHebrew = form.nameHebrew {
+                PronunciationButton(
+                    hebrew: sofitNameHebrew,
+                    title: "朗读 \(form.nameEnglish ?? "词尾字母名")（\(sofitNameHebrew)）"
+                )
+            }
+            if let finalIpa = form.finalIpa {
+                LabeledContent("词尾发音", value: finalIpa)
+            }
             LabeledContent("标准数值", value: String(letter.gematria))
             LabeledContent("词尾扩展数值", value: String(form.sofitGematria))
             Text(form.rule).font(.subheadline)
@@ -929,6 +940,8 @@ struct StudySofitView: View {
             Text("同一个字母，词尾换个样子").font(.headline).foregroundStyle(progress.theme.ink)
             ForEach(letters) { letter in
                 if let form = letter.sofitInfo {
+                    let rowTitle = form.nameEnglish.map { "\(form.nameChinese ?? letter.nameChinese) · \($0)" } ?? letter.studyName
+                    let spokenName = form.nameHebrew ?? letter.nameHebrew
                     StudyCard(padding: 8) {
                         HStack {
                             NavigationLink {
@@ -938,13 +951,13 @@ struct StudySofitView: View {
                                     HebrewText(text: form.medialGlyph, size: 30)
                                     Image(systemName: "arrow.right").font(.caption).accessibilityHidden(true)
                                     HebrewText(text: form.finalGlyph, size: 30)
-                                    StudyRow(title: letter.studyName, symbol: "textformat", subtitle: letter.modernIpa)
+                                    StudyRow(title: rowTitle, symbol: "textformat", subtitle: form.finalIpa ?? letter.modernIpa)
                                 }
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(letter.nameChinese)，\(form.medialGlyph) 的词尾形是 \(form.finalGlyph)")
-                            PronunciationButton(hebrew: letter.nameHebrew,
-                                                iconOnly: true, title: "朗读字母名 \(letter.studyName)")
+                            .accessibilityLabel("\(rowTitle)，\(form.medialGlyph) 的词尾形是 \(form.finalGlyph)，\(form.finalIpa ?? letter.modernIpa)")
+                            PronunciationButton(hebrew: spokenName,
+                                                iconOnly: true, title: "朗读词尾字母名 \(form.nameEnglish ?? letter.studyName)")
                         }
                     }
                 }

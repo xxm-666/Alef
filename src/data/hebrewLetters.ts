@@ -556,6 +556,10 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     sofitInfo: {
       medialGlyph: 'כ',
       finalGlyph: 'ך',
+      nameHebrew: 'כַּף סוֹפִית',
+      nameEnglish: 'Kaf Sofit',
+      nameChinese: '词尾卡夫',
+      finalIpa: '词尾常读 [χ] (kh)',
       sofitGematria: 500,
       rule: '位于词尾时必须写为 ך (Kaf Sofit)，竖画长直且向下突破基准底线，词尾常带有元音点 ךְ (Shva) 或 ךָ (-kha)。',
       exampleWord: {
@@ -671,6 +675,10 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     sofitInfo: {
       medialGlyph: 'מ',
       finalGlyph: 'ם',
+      nameHebrew: 'מֵם סוֹפִית',
+      nameEnglish: 'Mem Sofit',
+      nameChinese: '词尾梅姆',
+      finalIpa: '与普通形同音 [m]',
       sofitGematria: 600,
       rule: '位于词尾时必须使用闭合方形 ם (Mem Sofit)，四面封闭且左下角保持尖角（与四周皆圆的 ס 区分）。',
       exampleWord: {
@@ -743,6 +751,10 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     sofitInfo: {
       medialGlyph: 'נ',
       finalGlyph: 'ן',
+      nameHebrew: 'נוּן סוֹפִית',
+      nameEnglish: 'Nun Sofit',
+      nameChinese: '词尾努恩',
+      finalIpa: '与普通形同音 [n]',
       sofitGematria: 700,
       rule: '位于词尾时必须写为 ן (Nun Sofit)，失去底横而变为一根向下突破基线的长垂线（比 ו 更长且顶端不明显左勾）。',
       exampleWord: {
@@ -914,6 +926,10 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     sofitInfo: {
       medialGlyph: 'פ',
       finalGlyph: 'ף',
+      nameHebrew: 'פֵּא סוֹפִית',
+      nameEnglish: 'Pe Sofit',
+      nameChinese: '词尾佩',
+      finalIpa: '词尾常读 [f]',
       sofitGematria: 800,
       rule: '位于词尾时必须写为 ף (Pe Sofit)，右侧主干向下延伸穿透底线，与 ך 的区别在于左侧有内卷的“舌头”短笔。',
       exampleWord: {
@@ -985,6 +1001,10 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     sofitInfo: {
       medialGlyph: 'צ',
       finalGlyph: 'ץ',
+      nameHebrew: 'צָדִי סוֹפִית',
+      nameEnglish: 'Tsadi Sofit',
+      nameChinese: '词尾查迪',
+      finalIpa: '与普通形同音 [ts]',
       sofitGematria: 900,
       rule: '位于词尾时必须写为 ץ (Tsadi Sofit)，主干拉直并向下穿过底线，上方保持 Y 形分叉双头。',
       exampleWord: {

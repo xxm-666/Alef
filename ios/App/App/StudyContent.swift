@@ -562,6 +562,10 @@ struct StudyDagesh: Decodable {
 struct StudySofit: Decodable {
     let medialGlyph: String
     let finalGlyph: String
+    let nameHebrew: String?
+    let nameEnglish: String?
+    let nameChinese: String?
+    let finalIpa: String?
     let sofitGematria: Int
     let rule: String
     let exampleWord: StudyExample
