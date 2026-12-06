@@ -19,7 +19,7 @@ struct WordPreferences: Codable {
     var selectedPackId: String?
     var difficulty: WordDifficulty?
 
-    static let scopes = [("all", "全部"), ("favorites", "收藏"), ("needs_review", "需复习"), ("due_srs", "到期复习")]
+    static let scopes = [("all", "全部"), ("learned", "已学习"), ("favorites", "收藏"), ("needs_review", "需复习"), ("due_srs", "到期复习")]
     static let frequencyTiers: [(String?, String)] = [(nil, "全部词库"), ("top1000", "Top 1000"), ("top2000", "Top 2000")]
 
     var activePackId: String? {
@@ -85,11 +85,11 @@ struct WordsView: View {
         let offlinePackID = activePack.flatMap { pack in
             !content.isFreeEdition || content.isFreePack(pack) ? pack.offlineAudioPackID : nil
         }
-        StudyPage(keyboardDismissMode: .immediately, verticalBounce: searchFocused ? .always : .basedOnSize,
+        StudyPage(keyboardDismissMode: .immediately, verticalBounce: .basedOnSize,
                   showsScrollToTop: true, audioScope: audioScope) {
-            StudyHeading(title: "内容库", eyebrow: "LIBRARY")
-            if let activePack, activePack.kind != .course, !content.isFreeEdition || content.isFreePack(activePack) {
-                searchControls(for: activePack.kind)
+            HStack(alignment: .top, spacing: 12) {
+                StudyHeading(title: "内容库", eyebrow: "LIBRARY")
+                StudyProfileButton()
             }
             frequencyTierBar
             if let activePack, content.isFreeEdition && !content.isFreePack(activePack) {
@@ -102,8 +102,9 @@ struct WordsView: View {
                     phraseLibrary
                 case .readings:
                     StudyReadingLibrary(content: content, showNiqqud: setting(\.showNiqqud), showCursive: setting(\.showCursive),
-                                        searchQuery: preferences.searchQuery)
+                                        searchQuery: "")
                 case .words:
+                    learnedWordsEntryBanner
                     if !topics.isEmpty {
                         packSubcategoryBar(topics)
                     }
@@ -347,10 +348,57 @@ struct WordsView: View {
         .scrollIndicators(.hidden)
     }
 
+    private var learnedWordsEntryBanner: some View {
+        let allWords = StudyContent.uniqueVocabulary(content.words)
+        let learned = allWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }
+        let masteredCount = learned.filter { progress.effectiveWordMastery($0.id) == .mastered }.count
+        let learningCount = learned.count - masteredCount
+        return NavigationLink {
+            LearnedWordsView(content: content)
+        } label: {
+            StudyCard(padding: 12) {
+                HStack(spacing: 12) {
+                    StudyIconBadge(symbol: "checkmark.seal.fill", colors: progress.theme.heroGradient)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text("已学习单词")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(progress.theme.ink)
+                            Text("\(learned.count) / \(allWords.count)")
+                                .font(.caption2.weight(.bold).monospacedDigit())
+                                .foregroundStyle(progress.theme.success)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(progress.theme.successSurface, in: Capsule())
+                        }
+                        Text("已掌握 \(masteredCount) 词 · 学习中 \(learningCount) 词 · 查看进度与复习排程")
+                            .font(.caption)
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                    HStack(spacing: 2) {
+                        Text("查看")
+                            .font(.caption.weight(.semibold))
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                    }
+                    .foregroundStyle(progress.theme.accent)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
     private var quickTogglesBar: some View {
         let favoritesOnly = preferences.scope == "favorites"
         return ScrollView(.horizontal) {
             HStack(spacing: 6) {
+                quickPill(hasFilters ? "筛选 · 已启用" : "筛选",
+                          symbol: "line.3.horizontal.decrease",
+                          active: hasFilters) {
+                    showsFilters = true
+                }
                 quickPill(preferences.showNiqqud ? "● 元音点" : "○ 元音点", active: preferences.showNiqqud) {
                     var state = preferences
                     state.showNiqqud.toggle()
@@ -437,27 +485,22 @@ struct WordsView: View {
         let settings = preferences
         let favorites = Set(progress.favorites)
         let schedule = progress.schedule
-        let query = settings.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        let unpointedQuery = withoutHebrewMarks(query)
         let scope = settings.scope
         let topic = settings.selectedTopic
         let sourceWords = content.words(inPack: activePack.id, includingEquivalentEntries: true)
         let matches = sourceWords.filter { word in
             let include = switch scope {
+            case "learned": progress.effectiveWordMastery(word.id) != .unlearned
             case "favorites": favorites.contains(word.id)
             case "needs_review": progress.effectiveWordMastery(word.id) != .mastered
             case "due_srs": schedule[word.id]?.isDue == true
             default: true
             }
-            guard include, topic.map(word.matchesTopic) ?? true,
-                  settings.frequency == nil || word.frequency == settings.frequency,
-                  settings.difficulty == nil || word.difficulty == settings.difficulty,
-                  settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter) else { return false }
-            if query.isEmpty { return true }
-            let searchable = [word.hebrew, word.hebrewUnpointed, word.transliteration, word.meaningZh, word.root ?? "", word.ipa]
-                + (word.alternateSpellings ?? [])
-            return searchable.contains { $0.localizedStandardContains(query) }
-                || (!unpointedQuery.isEmpty && word.hebrewUnpointed.localizedStandardContains(unpointedQuery))
+            return include
+                && (topic.map(word.matchesTopic) ?? true)
+                && (settings.frequency == nil || word.frequency == settings.frequency)
+                && (settings.difficulty == nil || word.difficulty == settings.difficulty)
+                && (settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter))
         }
         let words = scope == "all" ? StudyContent.uniqueVocabulary(matches) : matches
         switch settings.sortOrder {
@@ -2440,5 +2483,826 @@ private struct ReadingPackDetailView: View {
         }
         .studyDetail(pack.title, showsTabBar: true)
         .loadsOfflineAudioPack(pack.offlineAudioPackID)
+    }
+}
+
+// MARK: - 已学习单词查看界面
+struct LearnedWordsView: View {
+    private enum StatusFilter: String, CaseIterable, Identifiable {
+        case all, mastered, learning
+        var id: Self { self }
+    }
+
+    private enum SortMode: String, CaseIterable, Identifiable {
+        case due, mastery, alpha
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .due: "按复习紧迫度"
+            case .mastery: "按掌握度"
+            case .alpha: "按字母"
+            }
+        }
+    }
+
+    @Environment(StudyProgress.self) private var progress
+    let content: StudyContent
+    @State private var statusFilter: StatusFilter = .all
+    @State private var sortMode: SortMode = .due
+    @State private var showNiqqud = true
+    @State private var openedWordID: String?
+
+    private var allVocabulary: [StudyWord] {
+        StudyContent.uniqueVocabulary(content.words)
+    }
+
+    private var learnedWords: [StudyWord] {
+        allVocabulary.filter { progress.effectiveWordMastery($0.id) != .unlearned }
+    }
+
+    private var masteredWords: [StudyWord] {
+        learnedWords.filter { progress.effectiveWordMastery($0.id) == .mastered }
+    }
+
+    private var learningWords: [StudyWord] {
+        learnedWords.filter { progress.effectiveWordMastery($0.id) == .learning }
+    }
+
+    private var dueLearnedWords: [StudyWord] {
+        let schedule = progress.schedule
+        return learnedWords.filter { schedule[$0.id]?.isDue == true }
+    }
+
+    private var displayedWords: [StudyWord] {
+        let base: [StudyWord] = switch statusFilter {
+        case .all: learnedWords
+        case .mastered: masteredWords
+        case .learning: learningWords
+        }
+        let schedule = progress.schedule
+        switch sortMode {
+        case .due:
+            return base.sorted { lhs, rhs in
+                let lDue = schedule[lhs.id]?.isDue == true
+                let rDue = schedule[rhs.id]?.isDue == true
+                if lDue != rDue { return lDue }
+                let lTime = schedule[lhs.id]?.nextReviewAt ?? Int64.max
+                let rTime = schedule[rhs.id]?.nextReviewAt ?? Int64.max
+                if lTime != rTime { return lTime < rTime }
+                return lhs.hebrewUnpointed < rhs.hebrewUnpointed
+            }
+        case .mastery:
+            return base.sorted { lhs, rhs in
+                let lp = progress.wordProficiency(lhs.id)
+                let rp = progress.wordProficiency(rhs.id)
+                if lp != rp { return lp > rp }
+                return lhs.hebrewUnpointed < rhs.hebrewUnpointed
+            }
+        case .alpha:
+            return base.sorted { $0.hebrewUnpointed < $1.hebrewUnpointed }
+        }
+    }
+
+    var body: some View {
+        let total = max(1, allVocabulary.count)
+        let learned = learnedWords
+        let mastered = masteredWords
+        let learning = learningWords
+        let due = dueLearnedWords
+        let list = displayedWords
+        let favorites = Set(progress.favorites)
+        let reviewTargets = due.isEmpty ? learned : due
+        let spellingTargets = learned.filter(\.canPracticeSpelling)
+
+        StudyPage(showsScrollToTop: true) {
+            StudyHeroCard(spacing: 12) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("累计已学习词库")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.white.opacity(0.84))
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text("\(learned.count)")
+                                .font(.title.weight(.bold).monospacedDigit())
+                            Text("/ \(allVocabulary.count) 词")
+                                .font(.caption.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(Color.white.opacity(0.84))
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("✓ 已掌握 \(mastered.count)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Color.white.opacity(0.22), in: Capsule())
+                        Text("◐ 学习中 \(learning.count)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Color.white.opacity(0.16), in: Capsule())
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    GeometryReader { geo in
+                        let masteredRatio = CGFloat(mastered.count) / CGFloat(total)
+                        let learningRatio = CGFloat(learning.count) / CGFloat(total)
+                        HStack(spacing: 0) {
+                            Rectangle()
+                                .fill(Color.green.opacity(0.85))
+                                .frame(width: geo.size.width * masteredRatio)
+                            Rectangle()
+                                .fill(Color.cyan.opacity(0.85))
+                                .frame(width: geo.size.width * learningRatio)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.white.opacity(0.22))
+                        .clipShape(Capsule())
+                    }
+                    .frame(height: 8)
+
+                    HStack {
+                        Text("已掌握 \(Int((Double(mastered.count) / Double(total) * 100).rounded()))% · 学习中 \(Int((Double(learning.count) / Double(total) * 100).rounded()))%")
+                            .font(.caption2)
+                            .foregroundStyle(Color.white.opacity(0.86))
+                        Spacer()
+                        Text(due.isEmpty ? "✓ 当前无到期词" : "\(due.count) 词到期需复习")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.white.opacity(0.95))
+                    }
+                }
+
+                if !learned.isEmpty {
+                    HStack(spacing: 8) {
+                        NavigationLink {
+                            WordReviewView(content: content, words: reviewTargets, kind: .meaning)
+                        } label: {
+                            Label("立即复习 (\(reviewTargets.count))", systemImage: "bolt.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.accent)
+                                .frame(maxWidth: .infinity, minHeight: 38)
+                                .background(Color.white, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+
+                        if !spellingTargets.isEmpty {
+                            NavigationLink {
+                                WordQuizView(content: content, words: spellingTargets, kind: .spelling)
+                            } label: {
+                                Label("拼写抽测", systemImage: "pencil")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(Color.white)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 38)
+                                    .background(Color.white.opacity(0.20), in: Capsule())
+                                    .overlay {
+                                        Capsule().strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            StudySegments(
+                options: [
+                    (StatusFilter.all, "全部已学 (\(learned.count))"),
+                    (StatusFilter.mastered, "已掌握 (\(mastered.count))"),
+                    (StatusFilter.learning, "学习中 (\(learning.count))")
+                ],
+                selection: $statusFilter
+            )
+
+            HStack(spacing: 8) {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 6) {
+                        ForEach(SortMode.allCases) { mode in
+                            let active = sortMode == mode
+                            Button {
+                                sortMode = mode
+                            } label: {
+                                Text(mode.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(active ? Color.white : progress.theme.mutedInk)
+                                    .padding(.horizontal, 11)
+                                    .frame(minHeight: 32)
+                                    .background(active ? progress.theme.primaryButton : progress.theme.insetSurface,
+                                                in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+
+                Text("\(list.count) 词")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(progress.theme.mutedInk)
+            }
+
+            if list.isEmpty {
+                ContentUnavailableView {
+                    Label("暂无已学习单词", systemImage: "checkmark.circle")
+                } description: {
+                    Text("在词库、今日记词或复习中学习单词后，这里会自动汇总你的学习进度与 SM-2 复习排程。")
+                }
+            } else {
+                LazyVStack(spacing: 8) {
+                    ForEach(list) { word in
+                        learnedWordRow(word, favorite: favorites.contains(word.id))
+                    }
+                }
+            }
+        }
+        .studyDetail("已学习单词", showsTabBar: true)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showNiqqud.toggle()
+                } label: {
+                    Text(showNiqqud ? "● 元音点" : "○ 无点")
+                        .font(.caption.weight(.semibold))
+                }
+            }
+        }
+        .navigationDestination(item: $openedWordID) { id in
+            if let word = content.word(for: id) {
+                WordDetailView(word: word, content: content, showNiqqud: showNiqqud, showCursive: progress.showCursive)
+            }
+        }
+    }
+
+    private func learnedWordRow(_ word: StudyWord, favorite: Bool) -> some View {
+        let mastery = progress.effectiveWordMastery(word.id)
+        let proficiency = progress.wordProficiency(word.id)
+        let tint = proficiency > 0 ? StudyProficiencyStyle.color(for: proficiency) : progress.theme.mutedInk
+        let schedule = progress.schedule[word.id]
+        let dueText = dueLabel(for: schedule)
+        let isDue = schedule?.isDue == true
+
+        return StudyCard(padding: 10) {
+            HStack(spacing: 10) {
+                Menu {
+                    ForEach(Mastery.allCases, id: \.self) { level in
+                        Button {
+                            progress.setWord(word.id, mastery: level)
+                        } label: {
+                            Label(level.title, systemImage: level.symbol)
+                        }
+                    }
+                } label: {
+                    Image(systemName: mastery.symbol)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(tint)
+                        .frame(width: 38, height: 38)
+                        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("切换\(word.meaningZh)掌握状态")
+
+                Button {
+                    openedWordID = word.id
+                } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(word.transliteration)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(progress.theme.ink)
+                                    .lineLimit(1)
+                                Text(word.meaningZh)
+                                    .font(.caption)
+                                    .foregroundStyle(progress.theme.mutedInk)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 4)
+                            HebrewText(text: showNiqqud ? word.hebrew : word.hebrewUnpointed,
+                                       cursive: progress.showCursive, size: 26)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        }
+                        HStack(spacing: 6) {
+                            Text(mastery.title)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(tint)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            Text(dueText)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(isDue ? progress.theme.reminder : progress.theme.mutedInk)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(isDue ? progress.theme.reminderSurface : progress.theme.insetSurface,
+                                            in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                VStack(spacing: 2) {
+                    PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)的发音")
+                    Button {
+                        progress.toggleFavorite(word.id)
+                    } label: {
+                        Image(systemName: favorite ? "bookmark.fill" : "bookmark")
+                            .font(.caption)
+                            .foregroundStyle(favorite ? progress.theme.reminder : progress.theme.mutedInk)
+                            .frame(width: 34, height: 30)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(favorite ? "取消收藏\(word.meaningZh)" : "收藏\(word.meaningZh)")
+                }
+            }
+        }
+    }
+
+    private func dueLabel(for schedule: ReviewSchedule?) -> String {
+        guard let schedule else { return "已记录学习" }
+        if schedule.isDue { return "已到期复习" }
+        let days = max(1, Int(ceil(schedule.reviewDate.timeIntervalSinceNow / 86_400)))
+        return days == 1 ? "明天复习" : "\(days) 天后复习"
+    }
+}
+
+// MARK: - 全局内容搜索界面
+struct StudyGlobalSearchView: View {
+    private enum SearchScope: String, CaseIterable, Identifiable {
+        case all, letters, words, phrases, readings, rules
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .all: "全部"
+            case .letters: "字母"
+            case .words: "单词"
+            case .phrases: "短语"
+            case .readings: "阅读"
+            case .rules: "规则"
+            }
+        }
+    }
+
+    private struct RuleEntry: Identifiable {
+        let id: String
+        let title: String
+        let subtitle: String
+        let badge: String
+        let keywords: String
+    }
+
+    private static let ruleEntries: [RuleEntry] = [
+        RuleEntry(id: "sofit", title: "词尾变形 · Sofit", subtitle: "כ מ נ פ צ → ך ם ן ף ץ（5 组词尾形）", badge: "字形", keywords: "sofit 词尾 变形 ך ם ן ף ץ"),
+        RuleEntry(id: "begadkefat", title: "达盖什 · Begadkefat", subtitle: "ב כ פ 加点与不加点的硬/软音变化", badge: "发音", keywords: "dagesh 达盖什 begadkefat 硬音 软音"),
+        RuleEntry(id: "confusable", title: "易混字母对照", subtitle: "ד/ר、ה/ח/ת、ב/כ 等高频易混字形辨析", badge: "字形", keywords: "易混 对照 辨析 confusable"),
+        RuleEntry(id: "guttural", title: "喉音字母规则", subtitle: "א ה ח ע ר 的发音与元音影响", badge: "发音", keywords: "喉音 guttural א ה ח ע ר"),
+        RuleEntry(id: "niqqud", title: "元音点 · Niqqud", subtitle: "a / e / i / o / u 与 Shva 名称及读音", badge: "元音", keywords: "niqqud 元音点 kamatz tzere shva"),
+        RuleEntry(id: "prefixes", title: "前缀与后缀", subtitle: "定冠词 הַ־、介词 בְּ־、所有格与复数", badge: "语法", keywords: "前缀 后缀 词缀 定冠词 复数 prefix suffix"),
+        RuleEntry(id: "binyanim", title: "动词词干 · Binyanim", subtitle: "Pa’al / Pi’el / Hif’il 等核心构词规律", badge: "语法", keywords: "动词 词干 binyanim paal piel hifil"),
+        RuleEntry(id: "roots", title: "词根家族 · Shoresh", subtitle: "三辅音词根（如 כ-ת-ב、ש-ל-מ）串联记忆", badge: "词根", keywords: "词根 shoresh 家族 כ-ת-ב ש-ל-מ ס-פ-ר")
+    ]
+
+    private static let hotTags = ["שלום", "咖啡", "כ-ת-ב", "Bet", "Dagesh", "词尾", "谢谢"]
+
+    @Environment(StudyProgress.self) private var progress
+    let content: StudyContent
+    @State private var query = ""
+    @State private var scope: SearchScope = .all
+    @FocusState private var inputFocused: Bool
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var matchedLetters: [StudyLetter] {
+        guard !trimmedQuery.isEmpty, scope == .all || scope == .letters else { return [] }
+        let q = trimmedQuery
+        return content.letters.filter { l in
+            [l.hebrew, l.sofit ?? "", l.nameEnglish, l.nameChinese, l.nameHebrew, l.modernSound, l.modernIpa, l.transliteration, l.meaning]
+                .contains { $0.localizedStandardContains(q) }
+        }
+    }
+
+    private var matchedWords: [StudyWord] {
+        guard !trimmedQuery.isEmpty, scope == .all || scope == .words else { return [] }
+        let q = trimmedQuery
+        let unpointedQ = withoutHebrewMarks(q)
+        let matches = content.words.filter { w in
+            let fields = [w.hebrew, w.hebrewUnpointed, w.transliteration, w.meaningZh, w.root ?? "", w.ipa, w.note]
+                + (w.alternateSpellings ?? [])
+            return fields.contains { $0.localizedStandardContains(q) }
+                || (!unpointedQ.isEmpty && w.hebrewUnpointed.localizedStandardContains(unpointedQ))
+        }
+        return Array(StudyContent.uniqueVocabulary(matches).prefix(40))
+    }
+
+    private var matchedPhrases: [StudyPhrase] {
+        guard !trimmedQuery.isEmpty, scope == .all || scope == .phrases else { return [] }
+        let q = trimmedQuery
+        let unpointedQ = withoutHebrewMarks(q)
+        return Array(content.phrases.filter { p in
+            [p.hebrew, p.hebrewUnpointed, p.transliteration, p.meaningZh, p.scenario, p.note ?? ""]
+                .contains { $0.localizedStandardContains(q) }
+                || (!unpointedQ.isEmpty && p.hebrewUnpointed.localizedStandardContains(unpointedQ))
+        }.prefix(20))
+    }
+
+    private var matchedReadings: [StudyReading] {
+        guard !trimmedQuery.isEmpty, scope == .all || scope == .readings else { return [] }
+        let q = trimmedQuery
+        return Array(content.readings.filter { r in
+            [r.title, r.category, r.source ?? ""].contains { $0.localizedStandardContains(q) }
+                || r.sentences.contains { $0.chinese.localizedStandardContains(q) || $0.unpointed.localizedStandardContains(q) }
+        }.prefix(12))
+    }
+
+    private var matchedRules: [RuleEntry] {
+        guard !trimmedQuery.isEmpty, scope == .all || scope == .rules else { return [] }
+        let q = trimmedQuery
+        return Self.ruleEntries.filter { r in
+            [r.title, r.subtitle, r.badge, r.keywords].contains { $0.localizedStandardContains(q) }
+        }
+    }
+
+    var body: some View {
+        let letters = matchedLetters
+        let words = matchedWords
+        let phrases = matchedPhrases
+        let readings = matchedReadings
+        let rules = matchedRules
+        let total = letters.count + words.count + phrases.count + readings.count + rules.count
+        let learnedCount = StudyContent.uniqueVocabulary(content.words)
+            .filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
+
+        StudyPage(keyboardDismissMode: .immediately, showsScrollToTop: true) {
+            HStack(alignment: .top, spacing: 12) {
+                StudyHeading(title: "全局搜索", eyebrow: "GLOBAL SEARCH")
+                StudyProfileButton()
+            }
+
+            HStack(spacing: 9) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(progress.theme.mutedInk)
+                    .accessibilityHidden(true)
+                TextField("搜字母、单词、短语、阅读、词根或规则…", text: $query)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .focused($inputFocused)
+                    .submitLabel(.search)
+                    .onSubmit {
+                        progress.recordGlobalSearch(trimmedQuery)
+                        inputFocused = false
+                    }
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .frame(width: 32, height: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("清除搜索词")
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 46)
+            .background(progress.theme.cardSurface, in: Capsule())
+            .overlay {
+                Capsule()
+                    .strokeBorder(progress.theme.outline.opacity(0.85), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(SearchScope.allCases) { item in
+                        let active = scope == item
+                        Button {
+                            scope = item
+                        } label: {
+                            Text(item.title)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(active ? Color.white : progress.theme.ink)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 34)
+                                .background(active ? progress.theme.primaryButton : progress.theme.insetSurface,
+                                            in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+
+            if trimmedQuery.isEmpty {
+                emptyDiscoverySection(learnedCount: learnedCount)
+            } else if total == 0 {
+                ContentUnavailableView {
+                    Label("未找到「\(trimmedQuery)」相关内容", systemImage: "magnifyingglass")
+                } description: {
+                    Text("试试输入希伯来语原词、音译、中文释义或词根（如 כ-ת-ב）。")
+                } actions: {
+                    Button("清除关键词") {
+                        query = ""
+                        scope = .all
+                    }
+                    .buttonStyle(StudyButtonStyle())
+                }
+            } else {
+                Text("共找到 \(total) 条匹配结果")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(progress.theme.mutedInk)
+
+                if !letters.isEmpty {
+                    StudySectionTitle("字母 (\(letters.count))")
+                    VStack(spacing: 8) {
+                        ForEach(letters) { letter in
+                            StudyCard(padding: 10) {
+                                HStack(spacing: 12) {
+                                    NavigationLink {
+                                        LetterStudyView(letter: letter, content: content)
+                                    } label: {
+                                        HStack(spacing: 12) {
+                                            Text(letter.hebrew)
+                                                .font(.system(size: 28, weight: .bold, design: .serif))
+                                                .frame(width: 44, height: 44)
+                                                .background(progress.theme.insetSurface,
+                                                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text("\(letter.nameEnglish) · \(letter.nameChinese)")
+                                                    .font(.subheadline.weight(.bold))
+                                                    .foregroundStyle(progress.theme.ink)
+                                                Text("\(letter.modernIpa) · \(letter.meaning)")
+                                                    .font(.caption)
+                                                    .foregroundStyle(progress.theme.mutedInk)
+                                                    .lineLimit(1)
+                                            }
+                                            Spacer(minLength: 4)
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
+
+                                    PronunciationButton(hebrew: letter.hebrew, iconOnly: true, title: "播放\(letter.nameChinese)发音")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !words.isEmpty {
+                    StudySectionTitle("单词 (\(words.count))")
+                    LazyVStack(spacing: 8) {
+                        ForEach(words) { word in
+                            let mastery = progress.effectiveWordMastery(word.id)
+                            StudyCard(padding: 10) {
+                                HStack(spacing: 10) {
+                                    NavigationLink {
+                                        WordDetailView(word: word, content: content,
+                                                       showNiqqud: progress.showNiqqud,
+                                                       showCursive: progress.showCursive)
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            VStack(alignment: .leading, spacing: 3) {
+                                                HStack(spacing: 6) {
+                                                    Text(word.transliteration)
+                                                        .font(.subheadline.weight(.bold))
+                                                        .foregroundStyle(progress.theme.ink)
+                                                        .lineLimit(1)
+                                                    if mastery != .unlearned {
+                                                        Text(mastery.title)
+                                                            .font(.caption2.weight(.semibold))
+                                                            .foregroundStyle(progress.theme.accent)
+                                                            .padding(.horizontal, 6)
+                                                            .padding(.vertical, 2)
+                                                            .background(progress.theme.highlightedSurface, in: Capsule())
+                                                    }
+                                                }
+                                                Text(word.root.map { "\(word.meaningZh) · 词根 \($0)" } ?? word.meaningZh)
+                                                    .font(.caption)
+                                                    .foregroundStyle(progress.theme.mutedInk)
+                                                    .lineLimit(1)
+                                            }
+                                            Spacer(minLength: 4)
+                                            HebrewText(text: progress.showNiqqud ? word.hebrew : word.hebrewUnpointed,
+                                                       cursive: progress.showCursive, size: 26)
+                                                .lineLimit(1)
+                                                .minimumScaleFactor(0.75)
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
+
+                                    PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)发音")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !phrases.isEmpty {
+                    StudySectionTitle("情景短语 (\(phrases.count))")
+                    VStack(spacing: 8) {
+                        ForEach(phrases) { phrase in
+                            StudyCard(padding: 12, spacing: 6) {
+                                HStack {
+                                    Text(phrase.scenario)
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(progress.theme.accent)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(progress.theme.highlightedSurface, in: Capsule())
+                                    Spacer()
+                                    PronunciationButton(hebrew: phrase.hebrew, iconOnly: true, title: "播放\(phrase.meaningZh)")
+                                }
+                                HebrewText(text: progress.showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed,
+                                           cursive: progress.showCursive, size: 24)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                                Text(phrase.meaningZh)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(progress.theme.ink)
+                                Text(phrase.transliteration)
+                                    .font(.caption)
+                                    .foregroundStyle(progress.theme.mutedInk)
+                            }
+                        }
+                    }
+                }
+
+                if !readings.isEmpty {
+                    StudySectionTitle("分级阅读 (\(readings.count))")
+                    VStack(spacing: 8) {
+                        ForEach(readings) { reading in
+                            NavigationLink {
+                                StudyReadingView(reading: reading, isFree: content.isFreeReading(reading.id))
+                            } label: {
+                                StudyCard(padding: 12) {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(reading.category)
+                                                .font(.caption2.weight(.bold))
+                                                .foregroundStyle(progress.theme.success)
+                                                .padding(.horizontal, 7)
+                                                .padding(.vertical, 2)
+                                                .background(progress.theme.successSurface, in: Capsule())
+                                            Text(reading.title)
+                                                .font(.subheadline.weight(.bold))
+                                                .foregroundStyle(progress.theme.ink)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(progress.theme.mutedInk)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
+                        }
+                    }
+                }
+
+                if !rules.isEmpty {
+                    StudySectionTitle("规则与语法 (\(rules.count))")
+                    VStack(spacing: 8) {
+                        ForEach(rules) { rule in
+                            NavigationLink {
+                                StudyRulesView(content: content, topic: rule.id)
+                            } label: {
+                                StudyCard(padding: 12) {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            HStack(spacing: 6) {
+                                                Text(rule.badge)
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle(progress.theme.accent)
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 2)
+                                                    .background(progress.theme.highlightedSurface, in: Capsule())
+                                                Text(rule.title)
+                                                    .font(.subheadline.weight(.bold))
+                                                    .foregroundStyle(progress.theme.ink)
+                                            }
+                                            Text(rule.subtitle)
+                                                .font(.caption)
+                                                .foregroundStyle(progress.theme.mutedInk)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(progress.theme.mutedInk)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
+                        }
+                    }
+                }
+            }
+        }
+        .studyHome()
+    }
+
+    @ViewBuilder
+    private func emptyDiscoverySection(learnedCount: Int) -> some View {
+        let recent = progress.recentGlobalSearches
+        if !recent.isEmpty {
+            StudyCard(padding: 13, spacing: 10) {
+                HStack {
+                    Text("最近搜索")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Spacer()
+                    Button("清空") {
+                        progress.clearGlobalSearches()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(progress.theme.mutedInk)
+                }
+                ScrollView(.horizontal) {
+                    HStack(spacing: 6) {
+                        ForEach(recent, id: \.self) { term in
+                            Button {
+                                query = term
+                                progress.recordGlobalSearch(term)
+                            } label: {
+                                Label(term, systemImage: "clock")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(progress.theme.ink)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(progress.theme.insetSurface, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+
+        StudyCard(padding: 13, spacing: 10) {
+            Text("热门检索推荐")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(progress.theme.ink)
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(Self.hotTags, id: \.self) { tag in
+                        Button {
+                            query = tag
+                            progress.recordGlobalSearch(tag)
+                        } label: {
+                            Text("# \(tag)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(progress.theme.accent)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(progress.theme.highlightedSurface, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            NavigationLink {
+                LearnedWordsView(content: content)
+            } label: {
+                StudyCard(padding: 13, spacing: 6) {
+                    StudyIconBadge(symbol: "checkmark.seal.fill", colors: progress.theme.heroGradient)
+                    Text("已学习单词 (\(learnedCount))")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Text("回顾已掌握与学习中词条")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                StudyRulesView(content: content, topic: "roots")
+            } label: {
+                StudyCard(padding: 13, spacing: 6) {
+                    StudyIconBadge(symbol: "point.3.connected.trianglepath.dotted", colors: progress.theme.indigoGradient)
+                    Text("词根家族速查")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                    Text("按三辅音词根串联记忆")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+            }
+            .buttonStyle(.plain)
+        }
     }
 }

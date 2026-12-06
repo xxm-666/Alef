@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -10,11 +11,30 @@ struct StudySettingsView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
+    var onDismiss: (() -> Void)? = nil
     @State private var showsDisplay = false
+    @State private var showsAvatarEditor = false
 
     var body: some View {
         StudyPage {
-            StudyHeading(title: "学习与设置", eyebrow: "PROFILE & SYNC")
+            HStack(alignment: .top, spacing: 12) {
+                StudyHeading(title: "我的与配置", eyebrow: "PROFILE & SETTINGS")
+                if let onDismiss {
+                    Button {
+                        onDismiss()
+                    } label: {
+                        Text("完成")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(progress.theme.accent)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(progress.theme.insetSurface, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("关闭我的与配置")
+                }
+            }
+            profileCard
             statistics
             if StudyDistribution.isAppStore {
                 NavigationLink {
@@ -116,6 +136,64 @@ struct StudySettingsView: View {
         .sheet(isPresented: $showsDisplay) {
             NavigationStack { StudyLetterDisplayView(content: content) }.presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showsAvatarEditor) {
+            NavigationStack {
+                StudyAvatarEditorSheet()
+            }
+            .tint(progress.theme.accent)
+            .preferredColorScheme(progress.theme.preferredScheme)
+            .presentationDragIndicator(.visible)
+        }
+    }
+
+    private var profileCard: some View {
+        let profile = progress.userProfile
+        return StudyCard(padding: 13) {
+            HStack(spacing: 13) {
+                Button {
+                    showsAvatarEditor = true
+                } label: {
+                    ZStack(alignment: .bottomTrailing) {
+                        StudyAvatarView(profile: profile, size: 56)
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 22, height: 22)
+                            .background(progress.theme.accent, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(progress.theme.cardSurface, lineWidth: 2)
+                            }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("编辑用户头像")
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(profile.nickname.isEmpty ? "Alef 学习者" : profile.nickname)
+                        .font(.headline)
+                        .foregroundStyle(progress.theme.ink)
+                        .lineLimit(1)
+                    Text(profile.usesCustomPhoto ? "已使用自定义照片头像" : "点按头像可上传照片或换徽章")
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 4)
+
+                Button {
+                    showsAvatarEditor = true
+                } label: {
+                    Text("编辑")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(progress.theme.ink)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background(progress.theme.insetSurface, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     private var recordingCount: Int { Set(content.audio.values).count }
@@ -137,7 +215,9 @@ struct StudySettingsView: View {
 
     private var statistics: some View {
         let masteredLetters = progress.achievementProgress.masteredLetters
-        let masteredWords = progress.achievementProgress.masteredWords
+        let allUniqueWords = StudyContent.uniqueVocabulary(content.words)
+        let learnedWordsCount = allUniqueWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
+        let masteredWords = allUniqueWords.filter { progress.effectiveWordMastery($0.id) == .mastered }.count
         let dueCount = content.dueWords(in: progress).count + content.dueLetters(in: progress).count
         let stats = progress.statistics
         let columns = Array(repeating: GridItem(.flexible(), spacing: 10),
@@ -150,9 +230,14 @@ struct StudySettingsView: View {
                           detail: "基础字形与发音",
                           symbol: "character.book.closed.fill", tint: progress.theme.accent,
                           progressValue: Double(masteredLetters), progressTotal: Double(max(1, content.letters.count)))
-            bentoStatCard(title: "掌握单词", value: "\(masteredWords)",
-                          detail: "词库共 \(content.words.count) 词",
-                          symbol: "checkmark.seal.fill", tint: progress.theme.success)
+            NavigationLink {
+                LearnedWordsView(content: content)
+            } label: {
+                bentoStatCard(title: "已学习单词", value: "\(learnedWordsCount)",
+                              detail: "已掌握 \(masteredWords) 词 · 查看 ›",
+                              symbol: "checkmark.seal.fill", tint: progress.theme.success)
+            }
+            .buttonStyle(.plain)
             bentoStatCard(title: "到期与累计", value: "\(dueCount) 待练",
                           detail: "累计练习 \(stats.totalReviews) 次",
                           symbol: "chart.bar.fill", tint: progress.theme.learningAction)
@@ -1987,6 +2072,189 @@ private struct StudyAISettingsView: View {
             message = nil
         } catch {
             message = error.localizedDescription
+        }
+    }
+}
+
+private struct StudyAvatarEditorSheet: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(\.dismiss) private var dismiss
+    @State private var pickedPhoto: PhotosPickerItem?
+    @State private var nicknameDraft = ""
+    @State private var photoError: String?
+
+    var body: some View {
+        let profile = progress.userProfile
+        StudyPage {
+            StudyCard(padding: 16) {
+                HStack(spacing: 28) {
+                    VStack(spacing: 6) {
+                        StudyAvatarView(profile: profile, size: 72)
+                        Text("个人主页")
+                            .font(.caption2)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    VStack(spacing: 6) {
+                        StudyAvatarView(profile: profile, size: 38, showBorder: false)
+                            .padding(2)
+                            .background(progress.theme.cardSurface, in: Circle())
+                            .overlay {
+                                Circle().strokeBorder(progress.theme.outline.opacity(0.85), lineWidth: 1)
+                            }
+                        Text("顶部圆钮预览")
+                            .font(.caption2)
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+
+            StudyCard(padding: 14, spacing: 10) {
+                Text("自定义照片头像")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(progress.theme.ink)
+                HStack(spacing: 8) {
+                    PhotosPicker(selection: $pickedPhoto, matching: .images, photoLibrary: .shared()) {
+                        Label("从相册选择图片", systemImage: "photo.on.rectangle.angled")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                            .background(progress.theme.primaryButton, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    if profile.usesCustomPhoto {
+                        Button {
+                            StudyUserAvatarStore.removeImage()
+                            var updated = progress.userProfile
+                            updated.usesCustomPhoto = false
+                            updated.photoRevision += 1
+                            progress.userProfile = updated
+                            photoError = nil
+                        } label: {
+                            Text("移除照片")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(progress.theme.error)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 42)
+                                .background(progress.theme.insetSurface, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if let photoError {
+                    Text(photoError)
+                        .font(.caption)
+                        .foregroundStyle(progress.theme.error)
+                }
+            }
+
+            StudyCard(padding: 14, spacing: 8) {
+                Text("用户昵称")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(progress.theme.ink)
+                TextField("输入你的昵称", text: $nicknameDraft)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 42)
+                    .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .onChange(of: nicknameDraft) { _, value in
+                        let trimmed = String(value.prefix(24))
+                        var updated = progress.userProfile
+                        updated.nickname = trimmed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                            ? "Alef 学习者"
+                            : trimmed
+                        progress.userProfile = updated
+                    }
+            }
+
+            StudyCard(padding: 14, spacing: 12) {
+                Text("精选字母与图案徽章")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(progress.theme.ink)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
+                    ForEach(StudyUserProfile.presetIcons, id: \.self) { icon in
+                        let active = !profile.usesCustomPhoto && profile.avatarIcon == icon
+                        let isHebrew = icon.unicodeScalars.contains { (0x0590...0x05FF).contains($0.value) }
+                        Button {
+                            var updated = progress.userProfile
+                            updated.usesCustomPhoto = false
+                            updated.avatarIcon = icon
+                            progress.userProfile = updated
+                        } label: {
+                            Text(icon)
+                                .font(.system(size: 20, weight: .bold, design: isHebrew ? .serif : .rounded))
+                                .foregroundStyle(active ? Color.white : progress.theme.ink)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(active ? progress.theme.primaryButton : progress.theme.insetSurface,
+                                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                Divider()
+
+                Text("徽章底色渐变")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(progress.theme.ink)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
+                    ForEach(StudyAvatarPalette.allCases) { palette in
+                        let active = !profile.usesCustomPhoto && profile.avatarGradientID == palette.rawValue
+                        Button {
+                            var updated = progress.userProfile
+                            updated.usesCustomPhoto = false
+                            updated.avatarGradientID = palette.rawValue
+                            progress.userProfile = updated
+                        } label: {
+                            Circle()
+                                .fill(LinearGradient(colors: palette.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                                .frame(width: 40, height: 40)
+                                .overlay {
+                                    if active {
+                                        Circle()
+                                            .strokeBorder(progress.theme.ink, lineWidth: 2.5)
+                                            .padding(-3)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(palette.label)
+                    }
+                }
+            }
+        }
+        .navigationTitle("自定义头像与昵称")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("完成") { dismiss() }
+                    .fontWeight(.bold)
+            }
+        }
+        .onAppear {
+            nicknameDraft = progress.userProfile.nickname
+        }
+        .onChange(of: pickedPhoto) { _, item in
+            guard let item else { return }
+            Task {
+                do {
+                    if let data = try await item.loadTransferable(type: Data.self),
+                       StudyUserAvatarStore.saveImageData(data) {
+                        var updated = progress.userProfile
+                        updated.usesCustomPhoto = true
+                        updated.photoRevision += 1
+                        progress.userProfile = updated
+                        photoError = nil
+                    } else {
+                        photoError = "无法读取所选图片，请换一张重试。"
+                    }
+                } catch {
+                    photoError = "读取图片失败：\(error.localizedDescription)"
+                }
+                pickedPhoto = nil
+            }
         }
     }
 }

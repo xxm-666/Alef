@@ -680,6 +680,30 @@
     activeAudioKey: null,
     toastTimer: null,
 
+    // User Profile & Custom Avatar
+    profile: {
+      nickname: 'Alef 学习者',
+      subtitle: '现代希伯来语 · A1 进阶',
+      avatarType: 'preset', // 'preset' | 'photo'
+      avatarIcon: 'א',
+      avatarBg: 'linear-gradient(135deg, #0E7490, #2563EB)',
+      avatarImage: null
+    },
+
+    // Global Search
+    globalSearch: {
+      query: '',
+      scope: 'all', // all | letters | words | phrases | readings | rules
+      recent: ['שלום', '咖啡', 'כ-ת-ב', '词尾']
+    },
+
+    // Learned Words View
+    learnedFilter: {
+      status: 'all', // all | mastered | learning
+      sort: 'due',   // due | mastery | alpha
+      niqqud: true
+    },
+
     // Interactive Cafe & Old City Dialogue State
     cafe: {
       scenario: 'cafe', // 'cafe' | 'oldCity'
@@ -823,7 +847,10 @@
   }
 
   function backHeader(title, rightHtml = '') {
-    const prev = state.stack.length > 1 ? '返回上一页' : ({ alphabet: '字母', words: '词库', practice: '练习', rules: '规则', settings: '我的' }[state.tab] || '返回');
+    const prevTop = state.stack.length > 1 ? state.stack[state.stack.length - 2] : null;
+    const prev = prevTop
+      ? (prevTop.view === 'settings' ? '我的' : prevTop.view === 'learnedWords' ? '已学习' : '返回上一页')
+      : ({ alphabet: '字母', words: '词库', practice: '练习', rules: '规则', search: '搜索', settings: '我的' }[state.tab] || '返回');
     return `
       <div class="flex items-center justify-between gap-2 pt-1">
         <button data-pop-view class="spring-tap liquid-glass-subtle px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shrink-0">
@@ -833,6 +860,39 @@
         <div class="flex items-center gap-1.5 shrink-0">${rightHtml}</div>
       </div>
     `;
+  }
+
+  const AVATAR_PRESETS = ['א', 'ש', 'ל', 'ח', '🦉', '🦊', '🌿', '☕', '🧭', '✨', '🐪', '🌅'];
+  const AVATAR_GRADIENTS = [
+    { id: 'ocean', label: '海洋青蓝', css: 'linear-gradient(135deg, #0E7490, #2563EB)' },
+    { id: 'emerald', label: '翡翠森林', css: 'linear-gradient(135deg, #059669, #0D9488)' },
+    { id: 'amber', label: '耶路撒冷金', css: 'linear-gradient(135deg, #D97706, #EA580C)' },
+    { id: 'rose', label: '玫瑰绯红', css: 'linear-gradient(135deg, #BE123C, #EC4899)' },
+    { id: 'violet', label: '紫罗兰夜', css: 'linear-gradient(135deg, #6D28D9, #4F46E5)' },
+    { id: 'slate', label: '极夜玄青', css: 'linear-gradient(135deg, #1E293B, #0F766E)' }
+  ];
+
+  function renderAvatarCircle(sizeClass = 'w-10 h-10', textClass = 'text-base', showRing = true) {
+    const p = state.profile;
+    const ring = showRing ? 'ring-2 ring-white/70 shadow-sm' : '';
+    if (p.avatarType === 'photo' && p.avatarImage) {
+      return `<span class="inline-flex ${sizeClass} rounded-full overflow-hidden ${ring} shrink-0 bg-zinc-200"><img src="${p.avatarImage}" alt="用户头像" class="w-full h-full object-cover" /></span>`;
+    }
+    const isHebrew = /[\u0590-\u05FF]/.test(p.avatarIcon);
+    return `<span class="inline-flex ${sizeClass} rounded-full items-center justify-center text-white font-extrabold ${ring} shrink-0 ${isHebrew ? 'hebrew-print' : ''} ${textClass}" style="background:${p.avatarBg};">${p.avatarIcon}</span>`;
+  }
+
+  function renderTopProfileButton() {
+    return `
+      <button data-open-profile class="spring-tap relative inline-flex items-center justify-center p-0.5 rounded-full liquid-glass-subtle shrink-0" title="我的与设置" aria-label="打开我的与设置">
+        ${renderAvatarCircle('w-9 h-9', 'text-sm', false)}
+        <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold text-white border-2" style="background: var(--p-accent); border-color: var(--p-canvas);">⚙</span>
+      </button>
+    `;
+  }
+
+  function learnedWordsList() {
+    return WORDS.filter(w => w.mastery === 'mastered' || w.mastery === 'learning');
   }
 
   // =========================================================================
@@ -847,6 +907,7 @@
         letterDisplay: [renderLetterDisplay, bindLetterDisplay],
         sofit: [renderSofitView, bindSofitView],
         wordDetail: [renderWordDetail, bindWordDetail],
+        learnedWords: [renderLearnedWordsView, bindLearnedWordsEvents],
         readingDetail: [renderReadingDetail, bindReadingDetail],
         todayReview: [renderTodayReview, bindTodayReview],
         mistakeBook: [renderMistakeBook, bindMistakeBook],
@@ -870,12 +931,14 @@
         speech: [renderSpeechView, bindSpeechView],
         aiSettings: [renderAiSettings, bindAiSettings],
         backupSync: [renderBackupSync, bindBackupSync],
-        widgets: [renderWidgetsView, bindWidgetsView]
+        widgets: [renderWidgetsView, bindWidgetsView],
+        settings: [renderSettingsTab, bindSettingsEvents]
       };
       const entry = map[top.view];
       if (entry) {
         scrollEl.innerHTML = entry[0](top);
         document.querySelectorAll('[data-pop-view]').forEach(b => b.addEventListener('click', popView));
+        document.querySelectorAll('[data-open-profile]').forEach(b => b.addEventListener('click', () => pushView('settings')));
         entry[1](top);
         return;
       }
@@ -886,10 +949,11 @@
       words: [renderWordsTab, bindWordsEvents],
       practice: [renderPracticeTab, bindPracticeEvents],
       rules: [renderRulesTab, bindRulesEvents],
-      settings: [renderSettingsTab, bindSettingsEvents]
+      search: [renderGlobalSearchTab, bindGlobalSearchEvents]
     };
     const [renderFn, bindFn] = tabs[state.tab] || tabs.alphabet;
     scrollEl.innerHTML = renderFn();
+    document.querySelectorAll('[data-open-profile]').forEach(b => b.addEventListener('click', () => pushView('settings')));
     bindFn();
   }
 
@@ -913,12 +977,15 @@
 
     return `
       <div class="view-enter space-y-4">
-        <div class="flex items-end justify-between pt-1">
+        <div class="flex items-start justify-between gap-2 pt-1">
           <div>
             <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">ALEF · 22 字母</p>
             <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">认识希伯来字母</h2>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background: var(--p-warn-bg); color: var(--p-warn);">🔥 ${state.streakDays} 天</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="background: var(--p-warn-bg); color: var(--p-warn);">🔥 ${state.streakDays} 天</span>
+            ${renderTopProfileButton()}
+          </div>
         </div>
 
         <div class="alef-hero p-4 text-white relative overflow-hidden">
@@ -1504,6 +1571,7 @@
     const q = f.query.trim().toLowerCase();
     let arr = WORDS.filter(w => {
       if (f.scope === 'favorites' && !w.fav) return false;
+      if (f.scope === 'learned' && w.mastery === 'unlearned') return false;
       if (f.scope === 'needs_review' && w.mastery === 'mastered') return false;
       if (f.scope === 'due_srs' && w.nextDue !== '已到期') return false;
       if (f.topic && w.cat !== f.topic) return false;
@@ -1518,13 +1586,19 @@
   function renderWordsTab() {
     const f = state.wordFilter;
     const list = filteredWords();
-    const hasExtraFilter = f.scope === 'needs_review' || f.scope === 'due_srs' || f.topic || f.initial !== 'all' || f.sort === 'alpha';
+    const learnedAll = learnedWordsList();
+    const masteredWordsCount = WORDS.filter(w => w.mastery === 'mastered').length;
+    const learningWordsCount = WORDS.filter(w => w.mastery === 'learning').length;
+    const hasExtraFilter = f.scope === 'needs_review' || f.scope === 'due_srs' || f.scope === 'learned' || f.topic || f.initial !== 'all' || f.sort === 'alpha';
 
     return `
       <div class="view-enter space-y-3.5">
-        <div class="pt-1">
-          <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">VOCABULARY · 1,053 词库</p>
-          <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">词库与情景阅读</h2>
+        <div class="flex items-start justify-between gap-2 pt-1">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">VOCABULARY · 1,053 词库</p>
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">词库与情景阅读</h2>
+          </div>
+          ${renderTopProfileButton()}
         </div>
 
         <div class="p-1 rounded-full grid grid-cols-3 text-xs font-semibold" style="background: var(--p-inset);">
@@ -1534,16 +1608,23 @@
         </div>
 
         ${state.wordsMode === 'words' ? `
-          <div class="flex items-center gap-2">
-            <div class="liquid-glass-subtle flex-1 rounded-2xl px-3 py-2 flex items-center gap-2">
-              <span class="text-xs opacity-60">🔍</span>
-              <input id="words-search" type="text" value="${f.query.replace(/"/g, '&quot;')}" placeholder="搜索希伯来语、中文、音译、词根…" class="w-full bg-transparent outline-none text-xs" />
-              ${f.query ? `<button id="btn-clear-wq" class="text-xs opacity-60">✕</button>` : ''}
+          <!-- Learned Words Quick Entry Banner -->
+          <button id="btn-open-learned-words" class="spring-tap alef-card w-full p-3.5 flex items-center justify-between gap-3 text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-white text-base font-bold shrink-0" style="background: linear-gradient(135deg, var(--p-hero-from), var(--p-hero-to));">✓</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-extrabold">已学习单词</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--p-success-bg); color: var(--p-success);">${learnedAll.length} / ${WORDS.length}</span>
+                </div>
+                <p class="text-[11px] truncate mt-0.5" style="color: var(--p-muted);">已掌握 ${masteredWordsCount} 词 · 学习中 ${learningWordsCount} 词 · 查看进度与复习排程</p>
+              </div>
             </div>
-            <button id="btn-open-wfilter" class="spring-tap w-10 h-10 rounded-2xl flex items-center justify-center text-sm border ${hasExtraFilter ? 'text-white border-transparent' : 'liquid-glass-subtle'}" style="${hasExtraFilter ? 'background: var(--p-accent);' : ''}" title="完整筛选与排序">🎛</button>
-          </div>
+            <span class="text-xs font-bold shrink-0" style="color: var(--p-accent);">查看 ›</span>
+          </button>
 
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button id="btn-open-wfilter" class="spring-tap px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border ${hasExtraFilter ? 'text-white border-transparent' : ''}" style="${hasExtraFilter ? 'background:var(--p-accent);' : 'background:var(--p-inset);color:var(--p-ink);border-color:transparent;'}">🎛 筛选${hasExtraFilter ? ' · 已启用' : ''}</button>
             <button id="pill-niqqud" class="spring-tap px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap" style="${f.niqqud ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">${f.niqqud ? '●' : '○'} 元音点</button>
             <button id="pill-cursive" class="spring-tap px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap" style="${f.cursive ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">✍ 手写体</button>
             <button id="pill-fav" class="spring-tap px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap" style="${f.scope === 'favorites' ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">🔖 收藏</button>
@@ -1551,7 +1632,7 @@
             <span class="text-[11px] ml-auto whitespace-nowrap" style="color: var(--p-muted);">${list.length} 词</span>
           </div>
 
-          ${hasExtraFilter ? `<button id="btn-reset-wfilter" class="text-xs font-semibold" style="color: var(--p-accent);">✕ 清除筛选 (${[f.topic, f.initial !== 'all' ? '首字母 ' + f.initial : '', f.scope !== 'all' ? f.scope : ''].filter(Boolean).join(' · ')})</button>` : ''}
+          ${hasExtraFilter ? `<button id="btn-reset-wfilter" class="text-xs font-semibold" style="color: var(--p-accent);">✕ 清除筛选 (${[f.topic, f.initial !== 'all' ? '首字母 ' + f.initial : '', f.scope !== 'all' ? ({ favorites: '收藏', learned: '已学习', needs_review: '需复习', due_srs: '到期' }[f.scope] || f.scope) : ''].filter(Boolean).join(' · ')})</button>` : ''}
 
           ${list.length === 0 ? `
             <div class="alef-card p-6 text-center space-y-2"><p class="text-sm font-bold">没有匹配的单词</p><button id="btn-empty-reset" class="px-3 py-1.5 rounded-full text-xs font-bold" style="background: var(--p-inset);">清除搜索和筛选</button></div>
@@ -1645,9 +1726,7 @@
 
   function bindWordsEvents() {
     document.querySelectorAll('[data-words-mode]').forEach(b => b.addEventListener('click', () => { state.wordsMode = b.getAttribute('data-words-mode'); renderAll(); }));
-    const si = document.getElementById('words-search');
-    if (si) si.addEventListener('input', e => { const pos = e.target.selectionStart; state.wordFilter.query = e.target.value; renderAll(); const n = document.getElementById('words-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } });
-    document.getElementById('btn-clear-wq')?.addEventListener('click', () => { state.wordFilter.query = ''; renderAll(); });
+    document.getElementById('btn-open-learned-words')?.addEventListener('click', () => pushView('learnedWords'));
     document.getElementById('btn-open-wfilter')?.addEventListener('click', openWordFilterSheet);
     document.getElementById('pill-niqqud')?.addEventListener('click', () => { state.wordFilter.niqqud = !state.wordFilter.niqqud; renderAll(); });
     document.getElementById('pill-cursive')?.addEventListener('click', () => { state.wordFilter.cursive = !state.wordFilter.cursive; renderAll(); });
@@ -1673,8 +1752,8 @@
       <div class="space-y-3.5 text-xs">
         <div>
           <p class="font-bold mb-1.5">范围</p>
-          <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl" style="background:var(--p-inset);">
-            ${[['all', '全部'], ['favorites', '收藏'], ['needs_review', '需复习'], ['due_srs', '到期']].map(([k, t]) => `<button data-wf-scope="${k}" class="py-1.5 rounded-xl font-bold ${f.scope === k ? 'liquid-pill-active' : ''}">${t}</button>`).join('')}
+          <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl" style="background:var(--p-inset);">
+            ${[['all', '全部'], ['learned', '已学习'], ['favorites', '收藏'], ['needs_review', '需复习'], ['due_srs', '到期']].map(([k, t]) => `<button data-wf-scope="${k}" class="py-1.5 rounded-xl font-bold ${f.scope === k ? 'liquid-pill-active' : ''}">${t}</button>`).join('')}
           </div>
         </div>
         <div>
@@ -1710,6 +1789,136 @@
     sheetBody.querySelectorAll('[data-wf-sort]').forEach(b => b.addEventListener('click', () => { f.sort = b.getAttribute('data-wf-sort'); openWordFilterSheet(); renderScreenContent(); }));
     document.getElementById('btn-wf-reset')?.addEventListener('click', () => { Object.assign(f, { scope: 'all', topic: null, initial: 'all', sort: 'default' }); openWordFilterSheet(); renderScreenContent(); });
     document.getElementById('btn-wf-apply')?.addEventListener('click', () => { closeSheet(); renderAll(); });
+  }
+
+  // Dedicated Learned Words View (已学习单词查看界面)
+  function renderLearnedWordsView() {
+    const lf = state.learnedFilter;
+    const allLearned = learnedWordsList();
+    const masteredList = WORDS.filter(w => w.mastery === 'mastered');
+    const learningList = WORDS.filter(w => w.mastery === 'learning');
+    const dueLearned = allLearned.filter(w => w.nextDue === '已到期');
+
+    let list = allLearned.filter(w => lf.status === 'all' || w.mastery === lf.status);
+    if (lf.sort === 'due') {
+      const rank = w => (w.nextDue === '已到期' ? 0 : w.interval || 99);
+      list = [...list].sort((a, b) => rank(a) - rank(b));
+    } else if (lf.sort === 'mastery') {
+      list = [...list].sort((a, b) => (a.mastery === 'mastered' ? 0 : 1) - (b.mastery === 'mastered' ? 0 : 1));
+    } else if (lf.sort === 'alpha') {
+      list = [...list].sort((a, b) => a.unpointed.localeCompare(b.unpointed));
+    }
+
+    const totalWords = WORDS.length;
+    const masteredPct = Math.round((masteredList.length / totalWords) * 100);
+    const learningPct = Math.round((learningList.length / totalWords) * 100);
+
+    return `
+      <div class="view-enter space-y-3.5">
+        ${backHeader('已学习单词', `<button id="btn-lw-niqqud" class="spring-tap liquid-glass-subtle px-2.5 py-1 rounded-full text-[11px] font-bold">${lf.niqqud ? '● 元音点' : '○ 无点'}</button>`)}
+
+        <!-- Learned Progress Hero -->
+        <div class="alef-hero p-4 text-white space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] text-white/80 font-semibold">累计已学习词库</p>
+              <p class="text-2xl font-extrabold leading-tight mt-0.5">${allLearned.length} <span class="text-xs font-semibold opacity-80">/ ${totalWords} 词</span></p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-white/20">✓ 已掌握 ${masteredList.length}</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/15">◐ 学习中 ${learningList.length}</span>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden flex">
+              <div class="h-full bg-emerald-300 transition-all" style="width:${masteredPct}%;"></div>
+              <div class="h-full bg-sky-300 transition-all" style="width:${learningPct}%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-white/85">
+              <span>已掌握 ${masteredPct}% · 学习中 ${learningPct}%</span>
+              <span>${dueLearned.length > 0 ? `⏰ ${dueLearned.length} 词到期需复习` : '✓ 当前无到期词'}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-lw-review" class="spring-tap flex-1 py-2 rounded-full bg-white text-teal-900 text-xs font-bold">⚡ 立即复习 (${dueLearned.length || allLearned.length})</button>
+            <button id="btn-lw-quiz" class="spring-tap px-3.5 py-2 rounded-full bg-white/20 border border-white/25 text-xs font-bold">✍ 拼写抽测</button>
+          </div>
+        </div>
+
+        <!-- Status Segments -->
+        <div class="p-1 rounded-full grid grid-cols-3 text-xs font-semibold" style="background: var(--p-inset);">
+          ${[
+            ['all', `全部已学 (${allLearned.length})`],
+            ['mastered', `已掌握 (${masteredList.length})`],
+            ['learning', `学习中 (${learningList.length})`]
+          ].map(([k, t]) => `
+            <button data-lw-status="${k}" class="spring-tap py-1.5 rounded-full ${lf.status === k ? 'liquid-pill-active font-bold' : ''}" style="color:${lf.status === k ? 'var(--p-ink)' : 'var(--p-muted)'};">${t}</button>
+          `).join('')}
+        </div>
+
+        <!-- Sort Pills -->
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            ${[['due', '按复习紧迫度'], ['mastery', '按掌握度'], ['alpha', '按字母']].map(([k, t]) => `
+              <button data-lw-sort="${k}" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap" style="${lf.sort === k ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">${t}</button>
+            `).join('')}
+          </div>
+          <span class="text-[11px] shrink-0" style="color:var(--p-muted);">${list.length} 词</span>
+        </div>
+
+        ${list.length === 0 ? `
+          <div class="alef-card p-6 text-center space-y-2">
+            <p class="text-2xl">🌱</p>
+            <p class="text-sm font-bold">该分类下暂无已学习单词</p>
+            <p class="text-xs" style="color:var(--p-muted);">在词库或「今日记词」中标记学习进度，即可在此统一回顾。</p>
+            <button id="btn-lw-go-daily" class="spring-tap px-4 py-2 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">去今日记词</button>
+          </div>
+        ` : `
+          <div class="space-y-2">
+            ${list.map(w => {
+              const b = masteryBadge(w.mastery);
+              const isDue = w.nextDue === '已到期';
+              return `
+                <div class="alef-card p-3 flex items-center gap-2.5">
+                  <button data-lw-cycle="${w.id}" class="spring-tap w-8 h-8 rounded-xl text-xs font-bold shrink-0" style="background:${b.bg};color:${b.color};" title="切换掌握状态">${b.icon}</button>
+                  <button data-lw-open="${w.id}" class="spring-tap flex-1 min-w-0 text-left space-y-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="text-sm font-bold">${w.tr}</span>
+                        <span class="text-xs ml-1.5" style="color:var(--p-muted);">${w.zh}</span>
+                      </div>
+                      <span class="hebrew-print text-2xl font-bold shrink-0 leading-none">${lf.niqqud ? w.hebrew : w.unpointed}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                      <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:${b.bg};color:${b.color};">${b.label}</span>
+                      <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:var(--p-inset);color:var(--p-muted);">${w.cat}</span>
+                      <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:${isDue ? 'var(--p-warn-bg)' : 'var(--p-inset)'};color:${isDue ? 'var(--p-warn)' : 'var(--p-muted)'};">${isDue ? '⏰ 已到期' : `下次复习 · ${w.nextDue}`}</span>
+                    </div>
+                  </button>
+                  <div class="flex flex-col gap-1 shrink-0">
+                    <button data-lw-speak="${w.id}" class="spring-tap w-7 h-7 rounded-full text-xs" style="background:var(--p-inset);color:var(--p-accent);">🔊</button>
+                    <button data-lw-fav="${w.id}" class="spring-tap w-7 h-7 rounded-full text-xs" style="color:${w.fav ? 'var(--p-warn)' : 'var(--p-muted)'};">${w.fav ? '★' : '☆'}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function bindLearnedWordsEvents() {
+    document.getElementById('btn-lw-niqqud')?.addEventListener('click', () => { state.learnedFilter.niqqud = !state.learnedFilter.niqqud; renderAll(); });
+    document.getElementById('btn-lw-review')?.addEventListener('click', () => pushView('todayReview'));
+    document.getElementById('btn-lw-quiz')?.addEventListener('click', () => startQuiz('word', 'spelling'));
+    document.getElementById('btn-lw-go-daily')?.addEventListener('click', () => pushView('dailyVocab'));
+    document.querySelectorAll('[data-lw-status]').forEach(b => b.addEventListener('click', () => { state.learnedFilter.status = b.getAttribute('data-lw-status'); renderAll(); }));
+    document.querySelectorAll('[data-lw-sort]').forEach(b => b.addEventListener('click', () => { state.learnedFilter.sort = b.getAttribute('data-lw-sort'); renderAll(); }));
+    document.querySelectorAll('[data-lw-cycle]').forEach(b => b.addEventListener('click', () => { const w = getWord(b.getAttribute('data-lw-cycle')); w.mastery = cycleMastery(w.mastery); playTone(620, 0.08); renderAll(); }));
+    document.querySelectorAll('[data-lw-open]').forEach(b => b.addEventListener('click', () => { state.activeWordId = b.getAttribute('data-lw-open'); state.shadowState = 'idle'; state.shadowAiResult = null; pushView('wordDetail'); }));
+    document.querySelectorAll('[data-lw-speak]').forEach(b => b.addEventListener('click', () => { const w = getWord(b.getAttribute('data-lw-speak')); speakDemo(w.hebrew, w.zh); }));
+    document.querySelectorAll('[data-lw-fav]').forEach(b => b.addEventListener('click', () => { const w = getWord(b.getAttribute('data-lw-fav')); w.fav = !w.fav; renderAll(); }));
   }
 
   // Shadowing Practice Card (Redesigned iOS 27: Studio Dock + Unified Local/Cloud AI Word Diff + Score Ring & 3-Tile Segments)
@@ -2069,12 +2278,15 @@
     const completedGroups = state.dailyGroups.filter(g => g.done).length;
     return `
       <div class="view-enter space-y-4">
-        <div class="flex items-end justify-between pt-1">
+        <div class="flex items-start justify-between gap-2 pt-1">
           <div>
             <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">PRACTICE · 今日巩固</p>
             <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">练习中心</h2>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">今日 ${state.reviewsToday} 题</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">今日 ${state.reviewsToday} 题</span>
+            ${renderTopProfileButton()}
+          </div>
         </div>
 
         <button id="btn-go-today-review" class="spring-tap alef-hero w-full p-4 text-white text-left space-y-2.5">
@@ -3775,9 +3987,12 @@
     ];
     return `
       <div class="view-enter space-y-4">
-        <div class="pt-1">
-          <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">RULES &amp; LAB · 拼读与语法</p>
-          <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">规则与拼读实验室</h2>
+        <div class="flex items-start justify-between gap-2 pt-1">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">RULES &amp; LAB · 拼读与语法</p>
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">规则与拼读实验室</h2>
+          </div>
+          ${renderTopProfileButton()}
         </div>
 
         <div class="alef-hero p-4 text-white space-y-3">
@@ -3969,23 +4184,344 @@
   }
 
   // =========================================================================
-  // 10. MODULE 5 — SETTINGS (BENTO STATS + REMINDERS + SPEECH + AI + BACKUP + WIDGETS)
+  // 9.5 GLOBAL SEARCH TAB (Extracted to Floating Bottom Dock Search Button)
+  // =========================================================================
+  const GLOBAL_RULE_ITEMS = [
+    { key: 'sofit', title: '词尾变形 · Sofit', subtitle: 'כ מ נ פ צ → ך ם ן ף ץ（5 组词尾形）', badge: '字形', keywords: 'sofit 词尾 变形 ך ם ן ף ץ' },
+    { key: 'begadkefat', title: '达盖什 · Begadkefat', subtitle: 'ב כ פ 加点与不加点的硬/软音变化', badge: '发音', keywords: 'dagesh 达盖什 begadkefat 硬音 软音' },
+    { key: 'confusable', title: '易混字母对照', subtitle: 'ד/ר、ה/ח/ת、ב/כ 等高频易混字形辨析', badge: '字形', keywords: '易混 对照 辨析 confusable' },
+    { key: 'guttural', title: '喉音字母规则', subtitle: 'א ה ח ע ר 的发音与元音影响', badge: '发音', keywords: '喉音 guttural א ה ח ע ר' },
+    { key: 'niqqud', title: '元音点 · Niqqud', subtitle: 'a / e / i / o / u 与 Shva 速查', badge: '元音', keywords: 'niqqud 元音点 kamatz tzere shva' },
+    { key: 'prefixes', title: '前缀与后缀', subtitle: '定冠词 הַ־、介词 בְּ־、复数 ־ִים / ־וֹת', badge: '语法', keywords: '前缀 后缀 词缀 定冠词 复数 prefix suffix' },
+    { key: 'binyanim', title: '动词词干 · Binyanim', subtitle: 'Pa’al / Pi’el / Hif’il 核心构词模式', badge: '语法', keywords: '动词 词干 binyanim paal piel hifil' },
+    { key: 'roots', title: '词根家族 · Shoresh', subtitle: '三辅音词根（如 כ-ת-ב、ש-ל-מ）联想记忆', badge: '词根', keywords: '词根 shoresh 家族 כ-ת-ב ש-ל-מ ס-פ-ר' }
+  ];
+
+  function performGlobalSearch(rawQuery, scope = 'all') {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return { letters: [], words: [], phrases: [], readings: [], rules: [], total: 0 };
+
+    const match = (...fields) => fields.some(f => f && String(f).toLowerCase().includes(q));
+    const letters = (scope === 'all' || scope === 'letters')
+      ? LETTERS.filter(l => match(l.hebrew, l.nameEn, l.nameZh, l.nameHe, l.ipa, l.translit, l.note, l.sofit?.glyph, l.example?.he, l.example?.zh))
+      : [];
+    const words = (scope === 'all' || scope === 'words')
+      ? WORDS.filter(w => match(w.hebrew, w.unpointed, w.tr, w.zh, w.root, w.ipa, w.cat, w.note))
+      : [];
+    const phrases = (scope === 'all' || scope === 'phrases')
+      ? PHRASES.filter(p => match(p.hebrew, p.unpointed, p.tr, p.zh, p.scenario, p.note))
+      : [];
+    const readings = (scope === 'all' || scope === 'readings')
+      ? READINGS.filter(r => match(r.title, r.category, r.source, ...r.sentences.map(s => s.unpointed + ' ' + s.zh)))
+      : [];
+    const rules = (scope === 'all' || scope === 'rules')
+      ? GLOBAL_RULE_ITEMS.filter(r => match(r.title, r.subtitle, r.badge, r.keywords))
+      : [];
+    return { letters, words, phrases, readings, rules, total: letters.length + words.length + phrases.length + readings.length + rules.length };
+  }
+
+  function recordRecentSearch(term) {
+    const clean = term.trim();
+    if (!clean) return;
+    state.globalSearch.recent = [clean, ...state.globalSearch.recent.filter(x => x !== clean)].slice(0, 6);
+  }
+
+  function renderGlobalSearchTab() {
+    const gs = state.globalSearch;
+    const res = performGlobalSearch(gs.query, gs.scope);
+    const scopes = [
+      ['all', '全部'],
+      ['letters', '字母'],
+      ['words', '单词'],
+      ['phrases', '短语'],
+      ['readings', '阅读'],
+      ['rules', '规则']
+    ];
+    const hotTags = ['שלום', '咖啡', 'כ-ת-ב', 'Bet', 'Dagesh', '词尾', '书'];
+
+    return `
+      <div class="view-enter space-y-3.5">
+        <div class="flex items-start justify-between gap-2 pt-1">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">GLOBAL SEARCH · 全局检索</p>
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">全局内容搜索</h2>
+          </div>
+          ${renderTopProfileButton()}
+        </div>
+
+        <!-- Search Input Bar -->
+        <div class="liquid-glass-subtle rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 border" style="border-color: var(--p-border);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="opacity-60 shrink-0"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="global-search-input" type="text" value="${gs.query.replace(/"/g, '&quot;')}" placeholder="搜字母、单词、短语、阅读、词根或语法规则…" class="w-full bg-transparent outline-none text-xs font-medium" />
+          ${gs.query ? `<button id="btn-gs-clear" class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0" style="background:var(--p-inset);color:var(--p-muted);">✕</button>` : ''}
+        </div>
+
+        <!-- Scope Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          ${scopes.map(([k, t]) => `
+            <button data-gs-scope="${k}" class="spring-tap px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap" style="${gs.scope === k ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">${t}</button>
+          `).join('')}
+        </div>
+
+        ${!gs.query.trim() ? `
+          <!-- Empty Query Discovery State -->
+          ${gs.recent.length > 0 ? `
+            <div class="alef-card p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">最近搜索</span>
+                <button id="btn-gs-clear-recent" class="text-[11px] font-semibold" style="color:var(--p-muted);">清空</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${gs.recent.map(tag => `<button data-gs-chip="${tag}" class="spring-tap px-2.5 py-1 rounded-full text-xs font-semibold" style="background:var(--p-inset);color:var(--p-ink);">🕘 ${tag}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="alef-card p-3.5 space-y-2.5">
+            <span class="text-xs font-bold">热门检索推荐</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${hotTags.map(tag => `<button data-gs-chip="${tag}" class="spring-tap px-2.5 py-1 rounded-full text-xs font-semibold" style="background:var(--p-inset);color:var(--p-accent);"># ${tag}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-gs-learned" class="spring-tap alef-card p-3.5 text-left space-y-1.5">
+              <span class="inline-flex w-8 h-8 rounded-xl items-center justify-center text-white text-sm" style="background:linear-gradient(135deg,var(--p-hero-from),var(--p-hero-to));">✓</span>
+              <p class="text-xs font-extrabold">已学习单词 (${learnedWordsList().length})</p>
+              <p class="text-[11px]" style="color:var(--p-muted);">回顾已掌握与学习中词条</p>
+            </button>
+            <button id="btn-gs-roots" class="spring-tap alef-card p-3.5 text-left space-y-1.5">
+              <span class="inline-flex w-8 h-8 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-teal-500 to-cyan-600">🌱</span>
+              <p class="text-xs font-extrabold">词根家族速查</p>
+              <p class="text-[11px]" style="color:var(--p-muted);">按三辅音词根串联记忆</p>
+            </button>
+          </div>
+        ` : res.total === 0 ? `
+          <div class="alef-card p-6 text-center space-y-2">
+            <p class="text-2xl">🔍</p>
+            <p class="text-sm font-bold">未找到与「${gs.query}」相关的内容</p>
+            <p class="text-xs" style="color:var(--p-muted);">试试输入希伯来语原词、音译、中文释义或词根（如 כ-ת-ב）</p>
+            <button id="btn-gs-reset-empty" class="spring-tap px-4 py-1.5 rounded-full text-xs font-bold" style="background:var(--p-inset);">清除关键词</button>
+          </div>
+        ` : `
+          <p class="text-[11px] font-semibold" style="color:var(--p-muted);">共找到 ${res.total} 条匹配结果</p>
+
+          ${res.letters.length ? `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold" style="color:var(--p-muted);">字母 (${res.letters.length})</p>
+              <div class="space-y-1.5">
+                ${res.letters.map(l => `
+                  <div class="alef-card p-3 flex items-center justify-between gap-2.5">
+                    <button data-gs-letter="${l.id}" class="spring-tap flex-1 flex items-center gap-3 text-left min-w-0">
+                      <span class="w-10 h-10 rounded-xl hebrew-print text-2xl font-bold flex items-center justify-center shrink-0" style="background:var(--p-inset);">${l.hebrew}</span>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold truncate">${l.nameEn} · ${l.nameZh} <span class="text-xs font-normal" style="color:var(--p-accent);">${l.ipa}</span></p>
+                        <p class="text-[11px] truncate" style="color:var(--p-muted);">${l.note}</p>
+                      </div>
+                    </button>
+                    <button data-gs-speak="${l.hebrew}|${l.nameZh}" class="spring-tap w-8 h-8 rounded-full text-xs shrink-0" style="background:var(--p-inset);color:var(--p-accent);">🔊</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${res.words.length ? `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold" style="color:var(--p-muted);">单词 (${res.words.length})</p>
+              <div class="space-y-1.5">
+                ${res.words.map(w => {
+                  const b = masteryBadge(w.mastery);
+                  return `
+                    <div class="alef-card p-3 flex items-center justify-between gap-2.5">
+                      <button data-gs-word="${w.id}" class="spring-tap flex-1 flex items-center justify-between gap-2 text-left min-w-0">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <p class="text-sm font-bold truncate">${w.tr}</p>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold" style="background:${b.bg};color:${b.color};">${b.label}</span>
+                          </div>
+                          <p class="text-xs truncate" style="color:var(--p-muted);">${w.zh}${w.root ? ` · 词根 ${w.root}` : ''}</p>
+                        </div>
+                        <span class="hebrew-print text-2xl font-bold shrink-0">${w.hebrew}</span>
+                      </button>
+                      <button data-gs-speak="${w.hebrew}|${w.zh}" class="spring-tap w-8 h-8 rounded-full text-xs shrink-0" style="background:var(--p-inset);color:var(--p-accent);">🔊</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${res.phrases.length ? `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold" style="color:var(--p-muted);">情景短语 (${res.phrases.length})</p>
+              <div class="space-y-1.5">
+                ${res.phrases.map(p => `
+                  <div class="alef-card p-3 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-inset);color:var(--p-accent);">${p.scenario}</span>
+                      <div class="flex items-center gap-1.5">
+                        <button data-gs-speak="${p.hebrew}|${p.zh}" class="spring-tap px-2 py-0.5 rounded-full text-[11px] font-bold" style="background:var(--p-inset);color:var(--p-accent);">🔊 朗读</button>
+                        <button data-gs-phrase="${p.scenario}" class="spring-tap text-[11px] font-bold" style="color:var(--p-muted);">去短语 ›</button>
+                      </div>
+                    </div>
+                    <p class="hebrew-print text-xl font-bold text-right">${p.hebrew}</p>
+                    <p class="text-xs font-semibold">${p.zh} <span class="font-normal" style="color:var(--p-muted);">· ${p.tr}</span></p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${res.readings.length ? `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold" style="color:var(--p-muted);">分级阅读 (${res.readings.length})</p>
+              <div class="space-y-1.5">
+                ${res.readings.map(r => `
+                  <button data-gs-reading="${r.id}" class="spring-tap alef-card w-full p-3 flex items-center justify-between text-left">
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-success-bg);color:var(--p-success);">${r.category}</span>
+                      <p class="text-xs font-extrabold mt-1 truncate">${r.title}</p>
+                    </div>
+                    <span class="text-xs font-bold shrink-0" style="color:var(--p-muted);">›</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${res.rules.length ? `
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold" style="color:var(--p-muted);">规则与语法 (${res.rules.length})</p>
+              <div class="space-y-1.5">
+                ${res.rules.map(r => `
+                  <button data-gs-rule="${r.key}" class="spring-tap alef-card w-full p-3 flex items-center justify-between text-left">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:var(--p-inset);color:var(--p-accent);">${r.badge}</span>
+                        <p class="text-xs font-extrabold truncate">${r.title}</p>
+                      </div>
+                      <p class="text-[11px] truncate mt-0.5" style="color:var(--p-muted);">${r.subtitle}</p>
+                    </div>
+                    <span class="text-xs font-bold shrink-0" style="color:var(--p-muted);">›</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `}
+      </div>
+    `;
+  }
+
+  function bindGlobalSearchEvents() {
+    const inp = document.getElementById('global-search-input');
+    if (inp) {
+      inp.addEventListener('input', e => {
+        const pos = e.target.selectionStart;
+        state.globalSearch.query = e.target.value;
+        renderAll();
+        const nextInp = document.getElementById('global-search-input');
+        if (nextInp) { nextInp.focus(); nextInp.setSelectionRange(pos, pos); }
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && state.globalSearch.query.trim()) {
+          recordRecentSearch(state.globalSearch.query);
+          renderAll();
+        }
+      });
+    }
+    document.getElementById('btn-gs-clear')?.addEventListener('click', () => { state.globalSearch.query = ''; renderAll(); document.getElementById('global-search-input')?.focus(); });
+    document.getElementById('btn-gs-reset-empty')?.addEventListener('click', () => { state.globalSearch.query = ''; state.globalSearch.scope = 'all'; renderAll(); });
+    document.getElementById('btn-gs-clear-recent')?.addEventListener('click', () => { state.globalSearch.recent = []; renderAll(); });
+    document.getElementById('btn-gs-learned')?.addEventListener('click', () => pushView('learnedWords'));
+    document.getElementById('btn-gs-roots')?.addEventListener('click', () => { state.activeRuleTopic = 'roots'; pushView('ruleDetail'); });
+    document.querySelectorAll('[data-gs-scope]').forEach(b => b.addEventListener('click', () => { state.globalSearch.scope = b.getAttribute('data-gs-scope'); renderAll(); }));
+    document.querySelectorAll('[data-gs-chip]').forEach(b => b.addEventListener('click', () => {
+      const term = b.getAttribute('data-gs-chip');
+      state.globalSearch.query = term;
+      recordRecentSearch(term);
+      renderAll();
+    }));
+    document.querySelectorAll('[data-gs-speak]').forEach(b => b.addEventListener('click', () => {
+      const [he, meta] = b.getAttribute('data-gs-speak').split('|');
+      speakDemo(he, meta);
+    }));
+    document.querySelectorAll('[data-gs-letter]').forEach(b => b.addEventListener('click', () => {
+      recordRecentSearch(state.globalSearch.query);
+      state.activeLetterId = b.getAttribute('data-gs-letter');
+      pushView('letterDetail');
+    }));
+    document.querySelectorAll('[data-gs-word]').forEach(b => b.addEventListener('click', () => {
+      recordRecentSearch(state.globalSearch.query);
+      state.activeWordId = b.getAttribute('data-gs-word');
+      state.shadowState = 'idle';
+      state.shadowAiResult = null;
+      pushView('wordDetail');
+    }));
+    document.querySelectorAll('[data-gs-phrase]').forEach(b => b.addEventListener('click', () => {
+      recordRecentSearch(state.globalSearch.query);
+      state.wordsMode = 'phrases';
+      state.phraseScenario = b.getAttribute('data-gs-phrase');
+      switchTab('words');
+    }));
+    document.querySelectorAll('[data-gs-reading]').forEach(b => b.addEventListener('click', () => {
+      recordRecentSearch(state.globalSearch.query);
+      state.activeReadingId = b.getAttribute('data-gs-reading');
+      state.readingQuizAns = null;
+      pushView('readingDetail');
+    }));
+    document.querySelectorAll('[data-gs-rule]').forEach(b => b.addEventListener('click', () => {
+      recordRecentSearch(state.globalSearch.query);
+      const k = b.getAttribute('data-gs-rule');
+      if (k === 'sofit') pushView('sofit');
+      else { state.activeRuleTopic = k; pushView('ruleDetail'); }
+    }));
+  }
+
+  // =========================================================================
+  // 10. MODULE 5 — SETTINGS (TOP-RIGHT PROFILE MODAL + AVATAR CUSTOMIZER + BENTO STATS)
   // =========================================================================
   function renderSettingsTab() {
     const ml = LETTERS.filter(l => l.mastery === 'mastered').length;
+    const learnedW = learnedWordsList().length;
     const mw = WORDS.filter(w => w.mastery === 'mastered').length;
     const dueCount = dueLettersCount() + dueWordsCount();
+    const p = state.profile;
     return `
       <div class="view-enter space-y-4">
-        <div class="pt-1">
-          <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">PROFILE &amp; SETTINGS</p>
-          <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">学习与设置</h2>
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">PROFILE &amp; SETTINGS</p>
+            <h2 class="text-[24px] font-extrabold tracking-tight leading-tight">我的与配置</h2>
+          </div>
+          <button data-pop-view class="spring-tap liquid-glass-subtle px-3.5 py-1.5 rounded-full text-xs font-bold" style="color: var(--p-accent);">完成</button>
+        </div>
+
+        <!-- User Profile & Custom Avatar Card -->
+        <div class="alef-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <button id="btn-edit-avatar" class="spring-tap relative shrink-0" title="自定义用户头像">
+              ${renderAvatarCircle('w-14 h-14', 'text-2xl', true)}
+              <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] text-white shadow" style="background: var(--p-accent);">📷</span>
+            </button>
+            <div class="min-w-0">
+              <p class="text-base font-extrabold truncate">${p.nickname}</p>
+              <p class="text-xs truncate" style="color: var(--p-muted);">${p.subtitle}</p>
+              <p class="text-[10px] font-semibold mt-0.5" style="color: var(--p-accent);">${p.avatarType === 'photo' ? '✓ 已使用自定义照片头像' : '点按头像可上传照片或换徽章'}</p>
+            </div>
+          </div>
+          <button id="btn-edit-avatar-cta" class="spring-tap px-3 py-1.5 rounded-full text-xs font-bold shrink-0" style="background: var(--p-inset); color: var(--p-ink);">编辑</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">连续学习</span><p class="text-2xl font-extrabold">🔥 ${state.streakDays} 天</p><p class="text-[10px]" style="color:var(--p-success);">今日练习 ${state.reviewsToday} 次</p></div>
           <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">掌握字母</span><p class="text-2xl font-extrabold">${ml} <span class="text-xs opacity-60">/ 22</span></p><p class="text-[10px]" style="color:var(--p-muted);">到期复习 ${dueCount} 项</p></div>
-          <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">掌握单词</span><p class="text-2xl font-extrabold">${mw}</p><p class="text-[10px]" style="color:var(--p-muted);">内置 1,053 高频词</p></div>
+          <button data-s-push="learnedWords" class="spring-tap alef-card p-3.5 text-left">
+            <div class="flex items-center justify-between"><span class="text-[11px]" style="color:var(--p-muted);">已学习单词</span><span class="text-[11px] font-bold" style="color:var(--p-accent);">查看 ›</span></div>
+            <p class="text-2xl font-extrabold">${learnedW} <span class="text-xs opacity-60">/ ${WORDS.length}</span></p>
+            <p class="text-[10px]" style="color:var(--p-success);">已掌握 ${mw} 词 · 点击管理</p>
+          </button>
           <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">累计练习</span><p class="text-2xl font-extrabold">${128 + state.reviewsToday}</p><p class="text-[10px]" style="color:var(--p-accent);">SM-2 动态排程</p></div>
         </div>
 
@@ -3998,6 +4534,7 @@
 
         <div class="alef-card p-2 divide-y text-xs" style="border-color:var(--p-border);">
           <label class="p-3 flex items-center justify-between cursor-pointer"><span class="font-bold">⇄ 字母从右向左排列 (${state.rtl ? 'RTL' : 'LTR'})</span><input id="chk-s-rtl" type="checkbox" ${state.rtl ? 'checked' : ''} class="accent-[var(--p-accent)]" /></label>
+          <button data-s-push="learnedWords" class="w-full p-3 flex justify-between font-bold"><span>✓ 已学习单词管理</span><span style="color:var(--p-muted);">${learnedW} 词 ›</span></button>
           <button data-s-push="letterDisplay" class="w-full p-3 flex justify-between font-bold"><span>🎛 字母卡片显示项 (13 项定制)</span><span style="color:var(--p-muted);">›</span></button>
           <button data-s-push="reminders" class="w-full p-3 flex justify-between font-bold"><span>🔔 学习提醒</span><span style="color:var(--p-muted);">${state.reminderEnabled ? state.reminderTime + (state.reminderDueOnly ? ' · 到期时' : '') : '已关闭'} ›</span></button>
           <button data-s-push="widgets" class="w-full p-3 flex justify-between font-bold"><span>🧩 小组件预览 (4 种样式)</span><span style="color:var(--p-muted);">›</span></button>
@@ -4008,7 +4545,108 @@
       </div>
     `;
   }
+
+  function openAvatarEditorSheet() {
+    const p = state.profile;
+    openInfoSheet('自定义用户头像与昵称', `
+      <div class="space-y-4 text-xs">
+        <!-- Live Preview -->
+        <div class="flex items-center justify-center gap-5 py-2 rounded-2xl" style="background: var(--p-inset);">
+          <div class="flex flex-col items-center gap-1">
+            ${renderAvatarCircle('w-16 h-16', 'text-3xl', true)}
+            <span class="text-[10px]" style="color: var(--p-muted);">个人主页</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="p-0.5 rounded-full liquid-glass-subtle">${renderAvatarCircle('w-9 h-9', 'text-sm', false)}</div>
+            <span class="text-[10px]" style="color: var(--p-muted);">顶部圆钮预览</span>
+          </div>
+        </div>
+
+        <!-- Upload Photo -->
+        <div class="space-y-2">
+          <p class="font-bold">上传本地图片</p>
+          <div class="flex items-center gap-2">
+            <label class="spring-tap flex-1 py-2.5 px-3 rounded-full font-bold text-white text-center cursor-pointer" style="background: var(--p-accent);">
+              📷 从相册 / 本地选择图片
+              <input id="inp-avatar-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            ${p.avatarType === 'photo' && p.avatarImage ? `<button id="btn-avatar-clear-photo" class="spring-tap px-3 py-2.5 rounded-full font-bold" style="background: var(--p-inset); color: var(--p-error);">移除照片</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Nickname -->
+        <div class="space-y-1.5">
+          <p class="font-bold">用户昵称</p>
+          <input id="inp-profile-nick" type="text" maxlength="18" value="${p.nickname.replace(/"/g, '&quot;')}" placeholder="输入你的昵称" class="w-full px-3 py-2 rounded-xl outline-none font-semibold" style="background: var(--p-inset);" />
+        </div>
+
+        <!-- Preset Icons -->
+        <div class="space-y-1.5">
+          <p class="font-bold">精选字母与图案徽章</p>
+          <div class="grid grid-cols-6 gap-2">
+            ${AVATAR_PRESETS.map(ic => {
+              const active = p.avatarType === 'preset' && p.avatarIcon === ic;
+              const isHe = /[\u0590-\u05FF]/.test(ic);
+              return `<button data-av-icon="${ic}" class="spring-tap h-10 rounded-xl flex items-center justify-center text-lg font-bold border ${isHe ? 'hebrew-print' : ''}" style="background:${active ? 'var(--p-accent)' : 'var(--p-inset)'};color:${active ? '#fff' : 'var(--p-ink)'};border-color:${active ? 'var(--p-accent)' : 'transparent'};">${ic}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Background Gradients -->
+        <div class="space-y-1.5">
+          <p class="font-bold">徽章底色渐变</p>
+          <div class="grid grid-cols-6 gap-2">
+            ${AVATAR_GRADIENTS.map(g => {
+              const active = p.avatarBg === g.css;
+              return `<button data-av-bg="${g.css}" class="spring-tap h-9 rounded-full border-2" style="background:${g.css};border-color:${active ? 'var(--p-ink)' : 'transparent'};" title="${g.label}"></button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `);
+
+    document.getElementById('inp-avatar-file')?.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.profile.avatarType = 'photo';
+        state.profile.avatarImage = ev.target.result;
+        playTone(680, 0.1);
+        renderAll();
+        openAvatarEditorSheet();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('btn-avatar-clear-photo')?.addEventListener('click', () => {
+      state.profile.avatarType = 'preset';
+      state.profile.avatarImage = null;
+      renderAll();
+      openAvatarEditorSheet();
+    });
+    document.getElementById('inp-profile-nick')?.addEventListener('input', e => {
+      state.profile.nickname = e.target.value.trim() || 'Alef 学习者';
+      renderScreenContent();
+    });
+    sheetBody.querySelectorAll('[data-av-icon]').forEach(b => b.addEventListener('click', () => {
+      state.profile.avatarType = 'preset';
+      state.profile.avatarIcon = b.getAttribute('data-av-icon');
+      playTone(580, 0.08);
+      renderAll();
+      openAvatarEditorSheet();
+    }));
+    sheetBody.querySelectorAll('[data-av-bg]').forEach(b => b.addEventListener('click', () => {
+      state.profile.avatarType = 'preset';
+      state.profile.avatarBg = b.getAttribute('data-av-bg');
+      playTone(620, 0.08);
+      renderAll();
+      openAvatarEditorSheet();
+    }));
+  }
+
   function bindSettingsEvents() {
+    document.getElementById('btn-edit-avatar')?.addEventListener('click', openAvatarEditorSheet);
+    document.getElementById('btn-edit-avatar-cta')?.addEventListener('click', openAvatarEditorSheet);
     document.querySelectorAll('[data-s-theme]').forEach(b => b.addEventListener('click', () => { state.theme = b.getAttribute('data-s-theme'); renderAll(); }));
     document.getElementById('chk-s-rtl')?.addEventListener('change', e => { state.rtl = e.target.checked; renderAll(); });
     document.querySelectorAll('[data-s-push]').forEach(b => b.addEventListener('click', () => pushView(b.getAttribute('data-s-push'))));
@@ -4187,15 +4825,52 @@
       return;
     }
 
-    const tabs = [{ id: 'alphabet', label: '字母', icon: 'א' }, { id: 'words', label: '词库', icon: '📚' }, { id: 'practice', label: '练习', icon: '⚡' }, { id: 'rules', label: '规则', icon: '📐' }, { id: 'settings', label: '我的', icon: '⚙' }];
+    const tabs = [
+      { id: 'alphabet', label: '字母', icon: 'א' },
+      { id: 'words', label: '词库', icon: '📚' },
+      { id: 'practice', label: '练习', icon: '⚡' },
+      { id: 'rules', label: '规则', icon: '📐' }
+    ];
+    const searchActive = state.tab === 'search';
+    const searchBtnHtml = `
+      <button id="dock-search-btn" class="pointer-events-auto spring-tap liquid-glass w-[54px] h-[54px] rounded-full flex items-center justify-center shrink-0 transition-all" style="${searchActive ? 'background: var(--p-accent); color: #fff; border-color: transparent;' : 'color: var(--p-ink);'}" title="全局内容搜索" aria-label="全局内容搜索">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-3.8-3.8"/></svg>
+      </button>
+    `;
+
     if (state.tabMinimized) {
-      const cur = tabs.find(t => t.id === state.tab) || tabs[0];
-      dockEl.innerHTML = `<button id="dock-expand" class="pointer-events-auto spring-tap liquid-glass rounded-full px-4 py-2.5 flex items-center gap-2 text-xs font-bold"><span style="color:var(--p-accent);">${cur.icon}</span><span>${cur.label}</span><span class="opacity-60">⌃ 展开</span></button>`;
+      const cur = tabs.find(t => t.id === state.tab) || { label: '搜索', icon: '🔍' };
+      dockEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2.5 w-full max-w-[358px]">
+          <button id="dock-expand" class="pointer-events-auto spring-tap liquid-glass rounded-full px-4 h-[48px] flex items-center gap-2 text-xs font-bold">
+            <span style="color:var(--p-accent);">${cur.icon}</span>
+            <span>${cur.label}</span>
+            <span class="opacity-60">⌃ 展开</span>
+          </button>
+          ${searchBtnHtml}
+        </div>
+      `;
       document.getElementById('dock-expand')?.addEventListener('click', () => { state.tabMinimized = false; renderBottomDock(); });
+      document.getElementById('dock-search-btn')?.addEventListener('click', () => {
+        if (state.tab === 'search') { document.getElementById('global-search-input')?.focus(); }
+        else { switchTab('search'); setTimeout(() => document.getElementById('global-search-input')?.focus(), 60); }
+      });
       return;
     }
-    dockEl.innerHTML = `<div class="pointer-events-auto liquid-glass rounded-[30px] p-1.5 grid grid-cols-5 gap-1 w-full max-w-[356px]">${tabs.map(t => `<button data-tab="${t.id}" class="spring-tap py-1.5 rounded-[22px] flex flex-col items-center gap-0.5 ${state.tab === t.id ? 'liquid-pill-active' : ''}" style="color:${state.tab === t.id ? 'var(--p-accent)' : 'var(--p-muted)'};"><span class="text-base leading-none font-bold">${t.icon}</span><span class="text-[10px] font-bold">${t.label}</span></button>`).join('')}</div>`;
+
+    dockEl.innerHTML = `
+      <div class="flex items-center justify-center gap-2.5 w-full max-w-[358px]">
+        <div class="pointer-events-auto liquid-glass rounded-[30px] p-1.5 grid grid-cols-4 gap-1 flex-1">
+          ${tabs.map(t => `<button data-tab="${t.id}" class="spring-tap py-1.5 rounded-[22px] flex flex-col items-center gap-0.5 ${state.tab === t.id ? 'liquid-pill-active' : ''}" style="color:${state.tab === t.id ? 'var(--p-accent)' : 'var(--p-muted)'};"><span class="text-base leading-none font-bold">${t.icon}</span><span class="text-[10px] font-bold">${t.label}</span></button>`).join('')}
+        </div>
+        ${searchBtnHtml}
+      </div>
+    `;
     dockEl.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+    document.getElementById('dock-search-btn')?.addEventListener('click', () => {
+      if (state.tab === 'search') { document.getElementById('global-search-input')?.focus(); }
+      else { switchTab('search'); setTimeout(() => document.getElementById('global-search-input')?.focus(), 60); }
+    });
   }
 
   // =========================================================================
@@ -4211,9 +4886,9 @@
 
   const ROUTE_GROUPS = [
     { group: '字母模块', items: [['tab:alphabet', '字母总览'], ['push:letterDisplay', '13项卡片定制'], ['push:letterDetail', '字母详情 (含曲线/对照)'], ['push:letterWriting', '笔顺动画与描红'], ['push:sofit', '词尾变形总览']] },
-    { group: '词库与阅读', items: [['tab:words', '单词/短语/阅读'], ['push:wordDetail', '单词详情 (跟读+AI+词形)'], ['push:readingDetail', '分级阅读详情 (3模式)']] },
+    { group: '词库、已学习与搜索', items: [['tab:words', '单词/短语/阅读'], ['push:learnedWords', '✨ 已学习单词查看'], ['tab:search', '🔍 全局内容搜索'], ['push:wordDetail', '单词详情 (跟读+AI+词形)'], ['push:readingDetail', '分级阅读详情 (3模式)']] },
     { group: '练习与游戏', items: [['tab:practice', '练习中心'], ['push:todayReview', '今日复习'], ['push:mistakeBook', '错题本'], ['push:dailyVocab', '今日记词 (+希伯来键盘)'], ['push:flashcards', '3D 字母闪卡'], ['quiz:letter:dagesh', '字母专项测验'], ['quiz:word:spelling', '单词拼写测验'], ['quiz:minimal:minimal', '易混音辨析'], ['push:gamesHub', '4 款小游戏'], ['push:learningPath', '零基础路线'], ['push:cafeComic', '咖啡馆漫画 (5幕)'], ['push:oldCityComic', '旧城一日游 (4幕)']] },
-    { group: '规则与我的', items: [['tab:rules', '规则索引'], ['push:syllableLab', '拼读探索 & 听测'], ['rule:roots', '词根家族搜索'], ['tab:settings', '我的 & Bento'], ['push:reminders', '学习提醒'], ['push:speech', '发音与音效'], ['push:aiSettings', 'AI 功能配置'], ['push:backupSync', '备份与 iCloud 同步'], ['push:widgets', '4 类小组件预览']] }
+    { group: '规则与顶部「我的」', items: [['tab:rules', '规则索引'], ['push:syllableLab', '拼读探索 & 听测'], ['rule:roots', '词根家族搜索'], ['push:settings', '👤 我的 & 头像自定义'], ['push:reminders', '学习提醒'], ['push:speech', '发音与音效'], ['push:aiSettings', 'AI 功能配置'], ['push:backupSync', '备份与 iCloud 同步'], ['push:widgets', '4 类小组件预览']] }
   ];
 
   function renderInspector() {
@@ -4222,9 +4897,9 @@
     document.getElementById('inspector-title').textContent = `当前视图：${curKey}`;
     document.getElementById('inspector-badge').textContent = top ? `二级/三级页 (栈深 ${state.stack.length})` : '主标签页';
     document.getElementById('inspector-points').innerHTML = [
-      '全部原生业务流程已完整还原：13 项字母卡片配置（至少保留一种字形）、矢量笔顺动画 + 描红、记忆曲线弹窗。',
-      '单词详情含跟读节奏分、3 段音频对比与 AI 识别；拼写练习与今日记词均内置 22 字母 + 5 词尾形 RTL 键盘。',
-      '规则页覆盖全部 8 大专题（含可搜索词根家族）与拼读探索/听音测验；设置页含提醒、语音、AI 服务商测试、iCloud 文件夹同步/撤销与 4 类小组件。'
+      '底部导航采用 iOS 27 液态玻璃分体式设计：左侧 4 枚核心学习标签（字母/词库/练习/规则），右侧独立圆形搜索按钮，点击直达全局内容搜索（覆盖字母、单词、短语、阅读与规则词根）。',
+      '「我的」配置入口移至各主页面右上角圆形用户头像按钮，点击弹出「我的与配置」面板，支持上传本地图片或选择希伯来字母/图案徽章与渐变底色自定义头像。',
+      '新增「已学习单词」专属查看界面（词库顶部入口、个人面板统计卡及全局搜索均可进入），支持按全部/已掌握/学习中筛选、紧迫度排序、SM-2 下次复习倒计时与一键发起复习。'
     ].map(x => `<li>${x}</li>`).join('');
   }
 
@@ -4246,9 +4921,14 @@
     if (kind === 'tab') { switchTab(a); }
     else if (kind === 'push') {
       if (['letterDisplay', 'letterDetail', 'letterWriting', 'sofit'].includes(a)) state.tab = 'alphabet';
-      else if (['wordDetail', 'readingDetail'].includes(a)) state.tab = 'words';
+      else if (['wordDetail', 'readingDetail', 'learnedWords'].includes(a)) state.tab = 'words';
       else if (['syllableLab', 'ruleDetail', 'rootFamily'].includes(a)) state.tab = 'rules';
-      else if (['reminders', 'speech', 'aiSettings', 'backupSync', 'widgets'].includes(a)) state.tab = 'settings';
+      else if (['reminders', 'speech', 'aiSettings', 'backupSync', 'widgets'].includes(a)) {
+        state.stack.push({ view: 'settings' });
+      }
+      else if (a === 'settings') {
+        // Keep current tab underneath so closing returns naturally
+      }
       else state.tab = 'practice';
       if (a === 'matchingGame') startMatchingRound();
       pushView(a);

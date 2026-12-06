@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 
 enum CourseLessonEvaluation: String, Codable, CaseIterable, Identifiable {
     case independent
@@ -661,9 +662,12 @@ struct StudyReviewBatch: Codable, Hashable {
     static let courseStageOrder = ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"]
     static let letterScheduleKey = "alef.native.letterSrs.v1"
     static let lastBackupAtKey = "alef.native.lastBackupAt.v1"
+    static let userProfileKey = "alef.userProfile.v1"
+    static let recentGlobalSearchesKey = "alef.globalSearchRecent.v1"
     static let nonSyncedKeys: Set<String> = [
         lastBackupAtKey, "alef.activeView.v1", "alef.selectedLetterId.v1",
-        StudyReviewBatch.storageKey, StudyWordMistake.storageKey, StudyAchievement.storageKey, bestAnswerComboKey
+        StudyReviewBatch.storageKey, StudyWordMistake.storageKey, StudyAchievement.storageKey,
+        bestAnswerComboKey, recentGlobalSearchesKey
     ]
     static let appearanceKey = "alef.native.appearance.v1"
     static let themeKey = "alef.theme.v1"
@@ -2052,5 +2056,93 @@ struct StudyReviewBatch: Codable, Hashable {
     private enum BackupError: LocalizedError {
         case invalid
         var errorDescription: String? { "此文件不是有效的 Alef 备份。" }
+    }
+}
+
+struct StudyUserProfile: Codable, Equatable {
+    var nickname: String = "Alef 学习者"
+    var avatarIcon: String = "א"
+    var avatarGradientID: String = "ocean"
+    var usesCustomPhoto: Bool = false
+    var photoRevision: Int = 0
+
+    static let presetIcons: [String] = [
+        "א", "ש", "ל", "ח",
+        "🦉", "🦊", "🌿", "☕",
+        "🧭", "✨", "🐪", "🌅"
+    ]
+}
+
+enum StudyUserAvatarStore {
+    private static let filename = "alef-user-avatar.jpg"
+
+    static var fileURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+            .first?
+            .appendingPathComponent("Alef", isDirectory: true)
+            .appendingPathComponent(filename)
+    }
+
+    static func loadImage() -> UIImage? {
+        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data)
+    }
+
+    @discardableResult
+    static func saveImageData(_ rawData: Data) -> Bool {
+        guard let source = UIImage(data: rawData), let url = fileURL else { return false }
+        let prepared = squareDownsampled(source, side: 256)
+        guard let jpeg = prepared.jpegData(compressionQuality: 0.85) else { return false }
+        do {
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
+            try jpeg.write(to: url, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    static func removeImage() {
+        guard let url = fileURL else { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    private static func squareDownsampled(_ image: UIImage, side: CGFloat) -> UIImage {
+        let size = image.size
+        guard size.width > 0, size.height > 0 else { return image }
+        let scale = max(side / size.width, side / size.height)
+        let drawSize = CGSize(width: size.width * scale, height: size.height * scale)
+        let origin = CGPoint(x: (side - drawSize.width) / 2, y: (side - drawSize.height) / 2)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: origin, size: drawSize))
+        }
+    }
+}
+
+extension StudyProgress {
+    var userProfile: StudyUserProfile {
+        get { read(Self.userProfileKey, default: StudyUserProfile()) }
+        set { write(newValue, for: Self.userProfileKey) }
+    }
+
+    var recentGlobalSearches: [String] {
+        read(Self.recentGlobalSearchesKey, default: [String]())
+    }
+
+    func recordGlobalSearch(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var list = recentGlobalSearches.filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
+        list.insert(trimmed, at: 0)
+        if list.count > 8 { list = Array(list.prefix(8)) }
+        write(list, for: Self.recentGlobalSearchesKey)
+    }
+
+    func clearGlobalSearches() {
+        write([String](), for: Self.recentGlobalSearchesKey)
     }
 }

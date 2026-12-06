@@ -13,7 +13,10 @@ struct PracticeCenterView: View {
         let tileColumns = Array(repeating: GridItem(.flexible(), spacing: 10),
                                 count: typeSize.isAccessibilitySize ? 1 : 2)
         StudyPage {
-            StudyHeading(title: "今日练习", eyebrow: "PRACTICE · 今日巩固")
+            HStack(alignment: .top, spacing: 12) {
+                StudyHeading(title: "今日练习", eyebrow: "PRACTICE · 今日巩固")
+                StudyProfileButton()
+            }
             StudyTodayReviewEntry(content: content, startReview: startReview)
             DailyVocabularyEntry(content: content, emphasized: words.isEmpty && letters.isEmpty)
             LearningPathEntry(content: content, highlighted: false)

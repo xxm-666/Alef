@@ -16,65 +16,28 @@ struct StudyRootView: View {
     @State private var widgetTabIDs: [StudyWidgetRoute.Tab: UUID] = [:]
     @State private var tabBarRequests: [String: StudyTabBarRequest] = [:]
     @State private var purchases = StudyPurchases()
+    @State private var showsProfileSheet = false
 
     private var studyContent: StudyContent { content.edition(hasFullAccess: purchases.hasFullAccess) }
 
     var body: some View {
         let content = studyContent
         let playbackError = audio.playbackError
-        TabView(selection: Binding(get: { selectedTab }, set: { progress.write($0, for: "alef.activeView.v1") })) {
-            NavigationStack(path: $letterPath) {
-                AlphabetView(content: content)
-                    .navigationDestination(for: String.self) { id in
-                        if let letter = content.letters.first(where: { $0.id == id }) {
-                            LetterStudyView(letter: letter, content: content)
-                        }
-                    }
-            }
-            .modifier(tabBarHost(for: "grid"))
-            .tabItem { Label("字母", systemImage: "book") }
-            .id(widgetTabIDs[.alphabet]?.uuidString ?? "grid")
-            .tag("grid")
-            NavigationStack(path: $wordPath) {
-                WordsView(content: content)
-                    .navigationDestination(for: String.self) { id in
-                        if let word = content.word(for: id) {
-                            WordDetailView(word: word, content: content)
-                        }
-                    }
-            }
-            .modifier(tabBarHost(for: "words"))
-            .tabItem { Label("内容", systemImage: "square.stack.3d.up") }
-            .id(widgetTabIDs[.words]?.uuidString ?? "words")
-            .tag("words")
-            NavigationStack(path: $practicePath) {
-                PracticeCenterView(content: content, startReview: startReview)
-                    .navigationDestination(for: StudyPracticeRoute.self) { route in
-                        switch route {
-                        case .reviewOverview:
-                            StudyTodayReviewView(content: content, startReview: startReview)
-                        case .reviewBatch(let batch):
-                            StudyReviewBatchView(content: content, batch: batch)
-                        }
-                    }
-            }
-            .modifier(tabBarHost(for: "flashcards"))
-            .tabItem { Label("练习", systemImage: "pencil") }
-            .id(widgetTabIDs[.practice]?.uuidString ?? "flashcards")
-            .tag("flashcards")
-            NavigationStack { StudyRulesView(content: content) }
-                .modifier(tabBarHost(for: "rules"))
-                .tabItem { Label("规则", systemImage: "list.bullet.rectangle") }
-                .id(widgetTabIDs[.rules]?.uuidString ?? "rules")
-                .tag("rules")
-            NavigationStack { StudySettingsView(content: content) }
-                .tabItem { Label("我的", systemImage: "person.crop.circle") }
-                .tag("settings")
-        }
+        rootTabView(content: content)
         .modifier(StudyTabBarMinimization(isHidden: tabBarRequests[selectedTab]?.showsTabBar == false))
         .background(progress.theme.canvas)
         .tint(progress.theme.accent)
         .preferredColorScheme(progress.theme.preferredScheme)
+        .environment(\.openStudyProfile) { showsProfileSheet = true }
+        .sheet(isPresented: $showsProfileSheet) {
+            NavigationStack {
+                StudySettingsView(content: content, onDismiss: { showsProfileSheet = false })
+            }
+            .tint(progress.theme.accent)
+            .preferredColorScheme(progress.theme.preferredScheme)
+            .environment(purchases)
+            .presentationDragIndicator(.visible)
+        }
         .onChange(of: progress.feedbackEnabled, initial: true) { _, enabled in audio.feedbackEnabled = enabled }
         .onChange(of: progress.prefersRecordings, initial: true) { _, enabled in audio.prefersRecordings = enabled }
         .onChange(of: progress.hapticsEnabled, initial: true) { _, enabled in audio.hapticsEnabled = enabled }
@@ -133,6 +96,101 @@ struct StudyRootView: View {
             Text(playbackError ?? "")
         }
         .environment(purchases)
+    }
+
+    @ViewBuilder
+    private func rootTabView(content: StudyContent) -> some View {
+        let selection = Binding(get: { selectedTab }, set: { progress.write($0, for: "alef.activeView.v1") })
+        if #available(iOS 18, *) {
+            TabView(selection: selection) {
+                Tab("字母", systemImage: "book", value: "grid") {
+                    alphabetTab(content: content)
+                }
+                Tab("内容", systemImage: "square.stack.3d.up", value: "words") {
+                    wordsTab(content: content)
+                }
+                Tab("练习", systemImage: "pencil", value: "flashcards") {
+                    practiceTab(content: content)
+                }
+                Tab("规则", systemImage: "list.bullet.rectangle", value: "rules") {
+                    rulesTab(content: content)
+                }
+                Tab(value: "search", role: .search) {
+                    searchTab(content: content)
+                }
+            }
+        } else {
+            TabView(selection: selection) {
+                alphabetTab(content: content)
+                    .tabItem { Label("字母", systemImage: "book") }
+                    .tag("grid")
+                wordsTab(content: content)
+                    .tabItem { Label("内容", systemImage: "square.stack.3d.up") }
+                    .tag("words")
+                practiceTab(content: content)
+                    .tabItem { Label("练习", systemImage: "pencil") }
+                    .tag("flashcards")
+                rulesTab(content: content)
+                    .tabItem { Label("规则", systemImage: "list.bullet.rectangle") }
+                    .tag("rules")
+                searchTab(content: content)
+                    .tabItem { Label("搜索", systemImage: "magnifyingglass") }
+                    .tag("search")
+            }
+        }
+    }
+
+    private func alphabetTab(content: StudyContent) -> some View {
+        NavigationStack(path: $letterPath) {
+            AlphabetView(content: content)
+                .navigationDestination(for: String.self) { id in
+                    if let letter = content.letters.first(where: { $0.id == id }) {
+                        LetterStudyView(letter: letter, content: content)
+                    }
+                }
+        }
+        .modifier(tabBarHost(for: "grid"))
+        .id(widgetTabIDs[.alphabet]?.uuidString ?? "grid")
+    }
+
+    private func wordsTab(content: StudyContent) -> some View {
+        NavigationStack(path: $wordPath) {
+            WordsView(content: content)
+                .navigationDestination(for: String.self) { id in
+                    if let word = content.word(for: id) {
+                        WordDetailView(word: word, content: content)
+                    }
+                }
+        }
+        .modifier(tabBarHost(for: "words"))
+        .id(widgetTabIDs[.words]?.uuidString ?? "words")
+    }
+
+    private func practiceTab(content: StudyContent) -> some View {
+        NavigationStack(path: $practicePath) {
+            PracticeCenterView(content: content, startReview: startReview)
+                .navigationDestination(for: StudyPracticeRoute.self) { route in
+                    switch route {
+                    case .reviewOverview:
+                        StudyTodayReviewView(content: content, startReview: startReview)
+                    case .reviewBatch(let batch):
+                        StudyReviewBatchView(content: content, batch: batch)
+                    }
+                }
+        }
+        .modifier(tabBarHost(for: "flashcards"))
+        .id(widgetTabIDs[.practice]?.uuidString ?? "flashcards")
+    }
+
+    private func rulesTab(content: StudyContent) -> some View {
+        NavigationStack { StudyRulesView(content: content) }
+            .modifier(tabBarHost(for: "rules"))
+            .id(widgetTabIDs[.rules]?.uuidString ?? "rules")
+    }
+
+    private func searchTab(content: StudyContent) -> some View {
+        NavigationStack { StudyGlobalSearchView(content: content) }
+            .modifier(tabBarHost(for: "search"))
     }
 
     private func tabBarHost(for tab: String) -> StudyTabBarHost {
@@ -198,7 +256,130 @@ struct StudyRootView: View {
 
     private var selectedTab: String {
         let saved = progress.read("alef.activeView.v1", default: "grid")
-        return ["words", "flashcards", "rules", "settings"].contains(saved) ? saved : "grid"
+        return ["words", "flashcards", "rules", "search"].contains(saved) ? saved : "grid"
+    }
+}
+
+private struct StudyOpenProfileKey: EnvironmentKey {
+    static let defaultValue: @MainActor () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var openStudyProfile: @MainActor () -> Void {
+        get { self[StudyOpenProfileKey.self] }
+        set { self[StudyOpenProfileKey.self] = newValue }
+    }
+}
+
+enum StudyAvatarPalette: String, CaseIterable, Identifiable {
+    case ocean, emerald, amber, rose, violet, slate
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .ocean: "海洋青蓝"
+        case .emerald: "翡翠森林"
+        case .amber: "耶路撒冷金"
+        case .rose: "玫瑰绯红"
+        case .violet: "紫罗兰夜"
+        case .slate: "极夜玄青"
+        }
+    }
+
+    var colors: [Color] {
+        switch self {
+        case .ocean: [Color(red: 0.055, green: 0.455, blue: 0.565), Color(red: 0.145, green: 0.388, blue: 0.922)]
+        case .emerald: [Color(red: 0.020, green: 0.588, blue: 0.412), Color(red: 0.051, green: 0.580, blue: 0.533)]
+        case .amber: [Color(red: 0.851, green: 0.467, blue: 0.024), Color(red: 0.918, green: 0.345, blue: 0.047)]
+        case .rose: [Color(red: 0.745, green: 0.071, blue: 0.235), Color(red: 0.925, green: 0.282, blue: 0.600)]
+        case .violet: [Color(red: 0.427, green: 0.157, blue: 0.851), Color(red: 0.310, green: 0.275, blue: 0.898)]
+        case .slate: [Color(red: 0.118, green: 0.161, blue: 0.231), Color(red: 0.059, green: 0.463, blue: 0.431)]
+        }
+    }
+
+    static func gradient(for id: String) -> LinearGradient {
+        let palette = Self(rawValue: id) ?? .ocean
+        return LinearGradient(colors: palette.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+struct StudyAvatarView: View {
+    let profile: StudyUserProfile
+    var size: CGFloat = 38
+    var showBorder = true
+
+    private var customImage: UIImage? {
+        guard profile.usesCustomPhoto else { return nil }
+        _ = profile.photoRevision
+        return StudyUserAvatarStore.loadImage()
+    }
+
+    private var isHebrewIcon: Bool {
+        profile.avatarIcon.unicodeScalars.contains { (0x0590...0x05FF).contains($0.value) }
+    }
+
+    var body: some View {
+        Group {
+            if let image = customImage {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                ZStack {
+                    StudyAvatarPalette.gradient(for: profile.avatarGradientID)
+                    Text(profile.avatarIcon.isEmpty ? "א" : profile.avatarIcon)
+                        .font(.system(size: size * (isHebrewIcon ? 0.52 : 0.48),
+                                      weight: .bold,
+                                      design: isHebrewIcon ? .serif : .rounded))
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay {
+            if showBorder {
+                Circle()
+                    .strokeBorder(Color.white.opacity(0.65), lineWidth: 1.5)
+            }
+        }
+        .shadow(color: Color.black.opacity(0.10), radius: 4, y: 2)
+    }
+}
+
+struct StudyProfileButton: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(\.openStudyProfile) private var openProfile
+
+    var body: some View {
+        Button {
+            openProfile()
+        } label: {
+            ZStack(alignment: .bottomTrailing) {
+                StudyAvatarView(profile: progress.userProfile, size: 38, showBorder: false)
+                    .padding(2)
+                    .background(progress.theme.cardSurface, in: Circle())
+                    .overlay {
+                        Circle()
+                            .strokeBorder(progress.theme.outline.opacity(0.85), lineWidth: 1)
+                    }
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 8.5, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 15, height: 15)
+                    .background(progress.theme.accent, in: Circle())
+                    .overlay {
+                        Circle()
+                            .strokeBorder(progress.theme.canvas, lineWidth: 1.5)
+                    }
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("我的与设置")
+        .accessibilityHint("打开个人资料、头像自定义与学习配置")
     }
 }
 
