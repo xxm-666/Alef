@@ -17,6 +17,7 @@ struct StudyRootView: View {
     @State private var tabBarRequests: [String: StudyTabBarRequest] = [:]
     @State private var purchases = StudyPurchases()
     @State private var showsProfileSheet = false
+    @State private var showsLaunchSplash = true
 
     private var studyContent: StudyContent { content.edition(hasFullAccess: purchases.hasFullAccess) }
 
@@ -29,6 +30,20 @@ struct StudyRootView: View {
         .tint(progress.theme.accent)
         .preferredColorScheme(progress.theme.preferredScheme)
         .environment(\.openStudyProfile) { showsProfileSheet = true }
+        .overlay {
+            if showsLaunchSplash {
+                StudyLaunchOverlay {
+                    showsLaunchSplash = false
+                }
+                .transition(.opacity)
+                .zIndex(100)
+            }
+        }
+        .onAppear {
+            if progress.widgetRequest != nil {
+                showsLaunchSplash = false
+            }
+        }
         .sheet(isPresented: $showsProfileSheet) {
             NavigationStack {
                 StudySettingsView(content: content, onDismiss: { showsProfileSheet = false })
@@ -380,6 +395,305 @@ struct StudyProfileButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("我的与设置")
         .accessibilityHint("打开个人资料、头像自定义与学习配置")
+    }
+}
+
+private struct StudyLaunchGreeting {
+    let hebrew: String
+    let transliteration: String
+    let meaningZh: String
+    let tag: String
+
+    static func forCurrentSession() -> StudyLaunchGreeting {
+        let hour = Calendar.current.component(.hour, from: .now)
+        if (5..<11).contains(hour) {
+            return StudyLaunchGreeting(hebrew: "בֹּקֶר טוֹב", transliteration: "Boker Tov", meaningZh: "早上好", tag: "晨间问候")
+        }
+        let all: [StudyLaunchGreeting] = [
+            StudyLaunchGreeting(hebrew: "שָׁלוֹם", transliteration: "Shalom", meaningZh: "你好 · 和平", tag: "今日问候"),
+            StudyLaunchGreeting(hebrew: "בְּרוּכִים הַבָּאִים", transliteration: "Bruchim HaBaim", meaningZh: "欢迎回来", tag: "欢迎词"),
+            StudyLaunchGreeting(hebrew: "הַצְלָחָה", transliteration: "Hatzlacha", meaningZh: "祝你顺利", tag: "学习鼓励")
+        ]
+        return all.randomElement() ?? all[0]
+    }
+}
+
+private struct AlefLaunchStroke: Shape {
+    enum Segment { case spine, upperYod, lowerLeg }
+    let segment: Segment
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 100
+        let sy = rect.height / 100
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var path = Path()
+        switch segment {
+        case .spine:
+            path.move(to: pt(24, 22))
+            path.addLine(to: pt(76, 78))
+        case .upperYod:
+            path.move(to: pt(73, 21))
+            path.addCurve(to: pt(52, 47), control1: pt(72, 34), control2: pt(62, 43))
+        case .lowerLeg:
+            path.move(to: pt(46, 54))
+            path.addCurve(to: pt(25, 79), control1: pt(35, 60), control2: pt(27, 68))
+        }
+        return path
+    }
+}
+
+private struct StudyLaunchOverlay: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let onFinish: () -> Void
+
+    @State private var greeting = StudyLaunchGreeting.forCurrentSession()
+    @State private var plaqueAppeared = false
+    @State private var stroke1: CGFloat = 0
+    @State private var stroke2: CGFloat = 0
+    @State private var stroke3: CGFloat = 0
+    @State private var textAppeared = false
+    @State private var greetingAppeared = false
+    @State private var progressFraction: CGFloat = 0
+    @State private var isExiting = false
+    @State private var dismissed = false
+
+    var body: some View {
+        let heroColors = progress.theme.heroGradient
+        let strokeGrad = LinearGradient(
+            colors: [.white, Color(red: 0.94, green: 0.99, blue: 0.98), Color(red: 0.88, green: 0.95, blue: 1.0)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        ZStack {
+            progress.theme.canvas.ignoresSafeArea()
+
+            // Theme-adaptive ambient aurora orbs & subtle Hebrew watermarks
+            GeometryReader { geo in
+                ZStack {
+                    Circle()
+                        .fill(heroColors.first ?? progress.theme.accent)
+                        .frame(width: 280, height: 280)
+                        .blur(radius: 75)
+                        .opacity(0.32)
+                        .position(x: geo.size.width * 0.12, y: geo.size.height * 0.14)
+
+                    Circle()
+                        .fill(heroColors.last ?? progress.theme.accent)
+                        .frame(width: 300, height: 300)
+                        .blur(radius: 80)
+                        .opacity(0.28)
+                        .position(x: geo.size.width * 0.88, y: geo.size.height * 0.86)
+
+                    watermark("ב", size: 52, angle: -12, x: geo.size.width * 0.12, y: geo.size.height * 0.20)
+                    watermark("ש", size: 60, angle: 12, x: geo.size.width * 0.86, y: geo.size.height * 0.25)
+                    watermark("ל", size: 50, angle: 8, x: geo.size.width * 0.14, y: geo.size.height * 0.72)
+                    watermark("ת", size: 54, angle: -10, x: geo.size.width * 0.84, y: geo.size.height * 0.76)
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+            VStack {
+                HStack {
+                    Text("ALEF")
+                        .font(.caption2.weight(.bold))
+                        .tracking(2.4)
+                        .foregroundStyle(progress.theme.mutedInk.opacity(0.75))
+                    Spacer()
+                    Text("轻触跳过")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(progress.theme.mutedInk.opacity(0.65))
+                }
+                .padding(.horizontal, 26)
+                .padding(.top, 14)
+
+                Spacer()
+
+                // Center Theme-Adaptive Liquid Glass Squircle + Animated 3-Stroke Alef
+                VStack(spacing: 22) {
+                    let outerShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+                    let innerShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    ZStack {
+                        outerShape
+                            .fill(LinearGradient(colors: heroColors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .overlay {
+                                Circle()
+                                    .fill(Color.white.opacity(0.32))
+                                    .frame(width: 78, height: 78)
+                                    .blur(radius: 20)
+                                    .offset(x: -34, y: -34)
+                            }
+                            .overlay {
+                                outerShape.strokeBorder(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(0.78), Color.white.opacity(0.20), Color.white.opacity(0.45)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1.5
+                                )
+                            }
+                            .clipShape(outerShape)
+
+                        ZStack {
+                            innerShape
+                                .fill(LinearGradient(
+                                    colors: [Color.white.opacity(0.24), Color.white.opacity(0.06)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ))
+                                .overlay {
+                                    innerShape.strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                                }
+
+                            ZStack {
+                                AlefLaunchStroke(segment: .spine)
+                                    .trim(from: 0, to: stroke1)
+                                    .stroke(strokeGrad, style: StrokeStyle(lineWidth: 6.2, lineCap: .round))
+                                AlefLaunchStroke(segment: .upperYod)
+                                    .trim(from: 0, to: stroke2)
+                                    .stroke(strokeGrad, style: StrokeStyle(lineWidth: 5.6, lineCap: .round))
+                                AlefLaunchStroke(segment: .lowerLeg)
+                                    .trim(from: 0, to: stroke3)
+                                    .stroke(strokeGrad, style: StrokeStyle(lineWidth: 5.6, lineCap: .round))
+                            }
+                            .frame(width: 56, height: 56)
+                        }
+                        .frame(width: 86, height: 86)
+                    }
+                    .frame(width: 118, height: 118)
+                    .shadow(color: (heroColors.first ?? progress.theme.accent).opacity(0.30), radius: 22, y: 12)
+                    .scaleEffect(plaqueAppeared ? 1.0 : 0.86)
+                    .opacity(plaqueAppeared ? 1.0 : 0.0)
+
+                    VStack(spacing: 5) {
+                        Text("Alef")
+                            .font(.system(size: 34, weight: .heavy, design: .rounded))
+                            .foregroundStyle(progress.theme.ink)
+                        Text("从第一个字母开始 · 现代希伯来语")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(progress.theme.mutedInk)
+                    }
+                    .opacity(textAppeared ? 1 : 0)
+                    .offset(y: textAppeared ? 0 : 10)
+                }
+
+                Spacer()
+
+                // Bottom Daily Hebrew Greeting Pill + Loading Bar
+                VStack(spacing: 16) {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(greeting.tag)
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(progress.theme.accent)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .background(progress.theme.insetSurface, in: Capsule())
+                                Text(greeting.transliteration)
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(progress.theme.ink)
+                            }
+                            Text(greeting.meaningZh)
+                                .font(.caption)
+                                .foregroundStyle(progress.theme.mutedInk)
+                        }
+                        Spacer(minLength: 8)
+                        Text(greeting.hebrew)
+                            .font(.system(size: 24, weight: .bold, design: .serif))
+                            .foregroundStyle(progress.theme.accent)
+                            .environment(\.layoutDirection, .rightToLeft)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .modifier(StudyGlassSurfaceModifier(cornerRadius: 22, interactive: false))
+                    .opacity(greetingAppeared ? 1 : 0)
+                    .offset(y: greetingAppeared ? 0 : 12)
+
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(progress.theme.insetSurface)
+                            .frame(width: 144, height: 4)
+                        Capsule()
+                            .fill(LinearGradient(colors: heroColors, startPoint: .leading, endPoint: .trailing))
+                            .frame(width: 144 * progressFraction, height: 4)
+                    }
+                    .opacity(greetingAppeared ? 1 : 0)
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 28)
+            }
+        }
+        .scaleEffect(isExiting && !reduceMotion ? 1.035 : 1.0)
+        .opacity(isExiting ? 0 : 1)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            finishSplash()
+        }
+        .task {
+            if reduceMotion {
+                plaqueAppeared = true
+                stroke1 = 1
+                stroke2 = 1
+                stroke3 = 1
+                textAppeared = true
+                greetingAppeared = true
+                progressFraction = 1
+                try? await Task.sleep(for: .milliseconds(850))
+                finishSplash()
+                return
+            }
+
+            withAnimation(.spring(response: 0.52, dampingFraction: 0.82)) {
+                plaqueAppeared = true
+            }
+            withAnimation(.easeOut(duration: 0.45).delay(0.10)) {
+                stroke1 = 1
+            }
+            withAnimation(.easeOut(duration: 0.36).delay(0.36)) {
+                stroke2 = 1
+            }
+            withAnimation(.easeOut(duration: 0.36).delay(0.54)) {
+                stroke3 = 1
+            }
+            withAnimation(.easeOut(duration: 0.42).delay(0.28)) {
+                textAppeared = true
+            }
+            withAnimation(.easeOut(duration: 0.42).delay(0.46)) {
+                greetingAppeared = true
+            }
+            withAnimation(.easeInOut(duration: 1.25).delay(0.15)) {
+                progressFraction = 1
+            }
+            try? await Task.sleep(for: .milliseconds(1550))
+            finishSplash()
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Alef 正在启动，\(greeting.meaningZh)，轻点跳过")
+    }
+
+    private func watermark(_ letter: String, size: CGFloat, angle: Double, x: CGFloat, y: CGFloat) -> some View {
+        Text(letter)
+            .font(.system(size: size, weight: .bold, design: .serif))
+            .foregroundStyle(progress.theme.ink.opacity(0.055))
+            .rotationEffect(.degrees(angle))
+            .position(x: x, y: y)
+    }
+
+    private func finishSplash() {
+        guard !dismissed else { return }
+        dismissed = true
+        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .easeOut(duration: 0.36)) {
+            isExiting = true
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 210 : 370))
+            onFinish()
+        }
     }
 }
 
