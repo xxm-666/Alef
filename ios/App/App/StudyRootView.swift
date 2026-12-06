@@ -596,27 +596,26 @@ struct StudyPage<Content: View>: View {
     @ViewBuilder
     private var page: some View {
         if showsScrollToTop {
-            ScrollViewReader { scroll in
-                scrollView
-                    .overlay(alignment: .bottomTrailing) {
-                        if isAwayFromTop {
-                            Button {
-                                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                                    scroll.scrollTo(ScrollTarget.top, anchor: .top)
+            if #available(iOS 18, *) {
+                StudyScrollToTopPage(
+                    keyboardDismissMode: keyboardDismissMode,
+                    verticalBounce: verticalBounce
+                ) {
+                    pageContent
+                }
+            } else {
+                ScrollViewReader { scroll in
+                    scrollView
+                        .overlay(alignment: .bottomTrailing) {
+                            if isAwayFromTop {
+                                StudyScrollToTopButton {
+                                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                        scroll.scrollTo(ScrollTarget.top, anchor: .top)
+                                    }
                                 }
-                            } label: {
-                                Image(systemName: "arrow.up.to.line")
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-                                    .frame(width: 48, height: 48)
-                                    .background(progress.theme.primaryButton, in: Circle())
-                                    .contentShape(Circle())
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("回到顶部")
-                            .padding(16)
                         }
-                    }
+                }
             }
         } else {
             scrollView
@@ -629,14 +628,14 @@ struct StudyPage<Content: View>: View {
             if showsScrollToTop {
                 VStack(spacing: 0) {
                     Color.clear
-                        .frame(height: 0)
+                        .frame(height: 1)
                         .accessibilityHidden(true)
-                        .id(ScrollTarget.top)
                         .onGeometryChange(for: Bool.self) { geometry in
                             geometry.frame(in: .named(space)).minY < -220
                         } action: { isAwayFromTop = $0 }
                     pageContent
                 }
+                .id(ScrollTarget.top)
             } else {
                 pageContent
             }
@@ -654,6 +653,61 @@ struct StudyPage<Content: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
+    }
+}
+
+private struct StudyScrollToTopButton: View {
+    @Environment(StudyProgress.self) private var progress
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.up.to.line")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(progress.theme.primaryButton, in: Circle())
+                .shadow(color: Color.black.opacity(0.18), radius: 8, y: 3)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("回到顶部")
+        .padding(16)
+    }
+}
+
+@available(iOS 18, *)
+private struct StudyScrollToTopPage<Content: View>: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var scrollPosition = ScrollPosition(edge: .top)
+    @State private var isAwayFromTop = false
+    let keyboardDismissMode: ScrollDismissesKeyboardMode
+    let verticalBounce: ScrollBounceBehavior
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            content()
+        }
+        .scrollPosition($scrollPosition)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top > 220
+        } action: { _, away in
+            isAwayFromTop = away
+        }
+        .background(progress.theme.canvas.ignoresSafeArea())
+        .scrollBounceBehavior(verticalBounce, axes: .vertical)
+        .scrollDismissesKeyboard(keyboardDismissMode)
+        .overlay(alignment: .bottomTrailing) {
+            if isAwayFromTop {
+                StudyScrollToTopButton {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                        scrollPosition.scrollTo(edge: .top)
+                    }
+                }
+            }
+        }
     }
 }
 
