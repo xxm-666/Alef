@@ -394,7 +394,9 @@ struct StudySettingsView: View {
 }
 
 private struct StudyAboutView: View {
-    private let supportURL = URL(string: "https://github.com/xxm-666/Alef/issues")!
+    private let supportURL = URL(string: StudyDistribution.isAppStore
+        ? "https://alef-hebrew-support.orderlygown2.chatgpt.site/" : "https://github.com/xxm-666/Alef/issues")!
+    private let privacyPolicyURL = URL(string: "https://alef-hebrew-support.orderlygown2.chatgpt.site/privacy.html")!
 
     var body: some View {
         StudyPage {
@@ -428,6 +430,9 @@ private struct StudyAboutView: View {
                 if let url = Bundle.main.url(forResource: "privacy", withExtension: "txt", subdirectory: "StudyAssets"),
                    let policy = try? String(contentsOf: url, encoding: .utf8) {
                     Text(policy).font(.subheadline).textSelection(.enabled)
+                }
+                if StudyDistribution.isAppStore {
+                    Link("查看在线隐私政策", destination: privacyPolicyURL)
                 }
                 Link("联系 Alef 支持", destination: supportURL)
             }
