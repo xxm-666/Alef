@@ -2668,6 +2668,7 @@ struct LearnedWordsView: View {
             }
 
             StudySegments(
+                title: "掌握状态筛选",
                 options: [
                     (StatusFilter.all, "全部已学 (\(learned.count))"),
                     (StatusFilter.mastered, "已掌握 (\(mastered.count))"),
