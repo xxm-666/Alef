@@ -459,6 +459,17 @@ test('locale overlays validate against base content IDs, merge cleanly, and reje
     assert.equal(merged.wordCategories.greetings.label, 'Greetings & Politeness');
     // Base content remains unmutated
     assert.notEqual(baseContent.wordCategories.greetings.label, 'Greetings & Politeness');
+    // Zero untranslated CJK across the entire localized content and all 7 CEFR courses
+    const hasCjk = (s) => typeof s === 'string' && /[\u4e00-\u9fff]/.test(s);
+    const countCjk = (node) => {
+      if (typeof node === 'string') return hasCjk(node) ? 1 : 0;
+      if (Array.isArray(node)) return node.reduce((a, b) => a + countCjk(b), 0);
+      if (node && typeof node === 'object') return Object.values(node).reduce((a, b) => a + countCjk(b), 0);
+      return 0;
+    };
+    if (locale === 'en') {
+      assert.equal(countCjk(merged), 0, 'Expected zero untranslated CJK strings in localized English content and courses');
+    }
   }
 
   assert.throws(
