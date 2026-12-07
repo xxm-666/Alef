@@ -2,6 +2,7 @@
   "sourceLanguage": "zh-Hans",
   "strings": {
     "%@ · %lld 词": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -180,6 +181,7 @@
       }
     },
     "%lld 句情景表达 · %@": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -190,7 +192,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld phrases · %@"
+            "value": "%lld scenario phrases · %@"
           }
         }
       }
@@ -324,6 +326,7 @@
       }
     },
     "%lld 篇短文 · %@": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -9503,6 +9506,7 @@
       }
     },
     "换角再说": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -13838,6 +13842,7 @@
       }
     },
     "第三场": {
+      "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
@@ -30209,6 +30214,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Final letter name"
+          }
+        }
+      }
+    },
+    "单元 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单元 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit %@"
+          }
+        }
+      }
+    },
+    "第 %@ 课": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %@ 课"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesson %@"
           }
         }
       }

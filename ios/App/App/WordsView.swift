@@ -471,7 +471,7 @@ struct WordsView: View {
         let settings = preferences
         var labels = [WordPreferences.scopes.first { $0.0 == settings.scope }?.1 ?? "全部"]
         if let packId = settings.activePackId, let pack = content.wordPack(id: packId) {
-            labels.append(pack.title)
+            labels.append(studyL10n(pack.title))
         }
         if let topic = settings.selectedTopic { labels.append(content.wordTopicTitle(topic) ?? topic) }
         if let frequency = settings.frequency { labels.append(frequency.label) }
@@ -1870,10 +1870,10 @@ private struct TopicPackDetailView: View {
                         .frame(width: 42, height: 42)
                         .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(pack.title)
+                        Text(LocalizedStringKey(pack.title))
                             .font(.headline)
                             .foregroundStyle(progress.theme.ink)
-                        Text(pack.subtitle)
+                        Text(LocalizedStringKey(pack.subtitle))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -2169,7 +2169,7 @@ private struct StudyPackManagerView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(pinned ? "取消固定\(pack.title)" : "固定\(pack.title)到内容库")
+                        .accessibilityLabel(pinned ? studyL10n("取消固定%@", studyL10n(pack.title)) : studyL10n("固定%@到内容库", studyL10n(pack.title)))
                     }
                     NavigationLink {
                         destinationView(for: pack)
@@ -2324,8 +2324,8 @@ private struct StudyWordPackPreview: View {
     var body: some View {
         let words = content.edition(hasFullAccess: true).words(inPack: pack.id)
         StudyCard {
-            StudySectionTitle(pack.title)
-            Text("\(pack.subtitle) · \(words.count) 词").font(.subheadline)
+            StudySectionTitle(studyL10n(pack.title))
+            Text(studyL10n("%@ · %lld 词", studyL10n(pack.subtitle), words.count)).font(.subheadline)
             ForEach(words.prefix(3)) { word in
                 HStack {
                     HebrewText(text: word.hebrew, size: 24)
@@ -2359,8 +2359,8 @@ private struct PhrasePackDetailView: View {
             StudyCard(highlighted: true, padding: 12) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(pack.title).font(.headline)
-                        Text("\(content.phrases.count) 句情景表达 · \(pack.subtitle)")
+                        Text(LocalizedStringKey(pack.title)).font(.headline)
+                        Text(studyL10n("%lld 句情景表达 · %@", content.phrases.count, studyL10n(pack.subtitle)))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -2474,8 +2474,8 @@ private struct ReadingPackDetailView: View {
             StudyCard(highlighted: true, padding: 12) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(pack.title).font(.headline)
-                        Text("\(content.readings.count) 篇短文 · \(pack.subtitle)")
+                        Text(LocalizedStringKey(pack.title)).font(.headline)
+                        Text(studyL10n("%lld 篇短文 · %@", content.readings.count, studyL10n(pack.subtitle)))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                     }

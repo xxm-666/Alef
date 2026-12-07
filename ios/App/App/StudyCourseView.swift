@@ -83,10 +83,10 @@ struct StudyCoursePackPreviewView: View {
                 HStack(spacing: 14) {
                     StudyProgressRing(value: Double(packDone), total: Double(max(1, packTotal)))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(pack.title) · \(pack.courseStageCodes.joined(separator: " / "))")
+                        Text("\(studyL10n(pack.title)) · \(pack.courseStageCodes.joined(separator: " / "))")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(Color.white.opacity(0.85))
-                        Text(stage?.title ?? pack.title)
+                        Text(stage?.title ?? studyL10n(pack.title))
                             .font(.title3.weight(.bold))
                             .foregroundStyle(Color.white)
                         Text(packTotal > 0 ? studyL10n("本包已学 %lld / %lld 课", packDone, packTotal) : studyL10n("阶段内容即将上线"))
@@ -97,7 +97,7 @@ struct StudyCoursePackPreviewView: View {
                     Spacer(minLength: 0)
                 }
 
-                Text(stage?.subtitle ?? pack.subtitle)
+                Text(stage?.subtitle ?? studyL10n(pack.subtitle))
                     .font(.caption)
                     .foregroundStyle(Color.white.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
@@ -319,7 +319,7 @@ struct StudyCourseHomeView: View {
                                         )
                                 }
                             }
-                            Text(item.name)
+                            Text(LocalizedStringKey(item.name))
                                 .font(.caption2)
                                 .opacity(isSelected ? 0.92 : 0.78)
                         }
@@ -345,7 +345,7 @@ struct StudyCourseHomeView: View {
         return VStack(alignment: .leading, spacing: 12) {
             StudyCard(highlighted: true, padding: 16, spacing: 10) {
                 HStack {
-                    Label("CEFR \(roadmap.code) · \(roadmap.name)", systemImage: "lock.fill")
+                    Label("CEFR \(roadmap.code) · \(studyL10n(roadmap.name))", systemImage: "lock.fill")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer()
@@ -378,7 +378,7 @@ struct StudyCourseHomeView: View {
                     .font(.subheadline)
                     .foregroundStyle(progress.theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("阶段结业任务：\(roadmap.exitTask)")
+                Text(studyL10n("阶段结业任务：%@", studyL10n(roadmap.exitTask)))
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -408,7 +408,7 @@ struct StudyCourseHomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             StudyCard(highlighted: true, padding: 16, spacing: 10) {
                 HStack {
-                    Text("CEFR \(roadmap.code) · \(roadmap.name)")
+                    Text("CEFR \(roadmap.code) · \(studyL10n(roadmap.name))")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer()
@@ -426,7 +426,7 @@ struct StudyCourseHomeView: View {
                     .font(.subheadline)
                     .foregroundStyle(progress.theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("阶段结业任务：\(roadmap.exitTask)")
+                Text(studyL10n("阶段结业任务：%@", studyL10n(roadmap.exitTask)))
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -489,7 +489,7 @@ struct StudyCourseHomeView: View {
                         Image(systemName: "play.circle.fill")
                             .font(.title3)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("下一节 · 单元 \(String(format: "%02d", recommended.unit.number)) 第 \(String(format: "%02d", recommended.lesson.number)) 课")
+                            Text(studyL10n("下一节 · 单元 %@ 第 %@ 课", String(format: "%02d", recommended.unit.number), String(format: "%02d", recommended.lesson.number)))
                                 .font(.caption2.weight(.semibold))
                                 .opacity(0.85)
                             Text(recommended.lesson.title)
@@ -736,7 +736,7 @@ struct StudyCourseUnitView: View {
         StudyPage(audioScope: audioScope) {
             StudyCard(highlighted: true, padding: 14, spacing: 10) {
                 HStack {
-                    Text("\(stage.code) · 单元 \(String(format: "%02d", unit.number))")
+                    Text(studyL10n("%@ · 单元 %@", stage.code, String(format: "%02d", unit.number)))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.accent)
                     Spacer()
@@ -829,7 +829,7 @@ struct StudyCourseUnitView: View {
                 StudyNotice(title: "素材衔接", symbol: "link", note: note)
             }
         }
-        .studyDetail("单元 \(String(format: "%02d", unit.number))", showsTabBar: false)
+        .studyDetail(studyL10n("单元 %@", String(format: "%02d", unit.number)), showsTabBar: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 StudyAudioDownloadingBadge(packIDs: [unit.id])
@@ -1236,20 +1236,21 @@ struct StudyCourseLessonView: View {
 
     private var dialogueVariants: [DialogueVariant] {
         let isRoleSwap = lesson.variantDialogueTitle == "换角再说"
+            || (lesson.variantDialogueTitle?.localizedCaseInsensitiveContains("swap") == true)
         var list: [DialogueVariant] = [
-            DialogueVariant(label: isRoleSwap ? "主对话" : "对话 1", subtitle: lesson.dialogueTitle,
+            DialogueVariant(label: isRoleSwap ? studyL10n("主对话") : studyL10n("对话 1"), subtitle: lesson.dialogueTitle,
                             lines: lesson.dialogue, recordingField: .dialogue)
         ]
         if let variant = lesson.variantDialogue, !variant.isEmpty {
-            list.append(DialogueVariant(label: isRoleSwap ? "换角再说" : "对话 2",
+            list.append(DialogueVariant(label: isRoleSwap ? studyL10n("换角再说") : studyL10n("对话 2"),
                                         subtitle: lesson.variantDialogueTitle, lines: variant, recordingField: .variantDialogue))
         }
         if let third = lesson.thirdDialogue, !third.isEmpty {
-            list.append(DialogueVariant(label: "第三场", subtitle: lesson.thirdDialogueTitle,
+            list.append(DialogueVariant(label: studyL10n("第三场"), subtitle: lesson.thirdDialogueTitle,
                                         lines: third, recordingField: .thirdDialogue))
         }
         for (offset, dialogue) in (lesson.additionalDialogues ?? []).enumerated() {
-            list.append(DialogueVariant(label: "第 \(list.count + 1) 场", subtitle: dialogue.title,
+            list.append(DialogueVariant(label: studyL10n("第 %lld 场", list.count + 1), subtitle: dialogue.title,
                                         lines: dialogue.lines, recordingField: .additionalDialogue(offset + 1)))
         }
         return list
@@ -1290,7 +1291,7 @@ struct StudyCourseLessonView: View {
                     }
                 }
 
-                Text("\(stage.code) · 单元 \(String(format: "%02d", unit.number)) · \(act.fullTitle)")
+                Text(studyL10n("%@ · 单元 %@ · %@", stage.code, String(format: "%02d", unit.number), act.fullTitle))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(progress.theme.accent)
                 Text(lesson.title)
@@ -1306,7 +1307,7 @@ struct StudyCourseLessonView: View {
             case .wrapup: wrapupSection
             }
         }
-        .studyDetail("第 \(String(format: "%02d", lesson.number)) 课", showsTabBar: false)
+        .studyDetail(studyL10n("第 %@ 课", String(format: "%02d", lesson.number)), showsTabBar: false)
         .onAppear {
             resetDialogueProgress()
         }
@@ -1654,7 +1655,7 @@ struct StudyCourseLessonView: View {
                                 .foregroundStyle(progress.theme.mutedInk)
                         }
                         if let tag {
-                            Text(tag)
+                            Text(LocalizedStringKey(tag))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(progress.theme.mutedInk)
                                 .padding(.horizontal, 6)
@@ -2623,7 +2624,7 @@ private struct StudyCourseSkipExamView: View {
             guard let lesson = unit.lessons.randomElement() else { return nil }
             return ExamQuestion(
                 id: lesson.id,
-                unitTitle: "单元 \(String(format: "%02d", unit.number)) · \(unit.title)",
+                unitTitle: studyL10n("单元 %@ · %@", String(format: "%02d", unit.number), unit.title),
                 prompt: lesson.challengePrompt,
                 options: Array(lesson.challengeOptions.enumerated()).shuffled()
             )

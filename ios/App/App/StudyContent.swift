@@ -1257,6 +1257,31 @@ final class StudyCourseStageCache: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [String: StudyCourseStage] = [:]
 
+    private func stageURL(forId id: String, localeCode: String) -> URL? {
+        if localeCode != "zh-Hans" {
+            if let dir = Bundle.main.resourceURL?
+                .appendingPathComponent("StudyAssets", isDirectory: true)
+                .appendingPathComponent("courses.\(localeCode)", isDirectory: true) {
+                let candidate = dir.appendingPathComponent("\(id).json")
+                if FileManager.default.fileExists(atPath: candidate.path) {
+                    return candidate
+                }
+            }
+            if let url = Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses.\(localeCode)") {
+                return url
+            }
+        }
+        if let dir = Bundle.main.resourceURL?
+            .appendingPathComponent("StudyAssets", isDirectory: true)
+            .appendingPathComponent("courses", isDirectory: true) {
+            let candidate = dir.appendingPathComponent("\(id).json")
+            if FileManager.default.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+        }
+        return Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses")
+    }
+
     func stage(forId id: String, localeCode: String = "zh-Hans") -> StudyCourseStage? {
         let cacheKey = "\(localeCode)/\(id)"
         lock.lock()
@@ -1266,11 +1291,7 @@ final class StudyCourseStageCache: @unchecked Sendable {
         }
         lock.unlock()
 
-        let localizedURL = localeCode != "zh-Hans"
-            ? Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses.\(localeCode)")
-            : nil
-        guard let url = localizedURL
-                ?? Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses"),
+        guard let url = stageURL(forId: id, localeCode: localeCode),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(StudyCourseStage.self, from: data) else {
             return nil
