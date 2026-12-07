@@ -1,0 +1,246 @@
+{
+  "niqqud": {
+    "kamatz": {
+      "nameChinese": "Kamatz",
+      "vowelSound": "a (rarely o)",
+      "note": "Small 'T' beneath a letter. Usually reads [a] ('father'); as Kamatz Katan in unstressed closed syllables it reads [o] (e.g., חָכְמָה chokhma, צָהֳרַיִם tzohorayim)."
+    },
+    "patach": {
+      "nameChinese": "Patach",
+      "vowelSound": "a",
+      "note": "Short horizontal bar beneath a letter; always reads [a]. Sounds identical to regular Kamatz."
+    },
+    "tzere": {
+      "nameChinese": "Tzere",
+      "vowelSound": "e / ei",
+      "note": "Two horizontal dots beneath a letter; reads clear [e] ('bet'), often paired with י as ־ֵי."
+    },
+    "segol": {
+      "nameChinese": "Segol",
+      "vowelSound": "e",
+      "note": "Three dots in an inverted triangle beneath a letter; sounds identical to Tzere [e] in Modern Hebrew."
+    },
+    "hiriq": {
+      "nameChinese": "Hiriq",
+      "vowelSound": "i",
+      "note": "Single dot beneath a letter; reads [i] ('machine'). Often followed by י as בִּי (Hiriq Male)."
+    },
+    "holam": {
+      "nameChinese": "Holam",
+      "vowelSound": "o",
+      "note": "Dot at top-left of a letter (or atop ו as וֹ); reads rounded [o]."
+    },
+    "kubutz-shuruq": {
+      "nameChinese": "Kubutz / Shuruq",
+      "vowelSound": "u",
+      "note": "Three diagonal dots beneath a letter (בֻ) or a dot inside ו (וּ); both read [u] ('rule')."
+    },
+    "shva": {
+      "nameChinese": "Shva",
+      "vowelSound": "Silent / brief e",
+      "note": "Two vertical dots beneath a letter. Usually silent at syllable end (Shva Nach); word-initially it is often silent (סְלִיחָה slicha) or a brief [e] in prefixes and certain clusters (מְדַבֵּר medaber)."
+    }
+  },
+  "grammarAffixes": {
+    "ha-definite": {
+      "meaning": "Definite article ('the')",
+      "rule": "Attached directly to nouns and their modifying adjectives (הַבַּיִת הַגָּדוֹל, 'the big house'). Usually doubles the next consonant with a Dagesh, except before gutturals (א ה ח ע) and ר. Spelled הַ־, הָ־, or הֶ־ depending on the following consonant.",
+      "examples": [
+        { "meaning": "the house / the home" },
+        { "meaning": "the book" },
+        { "meaning": "the city (becomes הָ־ before ע)" }
+      ]
+    },
+    "ve-conjunction": {
+      "meaning": "Conjunction ('and')",
+      "rule": "Usually pronounced ve- (וְ). Before labial letters (ב ו מ פ) or words starting with Shva, formal Hebrew reads u- (וּ). Before definite הַ־ it stacks as וְהַ־ without merging.",
+      "examples": [
+        { "meaning": "bread and water (reads u- before מ)" },
+        { "meaning": "peace and love" },
+        { "meaning": "son and daughter (reads u- before ב)" }
+      ]
+    },
+    "be-in": {
+      "meaning": "Preposition ('in / at / by / with')",
+      "rule": "Attaches to the front of a word. When combined with definite הַ־, the ה drops and merges into בַּ־ (ba-, 'in the...').",
+      "examples": [
+        { "meaning": "at home / in the house (בְּ + הַבַּיִת)" },
+        { "meaning": "in Tel Aviv" },
+        { "meaning": "at the market" }
+      ]
+    },
+    "le-to": {
+      "meaning": "Preposition ('to / toward / for')",
+      "rule": "Expresses direction, recipient, or possession (יֵשׁ לִי, 'I have'). Merges with definite הַ־ into לַ־ (la-).",
+      "examples": [
+        { "meaning": "to the library (לְ + הַסִּפְרִיָּה)" },
+        { "meaning": "to Jerusalem" },
+        { "meaning": "for a friend" }
+      ]
+    },
+    "mi-from": {
+      "meaning": "Preposition ('from / than')",
+      "rule": "Usually reads mi- and doubles the next consonant; shifts to מֵ־ (me-) before gutturals (א ה ח ע) and ר. Keeps ה before definite nouns as מֵהַ־ (me-ha-).",
+      "examples": [
+        { "meaning": "from Tel Aviv" },
+        { "meaning": "from home" },
+        { "meaning": "from the city" }
+      ]
+    },
+    "ke-like": {
+      "meaning": "Preposition ('like / as / about')",
+      "rule": "Used for comparisons or approximations; merges with definite הַ־ into כַּ־ (ka-). Tip: בְּ, כְּ, לְ all absorb the ה of הַ־.",
+      "examples": [
+        { "meaning": "like the king" },
+        { "meaning": "as a friend" },
+        { "meaning": "nowadays / as today" }
+      ]
+    },
+    "she-that": {
+      "meaning": "Relative prefix ('that / who / which')",
+      "rule": "Extremely common in both spoken and written Hebrew: attaches to a clause or verb like English 'that / who / which' (e.g., הַסֵּפֶר שֶׁאֲנִי קוֹרֵא, 'the book that I am reading').",
+      "examples": [
+        { "meaning": "the book that I read" },
+        { "meaning": "have a great day" },
+        { "meaning": "the person in the room" }
+      ]
+    },
+    "shel-possessive": {
+      "meaning": "Possessive ('my / your / his / her / our')",
+      "rule": "Spoken Hebrew uses שֶׁל + pronoun suffix after the noun: שֶׁלִּי (my), שֶׁלְּךָ (your m.), שֶׁלָּךְ (your f.), שֶׁלּוֹ (his), שֶׁלָּהּ (her), שֶׁלָּנוּ (our). Formal Hebrew may attach suffixes directly to the noun (בֵּיתִי, 'my house').",
+      "examples": [
+        { "meaning": "my house / my home" },
+        { "meaning": "your book (to a male)" },
+        { "meaning": "our friend" }
+      ]
+    },
+    "plural-suffixes": {
+      "meaning": "Plural & dual noun endings",
+      "rule": "Masculine plural usually adds ־ִים (-im), feminine adds ־וֹת (-ot). Paired body parts and time units often take dual ־ַיִם (-ayim, e.g., יָדַיִם 'hands', יוֹמַיִם 'two days'). Some nouns use the opposite ending while keeping their grammatical gender.",
+      "examples": [
+        { "meaning": "books (plural)" },
+        { "meaning": "words / things" },
+        { "meaning": "two days (dual -ayim)" }
+      ]
+    },
+    "smikhut-construct": {
+      "meaning": "Construct state ('A of B', compound nouns)",
+      "rule": "When two nouns link into one compound concept, the first shifts into construct state: feminine ־ָה often becomes ־ַת (תַּחֲנָה → תַּחֲנַת הָרַכֶּבֶת, 'train station'). Definite הַ־ attaches only to the second noun.",
+      "examples": [
+        { "meaning": "train station (station + train)" },
+        { "meaning": "school (house + book)" },
+        { "meaning": "a glass of water" }
+      ]
+    }
+  },
+  "grammarBinyanim": {
+    "paal": {
+      "role": "Basic active action",
+      "pattern": "XoXeX (present) / liXXoX (infinitive)",
+      "presentPrefix": "No prefix; 'o' vowel after 1st root letter (כּוֹתֵב)",
+      "tip": "The core foundational stem. Spot the 'o–e' vowel skeleton across three root consonants (כּוֹתֵב, לוֹמֵד, קוֹרֵא) to recognize Pa'al masculine singular present tense."
+    },
+    "piel": {
+      "role": "Intensive / transitive action",
+      "pattern": "meXaXXeX (present) / leXaXXeX (infinitive)",
+      "presentPrefix": "Starts with מְ־ (me-)",
+      "tip": "Present tense begins with מְ־ and often has a Dagesh in the 2nd root letter (מְדַבֵּר, מְסַפֵּר, מְבַשֵּׁל). Infinitives start with לְ־ instead of לִ־."
+    },
+    "hifil": {
+      "role": "Causative / triggering action",
+      "pattern": "maXXiX (present) / lehaXXiX (infinitive)",
+      "presentPrefix": "Starts with מַ־ (ma-) with -i- in the final syllable",
+      "tip": "Often expresses causing an action, perception, or starting (מַתְחִיל 'starts', מַרְגִּישׁ 'feels', מֵבִין 'understands')."
+    },
+    "hitpael": {
+      "role": "Reflexive / reciprocal / gradual change",
+      "pattern": "mitXaXXeX (present) / lehitXaXXeX (infinitive)",
+      "presentPrefix": "Starts with מִתְ־ (mit-)",
+      "tip": "The easiest stem to spot! Present tense starts with מִתְ־ (or מִשְׁתַּ־ / מִצְטַ־ via assimilation). Often reflexive, like מִתְלַבֵּשׁ ('gets dressed') or מִתְקַלֵּחַ ('showers')."
+    },
+    "nifal": {
+      "role": "Passive or entering a state",
+      "pattern": "niXXaX (present) / lehiXXaXeX (infinitive)",
+      "presentPrefix": "Starts with נִ־ (ni-)",
+      "tip": "Acts as the passive of Pa'al or expresses entering a state (נִכְנָס 'enters', נִשְׁאָר 'stays'). Present and past masculine singular both start with נִ־."
+    },
+    "passive-u": {
+      "role": "Passive counterparts (Pu'al & Huf'al)",
+      "pattern": "meXuXXaX / muXXaX",
+      "presentPrefix": "Prefix מְ־/מֻ־ followed by a signature 'u' vowel",
+      "tip": "Quick cue: an 'u' vowel right after the verb prefix signals passive voice (מְשֻׁלָּם 'paid' ← מְשַׁלֵּם 'pays'; מֻגָּשׁ 'served' ← מַגִּישׁ 'serves')."
+    }
+  },
+  "learningPath": {
+    "stage-1": {
+      "title": "Stage 1: First 5 Letters & Basic Vowels",
+      "subtitle": "א ב ג ד ה + a / i / o / u decoding",
+      "goal": "Learn print and cursive forms of the first 5 letters, decode 'dad, come, fish' with Niqqud, and preview 'he, she, no'."
+    },
+    "stage-2": {
+      "title": "Stage 2: Gutturals, Connectors & Everyday Words",
+      "subtitle": "ו ז ח ט י + guttural basics",
+      "goal": "Master ו/י as vowel letters, distinguish ח from ה, and learn 'good, day, friend, house, water'."
+    },
+    "stage-3": {
+      "title": "Stage 3: High-Frequency Letters & Final Forms",
+      "subtitle": "כ ל מ נ + Sofit endings",
+      "goal": "Learn the three final forms of כ מ נ (ך ם ן) and recognize 'yes, bread, son, I, very'."
+    },
+    "stage-4": {
+      "title": "Stage 4: Dagesh Contrasts & Similar Sounds",
+      "subtitle": "ס ע פ צ + Begadkefat",
+      "goal": "Contrast hard פּ vs. soft פ, learn silent ע and same-sound ס/שׂ, and build concrete nouns like 'book, tree, flower, bird'."
+    },
+    "stage-5": {
+      "title": "Stage 5: Complete All 22 Letters & First Reading",
+      "subtitle": "ק ר ש ת + confusable shapes",
+      "goal": "Finish all 22 Hebrew letters, tell apart ד/ר/ך and ח/ה/ת, and read your first complete passage."
+    },
+    "stage-6": {
+      "title": "Stage 6: Prefixes Inside Real Sentences",
+      "subtitle": "Definite הַ־, prepositions בְּ/לְ/מִ & greetings",
+      "goal": "Spot attached one-letter prefixes and read practical sentences for greeting, thanking, and asking prices or directions."
+    },
+    "stage-7": {
+      "title": "Stage 7: Verb Stems & Present Tense",
+      "subtitle": "Pa'al / Pi'el patterns & everyday actions",
+      "goal": "See how Hebrew verbs use prefixes and vowel skeletons to express 'study, write, read, speak, live'."
+    },
+    "stage-8": {
+      "title": "Stage 8: Root Families & Unpointed Reading",
+      "subtitle": "Shoresh root thinking + transitional reading",
+      "goal": "Connect vocabulary through three-letter roots and gradually turn off Niqqud to read real Modern Hebrew."
+    }
+  },
+  "wordTopics": {
+    "topic_conversation": { "title": "Greetings, Politeness & Phrases", "shortTitle": "Greetings" },
+    "topic_grammar": { "title": "Pronouns & Function Words", "shortTitle": "Grammar" },
+    "topic_reasoning": { "title": "Logic, Degree & Judgment", "shortTitle": "Logic" },
+    "topic_time": { "title": "Dates, Time & Frequency", "shortTitle": "Time" },
+    "topic_quantity": { "title": "Numbers, Measures & Shapes", "shortTitle": "Numbers" },
+    "topic_people": { "title": "People, Family & Relationships", "shortTitle": "People" },
+    "topic_body": { "title": "Body, Senses & Daily Routine", "shortTitle": "Body" },
+    "topic_health": { "title": "Health, Symptoms & Care", "shortTitle": "Health" },
+    "topic_feelings": { "title": "Emotions, Traits & Mind", "shortTitle": "Feelings" },
+    "topic_movement": { "title": "Movement, Posture & Motion", "shortTitle": "Movement" },
+    "topic_space": { "title": "Direction, Position & Distance", "shortTitle": "Space" },
+    "topic_home": { "title": "Home, Objects & Cleaning", "shortTitle": "Home" },
+    "topic_food": { "title": "Food, Drinks & Dining", "shortTitle": "Food" },
+    "topic_clothing": { "title": "Clothing, Accessories & Style", "shortTitle": "Clothing" },
+    "topic_places": { "title": "Towns, Places & Venues", "shortTitle": "Places" },
+    "topic_transport": { "title": "Transit, Travel & Lodging", "shortTitle": "Travel" },
+    "topic_nature": { "title": "Weather, Land & Materials", "shortTitle": "Nature" },
+    "topic_life": { "title": "Animals, Plants & Growth", "shortTitle": "Nature Life" },
+    "topic_learning": { "title": "School, Subjects & Literacy", "shortTitle": "Learning" },
+    "topic_language": { "title": "Communication & Memory", "shortTitle": "Language" },
+    "topic_culture": { "title": "Arts, Sports & Leisure", "shortTitle": "Culture" },
+    "topic_work": { "title": "Jobs, Teamwork & Workflow", "shortTitle": "Work" },
+    "topic_commerce": { "title": "Shopping, Money & Finance", "shortTitle": "Finance" },
+    "topic_technology": { "title": "Devices, Software & Web", "shortTitle": "Tech" },
+    "topic_society": { "title": "Society, Politics & Law", "shortTitle": "Society" },
+    "topic_tradition": { "title": "Tradition, Faith & Heritage", "shortTitle": "Heritage" },
+    "topic_actions": { "title": "Actions, Change & Tasks", "shortTitle": "Actions" },
+    "topic_description": { "title": "Colors, Shapes & States", "shortTitle": "Descriptions" }
+  }
+}

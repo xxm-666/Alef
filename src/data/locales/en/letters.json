@@ -1,0 +1,208 @@
+{
+  "letters": {
+    "alef": {
+      "nameChinese": "Alef",
+      "modernSound": "Silent or glottal stop [ʔ]",
+      "meaning": "Ox head · Leader, strength & beginning",
+      "pronunciationDesc": "Usually silent in Modern Hebrew, carrying whatever vowel mark is attached; occasionally pronounced as a light glottal stop [ʔ] (the brief catch in 'uh-oh').",
+      "etymology": "Derived from the Proto-Sinaitic pictogram of an ox head (ʾalp), evolving via Phoenician into Hebrew א and Greek Alpha (Α).",
+      "cursiveDesc": "Written right-to-left in two strokes: a curved 'C' arc on the right, followed by a vertical line on the left (resembling '|C').",
+      "biblicalDiff": "Biblical Hebrew consistently pronounced a glottal stop [ʔ]; in fast Modern Hebrew it usually drops initially and only appears occasionally mid-word."
+    },
+    "bet": {
+      "nameChinese": "Bet / Vet",
+      "modernSound": "בּ [b] · ב [v]",
+      "meaning": "House · Home, shelter & interior",
+      "pronunciationDesc": "With a center dot (Dagesh), בּ sounds like crisp [b] ('boy'); without a dot, ב sounds like [v] ('very').",
+      "etymology": "Originated from the floor plan of a house (bayt). As a prefix, בְּ־ means 'in / at / with'.",
+      "cursiveDesc": "One smooth stroke: arch from top-left toward bottom-right, dip, then rise gently and finish toward bottom-left.",
+      "biblicalDiff": "Classically, undotted ב was a bilabial fricative [β]; Modern Hebrew strictly distinguishes dotted [b] from labiodental [v] (matching ו).",
+      "begadkefat": { "note": "Modern Hebrew preserves the בּ [b] vs. ב [v] contrast; word-initial Bet usually takes a Dagesh and reads [b]." }
+    },
+    "gimel": {
+      "nameChinese": "Gimel",
+      "modernSound": "[ɡ] Voiced velar stop",
+      "meaning": "Camel · Movement, kindness & giving",
+      "pronunciationDesc": "Always pronounced hard [ɡ] (as in 'go'). With a geresh apostrophe, ג׳ represents foreign [dʒ] (as in 'George').",
+      "etymology": "From Proto-Semitic gaml (camel / throwing stick); the small foot stepping left at the base recalls a walking camel.",
+      "cursiveDesc": "Two strokes: a short vertical stem downward at top-right, curving smoothly into an open-right 'C' arc.",
+      "biblicalDiff": "Biblically, dotted גּ was [ɡ] and undotted ג was a soft velar fricative [ɣ]; Modern Hebrew merges both to [ɡ].",
+      "begadkefat": { "note": "One of the six Begadkefat letters, but Modern Israeli Hebrew pronounces both forms as [ɡ]." }
+    },
+    "dalet": {
+      "nameChinese": "Dalet",
+      "modernSound": "[d] Voiced alveolar stop",
+      "meaning": "Door · Passage & humility",
+      "pronunciationDesc": "Always pronounced crisp [d] (as in 'day'). In block print, notice the top bar extends slightly past the right stem ('shoulder'), distinguishing it from ר.",
+      "etymology": "From the pictogram of a tent door (dalt), which later evolved into Greek Delta (Δ).",
+      "cursiveDesc": "One looping stroke: arch right from top-left, form a small loop in the middle, and drop straight down on the right.",
+      "biblicalDiff": "Biblically, dotted דּ was [d] and undotted ד was voiced 'th' [ð] (as in 'this'); Modern Hebrew merges both to [d].",
+      "begadkefat": { "note": "Modern Hebrew no longer distinguishes דּ from ד; both are pronounced [d]." }
+    },
+    "he": {
+      "nameChinese": "He",
+      "modernSound": "[h] (usually silent at word end)",
+      "meaning": "Window / Breath / Behold",
+      "pronunciationDesc": "Soft breathy [h] ('hat') at the start of a word or syllable; at the end of a word (without a Mappiq dot), it is silent and marks a preceding -a, -e, or -o vowel.",
+      "etymology": "From a figure raising both hands in joy. Also serves as the definite article prefix הַ־ ('the') and common feminine ending.",
+      "cursiveDesc": "Two strokes: an outer arch curving from top-left down to bottom-right, plus a small inner ')' curve on the bottom-left (leaving a gap at top-left).",
+      "biblicalDiff": "Biblical Hebrew pronounced [h] clearly (including final הּ with Mappiq); in casual Modern speech, ה often softens or drops."
+    },
+    "vav": {
+      "nameChinese": "Vav",
+      "modernSound": "Consonant [v] · Vowels [o] / [u]",
+      "meaning": "Hook / Peg · Connection",
+      "pronunciationDesc": "Reads [v] as a consonant. As a vowel letter (Mater Lectionis), וֹ (Holam Male) reads [o] and וּ (Shuruq) reads [u]. Prefix וְ־ means 'and'.",
+      "etymology": "From a tent peg or hook; slim and upright, and the most frequent conjunction ('and') in Hebrew.",
+      "cursiveDesc": "The simplest cursive letter: a single straight vertical stroke '|'.",
+      "biblicalDiff": "Classically pronounced as [w] ('water'), hence the name 'Waw'; Modern Hebrew pronounces consonant Vav as [v]."
+    },
+    "zayin": {
+      "nameChinese": "Zayin",
+      "modernSound": "[z] Voiced alveolar fricative",
+      "meaning": "Weapon / Sword",
+      "pronunciationDesc": "Clear voiced [z] (as in 'zoo'). With a geresh apostrophe, ז׳ represents [ʒ] (as in 'measure').",
+      "etymology": "Derived from a sword or plow. Its top bar extends slightly on both sides, unlike ו which only extends left.",
+      "cursiveDesc": "Mirror image of cursive ג: short downward stem at top-left, then a reverse-C curve opening left.",
+      "biblicalDiff": "Pronunciation has remained consistent across Biblical and Modern Hebrew as [z]."
+    },
+    "chet": {
+      "nameChinese": "Chet",
+      "modernSound": "[χ] Voiceless uvular fricative (same as כ)",
+      "meaning": "Fence / Courtyard · Symbol of life (חַי)",
+      "pronunciationDesc": "Modern Hebrew pronounces a throaty friction [χ] (like 'ch' in Scottish 'loch' or German 'Bach'); classical pronunciation is a deeper pharyngeal [ħ].",
+      "etymology": "From a courtyard wall or fence. Both legs connect completely to the top bar with no gap (distinguishing it from ה).",
+      "cursiveDesc": "Looks like a lowercase printed 'n': left vertical stem slightly taller, right arch curving down.",
+      "biblicalDiff": "Biblical & Mizrahi traditions pronounce a smooth pharyngeal [ħ]; mainstream Modern Hebrew merges it with undotted כ as [χ]."
+    },
+    "tet": {
+      "nameChinese": "Tet",
+      "modernSound": "[t] Voiceless alveolar stop (same as ת)",
+      "meaning": "Basket / Wheel / Coiled snake",
+      "pronunciationDesc": "Crisp unaspirated [t] (like 't' in 'stop'). Sounds identical to ת in Modern Hebrew, and is commonly used for 't' in loanwords.",
+      "etymology": "From a woven basket or wheel; opens the word טוֹב (tov, 'good').",
+      "cursiveDesc": "One continuous stroke: start with a short hook on the right, curve along the round bottom, and sweep upward on the left.",
+      "biblicalDiff": "Classically an emphatic pharyngealized [tˤ]; Modern Hebrew merges it with ת to plain [t]."
+    },
+    "yod": {
+      "nameChinese": "Yod",
+      "modernSound": "Consonant [j] · Vowels [i] / [e]",
+      "meaning": "Hand / Arm · Creation & smallness",
+      "pronunciationDesc": "The smallest of the 22 letters, suspended in the upper half of the line. Reads [j] ('yes') as a consonant, or assists [i]/[e] vowels (double יי marks [j] or [aj]/[ej]).",
+      "etymology": "From a bent hand/arm; ancestor of Greek Iota (Ι) and Latin I/J. Numerical value: 10.",
+      "cursiveDesc": "A tiny suspended vertical tick in the upper half of the line.",
+      "biblicalDiff": "Consonant value [j] is unchanged; classically also served as a long-vowel marker for [iː] and [eː]."
+    },
+    "kaf": {
+      "nameChinese": "Kaf / Khaf",
+      "modernSound": "כּ [k] · כ / ך [χ]",
+      "meaning": "Palm of the hand",
+      "pronunciationDesc": "Dotted כּ reads [k] (like ק); undotted כ and final ך read [χ] (like ח, 'loch'). Rounded top and bottom with no projecting base heel (unlike ב).",
+      "etymology": "From an open cupped palm. Has a final form ך (Kaf Sofit) at the end of words.",
+      "cursiveDesc": "Standard cursive is a smooth reverse 'C' ('ɔ'). Final ך arches right, dips, arches inward, then drops vertically below the baseline.",
+      "biblicalDiff": "Dagesh contrast is preserved across eras; classical undotted כ was velar [x], shifting slightly back to uvular [χ] in Modern speech.",
+      "begadkefat": { "note": "Modern Hebrew strictly keeps כּ [k] vs. כ [χ]; final ך without Dagesh reads [χ], as in לָךְ." }
+    },
+    "lamed": {
+      "nameChinese": "Lamed",
+      "modernSound": "[l] Alveolar lateral",
+      "meaning": "Ox goad / Teach · לָמַד means 'to learn'",
+      "pronunciationDesc": "The only letter that rises tall above the upper line! Pronounced clear 'light' [l] ('light') even at word ends.",
+      "etymology": "From a shepherd's staff / ox goad. As a prefix, לְ־ means 'to / for'.",
+      "cursiveDesc": "A teardrop loop at the bottom whose right stem rises high and hooks gently to the right.",
+      "biblicalDiff": "Pronunciation has remained consistently clear [l] from Biblical to Modern Hebrew."
+    },
+    "mem": {
+      "nameChinese": "Mem",
+      "modernSound": "[m] Bilabial nasal",
+      "meaning": "Water · Flow, spring & wisdom",
+      "pronunciationDesc": "Clear [m] (as in 'mother'). As a prefix, מִ־ means 'from'.",
+      "etymology": "From water waves (מַיִם, mayim). Open מ flows like running water; closed final ם resembles a sealed reservoir.",
+      "cursiveDesc": "Standard cursive resembles a capital 'N' written right-to-left. Final ם is a clockwise circle with a small left tail.",
+      "biblicalDiff": "Consistently pronounced [m] across Biblical and Modern Hebrew."
+    },
+    "nun": {
+      "nameChinese": "Nun",
+      "modernSound": "[n] Alveolar nasal",
+      "meaning": "Fish / Sprout / Faithfulness",
+      "pronunciationDesc": "Clear [n] (as in 'no'). At the end of a word, it straightens into long final ן (Nun Sofit).",
+      "etymology": "Aramaic nuna means 'fish'; Proto-Sinaitic depicted a snake or eel.",
+      "cursiveDesc": "Standard cursive drops down and hooks left at the bottom (like a 'J'). Final ן is a long straight vertical line extending below the baseline.",
+      "biblicalDiff": "Consistently pronounced [n] in both Biblical and Modern Hebrew."
+    },
+    "samekh": {
+      "nameChinese": "Samekh",
+      "modernSound": "[s] Voiceless alveolar fricative (same as שׂ)",
+      "meaning": "Support / Pillar",
+      "pronunciationDesc": "Clear [s] (as in 'sun'). Sounds identical to left-dotted שׂ (Sin), though spelling is fixed. Rounded bottom distinguishes it from square-cornered ם.",
+      "etymology": "From a support prop/pillar; cognate with Greek Xi (Ξ).",
+      "cursiveDesc": "A single closed oval drawn clockwise from the top.",
+      "biblicalDiff": "Stable [s] across all eras; ancient שׂ later merged into Samekh's [s] sound."
+    },
+    "ayin": {
+      "nameChinese": "Ayin",
+      "modernSound": "Silent / glottal stop (often same as א)",
+      "meaning": "Eye / Spring",
+      "pronunciationDesc": "Most Modern Hebrew speakers pronounce ע just like א (silent or light glottal stop). Some speakers and liturgical traditions preserve voiced pharyngeal [ʕ].",
+      "etymology": "From the pictogram of an eye (ʿayn); adopted by Greek as Omicron (Ο) and Latin as O.",
+      "cursiveDesc": "Sweep from top-right down-left into a bottom loop, cross back up, and finish toward top-left.",
+      "biblicalDiff": "Major historical shift: Biblical & Mizrahi traditions pronounce voiced pharyngeal [ʕ] (like Arabic ع); general Modern speech merges it with א."
+    },
+    "pe": {
+      "nameChinese": "Pe / Fe",
+      "modernSound": "פּ [p] · פ / ף [f]",
+      "meaning": "Mouth / Speech",
+      "pronunciationDesc": "Dotted פּ reads [p] ('spy'); undotted פ and final ף read [f] ('fan'). Foreign loanwords ending in [p] keep standard פ/פּ.",
+      "etymology": "From an open mouth (pe); the white inner space echoes the mouth cavity. Has final form ף (Pe Sofit).",
+      "cursiveDesc": "Standard cursive spirals clockwise inward from top-left. Final ף loops around the bottom, rises right into a top loop, and hooks inward on the left.",
+      "biblicalDiff": "Classically undotted פ could be bilabial [ɸ]; Modern Hebrew strictly contrasts dotted [p] with labiodental [f].",
+      "begadkefat": { "note": "Modern Hebrew strictly keeps פּ [p] vs. פ [f]; native Hebrew words ending in this sound always use ף [f]." }
+    },
+    "tsadi": {
+      "nameChinese": "Tsadi",
+      "modernSound": "[ts] Voiceless alveolar affricate",
+      "meaning": "Fishhook / Righteousness",
+      "pronunciationDesc": "Pronounced [ts] (like the end of 'cats'). With a geresh apostrophe, צ׳ represents [tʃ] (like 'ch' in 'church').",
+      "etymology": "From a papyrus blossom or fishhook. Has final form ץ (Tsadi Sofit).",
+      "cursiveDesc": "Standard cursive resembles the digit '3'. Final ץ loops bottom-up into an upper loop and exits toward top-left.",
+      "biblicalDiff": "Major shift: Biblical Hebrew pronounced an emphatic pharyngealized [sˤ] (like Arabic ص); Modern Hebrew reads [ts]."
+    },
+    "qof": {
+      "nameChinese": "Qof",
+      "modernSound": "[k] Voiceless velar stop (same as כּ)",
+      "meaning": "Eye of a needle / Back of the head",
+      "pronunciationDesc": "Clear [k] (identical to כּ). Distinctive shape: its long left leg always drops below the baseline, even at the start or middle of a word!",
+      "etymology": "From the back of the head/neck or needle eye; distant ancestor of Latin Q.",
+      "cursiveDesc": "A rounded arch on the right opening toward top-left, paired with a separate long vertical stem on the left.",
+      "biblicalDiff": "Classically a deep uvular stop [q] (like Arabic ق); Modern Israeli Hebrew merges it with כּ as [k]."
+    },
+    "resh": {
+      "nameChinese": "Resh",
+      "modernSound": "[ʁ] Voiced uvular fricative (like French r)",
+      "meaning": "Head / First · רֹאשׁ",
+      "pronunciationDesc": "Soft uvular friction [ʁ] at the back of the throat (similar to French or German 'r', not English rolled/retroflex 'r'). Smooth rounded top corner distinguishes it from ד.",
+      "etymology": "From a human head in profile (raʾš); ancestor of Greek Rho (Ρ) and Latin R. Like gutturals, it rejects doubling Dagesh.",
+      "cursiveDesc": "One smooth stroke arching from top-left to top-right, descending on the right, and curving gently inward at the bottom.",
+      "biblicalDiff": "Historically (and in Sephardi/Mizrahi traditions) an alveolar tap/trill [ɾ/r]; mainstream Modern Hebrew uses uvular [ʁ]."
+    },
+    "shin": {
+      "nameChinese": "Shin / Sin",
+      "modernSound": "שׁ [ʃ] · שׂ [s]",
+      "meaning": "Tooth / Peak · Fire & transformation",
+      "pronunciationDesc": "One letter, two sounds distinguished by dot position: right dot שׁ (Shin) reads [ʃ] ('shoe'); left dot שׂ (Sin) reads [s] ('sun').",
+      "etymology": "From two front teeth or a trident; Cyrillic Ш directly borrowed its shape.",
+      "cursiveDesc": "Main body resembles a cursive lowercase 'e' starting from the outer bottom-right, followed by the Shin (right) or Sin (left) dot.",
+      "biblicalDiff": "Earliest שׂ was a lateral fricative [ɬ], merging into [s] by late Biblical times; Modern Hebrew firmly preserves right-dot [ʃ] and left-dot [s]."
+    },
+    "tav": {
+      "nameChinese": "Tav",
+      "modernSound": "[t] Voiceless alveolar stop (same as ט)",
+      "meaning": "Mark / Cross / Covenant sign",
+      "pronunciationDesc": "The final letter of the alphabet! Always pronounced [t] in Modern Hebrew (identical to ט). Notice the tiny leftward foot at bottom-left, distinguishing it from ח and ה.",
+      "etymology": "From a cross/mark sign (taw), originally drawn '+' or 'X'; ancestor of Greek Tau (Τ) and Latin T.",
+      "cursiveDesc": "Two strokes: an arch from top-left down to bottom-right, then a left leg descending and hooking outward to the left.",
+      "biblicalDiff": "Biblical Tiberian Hebrew pronounced undotted ת as 'th' [θ] ('think'); Ashkenazi tradition often read [s]. Modern Hebrew merges both to [t].",
+      "begadkefat": { "note": "Classically undotted ת was [θ] ('think'); Modern Israeli Hebrew pronounces both תּ and ת as [t]." }
+    }
+  }
+}

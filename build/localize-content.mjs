@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 export const SUPPORTED_CONTENT_LOCALES = ['en'];
 
@@ -20,18 +20,39 @@ const ALLOWED_SECTIONS = new Set([
 ]);
 
 export async function loadLocaleOverlay(rootUrl, locale) {
-  const overlayUrl = new URL(`src/data/locales/${locale}/overlay.json`, rootUrl);
+  const dirUrl = new URL(`src/data/locales/${locale}/`, rootUrl);
+  let entries;
   try {
-    const raw = await readFile(overlayUrl, 'utf8');
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error(`Locale overlay for "${locale}" must be a JSON object.`);
-    }
-    return parsed;
+    entries = await readdir(dirUrl, { withFileTypes: true });
   } catch (error) {
     if (error && error.code === 'ENOENT') return null;
     throw error;
   }
+
+  const jsonFiles = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+    .map((entry) => entry.name)
+    .sort((a, b) => (a === 'overlay.json' ? -1 : b === 'overlay.json' ? 1 : a.localeCompare(b)));
+
+  if (jsonFiles.length === 0) return null;
+
+  const merged = {};
+  for (const name of jsonFiles) {
+    const raw = await readFile(new URL(name, dirUrl), 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error(`Locale overlay file "${locale}/${name}" must be a JSON object.`);
+    }
+    for (const [section, value] of Object.entries(parsed)) {
+      if (section === '$schema' || section === '_meta') continue;
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        merged[section] = { ...(merged[section] || {}), ...value };
+      } else {
+        merged[section] = value;
+      }
+    }
+  }
+  return merged;
 }
 
 function indexIds(items, key = 'id') {
@@ -58,7 +79,6 @@ export function validateLocaleOverlay(content, overlay, locale) {
     if (section === 'wordCategories') validIds = new Set(Object.keys(content.wordCategories || {}));
     else if (section === 'phraseCategories') validIds = new Set(Object.keys(content.phraseCategories || {}));
     else if (section === 'readingCategories') validIds = new Set(Object.keys(content.readingCategories || {}));
-    else if (section === 'learningPath') validIds = new Set((content.learningPath || []).map((s) => String(s.stage)));
     else validIds = indexIds(content[section]);
 
     const keys = Object.keys(entries);
@@ -116,7 +136,20 @@ export function applyLocaleOverlay(content, overlay) {
 
   const localized = {
     ...content,
-    letters: mergeArrayById(content.letters, overlay.letters),
+    letters: mergeArrayById(content.letters, overlay.letters, 'id', (letter, patch) => {
+      const { begadkefat, sofitInfo, examples, ...rest } = patch;
+      return {
+        ...letter,
+        ...rest,
+        ...(begadkefat && letter.begadkefat ? { begadkefat: { ...letter.begadkefat, ...begadkefat } } : {}),
+        ...(sofitInfo && letter.sofitInfo ? { sofitInfo: { ...letter.sofitInfo, ...sofitInfo } } : {}),
+        ...(Array.isArray(examples) && Array.isArray(letter.examples)
+          ? {
+              examples: letter.examples.map((ex, idx) => (examples[idx] ? { ...ex, ...examples[idx] } : ex)),
+            }
+          : {}),
+      };
+    }),
     words: mergeArrayById(content.words, overlay.words, 'id', (word, patch) => {
       const { sentence, ...rest } = patch;
       return {
@@ -148,9 +181,20 @@ export function applyLocaleOverlay(content, overlay) {
       ? { ...content.readingCategories, ...overlay.readingCategories }
       : content.readingCategories,
     niqqud: mergeArrayById(content.niqqud, overlay.niqqud),
-    grammarAffixes: mergeArrayById(content.grammarAffixes, overlay.grammarAffixes),
+    grammarAffixes: mergeArrayById(content.grammarAffixes, overlay.grammarAffixes, 'id', (affix, patch) => {
+      const { examples, ...rest } = patch;
+      return {
+        ...affix,
+        ...rest,
+        ...(Array.isArray(examples) && Array.isArray(affix.examples)
+          ? {
+              examples: affix.examples.map((ex, idx) => (examples[idx] ? { ...ex, ...examples[idx] } : ex)),
+            }
+          : {}),
+      };
+    }),
     grammarBinyanim: mergeArrayById(content.grammarBinyanim, overlay.grammarBinyanim),
-    learningPath: mergeArrayById(content.learningPath, overlay.learningPath, 'stage'),
+    learningPath: mergeArrayById(content.learningPath, overlay.learningPath, 'id'),
     displayPresets: mergeArrayById(content.displayPresets, overlay.displayPresets),
     courses: mergeArrayById(content.courses, overlay.courses),
   };

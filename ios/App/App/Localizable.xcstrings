@@ -1,221 +1,129 @@
 {
   "sourceLanguage" : "zh-Hans",
   "strings" : {
-    "字母" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alphabet" } }
-      }
-    },
-    "内容" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } }
-      }
-    },
-    "练习" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Practice" } }
-      }
-    },
-    "规则" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rules" } }
-      }
-    },
-    "搜索" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search" } }
-      }
-    },
-    "认识希伯来字母" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hebrew Alphabet" } }
-      }
-    },
-    "内容库" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } }
-      }
-    },
-    "今日练习" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Practice" } }
-      }
-    },
-    "全局搜索" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Global Search" } }
-      }
-    },
-    "我的与配置" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile & Settings" } }
-      }
-    },
-    "完成" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } }
-      }
-    },
-    "编辑" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } }
-      }
-    },
-    "已学习单词" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned Words" } }
-      }
-    },
-    "全部" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } }
-      }
-    },
-    "单词" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Words" } }
-      }
-    },
-    "短语" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Phrases" } }
-      }
-    },
-    "阅读" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reading" } }
-      }
-    },
-    "外观与设备" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance & Device" } }
-      }
-    },
-    "外观主题" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } }
-      }
-    },
-    "界面与内容语言" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "App Language" } }
-      }
-    },
-    "跟随系统" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } }
-      }
-    },
-    "学习偏好" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Study Preferences" } }
-      }
-    },
-    "语音与数据" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Audio & Data" } }
-      }
-    },
-    "学习成就" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Achievements" } }
-      }
-    },
-    "小组件" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Widgets" } }
-      }
-    },
-    "发音与音效" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Speech & Audio" } }
-      }
-    },
-    "数据备份与恢复" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Backup & Restore" } }
-      }
-    },
-    "关于 Alef" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "About Alef" } }
-      }
-    },
-    "轻触跳过" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap to skip" } }
-      }
-    },
-    "从第一个字母开始 · 现代希伯来语" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start from the first letter · Modern Hebrew" } }
-      }
-    },
-    "最近搜索" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent Searches" } }
-      }
-    },
-    "热门检索推荐" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Popular Searches" } }
-      }
-    },
-    "清空" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear" } }
-      }
-    },
-    "词根家族速查" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Root Families" } }
-      }
-    },
-    "自定义头像与昵称" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Customize Avatar & Name" } }
-      }
-    },
-    "从相册选择图片" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Photo" } }
-      }
-    },
-    "移除照片" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove" } }
-      }
-    },
-    "用户昵称" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nickname" } }
-      }
-    },
-    "连续学习" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Streak" } }
-      }
-    },
-    "掌握字母" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Letters Mastered" } }
-      }
-    },
-    "到期与累计" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due & Total" } }
-      }
-    },
-    "字母掌握进度" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Alphabet Progress" } }
-      }
-    },
-    "查看" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "View" } }
-      }
-    }
+    "字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Alphabet" } } } },
+    "内容" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } } } },
+    "练习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Practice" } } } },
+    "规则" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Rules" } } } },
+    "搜索" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search" } } } },
+
+    "认识希伯来字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Hebrew Alphabet" } } } },
+    "内容库" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } } } },
+    "今日练习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Practice" } } } },
+    "全局搜索" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Global Search" } } } },
+    "我的与配置" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile & Settings" } } } },
+
+    "好" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } } } },
+    "完成" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } } } },
+    "取消" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } } } },
+    "编辑" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } } } },
+    "查看" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "View" } } } },
+    "重置" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset" } } } },
+    "清空" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear" } } } },
+    "继续" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } } } },
+    "开始" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Start" } } } },
+    "下一步" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Next" } } } },
+    "回到顶部" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Back to Top" } } } },
+    "轻触跳过" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap to skip" } } } },
+    "从第一个字母开始 · 现代希伯来语" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Start from the first letter · Modern Hebrew" } } } },
+
+    "全部" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } } } },
+    "需复习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Needs Review" } } } },
+    "已掌握" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Mastered" } } } },
+    "学习中" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning" } } } },
+    "未学习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlearned" } } } },
+    "收藏" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites" } } } },
+    "已学习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned" } } } },
+    "到期复习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due for Review" } } } },
+    "单词" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Words" } } } },
+    "短语" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Phrases" } } } },
+    "阅读" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Reading" } } } },
+
+    "字母掌握进度" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Alphabet Progress" } } } },
+    "没有需复习的字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No Letters Need Review" } } } },
+    "快捷操作" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Actions" } } } },
+    "显示项" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Display" } } } },
+    "手写体" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Cursive" } } } },
+    "仅看收藏" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites Only" } } } },
+    "卡片布局" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Card Grid" } } } },
+    "列表布局" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "List View" } } } },
+    "筛选" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Filter" } } } },
+    "筛选 · 已启用" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Filter · Active" } } } },
+    "筛选与排序" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Filter & Sort" } } } },
+    "包管理" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Packs" } } } },
+    "打开包管理" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Manage Packs" } } } },
+    "还没有固定学习包" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No Pinned Study Packs" } } } },
+
+    "已学习单词" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Learned Words" } } } },
+    "累计已学习词库" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Total Learned Vocabulary" } } } },
+    "拼写抽测" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Spelling Quiz" } } } },
+    "掌握状态筛选" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Mastery Filter" } } } },
+    "按复习紧迫度" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "By Review Urgency" } } } },
+    "按掌握度" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "By Mastery" } } } },
+    "按字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Alphabetical" } } } },
+    "暂无已学习单词" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No Learned Words Yet" } } } },
+    "已到期复习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due Now" } } } },
+    "明天复习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due Tomorrow" } } } },
+    "已记录学习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Recorded" } } } },
+
+    "搜字母、单词、短语、阅读、词根或规则…" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Search letters, words, phrases, readings, roots, or rules…" } } } },
+    "最近搜索" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent Searches" } } } },
+    "热门检索推荐" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Popular Searches" } } } },
+    "清除关键词" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear Search" } } } },
+    "词根家族速查" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Root Families" } } } },
+    "回顾已掌握与学习中词条" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Review mastered & learning words" } } } },
+    "按三辅音词根串联记忆" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Connect vocabulary by 3-letter roots" } } } },
+
+    "专项练习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Focused Practice" } } } },
+    "字母练习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Letter Drills" } } } },
+    "单词练习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Word Drills" } } } },
+    "易混音辨析" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Minimal Pairs" } } } },
+    "学习小游戏" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Mini Games" } } } },
+    "情景剧场" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Scenario Theater" } } } },
+    "今日复习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Today's Review" } } } },
+    "今日记词" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily Vocabulary" } } } },
+    "零基础入门路线" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Beginner Learning Path" } } } },
+
+    "拼读实验室" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Syllable Lab" } } } },
+    "音节合成与听辨" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Syllable Blending & Listening" } } } },
+    "词尾变形" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Final Forms (Sofit)" } } } },
+    "达盖什" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Dagesh (Begadkefat)" } } } },
+    "易混字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Confusable Letters" } } } },
+    "喉音字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Guttural Letters" } } } },
+    "元音点" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Vowel Marks (Niqqud)" } } } },
+    "前缀与后缀" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Prefixes & Suffixes" } } } },
+    "动词词干" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Verb Stems (Binyanim)" } } } },
+    "词根家族" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Root Families (Shoresh)" } } } },
+
+    "学习偏好" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Study Preferences" } } } },
+    "外观与设备" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance & Device" } } } },
+    "界面与内容语言" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "App Language" } } } },
+    "跟随系统" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "System" } } } },
+    "外观主题" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Theme" } } } },
+    "希伯来语写法" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Hebrew Script Style" } } } },
+    "语音与数据" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Audio & Data" } } } },
+    "学习成就" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Achievements" } } } },
+    "小组件" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Widgets" } } } },
+    "发音与音效" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Speech & Audio" } } } },
+    "已下载音频清理" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Downloaded Audio" } } } },
+    "本地语音识别" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "On-Device Speech Recognition" } } } },
+    "AI 与语音识别" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "AI & Speech Recognition" } } } },
+    "数据备份与恢复" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Backup & Restore" } } } },
+    "关于 Alef" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "About Alef" } } } },
+    "连续学习" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Streak" } } } },
+    "掌握字母" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Letters Mastered" } } } },
+    "到期与累计" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Due & Total" } } } },
+    "自定义头像与昵称" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Customize Avatar & Name" } } } },
+    "自定义照片头像" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom Photo Avatar" } } } },
+    "从相册选择图片" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Photo" } } } },
+    "移除照片" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove" } } } },
+    "用户昵称" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Nickname" } } } },
+    "精选字母与图案徽章" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Letter & Icon Badges" } } } },
+    "徽章底色渐变" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Badge Gradient" } } } },
+    "个人主页" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Profile" } } } },
+    "顶部圆钮预览" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Top Button" } } } },
+    "已使用自定义照片头像" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Using custom photo avatar" } } } },
+    "点按头像可上传照片或换徽章" : { "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap avatar to upload a photo or pick a badge" } } } }
   },
   "version" : "1.0"
 }
