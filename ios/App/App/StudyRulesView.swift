@@ -239,7 +239,7 @@ struct StudyRulesView: View {
                         variant("带达盖什", pair.withDagesh, pair: pair)
                         variant("不带达盖什", pair.withoutDagesh, pair: pair)
                     }
-                    Label(pair.modernPreserved ? "现代保留音变" : "现代读音已合并", systemImage: "waveform")
+                    Label(LocalizedStringKey(pair.modernPreserved ? "现代保留音变" : "现代读音已合并"), systemImage: "waveform")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(progress.theme.accent)
                     Text(pair.note).font(.subheadline)
@@ -258,8 +258,8 @@ struct StudyRulesView: View {
         }
         StudySectionTitle("词尾举例")
         StudyCard {
-            WordExampleRow(example: StudyExample(hebrew: "רוּחַ", transliteration: "ruach", meaning: "风", note: "带前置 Patach"))
-            WordExampleRow(example: StudyExample(hebrew: "אָח", transliteration: "ach", meaning: "兄弟", note: "已有 /a/，无需另加"))
+            WordExampleRow(example: StudyExample(hebrew: "רוּחַ", transliteration: "ruach", meaning: studyL10n("风"), note: studyL10n("带前置 Patach")))
+            WordExampleRow(example: StudyExample(hebrew: "אָח", transliteration: "ach", meaning: studyL10n("兄弟"), note: studyL10n("已有 /a/，无需另加")))
         }
         ForEach(content.letters.filter { $0.categories.contains("guttural") || $0.id == "resh" }) { letter in
             StudyCard {
@@ -558,7 +558,7 @@ private struct StudySyllablesView: View {
                         if answer != nil { next() }
                         else if let selection { grade(selection, solution: question.solution.id) }
                     } label: {
-                        Label(answer == nil ? "确认答案" : "下一题", systemImage: answer == nil ? "checkmark" : "arrow.right")
+                        Label(LocalizedStringKey(answer == nil ? "确认答案" : "下一题"), systemImage: answer == nil ? "checkmark" : "arrow.right")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(StudyButtonStyle(learningAction: true))
@@ -666,10 +666,10 @@ private struct StudySyllablesView: View {
         }
         StudyCard {
             DisclosureGroup {
-                WordExampleRow(example: StudyExample(hebrew: "סְלִיחָה", transliteration: "slicha", meaning: "对不起",
-                                                     note: "词首辅音下的 Shva 在这里静音。"), bundledOnly: true)
-                WordExampleRow(example: StudyExample(hebrew: "מְדַבֵּר", transliteration: "medaber", meaning: "说话",
-                                                     note: "词首辅音下的 Shva 在这里轻读 /e/。"), bundledOnly: true)
+                WordExampleRow(example: StudyExample(hebrew: "סְלִיחָה", transliteration: "slicha", meaning: studyL10n("对不起"),
+                                                     note: studyL10n("词首辅音下的 Shva 在这里静音。")), bundledOnly: true)
+                WordExampleRow(example: StudyExample(hebrew: "מְדַבֵּר", transliteration: "medaber", meaning: studyL10n("说话"),
+                                                     note: studyL10n("词首辅音下的 Shva 在这里轻读 /e/。")), bundledOnly: true)
             } label: {
                 StudyNotice(title: "Shva · 静音与轻读", symbol: "info.circle", note: "听两个例词，比较 Shva 的读法。")
             }

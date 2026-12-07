@@ -263,7 +263,7 @@ struct StudyGameView: View {
     private func header(_ round: StudyGameRound, retry: Bool) -> some View {
         StudyCard(padding: 10) {
             ProgressView(value: Double(round.answered), total: Double(round.total)) {
-                Text(retry ? "错题重练" : "已完成 \(round.answered) / \(round.total) 题")
+                Text(retry ? studyL10n("错题重练") : studyL10n("已完成 %lld / %lld 题", round.answered, round.total))
             }
             .tint(progress.theme.learningAction)
             ViewThatFits(in: .horizontal) {
@@ -325,7 +325,7 @@ struct StudyGameView: View {
                 .buttonStyle(.plain)
                 .disabled(answer != nil)
                 .accessibilityLabel(option.hebrew)
-                .accessibilityValue(opened ? "正确答案" : (missed ? "答案有误" : ""))
+                .accessibilityValue(opened ? studyL10n("正确答案") : (missed ? studyL10n("答案有误") : ""))
             }
         }
         .modifier(StudyComicMotion(value: answer))
@@ -414,7 +414,7 @@ struct StudyGameView: View {
             .background(answer == true ? progress.theme.successSurface : progress.theme.insetSurface,
                         in: RoundedRectangle(cornerRadius: 10))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spelling.isEmpty ? "拼写区域为空" : "已拼写 \(spelling)")
+            .accessibilityLabel(spelling.isEmpty ? studyL10n("拼写区域为空") : studyL10n("已拼写 %@", spelling))
         }
         if answer == nil {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 55), spacing: 8)], spacing: 8) {
@@ -582,7 +582,7 @@ struct StudyMatchingCard: Identifiable {
         var accessibilityText: String {
             switch self {
             case .hebrew(let text), .translation(let text): text
-            case .cursive(let letter): "手写体 \(letter.hebrew)"
+            case .cursive(let letter): studyL10n("手写体 %@", letter.hebrew)
             }
         }
     }
@@ -637,8 +637,8 @@ struct StudyMatchingGameView: View {
                 StudyCard(padding: 10) {
                     StudySectionTitle("已配对 \(round.matched.count / 2) / \(round.cards.count / 2) 对")
                     Text(answerRun.combo > 1
-                         ? "尝试 \(round.attempts) 次 · \(answerRun.combo) 连击"
-                         : "尝试 \(round.attempts) 次")
+                         ? studyL10n("尝试 %lld 次 · %lld 连击", round.attempts, answerRun.combo)
+                         : studyL10n("尝试 %lld 次", round.attempts))
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(progress.theme.mutedInk)
                 }
@@ -659,7 +659,7 @@ struct StudyMatchingGameView: View {
                 Button {
                     start()
                 } label: {
-                    Label(round.complete ? "再玩一局" : "重新发牌", systemImage: "shuffle").frame(maxWidth: .infinity)
+                    Label(LocalizedStringKey(round.complete ? "再玩一局" : "重新发牌"), systemImage: "shuffle").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(StudyButtonStyle(learningAction: round.complete))
             }
@@ -727,8 +727,8 @@ struct StudyMatchingGameView: View {
         .modifier(StudyComicMotion(value: revealed))
         .modifier(StudyComicMotion(value: matched))
         .disabled(revealed || round.hasMismatch)
-        .accessibilityLabel(revealed ? card.face.accessibilityText : "翻开第 \(position + 1) 张卡片")
-        .accessibilityValue(matched ? "已配对" : (revealed ? "已翻开" : "未翻开"))
+        .accessibilityLabel(revealed ? card.face.accessibilityText : studyL10n("翻开第 %lld 张卡片", position + 1))
+        .accessibilityValue(matched ? studyL10n("已配对") : (revealed ? studyL10n("已翻开") : studyL10n("未翻开")))
     }
 
     @ViewBuilder private func face(_ face: StudyMatchingCard.Face) -> some View {

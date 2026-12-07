@@ -402,17 +402,17 @@ struct StudySettingsView: View {
 
     private var reminderSummary: String {
         let pref = progress.reminderPreferences
-        return pref.enabled ? "\(pref.timeText)\(pref.onlyWhenDue ? " · 到期时" : "")" : "已关闭"
+        return pref.enabled ? "\(pref.timeText)\(pref.onlyWhenDue ? studyL10n(" · 到期时") : "")" : studyL10n("已关闭")
     }
 
     private var backupSubtitle: String? {
         switch folderSync.state {
         case .failed:
-            return "同步出错，点按查看详情"
+            return studyL10n("同步出错，点按查看详情")
         case .syncing:
-            return "正在同步 · \(folderSync.folderName ?? "iCloud Drive")"
+            return studyL10n("正在同步 · %@", folderSync.folderName ?? "iCloud Drive")
         case .synced, .idle:
-            return "自动同步 · \(folderSync.folderName ?? "iCloud Drive")"
+            return studyL10n("自动同步 · %@", folderSync.folderName ?? "iCloud Drive")
         case .unconfigured:
             return progress.backupReminderMessage()
         }
@@ -824,7 +824,7 @@ private struct StudyDownloadedAudioView: View {
                     showsClearAllConfirm = true
                 } label: {
                     Label(
-                        hasInstalled ? "清理全部已下载音频（\(totalSizeText)）" : "取消排队中的音频下载",
+                        hasInstalled ? studyL10n("清理全部已下载音频（%@）", totalSizeText) : studyL10n("取消排队中的音频下载"),
                         systemImage: "trash"
                     )
                     .font(.subheadline.weight(.semibold))
@@ -868,15 +868,15 @@ private struct StudyDownloadedAudioView: View {
         }
         .studyDetail("已下载音频清理")
         .confirmationDialog("清理全部已下载音频？", isPresented: $showsClearAllConfirm, titleVisibility: .visible) {
-            Button("清理全部（释放 \(totalSizeText)）", role: .destructive) {
+            Button(studyL10n("清理全部（释放 %@）", totalSizeText), role: .destructive) {
                 let count = courseAudio.installed.count
                 let freed = totalSizeText
                 let ok = courseAudio.removeAll()
                 if ok { expandedGroupIDs.removeAll() }
                 feedbackIsError = !ok
                 feedbackMessage = ok
-                    ? (count > 0 ? "已清理 \(count) 个音频包，释放 \(freed) 空间。" : "已取消全部待下载任务。")
-                    : "部分文件清理失败，请稍后重试。"
+                    ? (count > 0 ? studyL10n("已清理 %lld 个音频包，释放 %@ 空间。", count, freed) : studyL10n("已取消全部待下载任务。"))
+                    : studyL10n("部分文件清理失败，请稍后重试。")
             }
             Button("取消", role: .cancel) {}
         } message: {
@@ -891,14 +891,14 @@ private struct StudyDownloadedAudioView: View {
             titleVisibility: .visible
         ) {
             if let group = pendingGroupClear {
-                Button("清理本组（释放 \(Self.formatBytes(group.totalBytes))）", role: .destructive) {
+                Button(studyL10n("清理本组（释放 %@）", Self.formatBytes(group.totalBytes)), role: .destructive) {
                     let removed = courseAudio.remove(unitIDs: group.items.map(\.id))
                     let freed = Self.formatBytes(group.totalBytes)
                     if removed > 0 { expandedGroupIDs.remove(group.id) }
                     feedbackIsError = removed == 0
                     feedbackMessage = removed > 0
-                        ? "已清理「\(group.title)」中的 \(removed) 个音频包（约 \(freed)）。"
-                        : "本组音频当前无法清理，请等待下载完成后再试。"
+                        ? studyL10n("已清理「%@」中的 %lld 个音频包（约 %@）。", group.title, removed, freed)
+                        : studyL10n("本组音频当前无法清理，请等待下载完成后再试。")
                     pendingGroupClear = nil
                 }
             }
@@ -1379,7 +1379,7 @@ private struct StudyBackupView: View {
             if let reminder = progress.backupReminderMessage() {
                 StudyNotice(title: "建议保存新备份", symbol: "exclamationmark.shield", note: reminder, reminder: true)
             } else if let lastDate = progress.lastBackupDate {
-                StudyNotice(title: "最近备份 · \(lastDate.formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "zh_CN"))))",
+                StudyNotice(title: studyL10n("最近备份 · %@", lastDate.formatted(.dateTime.month().day().hour().minute().locale(progress.appLanguage.locale))),
                             symbol: "checkmark.shield")
             }
             StudySectionTitle("手动备份与导出")
@@ -1389,7 +1389,7 @@ private struct StudyBackupView: View {
             backupAction("从文件恢复", note: "选择一个 Alef JSON 备份", symbol: "square.and.arrow.down") { importing = true }
             Menu {
                 Button("复制备份", systemImage: "doc.on.doc", action: copyBackup)
-                Button(showsBackupText ? "收起文本输入" : "粘贴备份文本", systemImage: "doc.text") {
+                Button(LocalizedStringKey(showsBackupText ? "收起文本输入" : "粘贴备份文本"), systemImage: "doc.text") {
                     showsBackupText.toggle()
                 }
             } label: {
@@ -1508,7 +1508,7 @@ private struct StudyBackupView: View {
                         showsBackupText = false
                         status = .restored
                     } label: {
-                        Label(restoreMode == .restoreSnapshot ? "确认恢复到备份时点" : "确认补充数据",
+                        Label(LocalizedStringKey(restoreMode == .restoreSnapshot ? "确认恢复到备份时点" : "确认补充数据"),
                               systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(StudyButtonStyle(prominent: true))
@@ -1710,7 +1710,7 @@ private struct StudyFolderSyncSection: View {
                     .foregroundStyle(isFailed ? progress.theme.error : progress.theme.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(folderSync.folderName ?? "同步文件夹")
+                    Text(folderSync.folderName ?? studyL10n("同步文件夹"))
                         .font(.headline)
                         .foregroundStyle(progress.theme.ink)
                     Text(statusText)
@@ -1772,13 +1772,13 @@ private struct StudyFolderSyncSection: View {
     private var statusText: String {
         switch folderSync.state {
         case .unconfigured:
-            return "未配置"
+            return studyL10n("未配置")
         case .idle:
-            return "已连接 · 等待首次同步"
+            return studyL10n("已连接 · 等待首次同步")
         case .syncing:
-            return "正在同步 \(StudyFolderSyncManager.syncFileName)…"
+            return studyL10n("正在同步 %@…", StudyFolderSyncManager.syncFileName)
         case let .synced(date):
-            return "上次同步 · \(date.formatted(.dateTime.month().day().hour().minute().locale(Locale(identifier: "zh_CN"))))"
+            return studyL10n("上次同步 · %@", date.formatted(.dateTime.month().day().hour().minute().locale(progress.appLanguage.locale)))
         case let .failed(message):
             return message
         }
@@ -1865,7 +1865,7 @@ private struct StudyAISettingsView: View {
                             Label("密钥已保存在本机钥匙串", systemImage: "lock.fill")
                                 .foregroundStyle(progress.theme.success)
                         }
-                        SecureField(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥"), text: $draft)
+                        SecureField(LocalizedStringKey(hasKey ? "输入新密钥以替换" : (provider == .aliyun ? "粘贴网关测试密钥" : "粘贴 API 密钥")), text: $draft)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .privacySensitive()
@@ -2026,7 +2026,7 @@ private struct StudyAISettingsView: View {
             }
             try asset.data.write(to: sampleURL, options: .atomic)
             let transcript = try await localASR.transcribe(recording: sampleURL, expected: "שָׁלוֹם")
-            outcome = ("本地识别成功 · 结果：\(transcript.text)", true)
+            outcome = (studyL10n("本地识别成功 · 结果：%@", transcript.text), true)
         } catch {
             outcome = (error.localizedDescription, false)
         }
@@ -2053,7 +2053,7 @@ private struct StudyAISettingsView: View {
                 recording: sampleURL, expected: "שָׁלוֹם", provider: test.provider,
                 openRouterModel: test.model, gateway: test.gateway
             )
-            result = ("连接成功 · 识别结果：\(transcript.text)", true)
+            result = (studyL10n("连接成功 · 识别结果：%@", transcript.text), true)
         } catch {
             result = ((error as? StudyAIError ?? .requestFailed).localizedDescription, false)
         }
@@ -2279,10 +2279,10 @@ private struct StudyAvatarEditorSheet: View {
                         progress.userProfile = updated
                         photoError = nil
                     } else {
-                        photoError = "无法读取所选图片，请换一张重试。"
+                        photoError = studyL10n("无法读取所选图片，请换一张重试。")
                     }
                 } catch {
-                    photoError = "读取图片失败：\(error.localizedDescription)"
+                    photoError = studyL10n("读取图片失败：%@", error.localizedDescription)
                 }
                 pickedPhoto = nil
             }

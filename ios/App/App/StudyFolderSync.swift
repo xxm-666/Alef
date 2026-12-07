@@ -452,12 +452,12 @@ final class StudyFolderSyncManager {
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
-            let name = url.lastPathComponent.isEmpty ? "同步文件夹" : url.lastPathComponent
+            let name = url.lastPathComponent.isEmpty ? studyL10n("同步文件夹") : url.lastPathComponent
             folderGeneration += 1
             saveBookmark(bookmark, name: name)
             await sync(progress: progress, force: true)
         } catch {
-            state = .failed("无法保存文件夹访问权限：\(error.localizedDescription)")
+            state = .failed(studyL10n("无法保存文件夹访问权限：%@", error.localizedDescription))
         }
     }
 
@@ -502,7 +502,7 @@ final class StudyFolderSyncManager {
                     do {
                         remote = try progress.parseSyncDocument(remoteData)
                     } catch {
-                        state = .failed("同步文件 \(Self.syncFileName) 格式无效，已保留本机数据。")
+                        state = .failed(studyL10n("同步文件 %@ 格式无效，已保留本机数据。", Self.syncFileName))
                         return
                     }
 
@@ -550,13 +550,13 @@ final class StudyFolderSyncManager {
                     }
 
                     if localChanged && remoteChanged {
-                        lastSummary = "已双向合并本机与云端进度"
+                        lastSummary = studyL10n("已双向合并本机与云端进度")
                     } else if localChanged {
-                        lastSummary = "已从同步文件夹恢复最新进度"
+                        lastSummary = studyL10n("已从同步文件夹恢复最新进度")
                     } else if remoteChanged {
-                        lastSummary = "已将本机进度同步到文件夹"
+                        lastSummary = studyL10n("已将本机进度同步到文件夹")
                     } else {
-                        lastSummary = "本机与同步文件夹已是最新"
+                        lastSummary = studyL10n("本机与同步文件夹已是最新")
                     }
                 } else if !localSnapshot.isEmpty {
                     let timestamp = max(progress.localUpdatedAt, Int64(now.timeIntervalSince1970 * 1_000))
@@ -571,9 +571,9 @@ final class StudyFolderSyncManager {
                     }
                     guard progress.syncRevision == localRevision else { continue }
                     progress.markBackupExported(on: now)
-                    lastSummary = "已创建并上传 \(Self.syncFileName)"
+                    lastSummary = studyL10n("已创建并上传 %@", Self.syncFileName)
                 } else if force {
-                    lastSummary = "已连接同步文件夹，开始学习后将自动同步"
+                    lastSummary = studyL10n("已连接同步文件夹，开始学习后将自动同步")
                 } else {
                     state = .idle
                     return
@@ -587,12 +587,12 @@ final class StudyFolderSyncManager {
                 guard folderGeneration == generation else { continue }
                 remoteConflicts += 1
                 if remoteConflicts >= 5 {
-                    state = .failed("同步文件持续变化，请稍后再试。")
+                    state = .failed(studyL10n("同步文件持续变化，请稍后再试。"))
                     return
                 }
             } catch {
                 guard folderGeneration == generation else { continue }
-                state = .failed("同步失败：\(error.localizedDescription)")
+                state = .failed(studyL10n("同步失败：%@", error.localizedDescription))
                 return
             }
         }

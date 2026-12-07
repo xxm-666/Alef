@@ -248,7 +248,7 @@ private struct StudyShortcutsWidgetView: View {
     private func shortcutContent(_ title: String, symbol: String) -> some View {
         VStack(spacing: 7) {
             Image(systemName: symbol).font(.title2).accessibilityHidden(true)
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, minHeight: 60)
         .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))

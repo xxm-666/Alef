@@ -195,15 +195,15 @@ final class StudyReminderManager {
         content.sound = .default
         if preferences.onlyWhenDue {
             let counts = reviews.counts(dueAt: fireDate)
-            content.title = "Alef · 有 \(counts.words + counts.letters) 项复习已到期"
+            content.title = studyL10n("Alef · 有 %lld 项复习已到期", counts.words + counts.letters)
             switch (counts.words, counts.letters) {
-            case (0, let letters): content.body = "有 \(letters) 个到期字母等你回顾。"
-            case (let words, 0): content.body = "有 \(words) 个到期单词等你回顾。"
-            case (let words, let letters): content.body = "有 \(words) 个单词和 \(letters) 个字母等你回顾。"
+            case (0, let letters): content.body = studyL10n("有 %lld 个到期字母等你回顾。", letters)
+            case (let words, 0): content.body = studyL10n("有 %lld 个到期单词等你回顾。", words)
+            case (let words, let letters): content.body = studyL10n("有 %lld 个单词和 %lld 个字母等你回顾。", words, letters)
             }
         } else {
-            content.title = "Alef · 每日希伯来语时间"
-            content.body = "可以复习到期内容，或继续学习新词。"
+            content.title = studyL10n("Alef · 每日希伯来语时间")
+            content.body = studyL10n("可以复习到期内容，或继续学习新词。")
         }
         let trigger: UNCalendarNotificationTrigger
         if preferences.onlyWhenDue {

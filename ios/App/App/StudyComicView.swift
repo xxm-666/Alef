@@ -57,7 +57,7 @@ enum StudyComicScenario: String, CaseIterable, Identifiable {
     }
 
     var actCountBadge: String {
-        "\(actCount) 幕 · \(categoryTag)"
+        studyL10n("%lld 幕 · %@", actCount, studyL10n(categoryTag))
     }
 }
 
@@ -1058,7 +1058,10 @@ private struct StudyDialogueComicView: View {
                 Button {
                     startAct(idx, autoSpeak: true)
                 } label: {
-                    Text(isDone ? "✓ \(act.stepLabel)" : "\(idx + 1).\(act.stepLabel)")
+                    HStack(spacing: 2) {
+                        Text(isDone ? "✓" : "\(idx + 1).")
+                        Text(LocalizedStringKey(act.stepLabel))
+                    }
                         .font(.caption2.weight(.bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -1118,9 +1121,9 @@ private struct StudyDialogueComicView: View {
                     speakIfAvailable(currentAct.partner.hebrew)
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
                         hotspotTip = ScenarioHotspotTip(
-                            title: "\(scenario.partnerRole)刚刚说",
+                            title: studyL10n("%@刚刚说", studyL10n(scenario.partnerRole)),
                             hebrew: showNiqqud ? currentAct.partner.hebrew : currentAct.partner.unpointed,
-                            subtitle: "\(currentAct.partner.transliteration) · \(currentAct.partner.meaningZh)"
+                            subtitle: "\(currentAct.partner.transliteration) · \(studyL10n(currentAct.partner.meaningZh))"
                         )
                     }
                 },
@@ -1175,7 +1178,7 @@ private struct StudyDialogueComicView: View {
                 }
                 VStack(alignment: .trailing, spacing: 3) {
                     HStack {
-                        Text(bubble.speaker)
+                        Text(LocalizedStringKey(bubble.speaker))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(bubble.tint)
                         Spacer(minLength: 4)
@@ -1194,7 +1197,7 @@ private struct StudyDialogueComicView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if (showTranslation || bubble.alwaysShowMeaning), let zh = bubble.meaningZh {
-                        Text(zh)
+                        Text(LocalizedStringKey(zh))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1234,7 +1237,7 @@ private struct StudyDialogueComicView: View {
         case .interact:
             guard let solution = currentAct.solutionChoice, let reply = solution.partnerReplyHebrew else { return nil }
             return StageBubbleContent(
-                speaker: "\(scenario.partnerRole)回应",
+                speaker: studyL10n("%@回应", studyL10n(scenario.partnerRole)),
                 hebrew: showNiqqud ? reply : withoutHebrewMarks(reply),
                 transliteration: nil,
                 meaningZh: solution.partnerReplyZh,
@@ -1281,7 +1284,10 @@ private struct StudyDialogueComicView: View {
                 action()
             }
         } label: {
-            Text(active ? "✓ \(title)" : title)
+            HStack(spacing: 3) {
+                if active { Text("✓") }
+                Text(LocalizedStringKey(title))
+            }
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1301,7 +1307,7 @@ private struct StudyDialogueComicView: View {
     private var bilingualPopupCard: some View {
         StudyCard(padding: 14, spacing: 10) {
             HStack {
-                Text(scenario.cardPopupTitle)
+                Text(LocalizedStringKey(scenario.cardPopupTitle))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(progress.theme.ink)
                 Spacer()
@@ -1324,13 +1330,13 @@ private struct StudyDialogueComicView: View {
                             HStack {
                                 Text(item.emoji)
                                 Spacer()
-                                Text(item.tag)
+                                Text(LocalizedStringKey(item.tag))
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(progress.theme.accent)
                             }
                             HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 16)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
-                            Text(item.meaningZh)
+                            Text(LocalizedStringKey(item.meaningZh))
                                 .font(.caption2)
                                 .foregroundStyle(progress.theme.mutedInk)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1371,13 +1377,13 @@ private struct StudyDialogueComicView: View {
                         speakIfAvailable(entry.hebrew)
                     } label: {
                         HStack(spacing: 8) {
-                            Text(entry.isUser ? "你" : scenario.partnerRole)
+                            Text(LocalizedStringKey(entry.isUser ? "你" : scenario.partnerRole))
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(entry.isUser ? progress.theme.success : progress.theme.mutedInk)
                                 .frame(width: 46, alignment: .leading)
                             VStack(alignment: .trailing, spacing: 2) {
                                 HebrewText(text: showNiqqud ? entry.hebrew : entry.unpointed, size: 16)
-                                Text(entry.meaningZh)
+                                Text(LocalizedStringKey(entry.meaningZh))
                                     .font(.caption2)
                                     .foregroundStyle(progress.theme.mutedInk)
                             }
@@ -1400,7 +1406,7 @@ private struct StudyDialogueComicView: View {
             currentAct.choices.first(where: { $0.id == id })
         }
         return StudyCard(padding: 14, spacing: 10) {
-            Text(currentAct.sceneNote)
+            Text(LocalizedStringKey(currentAct.sceneNote))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(progress.theme.ink)
 
@@ -1471,7 +1477,7 @@ private struct StudyDialogueComicView: View {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(progress.theme.success)
-                    Text(interaction.doneText)
+                    Text(LocalizedStringKey(interaction.doneText))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.success)
                 }
@@ -1479,9 +1485,12 @@ private struct StudyDialogueComicView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(progress.theme.successSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                Text("💡 \(interaction.culturalTip)")
-                    .font(.caption)
-                    .foregroundStyle(progress.theme.mutedInk)
+                HStack(alignment: .top, spacing: 4) {
+                    Text("💡")
+                    Text(LocalizedStringKey(interaction.culturalTip))
+                }
+                .font(.caption)
+                .foregroundStyle(progress.theme.mutedInk)
 
                 Button {
                     if actIndex < acts.count - 1 {
@@ -1492,10 +1501,18 @@ private struct StudyDialogueComicView: View {
                         audio.playFeedback(.correct, scope: audioScope)
                     }
                 } label: {
-                    Text(actIndex < acts.count - 1
-                         ? "进入第 \(actIndex + 2) 幕：\(acts[actIndex + 1].stepLabel)"
-                         : "完成本单元 · 查看复盘")
-                        .frame(maxWidth: .infinity)
+                    Group {
+                        if actIndex < acts.count - 1 {
+                            HStack(spacing: 4) {
+                                Text("进入第 \(actIndex + 2) 幕")
+                                Text("·")
+                                Text(LocalizedStringKey(acts[actIndex + 1].stepLabel))
+                            }
+                        } else {
+                            Text("完成本单元 · 查看复盘")
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(StudyButtonStyle(learningAction: true))
             } else {
@@ -1508,7 +1525,7 @@ private struct StudyDialogueComicView: View {
                         Text("请先在上方动画画面中互动")
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(progress.theme.ink)
-                        Text("轻点画面中闪烁的「\(interaction.label)」按钮触发下一段交互。")
+                        Text(LocalizedStringKey(interaction.label))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -1516,8 +1533,11 @@ private struct StudyDialogueComicView: View {
                 Button {
                     performStageInteraction()
                 } label: {
-                    Text("\(interaction.emoji) \(interaction.label)")
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 6) {
+                        Text(interaction.emoji)
+                        Text(LocalizedStringKey(interaction.label))
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(StudyButtonStyle(prominent: true))
             }
@@ -1540,11 +1560,14 @@ private struct StudyDialogueComicView: View {
                     Text(String(repeating: "★", count: stars) + String(repeating: "☆", count: 3 - stars))
                         .font(.headline)
                 }
-                Text(scenario.summaryHeadline)
+                Text(LocalizedStringKey(scenario.summaryHeadline))
                     .font(.title3.weight(.bold))
-                Text("\(scenario.summaryDescription)（本轮小插曲 \(mistakes) 次）。")
-                    .font(.caption)
-                    .foregroundStyle(Color.white.opacity(0.92))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringKey(scenario.summaryDescription))
+                    Text("本轮小插曲 \(mistakes) 次")
+                }
+                .font(.caption)
+                .foregroundStyle(Color.white.opacity(0.92))
             }
 
             StudyCard(padding: 14, spacing: 10) {
@@ -1840,7 +1863,7 @@ private struct ScenarioCinemaStage: View {
                                     Circle()
                                         .fill(Color.orange)
                                         .frame(width: 6, height: 6)
-                                    Text(act.title)
+                                    Text(LocalizedStringKey(act.title))
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(progress.theme.ink)
                                 }
@@ -1874,7 +1897,7 @@ private struct ScenarioCinemaStage: View {
                             hotspotButton(emoji: "💭", tint: .orange, label: "查看内心想法", action: onTapCustomer)
                                 .position(x: geo.size.width * act.customerHotspot.x, y: geo.size.height * act.customerHotspot.y)
 
-                            hotspotButton(emoji: "🔊", tint: .teal, label: "重听\(partnerRole)台词", action: onTapPartner)
+                            hotspotButton(emoji: "🔊", tint: .teal, label: studyL10n("重听%@台词", studyL10n(partnerRole)), action: onTapPartner)
                                 .position(x: geo.size.width * act.partnerHotspot.x, y: geo.size.height * act.partnerHotspot.y)
                         }
 
@@ -1883,7 +1906,7 @@ private struct ScenarioCinemaStage: View {
                             Button(action: onTapStageCTA) {
                                 HStack(spacing: 6) {
                                     Text(act.interaction.emoji)
-                                    Text(act.interaction.label)
+                                    Text(LocalizedStringKey(act.interaction.label))
                                         .font(.caption.weight(.bold))
                                 }
                                 .foregroundStyle(Color.white)
@@ -1919,13 +1942,13 @@ private struct ScenarioCinemaStage: View {
                             if let tip = hotspotTip {
                                 HStack(spacing: 8) {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(tip.title)
+                                        Text(LocalizedStringKey(tip.title))
                                             .font(.caption2.weight(.bold))
                                             .foregroundStyle(progress.theme.ink)
                                         if let he = tip.hebrew {
                                             HebrewText(text: he, size: 15)
                                         }
-                                        Text(tip.subtitle)
+                                        Text(LocalizedStringKey(tip.subtitle))
                                             .font(.caption2)
                                             .foregroundStyle(progress.theme.mutedInk)
                                             .lineLimit(2)
@@ -1948,7 +1971,7 @@ private struct ScenarioCinemaStage: View {
                                             Button {
                                                 onSelectFrame(idx)
                                             } label: {
-                                                Text(label)
+                                                Text(LocalizedStringKey(label))
                                                     .font(.caption2.weight(.bold))
                                                     .padding(.horizontal, 8)
                                                     .padding(.vertical, 4)

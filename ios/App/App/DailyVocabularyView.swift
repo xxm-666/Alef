@@ -353,8 +353,8 @@ private struct DailyVocabularyView: View {
             if activePack != nil || !today.groups.isEmpty {
                 StudyCard {
                     StudySectionTitle("今日计划")
-                    Text(activePack.map { "当前从「\($0.title)」优先选取未学高频词，每组最多 \(DailyVocabularyPlan.groupSize) 词。" }
-                         ?? "当前未选定新词包，以下保留今日已开始的分组。")
+                    Text(activePack.map { studyL10n("当前从「%@」优先选取未学高频词，每组最多 %lld 词。", studyL10n($0.title), DailyVocabularyPlan.groupSize) }
+                         ?? studyL10n("当前未选定新词包，以下保留今日已开始的分组。"))
                         .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
                     meter("已完成 \(today.completedCount) / \(today.groups.count) 组",
                           value: today.completedCount, total: today.groups.count, label: "今日分组进度")
@@ -533,7 +533,7 @@ private struct DailyVocabularyView: View {
         let selected = group.choices?.selectedWordID
         let options = choiceOptions?.question == choiceQuestion(for: group) ? choiceOptions?.words ?? [] : []
         return VStack(alignment: .leading, spacing: 12) {
-            quizMeter(group, title: "\(stage.title) · 第 \(group.choiceOffset + 1) / \(total) 题")
+            quizMeter(group, title: studyL10n("%@ · 第 %lld / %lld 题", studyL10n(stage.title), group.choiceOffset + 1, total))
             StudyCard(highlighted: stage != .writtenMeaning) {
                 switch stage {
                 case .writtenMeaning:
@@ -709,7 +709,7 @@ private struct DailyVocabularyView: View {
                                     .foregroundStyle(progress.theme.mutedInk)
                             }
                             Spacer(minLength: 4)
-                            PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)的发音")
+                            PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: studyL10n("播放%@的发音", word.meaningZh))
                         }
                     }
                 }
@@ -718,7 +718,7 @@ private struct DailyVocabularyView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(group.isComplete ? "返回结果" : "继续学习") { reviewingGroup = nil }
+                    Button(LocalizedStringKey(group.isComplete ? "返回结果" : "继续学习")) { reviewingGroup = nil }
                 }
             }
         }
@@ -958,7 +958,7 @@ private struct DailyVocabularyPackPickerSheet: View {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(progress.theme.ink)
-                    Text("\(subtitle) · 待学 \(remaining)/\(total)")
+                    Text(studyL10n("%@ · 待学 %lld/%lld", studyL10n(subtitle), remaining, total))
                         .font(.caption)
                         .foregroundStyle(progress.theme.mutedInk)
                         .lineLimit(2)

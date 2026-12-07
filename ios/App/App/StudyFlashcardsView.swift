@@ -268,7 +268,7 @@ struct StudyFlashcardsView: View {
             StudySegments(title: "卡片范围", options: scopes, selection: setting(\.deckScope))
             StudySectionTitle("正面字形")
             StudySegments(title: "正面字形", options: frontStyles, selection: setting(\.frontType))
-            Button(shuffledIDs == nil ? "打乱顺序" : "恢复字母顺序",
+            Button(LocalizedStringKey(shuffledIDs == nil ? "打乱顺序" : "恢复字母顺序"),
                    systemImage: shuffledIDs == nil ? "shuffle" : "arrow.counterclockwise") {
                 resetDeck(shuffle: shuffledIDs == nil)
             }
@@ -577,7 +577,7 @@ private struct FlashQuizView: View {
                         feedbackView(question, answer: answer).id("flash-result")
                     }
                 } else if started {
-                    ContentUnavailableView(reviewing ? "没有到期的字母" : "没有可用题目",
+                    ContentUnavailableView(LocalizedStringKey(reviewing ? "没有到期的字母" : "没有可用题目"),
                                            systemImage: reviewing ? "calendar.badge.checkmark" : "rectangle.on.rectangle")
                 }
             }
@@ -707,7 +707,7 @@ private struct FlashQuizView: View {
                             next()
                         }
                     } label: {
-                        Label(finishing ? "查看复习结果" : "下一题", systemImage: "arrow.right").frame(maxWidth: .infinity)
+                        Label(LocalizedStringKey(finishing ? "查看复习结果" : "下一题"), systemImage: "arrow.right").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(StudyButtonStyle(learningAction: true))
                 } else {
@@ -715,7 +715,7 @@ private struct FlashQuizView: View {
                         if let selection { grade(selection, solution: question.solution) }
                     } label: {
                         let buttonTitle = requeuedIds.contains(question.letter.id) ? "提交补练" : "提交并记录复习"
-                        Label(reviewing ? buttonTitle : "确认答案", systemImage: "checkmark")
+                        Label(LocalizedStringKey(reviewing ? buttonTitle : "确认答案"), systemImage: "checkmark")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(StudyButtonStyle(learningAction: true))
@@ -757,10 +757,10 @@ private struct FlashQuizView: View {
 
     private func prompt(for kind: LetterQuizKind) -> String {
         switch kind {
-        case .cursiveToBlock: "请选择手写体对应的印刷字母。"
-        case .sofitMatch: "请选择这个字母的词尾形。"
-        case .dagesh: "请选择这个字形的现代读音。"
-        default: "请选择字母名称与现代读音。"
+        case .cursiveToBlock: studyL10n("请选择手写体对应的印刷字母。")
+        case .sofitMatch: studyL10n("请选择这个字母的词尾形。")
+        case .dagesh: studyL10n("请选择这个字形的现代读音。")
+        default: studyL10n("请选择字母名称与现代读音。")
         }
     }
 
@@ -813,7 +813,7 @@ private struct FlashQuizView: View {
         case .sofitMatch:
             solution = target.sofit ?? target.hebrew
             possible = distractorPool.compactMap(\.sofit)
-            explanation = target.sofitInfo?.rule ?? "\(target.hebrew) 的词尾形是 \(solution)。"
+            explanation = target.sofitInfo?.rule ?? studyL10n("%@ 的词尾形是 %@。", target.hebrew, solution)
         case .cursiveToBlock:
             solution = target.hebrew
             possible = distractorPool.map(\.hebrew)
@@ -824,7 +824,7 @@ private struct FlashQuizView: View {
             solution = variant.modernIpa
             glyph = variant.glyph
             possible = distractorPool.compactMap(\.begadkefat).flatMap { [$0.withDagesh.modernIpa, $0.withoutDagesh.modernIpa] }
-            explanation = "\(variant.name)：现代 \(variant.modernIpa)，古典 \(variant.biblicalIpa)。\(variants.note)"
+            explanation = studyL10n("%@：现代 %@，古典 %@。%@", studyL10n(variant.name), variant.modernIpa, variant.biblicalIpa, studyL10n(variants.note))
             modernExample = variants.modernExample(for: variant)
         default:
             solution = soundLabel(target)

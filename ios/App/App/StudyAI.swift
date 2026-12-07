@@ -42,7 +42,7 @@ enum StudyAIProvider: String, CaseIterable, Identifiable {
         switch self {
         case .openAI: "OpenAI"
         case .openRouter: "OpenRouter"
-        case .aliyun: "阿里云 · 希伯来语"
+        case .aliyun: studyL10n("阿里云 · 希伯来语")
         }
     }
 
@@ -128,19 +128,19 @@ enum StudyAIError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unavailable: "此版本仅支持设备上的跟读对比。"
-        case .storage: "无法访问本机钥匙串，请解锁设备后重试。"
-        case .invalidKey: "请输入完整的 API 密钥，密钥中不能包含空格或换行。"
-        case .noKey: "请先到「我的 → AI 功能」保存此服务的密钥。"
-        case .invalidGateway: "请输入有效的 HTTPS 阿里云测试网关地址。"
-        case .timedOut: "识别服务响应超时，请稍后重试。"
-        case .offline: "当前网络无法连接识别服务，请检查网络后重试。"
-        case .serviceNotFound: "找不到服务或模型，请检查服务地址和模型设置。"
-        case .invalidRecording: "无法读取这次录音，请重录后再试。"
-        case .unauthorized: "识别服务拒绝了请求，请检查 API 密钥和项目权限。"
-        case .quota: "识别服务已达到请求频率或用量上限，请检查账户用量后重试。"
-        case .requestFailed: "暂时无法连接或完成识别，请稍后重试。"
-        case .noSpeech: "没有识别到可对照的希伯来语，请清楚地读一遍再试。"
+        case .unavailable: studyL10n("此版本仅支持设备上的跟读对比。")
+        case .storage: studyL10n("无法访问本机钥匙串，请解锁设备后重试。")
+        case .invalidKey: studyL10n("请输入完整的 API 密钥，密钥中不能包含空格或换行。")
+        case .noKey: studyL10n("请先到「我的 → AI 功能」保存此服务的密钥。")
+        case .invalidGateway: studyL10n("请输入有效的 HTTPS 阿里云测试网关地址。")
+        case .timedOut: studyL10n("识别服务响应超时，请稍后重试。")
+        case .offline: studyL10n("当前网络无法连接识别服务，请检查网络后重试。")
+        case .serviceNotFound: studyL10n("找不到服务或模型，请检查服务地址和模型设置。")
+        case .invalidRecording: studyL10n("无法读取这次录音，请重录后再试。")
+        case .unauthorized: studyL10n("识别服务拒绝了请求，请检查 API 密钥和项目权限。")
+        case .quota: studyL10n("识别服务已达到请求频率或用量上限，请检查账户用量后重试。")
+        case .requestFailed: studyL10n("暂时无法连接或完成识别，请稍后重试。")
+        case .noSpeech: studyL10n("没有识别到可对照的希伯来语，请清楚地读一遍再试。")
         }
     }
 }

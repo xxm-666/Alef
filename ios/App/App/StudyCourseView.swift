@@ -89,7 +89,7 @@ struct StudyCoursePackPreviewView: View {
                         Text(stage?.title ?? pack.title)
                             .font(.title3.weight(.bold))
                             .foregroundStyle(Color.white)
-                        Text(packTotal > 0 ? "本包已学 \(packDone) / \(packTotal) 课" : "阶段内容即将上线")
+                        Text(packTotal > 0 ? studyL10n("本包已学 %lld / %lld 课", packDone, packTotal) : studyL10n("阶段内容即将上线"))
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(Color.white.opacity(0.86))
@@ -106,7 +106,7 @@ struct StudyCoursePackPreviewView: View {
                     NavigationLink {
                         StudyCourseHomeView(pack: pack, content: content)
                     } label: {
-                        Label(isUnlocked ? "进入课程空间" : "查看解锁与考核", systemImage: isUnlocked ? "map.fill" : "lock.open.fill")
+                        Label(LocalizedStringKey(isUnlocked ? "进入课程空间" : "查看解锁与考核"), systemImage: isUnlocked ? "map.fill" : "lock.open.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(progress.theme.accent)
                             .frame(maxWidth: .infinity, minHeight: 42)
@@ -374,7 +374,7 @@ struct StudyCourseHomeView: View {
                 Text("规划规模：\(roadmap.unitsCount) 单元 · \(roadmap.lessonsCount) 课")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(progress.theme.accent)
-                Text("阶段跃迁：\(roadmap.stepGoal)")
+                Text(studyL10n("阶段跃迁：%@", studyL10n(roadmap.stepGoal)))
                     .font(.subheadline)
                     .foregroundStyle(progress.theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -412,7 +412,7 @@ struct StudyCourseHomeView: View {
                         .font(.headline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer()
-                    Text(isUnlocked ? "已解锁 · 待上线" : "即将上线")
+                    Text(LocalizedStringKey(isUnlocked ? "已解锁 · 待上线" : "即将上线"))
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(isUnlocked ? progress.theme.success : progress.theme.reminder)
                         .padding(.horizontal, 8)
@@ -422,7 +422,7 @@ struct StudyCourseHomeView: View {
                 Text("规划规模：\(roadmap.unitsCount) 单元 · \(roadmap.lessonsCount) 课")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(progress.theme.accent)
-                Text("阶段跃迁：\(roadmap.stepGoal)")
+                Text(studyL10n("阶段跃迁：%@", studyL10n(roadmap.stepGoal)))
                     .font(.subheadline)
                     .foregroundStyle(progress.theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -549,7 +549,7 @@ struct StudyCourseHomeView: View {
                 }
             } label: {
                 HStack {
-                    Text(showCapstoneDetails ? "收起结业演练" : "展开结业演练")
+                    Text(LocalizedStringKey(showCapstoneDetails ? "收起结业演练" : "展开结业演练"))
                         .font(.caption.weight(.semibold))
                     Spacer()
                     Image(systemName: showCapstoneDetails ? "chevron.up" : "chevron.down")
@@ -809,7 +809,7 @@ struct StudyCourseUnitView: View {
                                         .lineLimit(2)
                                 }
                                 if let evaluation {
-                                    Label(evaluation.isCompleted ? "已完成" : evaluation.title,
+                                    Label(LocalizedStringKey(evaluation.isCompleted ? "已完成" : evaluation.title),
                                           systemImage: evaluation.isCompleted ? "checkmark.circle.fill" : evaluation.symbol)
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(evaluation.isCompleted ? progress.theme.success : progress.theme.error)
@@ -967,7 +967,7 @@ private struct StudyCourseUnitAudioStatus: View {
                     ProgressView(value: fraction)
                         .frame(width: 56)
                         .accessibilityHidden(true)
-                    Text(fraction >= 1 ? "正在校验音频" : "正在下载音频 \(Int(fraction * 100))%")
+                    Text(fraction >= 1 ? studyL10n("正在校验音频") : studyL10n("正在下载音频 %lld%%", Int(fraction * 100)))
                         .monospacedDigit()
                 }
                 .foregroundStyle(progress.theme.accent)
@@ -1117,10 +1117,10 @@ struct StudyCourseLessonView: View {
 
         var fullTitle: String {
             switch self {
-            case .warmup: "情景热身"
-            case .dialogue: "对话剧场"
-            case .practice: "实战演练"
-            case .wrapup: "课后小结"
+            case .warmup: studyL10n("情景热身")
+            case .dialogue: studyL10n("对话剧场")
+            case .practice: studyL10n("实战演练")
+            case .wrapup: studyL10n("课后小结")
             }
         }
     }
@@ -1132,10 +1132,10 @@ struct StudyCourseLessonView: View {
 
         var title: String {
             switch self {
-            case .rehearsal: "先演后读"
-            case .roleplay: "角色回应"
-            case .blind: "盲听闯关"
-            case .full: "双语精读"
+            case .rehearsal: studyL10n("先演后读")
+            case .roleplay: studyL10n("角色回应")
+            case .blind: studyL10n("盲听闯关")
+            case .full: studyL10n("双语精读")
             }
         }
 
@@ -1150,10 +1150,10 @@ struct StudyCourseLessonView: View {
 
         var subtitle: String {
             switch self {
-            case .rehearsal: "依照提示和私卡先开口，演完再展开双语示范"
-            case .roleplay: "选出或说出正确希伯来语回应，推动对方自动接话"
-            case .blind: "隐藏原文与中文，听懂并选对意思后推进下一句"
-            case .full: "完整展开双语原文与音译，适合自由通读与跟读"
+            case .rehearsal: studyL10n("依照提示和私卡先开口，演完再展开双语示范")
+            case .roleplay: studyL10n("选出或说出正确希伯来语回应，推动对方自动接话")
+            case .blind: studyL10n("隐藏原文与中文，听懂并选对意思后推进下一句")
+            case .full: studyL10n("完整展开双语原文与音译，适合自由通读与跟读")
             }
         }
     }
@@ -1323,7 +1323,7 @@ struct StudyCourseLessonView: View {
                     Button {
                         showNiqqud.toggle()
                     } label: {
-                        Text(showNiqqud ? "●点" : "○点")
+                        Text(LocalizedStringKey(showNiqqud ? "●点" : "○点"))
                             .font(.caption.weight(.bold))
                     }
                     .accessibilityLabel(showNiqqud ? "隐藏元音点" : "显示元音点")
@@ -1351,7 +1351,7 @@ struct StudyCourseLessonView: View {
                         }
                         .buttonStyle(StudyButtonStyle())
                     } else {
-                        Text(heardWarmupDialogue ? "已听完，可进入对话" : "先听对话再进入")
+                        Text(LocalizedStringKey(heardWarmupDialogue ? "已听完，可进入对话" : "先听对话再进入"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(progress.theme.mutedInk)
                             .lineLimit(1)
@@ -1511,7 +1511,7 @@ struct StudyCourseLessonView: View {
                         HStack(spacing: 8) {
                             Image(systemName: isPlayingWarmupDialogue ? "stop.fill" : "play.fill")
                                 .font(.caption.weight(.bold))
-                            Text(isPlayingWarmupDialogue ? "停止播放" : (heardWarmupDialogue ? "再听一次" : "听对话"))
+                            Text(LocalizedStringKey(isPlayingWarmupDialogue ? "停止播放" : (heardWarmupDialogue ? "再听一次" : "听对话")))
                                 .font(.subheadline.weight(.bold))
                         }
                         .foregroundStyle(progress.theme.accent)
@@ -1526,7 +1526,7 @@ struct StudyCourseLessonView: View {
 
             if lesson.dialoguePractice != nil, unit.materialA != nil || unit.materialB != nil {
                 StudyCard(padding: 14, spacing: 8) {
-                    DisclosureGroup(stage.code == "C2" ? "初听后查看材料甲、乙" : "查看材料甲、乙") {
+                    DisclosureGroup(LocalizedStringKey(stage.code == "C2" ? "初听后查看材料甲、乙" : "查看材料甲、乙")) {
                         StudyCourseMaterialsView(unitID: unit.id, materialA: unit.materialA, materialB: unit.materialB)
                             .padding(.top, 8)
                     }
@@ -1556,7 +1556,7 @@ struct StudyCourseLessonView: View {
 
     private var listeningCard: some View {
         StudyCard(padding: 14, spacing: 10) {
-            Label(lesson.listening?.title ?? "第一遍带着问题听", systemImage: "headphones")
+            Label(LocalizedStringKey(lesson.listening?.title ?? "第一遍带着问题听"), systemImage: "headphones")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(progress.theme.ink)
             Text(lesson.listenQuestion)
@@ -1572,7 +1572,7 @@ struct StudyCourseLessonView: View {
                         recordingKey: CourseRecordingField.listening.key(owner: lesson.id, index: index, text: paragraph)
                     )
                 }
-                DisclosureGroup(listening.note == nil ? "初听后查看原句" : "查看讲稿与带练说明") {
+                DisclosureGroup(LocalizedStringKey(listening.note == nil ? "初听后查看原句" : "查看讲稿与带练说明")) {
                     VStack(alignment: .leading, spacing: 10) {
                         if let note = listening.note {
                             Text(note)
@@ -1810,7 +1810,7 @@ struct StudyCourseLessonView: View {
             StudyCoursePracticeCards(cards: practice.cards)
 
             StudyCard(padding: 14, spacing: 10) {
-                DisclosureGroup(practice.cue == nil ? "查看双语对话" : "演完后查看双语示范") {
+                DisclosureGroup(LocalizedStringKey(practice.cue == nil ? "查看双语对话" : "演完后查看双语示范")) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                             completedDialogueBubble(index: index, line: line)
@@ -1840,7 +1840,7 @@ struct StudyCourseLessonView: View {
                 HStack(spacing: 8) {
                     ProgressView()
                         .controlSize(.small)
-                    Text("\(nextLine?.speaker ?? "对方")正在回应…")
+                    Text(studyL10n("%@正在回应…", nextLine?.speaker ?? studyL10n("对方")))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(progress.theme.mutedInk)
                 }
@@ -1963,7 +1963,7 @@ struct StudyCourseLessonView: View {
                     replyInputMode = replyInputMode == .choose ? .speak : .choose
                     wrongReplyIndex = nil
                 } label: {
-                    Text(replyInputMode == .choose ? "切到开口说" : "切到选句回应")
+                    Text(LocalizedStringKey(replyInputMode == .choose ? "切到开口说" : "切到选句回应"))
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(progress.theme.mutedInk)
                         .padding(.horizontal, 8)
@@ -2054,7 +2054,7 @@ struct StudyCourseLessonView: View {
                         audio.playFeedback(.wrong, scope: audioScope)
                     }
                 } label: {
-                    Text((isWrong ? "× 再听一遍试试：" : "") + option.meaningZh)
+                    Text((isWrong ? studyL10n("× 再听一遍试试：") : "") + option.meaningZh)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(isWrong ? progress.theme.error : progress.theme.ink)
                         .padding(12)
@@ -2173,10 +2173,10 @@ struct StudyCourseLessonView: View {
 
     private func nextActTitle(dialogueComplete: Bool) -> String {
         switch act {
-        case .warmup: "进入对话"
-        case .dialogue: dialogueComplete ? "进入练习" : "跳过，直接练习"
-        case .practice: "查看小结"
-        case .wrapup: "下一幕"
+        case .warmup: studyL10n("进入对话")
+        case .dialogue: dialogueComplete ? studyL10n("进入练习") : studyL10n("跳过，直接练习")
+        case .practice: studyL10n("查看小结")
+        case .wrapup: studyL10n("下一幕")
         }
     }
 
@@ -2268,7 +2268,7 @@ struct StudyCourseLessonView: View {
                             HebrewText(text: option.hebrew, size: 19)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                             if isPicked {
-                                Text((option.isCorrect ? "✓ 准确回应：" : "× 再想想：") + option.meaningZh)
+                                Text((option.isCorrect ? studyL10n("✓ 准确回应：") : studyL10n("× 再想想：")) + option.meaningZh)
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(option.isCorrect ? progress.theme.success : progress.theme.error)
                             } else {
@@ -2349,7 +2349,7 @@ struct StudyCourseLessonView: View {
 
             StudyCard(highlighted: true, padding: 14, spacing: 10) {
                 HStack {
-                    Text(lesson.splitRoleCard != nil || lesson.swapCheck != nil || lesson.closedBookDrill != nil ? "阶段 3 · 换条件独立演练" : "阶段 2 · 换条件独立演练")
+                    Text(LocalizedStringKey(lesson.splitRoleCard != nil || lesson.swapCheck != nil || lesson.closedBookDrill != nil ? "阶段 3 · 换条件独立演练" : "阶段 2 · 换条件独立演练"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.accent)
                     Spacer()
@@ -2358,7 +2358,7 @@ struct StudyCourseLessonView: View {
                             showTransferReference.toggle()
                         }
                     } label: {
-                        Text(showTransferReference ? "收起参考" : "查看参考")
+                        Text(LocalizedStringKey(showTransferReference ? "收起参考" : "查看参考"))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(progress.theme.accent)
                     }
@@ -2537,7 +2537,7 @@ private struct StudyCourseSkipExamView: View {
                                 finished = true
                             }
                         } label: {
-                            Text(currentIndex + 1 < questions.count ? "下一题" : "查看考核结果")
+                            Text(LocalizedStringKey(currentIndex + 1 < questions.count ? "下一题" : "查看考核结果"))
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(StudyButtonStyle(prominent: true))
@@ -2569,17 +2569,17 @@ private struct StudyCourseSkipExamView: View {
                     .font(.title2)
                     .foregroundStyle(passed ? progress.theme.success : progress.theme.reminder)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(passed ? "考核通过！已解锁 \(targetCode)" : "暂未通过跳级考核")
+                    Text(passed ? studyL10n("考核通过！已解锁 %@", targetCode) : studyL10n("暂未通过跳级考核"))
                         .font(.headline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
-                    Text("本次答对 \(correctCount) / \(questions.count) 题（通过线：\(requiredCorrectCount) 题）")
+                    Text(studyL10n("本次答对 %lld / %lld 题（通过线：%lld 题）", correctCount, questions.count, requiredCorrectCount))
                         .font(.caption)
                         .foregroundStyle(progress.theme.mutedInk)
                 }
             }
             Text(passed
-                 ? "你已掌握 \(prerequisiteStage.code) 核心交际表达，\(targetCode) 阶段已为你解锁。"
-                 : "建议先复习 \(prerequisiteStage.code) 的薄弱单元，准备好后随时可以重新参加考核。")
+                 ? studyL10n("你已掌握 %@ 核心交际表达，%@ 阶段已为你解锁。", prerequisiteStage.code, targetCode)
+                 : studyL10n("建议先复习 %@ 的薄弱单元，准备好后随时可以重新参加考核。", prerequisiteStage.code))
                 .font(.subheadline)
                 .foregroundStyle(progress.theme.ink)
                 .fixedSize(horizontal: false, vertical: true)

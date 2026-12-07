@@ -52,10 +52,10 @@ import SwiftUI
             product = try await Product.products(for: [Self.productID]).first {
                 $0.id == Self.productID && $0.type == .nonConsumable
             }
-            if product == nil { message = "暂时无法取得 App Store 价格，请稍后重试。" }
+            if product == nil { message = studyL10n("暂时无法取得 App Store 价格，请稍后重试。") }
         } catch {
             guard !Task.isCancelled else { return }
-            message = "暂时无法联系 App Store，请检查网络后重试。"
+            message = studyL10n("暂时无法联系 App Store，请检查网络后重试。")
         }
     }
 
@@ -68,7 +68,7 @@ import SwiftUI
             switch try await product.purchase() {
             case .success(let result):
                 guard let transaction = verifiedEdition(from: result) else {
-                    message = "无法验证购买。请稍后尝试恢复购买。"
+                    message = studyL10n("无法验证购买。请稍后尝试恢复购买。")
                     return
                 }
                 entitlementRefresh += 1
@@ -76,15 +76,15 @@ import SwiftUI
                 hasResolvedEntitlements = true
                 await transaction.finish()
             case .pending:
-                message = "购买正在等待付款或批准。完成后会自动解锁。"
+                message = studyL10n("购买正在等待付款或批准。完成后会自动解锁。")
             case .userCancelled:
                 break
             @unknown default:
-                message = "App Store 尚未确认购买。请稍后尝试恢复购买。"
+                message = studyL10n("App Store 尚未确认购买。请稍后尝试恢复购买。")
             }
         } catch {
             guard !Task.isCancelled else { return }
-            message = "购买未完成，请稍后重试。"
+            message = studyL10n("购买未完成，请稍后重试。")
         }
     }
 
@@ -97,10 +97,10 @@ import SwiftUI
             try await AppStore.sync()
             await refreshEntitlements()
             guard !Task.isCancelled else { return }
-            message = ownsFullEdition ? "已恢复 Alef 完整版。" : "此 Apple 账号暂无 Alef 完整版的购买记录。"
+            message = ownsFullEdition ? studyL10n("已恢复 Alef 完整版。") : studyL10n("此 Apple 账号暂无 Alef 完整版的购买记录。")
         } catch {
             guard !Task.isCancelled else { return }
-            message = "暂时无法恢复购买，请检查 Apple 账号和网络。"
+            message = studyL10n("暂时无法恢复购买，请检查 Apple 账号和网络。")
         }
     }
 

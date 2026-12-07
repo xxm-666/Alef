@@ -94,7 +94,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
             audioRecorder.delegate = self
             audioRecorder.isMeteringEnabled = true
             guard audioRecorder.record(forDuration: Self.maxRecordingDuration) else {
-                errorMessage = "无法开始录音，请重试。"
+                errorMessage = studyL10n("无法开始录音，请重试。")
                 releaseSession()
                 return
             }
@@ -106,7 +106,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
             state = .recording
             startMetering()
         } catch {
-            errorMessage = "麦克风暂时不可用，请重试。"
+            errorMessage = studyL10n("麦克风暂时不可用，请重试。")
             releaseSession()
         }
     }
@@ -147,14 +147,14 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
             let audioPlayer = try AVAudioPlayer(contentsOf: recordingURL)
             audioPlayer.delegate = self
             guard audioPlayer.play() else {
-                errorMessage = "无法播放跟读录音。"
+                errorMessage = studyL10n("无法播放跟读录音。")
                 releaseSession()
                 return
             }
             player = audioPlayer
             state = .playing
         } catch {
-            errorMessage = "无法播放跟读录音。"
+            errorMessage = studyL10n("无法播放跟读录音。")
             releaseSession()
         }
     }
@@ -487,18 +487,18 @@ struct StudySpeechRhythm {
         let feedback: String
         if pauseCount != reference.pauseCount && pauseMatch < 0.95 {
             feedback = pauseCount > reference.pauseCount
-                ? "你的录音停顿更多，可以跟着原音连读。"
-                : "原音停顿更多，可以跟着它的断句。"
+                ? studyL10n("你的录音停顿更多，可以跟着原音连读。")
+                : studyL10n("原音停顿更多，可以跟着它的断句。")
         } else if timingRatio < 0.8 {
-            feedback = "整体偏快，试着放慢一点。"
+            feedback = studyL10n("整体偏快，试着放慢一点。")
         } else if timingRatio > 1.35 {
-            feedback = "整体偏慢，试着跟紧原音。"
+            feedback = studyL10n("整体偏慢，试着跟紧原音。")
         } else if Double(longestExtraPause) / Double(sampleCount) * duration >= 0.18 {
-            feedback = "录音中有一段停顿比原音长，再听一次停顿的位置。"
+            feedback = studyL10n("录音中有一段停顿比原音长，再听一次停顿的位置。")
         } else if pauseMatch < 0.90 {
-            feedback = "停顿位置有差异，试着跟着原音的断句。"
+            feedback = studyL10n("停顿位置有差异，试着跟着原音的断句。")
         } else {
-            feedback = "时长和停顿与原音接近。"
+            feedback = studyL10n("时长和停顿与原音接近。")
         }
         return StudyRhythmComparison(
             score: score, paceScore: Int((durationMatch * 100).rounded()),
@@ -612,14 +612,14 @@ enum StudyRecordingIssue: Error, Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .noReference: "此内容缺少可用的内置原音，仍可回放录音。"
-        case .unreadable: "无法读取这次录音，请重录后再试。"
-        case .tooShort: "录音太短，未评分。请读完后再停止录音。"
-        case .tooQuiet: "未检测到足够的发声，未评分。请靠近麦克风重录。"
-        case .clipped: "声音过响，录音可能失真。请离麦克风远一点再录。"
-        case .noisy: "这段录音可能有持续背景声。请换到安静一点的地方再试。"
-        case .possiblyCutOff: "这次跟读可能没有录完整。请完整读一遍，读完再停止录音。"
-        case .possibleRepeat: "录音里可能有两遍跟读。重录时请只读一遍。"
+        case .noReference: studyL10n("此内容缺少可用的内置原音，仍可回放录音。")
+        case .unreadable: studyL10n("无法读取这次录音，请重录后再试。")
+        case .tooShort: studyL10n("录音太短，未评分。请读完后再停止录音。")
+        case .tooQuiet: studyL10n("未检测到足够的发声，未评分。请靠近麦克风重录。")
+        case .clipped: studyL10n("声音过响，录音可能失真。请离麦克风远一点再录。")
+        case .noisy: studyL10n("这段录音可能有持续背景声。请换到安静一点的地方再试。")
+        case .possiblyCutOff: studyL10n("这次跟读可能没有录完整。请完整读一遍，读完再停止录音。")
+        case .possibleRepeat: studyL10n("录音里可能有两遍跟读。重录时请只读一遍。")
         }
     }
 }
@@ -884,7 +884,7 @@ struct ShadowingPracticeCard: View {
                     HStack(spacing: 10) {
                         ProgressView()
                             .tint(progress.theme.accent)
-                        Text(localASREnabled && localASR.isInstalled ? "正在准备离线语音分析…" : "正在分析节奏与声学特征…")
+                        Text(LocalizedStringKey(localASREnabled && localASR.isInstalled ? "正在准备离线语音分析…" : "正在分析节奏与声学特征…"))
                             .font(.footnote)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -1057,18 +1057,18 @@ struct ShadowingPracticeCard: View {
         case .playing:
             if let segment = recorder.playingSegment {
                 let names = ["开头", "中段", "结尾"]
-                let label = names.indices.contains(segment) ? names[segment] : "分段"
-                return "分段对比 · \(label)"
+                let label = names.indices.contains(segment) ? studyL10n(names[segment]) : studyL10n("分段")
+                return studyL10n("分段对比 · %@", label)
             }
-            return "正在回放"
+            return studyL10n("正在回放")
         case .recorded:
-            if isPlayingReference { return "正在播放原音" }
+            if isPlayingReference { return studyL10n("正在播放原音") }
             if let dur = recorder.lastRecordingDuration {
-                return "已录 \(dur.formatted(.number.precision(.fractionLength(1))))s"
+                return studyL10n("已录 %@s", dur.formatted(.number.precision(.fractionLength(1))))
             }
-            return "已完成录音"
+            return studyL10n("已完成录音")
         case .idle:
-            return isPlayingReference ? "正在播放原音" : "仅本机暂存 · 10s"
+            return isPlayingReference ? studyL10n("正在播放原音") : studyL10n("仅本机暂存 · 10s")
         }
     }
 
@@ -1130,7 +1130,7 @@ struct ShadowingPracticeCard: View {
             Button {
                 playReferenceAudio()
             } label: {
-                Label(referenceTitle ?? "原音", systemImage: "speaker.wave.2")
+                Label(LocalizedStringKey(referenceTitle ?? "原音"), systemImage: "speaker.wave.2")
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -1198,7 +1198,7 @@ struct ShadowingPracticeCard: View {
                 if recorder.playingSegment != nil { recorder.stopPlayback() }
                 recorder.togglePlayback()
             } label: {
-                Label(playingRecording ? "停止" : "回放",
+                Label(LocalizedStringKey(playingRecording ? "停止" : "回放"),
                       systemImage: playingRecording ? "stop.fill" : "play.fill")
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
@@ -1255,10 +1255,10 @@ struct ShadowingPracticeCard: View {
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                 )
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(isError ? progress.theme.error : progress.theme.ink)
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1334,7 +1334,7 @@ struct ShadowingPracticeCard: View {
                 withAnimation(.easeInOut(duration: 0.18)) { preferredEngine = engine }
             }
         } label: {
-            Label(title, systemImage: symbol)
+            Label(LocalizedStringKey(title), systemImage: symbol)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(selected ? progress.theme.accent : progress.theme.mutedInk)
                 .padding(.horizontal, 9)
@@ -1348,7 +1348,7 @@ struct ShadowingPracticeCard: View {
     private var activeCloudBadgeTitle: String {
         if let lastCloudProvider { return lastCloudProvider.title }
         if configuredProviders.count == 1, let only = configuredProviders.first { return only.title }
-        return "云端 AI"
+        return studyL10n("云端 AI")
     }
 
     @ViewBuilder
@@ -1356,7 +1356,7 @@ struct ShadowingPracticeCard: View {
         if !localASR.isInstalled {
             setupGuideCard(
                 title: "尚未下载离线语音模型（Ivrit）",
-                message: "请先到「我的 → \(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别")」下载离线模型，下载后即可全程设备端离线转写。"
+                message: studyL10n("请先到「我的 → %@」下载离线模型，下载后即可全程设备端离线转写。", studyL10n(StudyDistribution.isAppStore ? "本地语音识别" : "AI 与语音识别"))
             )
         } else if localRequest != nil {
             aiLoadingCard(message: "正在设备端用 Ivrit 离线转写…")
@@ -1400,7 +1400,7 @@ struct ShadowingPracticeCard: View {
                     message: "请在「我的 → AI 与语音识别」中启用云端服务并保存密钥后再试。"
                 )
             } else if let req = aiRequest {
-                aiLoadingCard(message: "正在通过 \(req.provider.title) 识别录音…")
+                aiLoadingCard(message: studyL10n("正在通过 %@ 识别录音…", req.provider.title))
             } else if let provider = displayProvider, let result = aiResults[provider] {
                 switch result {
                 case .success(let transcript):
@@ -1411,7 +1411,7 @@ struct ShadowingPracticeCard: View {
                     )
                 case .failure(let error):
                     VStack(alignment: .leading, spacing: 8) {
-                        issueBanner(title: "\(provider.title) 识别失败", message: error.localizedDescription, isError: true)
+                        issueBanner(title: studyL10n("%@ 识别失败", provider.title), message: error.localizedDescription, isError: true)
                         aiTriggerButton(
                             title: "重新用云端 AI 识别",
                             subtitle: "发送前确认 ›",
@@ -1431,7 +1431,7 @@ struct ShadowingPracticeCard: View {
         }
         .confirmationDialog("发送本次跟读录音？", isPresented: $showsAIProviders, titleVisibility: .visible) {
             ForEach(configuredProviders) { provider in
-                Button("同意并发送至 \(provider.title)") {
+                Button(studyL10n("同意并发送至 %@", provider.title)) {
                     startAIComparison(recording: recording, provider: provider)
                 }
             }
@@ -1444,11 +1444,11 @@ struct ShadowingPracticeCard: View {
     private func aiTriggerButton(title: String, subtitle: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Label(title, systemImage: symbol)
+                Label(LocalizedStringKey(title), systemImage: symbol)
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(progress.theme.accent)
                 Spacer(minLength: 4)
-                Text(subtitle)
+                Text(LocalizedStringKey(subtitle))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(progress.theme.mutedInk)
             }
@@ -1470,7 +1470,7 @@ struct ShadowingPracticeCard: View {
                 ProgressView()
                     .controlSize(.small)
                     .tint(progress.theme.accent)
-                Text(message)
+                Text(LocalizedStringKey(message))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(progress.theme.accent)
             }
@@ -1486,10 +1486,10 @@ struct ShadowingPracticeCard: View {
 
     private func setupGuideCard(title: String, message: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(progress.theme.ink)
-            Text(message)
+            Text(LocalizedStringKey(message))
                 .font(.caption)
                 .foregroundStyle(progress.theme.mutedInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1518,8 +1518,8 @@ struct ShadowingPracticeCard: View {
                         .font(.caption2.weight(.bold))
                     Text(
                         isPerfect
-                            ? "全句一致 · \(transcript.matchedWordCount)/\(max(1, transcript.expectedWordCount)) 词"
-                            : "命中 \(transcript.matchedWordCount)/\(max(1, transcript.expectedWordCount)) 词 · \(diffCount) 处差异"
+                            ? studyL10n("全句一致 · %lld/%lld 词", transcript.matchedWordCount, max(1, transcript.expectedWordCount))
+                            : studyL10n("命中 %lld/%lld 词 · %lld 处差异", transcript.matchedWordCount, max(1, transcript.expectedWordCount), diffCount)
                     )
                     .font(.caption.weight(.bold))
                     .monospacedDigit()
@@ -1693,20 +1693,20 @@ struct ShadowingPracticeCard: View {
 
     private func tokenStatusLabel(_ status: StudyAITranscriptToken.Status) -> String {
         switch status {
-        case .matched: "已命中"
-        case .missing: "疑似漏读或替换"
-        case .extra: "疑似多读或替换"
+        case .matched: studyL10n("已命中")
+        case .missing: studyL10n("疑似漏读或替换")
+        case .extra: studyL10n("疑似多读或替换")
         }
     }
 
     private func tokenInspectorStrip(_ token: SelectedToken) -> some View {
         let message: String = switch token.status {
         case .matched:
-            "「\(token.text)」发音清晰命中。"
+            studyL10n("「%@」发音清晰命中。", token.text)
         case .missing:
-            "「\(token.text)」疑似漏读或被替换，可点右侧原音重点对照。"
+            studyL10n("「%@」疑似漏读或被替换，可点右侧原音重点对照。", token.text)
         case .extra:
-            "「\(token.text)」是识别到的多读或替换词，请结合原音核对。"
+            studyL10n("「%@」是识别到的多读或替换词，请结合原音核对。", token.text)
         }
 
         return HStack(spacing: 8) {
@@ -1737,7 +1737,7 @@ struct ShadowingPracticeCard: View {
     private func legendDot(color: Color, title: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 7, height: 7)
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(progress.theme.mutedInk)
         }
@@ -1755,17 +1755,17 @@ struct ShadowingPracticeCard: View {
         let transcript = activeTranscript
         let displayScore = transcript?.combinedScore(rhythmScore: result.score) ?? result.score
         let ringColor = scoreTint(for: displayScore)
-        let titleText = transcript != nil ? "综合跟读评分" : "语速与节奏参考"
+        let titleText = transcript != nil ? studyL10n("综合跟读评分") : studyL10n("语速与节奏参考")
         let summaryText: String = {
             if let transcript {
                 if transcript.isExactMatch {
-                    return "发音清晰命中 · \(result.feedback)"
+                    return studyL10n("发音清晰命中 · %@", result.feedback)
                 }
                 let diffCount = transcript.missingWords.count + transcript.extraWords.count
-                return "有 \(diffCount) 处词音差异 · 可对照上方高亮词"
+                return studyL10n("有 %lld 处词音差异 · 可对照上方高亮词", diffCount)
             }
             if localRequest != nil {
-                return "正在用 Ivrit 离线识别，完成后更新综合分…"
+                return studyL10n("正在用 Ivrit 离线识别，完成后更新综合分…")
             }
             return result.feedback
         }()
@@ -1823,7 +1823,7 @@ struct ShadowingPracticeCard: View {
                     Spacer(minLength: 4)
 
                     HStack(spacing: 3) {
-                        Text(showsComparisonDetails ? "收起" : "分段")
+                        Text(LocalizedStringKey(showsComparisonDetails ? "收起" : "分段"))
                         Image(systemName: showsComparisonDetails ? "chevron.up" : "chevron.down")
                             .font(.caption2.weight(.bold))
                     }
@@ -1848,7 +1848,7 @@ struct ShadowingPracticeCard: View {
 
     private func metricChip(label: String, value: Int) -> some View {
         HStack(spacing: 3) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .foregroundStyle(progress.theme.mutedInk)
             Text("\(value)")
                 .fontWeight(.bold)
@@ -1907,7 +1907,7 @@ struct ShadowingPracticeCard: View {
 
     private func durationBarRow(label: String, duration: Double, ratio: Double, color: Color) -> some View {
         HStack(spacing: 8) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(progress.theme.mutedInk)
                 .frame(width: 34, alignment: .leading)
@@ -1954,7 +1954,7 @@ struct ShadowingPracticeCard: View {
             layout {
                 ForEach(result.segments.indices, id: \.self) { index in
                     let segment = result.segments[index]
-                    let name = names.indices.contains(index) ? names[index] : "第 \(index + 1) 段"
+                    let name = names.indices.contains(index) ? studyL10n(names[index]) : studyL10n("第 %lld 段", index + 1)
                     let playing = recorder.playingSegment == index
                     let isWeak = weakestIndex == index
                     let tint = scoreTint(for: segment.score)
@@ -1987,7 +1987,7 @@ struct ShadowingPracticeCard: View {
                                 }
                             }
                             .frame(height: 4)
-                            Text(playing ? "播放中…" : (isWeak ? "建议重听" : "点击对比"))
+                            Text(LocalizedStringKey(playing ? "播放中…" : (isWeak ? "建议重听" : "点击对比")))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(
                                     playing ? progress.theme.success : (isWeak ? progress.theme.reminder : progress.theme.mutedInk)
@@ -2073,14 +2073,14 @@ struct ShadowingPracticeCard: View {
     }
 
     private var aiUploadDisclosure: String {
-        var sections = ["所选服务将收到本次录音并进行转写。Alef 会在设备上将转写结果与原句对比。服务可能留存录音并按用量计费。"]
+        var sections = [studyL10n("所选服务将收到本次录音并进行转写。Alef 会在设备上将转写结果与原句对比。服务可能留存录音并按用量计费。")]
         if configuredProviders.contains(.openRouter) {
-            sections.append("OpenRouter 会将录音路由至 \(openRouterModel.title) 的服务提供方。")
+            sections.append(studyL10n("OpenRouter 会将录音路由至 %@ 的服务提供方。", openRouterModel.title))
         }
         if configuredProviders.contains(.aliyun),
            let endpoint = try? StudyAIProvider.aliyun.endpoint(gateway: aiGateway),
            let host = endpoint.host {
-            sections.append("阿里云选项会先将录音发送至你配置的网关 \(host)。")
+            sections.append(studyL10n("阿里云选项会先将录音发送至你配置的网关 %@。", host))
         }
         return sections.joined(separator: "\n")
     }

@@ -624,9 +624,9 @@ enum WordFrequency: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .common: "常用"
-        case .regular: "较常用"
-        case .extended: "扩展"
+        case .common: studyL10n("常用")
+        case .regular: studyL10n("较常用")
+        case .extended: studyL10n("扩展")
         }
     }
 }
@@ -644,9 +644,9 @@ enum WordDifficulty: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .beginner: "入门"
-        case .intermediate: "进阶"
-        case .advanced: "挑战"
+        case .beginner: studyL10n("入门")
+        case .intermediate: studyL10n("进阶")
+        case .advanced: studyL10n("挑战")
         }
     }
 }
@@ -828,19 +828,19 @@ struct SpellingComparison: Equatable {
         if wrongPositions.isEmpty && missingPositions.isEmpty && extraPositions.isEmpty {
             summary = ""
         } else if finalMismatchOnly {
-            summary = "第 \(wrongPositions[0]) 位注意词尾形（从右往左数）"
+            summary = studyL10n("第 %lld 位注意词尾形（从右往左数）", wrongPositions[0])
         } else {
             var parts: [String] = []
             if !wrongPositions.isEmpty {
-                parts.append("第 \(formatPositions(wrongPositions)) 位有误")
+                parts.append(studyL10n("第 %@ 位有误", formatPositions(wrongPositions)))
             }
             if !missingPositions.isEmpty {
-                parts.append("第 \(formatPositions(missingPositions)) 位缺少字母")
+                parts.append(studyL10n("第 %@ 位缺少字母", formatPositions(missingPositions)))
             }
             if !extraPositions.isEmpty {
-                parts.append("第 \(formatPositions(extraPositions)) 位多写了字母")
+                parts.append(studyL10n("第 %@ 位多写了字母", formatPositions(extraPositions)))
             }
-            summary = parts.joined(separator: "，") + "（从右往左数）"
+            summary = parts.joined(separator: studyL10n("，")) + studyL10n("（从右往左数）")
         }
 
         return SpellingComparison(tokens: tokens, summary: summary, isExactMatch: summary.isEmpty)
@@ -926,9 +926,9 @@ struct StudyReading: Decodable, Identifiable {
 
             var title: String {
                 switch self {
-                case .modernSynthesis: "现代合成发音"
-                case .scriptureReading: "经文朗读"
-                case .traditionalChant: "传统吟诵"
+                case .modernSynthesis: studyL10n("现代合成发音")
+                case .scriptureReading: studyL10n("经文朗读")
+                case .traditionalChant: studyL10n("传统吟诵")
                 }
             }
         }

@@ -42,7 +42,7 @@ struct RainyTransferSession {
             }
         }
 
-        var label: String { "\(rawValue) 站 · \(landmark)旁" }
+        var label: String { studyL10n("%@ 站 · %@旁", rawValue, studyL10n(landmark)) }
     }
 
     struct Choice: Identifiable {
@@ -107,7 +107,7 @@ struct RainyTransferSession {
     mutating func chooseStop(_ stop: Stop) -> Bool {
         guard phase == .chooseStop, !foundStop else { return false }
         guard stop == .market else {
-            recordMistake("这是\(stop.landmark)旁的站。重听司机说的地标，留意 ליד（在……旁边）。",
+            recordMistake(studyL10n("这是%@旁的站。重听司机说的地标，留意 ליד（在……旁边）。", studyL10n(stop.landmark)),
                           recap: "重听 ליד השוק（市场旁边）。")
             return false
         }
@@ -188,7 +188,7 @@ struct StudyRainyTransferView: View {
                     .disabled(isPlayingSequence)
             } else {
                 StudyHeading(title: RainyTransferSession.actTitles[session.phase.actIndex],
-                             eyebrow: "雨天换乘 · 第 \(session.phase.actIndex + 1) 幕 / \(RainyTransferSession.actTitles.count) 幕")
+                             eyebrow: studyL10n("雨天换乘 · 第 %lld 幕 / %lld 幕", session.phase.actIndex + 1, RainyTransferSession.actTitles.count))
                 if session.phase == .askDriver {
                     Text("雨刚停。你想坐公交去火车站，先问问面前的司机。")
                         .font(.subheadline)
@@ -337,7 +337,7 @@ struct StudyRainyTransferView: View {
             StudyCard {
                 StudySectionTitle("下一班还有多久到？")
                 actionButton("播放广播", symbol: "speaker.wave.2", action: playAnnouncement)
-                Button(showBroadcastText ? "收起希伯来语原文" : "查看希伯来语原文") {
+                Button(LocalizedStringKey(showBroadcastText ? "收起希伯来语原文" : "查看希伯来语原文")) {
                     showBroadcastText.toggle()
                     if showBroadcastText, !isPlayingSequence { session.reviewAnnouncement() }
                 }
@@ -349,7 +349,7 @@ struct StudyRainyTransferView: View {
                     let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                     layout {
                         ForEach(waitOptions, id: \.self) { minutes in
-                            actionButton("\(minutes) 分钟", symbol: "clock") {
+                            actionButton(studyL10n("%lld 分钟", minutes), symbol: "clock") {
                                 let correct = session.chooseWait(minutes)
                                 audio.playFeedback(correct ? .correct : .wrong, scope: audioScope)
                             }
@@ -383,7 +383,7 @@ struct StudyRainyTransferView: View {
         StudyHeroCard {
             Text("换乘路线已确认").font(.title3.weight(.bold))
             Text("在市场旁的 B 站换乘，下一班 10 分钟后到。")
-            Text(session.recapTip ?? "你听出了 עשר דקות（十分钟）。")
+            Text(LocalizedStringKey(session.recapTip ?? "你听出了 עשר דקות（十分钟）。"))
                 .font(.subheadline)
         }
     }
@@ -504,11 +504,11 @@ struct StudyRainyTransferView: View {
                                            alwaysShowTranslation: Bool = false) -> some View {
         if let line = phrase(id) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(speaker).font(.caption.weight(.bold)).foregroundStyle(progress.theme.accent)
+                Text(LocalizedStringKey(speaker)).font(.caption.weight(.bold)).foregroundStyle(progress.theme.accent)
                 HStack(spacing: 8) {
                     if canReplay {
                         PronunciationButton(hebrew: line.hebrew, iconOnly: true,
-                                            title: "重听\(speaker)的台词", bundledOnly: true)
+                                            title: studyL10n("重听%@的台词", studyL10n(speaker)), bundledOnly: true)
                             .disabled(isPlayingSequence)
                     }
                     phraseText(line, alwaysShowTranslation: alwaysShowTranslation)
@@ -534,7 +534,7 @@ struct StudyRainyTransferView: View {
 
     private func actionButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol)
+            Label(LocalizedStringKey(title), systemImage: symbol)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(StudyButtonStyle(learningAction: true))

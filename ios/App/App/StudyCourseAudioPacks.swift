@@ -504,7 +504,7 @@ struct StudyCourseAudioIndex: Sendable {
             task.resume()
         } catch {
             task.cancel()
-            errors[unitID] = "无法保存下载任务，请检查设备剩余空间。"
+            errors[unitID] = studyL10n("无法保存下载任务，请检查设备剩余空间。")
         }
     }
 
@@ -548,7 +548,7 @@ struct StudyCourseAudioIndex: Sendable {
                 errors[unitID] = nil
                 removedCount += 1
             } catch {
-                errors[unitID] = "暂时无法删除此音频包。"
+                errors[unitID] = studyL10n("暂时无法删除此音频包。")
             }
         }
         if removedCount > 0 {
@@ -612,7 +612,7 @@ struct StudyCourseAudioIndex: Sendable {
             errors[unitID] = nil
             index.apply(unitID: unitID, from: previous, to: pack, installed: installed)
         } else if !cancelled {
-            errors[unitID] = error ?? "音频校验或安装失败。"
+            errors[unitID] = error ?? studyL10n("音频校验或安装失败。")
         }
         startQueuedAutomaticDownloads()
     }
@@ -648,9 +648,9 @@ struct StudyCourseAudioIndex: Sendable {
            (200 ... 299).contains(response.statusCode), response.url?.scheme == "https" {
             pack = try? storage.install(job, from: location)
         } else if let status = (downloadTask.response as? HTTPURLResponse)?.statusCode {
-            error = "音频下载失败（HTTP \(status)）。"
+            error = studyL10n("音频下载失败（HTTP %lld）。", status)
         } else {
-            error = "未收到有效的音频下载响应。"
+            error = studyL10n("未收到有效的音频下载响应。")
         }
         storage.clearJob(id)
         DispatchQueue.main.async { [pack, error] in self.finished(id, job: job, pack: pack, error: error) }
@@ -665,7 +665,7 @@ struct StudyCourseAudioIndex: Sendable {
             DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: nil, cancelled: true) }
             return
         }
-        let message = "音频下载连接失败（\(nsError.code)）。"
+        let message = studyL10n("音频下载连接失败（%lld）。", nsError.code)
         DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: message) }
     }
 

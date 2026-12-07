@@ -11,17 +11,17 @@ enum CourseLessonEvaluation: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .independent: "能独立完成"
-        case .hinted: "给一个提示后能完成"
-        case .repractice: "需要再次带练"
+        case .independent: studyL10n("能独立完成")
+        case .hinted: studyL10n("给一个提示后能完成")
+        case .repractice: studyL10n("需要再次带练")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .independent: "不看范句即可换条件说对，核心词进入常规间隔复习"
-        case .hinted: "需要看开头词或元音点，后续复习优先加练"
-        case .repractice: "保留在待练状态，建议隔天重练本课对话"
+        case .independent: studyL10n("不看范句即可换条件说对，核心词进入常规间隔复习")
+        case .hinted: studyL10n("需要看开头词或元音点，后续复习优先加练")
+        case .repractice: studyL10n("保留在待练状态，建议隔天重练本课对话")
         }
     }
 
@@ -44,9 +44,9 @@ enum Mastery: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .unlearned: "未学习"
-        case .learning: "学习中"
-        case .mastered: "已掌握"
+        case .unlearned: studyL10n("未学习")
+        case .learning: studyL10n("学习中")
+        case .mastered: studyL10n("已掌握")
         }
     }
 
@@ -65,12 +65,12 @@ enum StudyTheme: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .system: "跟随系统"
-        case .white: "白色"
-        case .parchment: "羊皮纸"
-        case .rose: "玫瑰"
-        case .violet: "紫罗兰"
-        case .dark: "深色"
+        case .system: studyL10n("跟随系统")
+        case .white: studyL10n("白色")
+        case .parchment: studyL10n("羊皮纸")
+        case .rose: studyL10n("玫瑰")
+        case .violet: studyL10n("紫罗兰")
+        case .dark: studyL10n("深色")
         }
     }
 }
@@ -82,10 +82,10 @@ enum ReviewGrade: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .again: "重来"
-        case .hard: "困难"
-        case .good: "记住"
-        case .easy: "轻松"
+        case .again: studyL10n("重来")
+        case .hard: studyL10n("困难")
+        case .good: studyL10n("记住")
+        case .easy: studyL10n("轻松")
         }
     }
 
@@ -486,14 +486,14 @@ struct DailyVocabularyGroup: Codable, Equatable, Identifiable {
         choices?.answered ?? (answers.isEmpty ? 0 : DailyVocabularyChoiceStage.allCases.count * wordIds.count)
     }
     var status: String {
-        if isComplete { return "拼对 \(correctCount) / \(wordIds.count)" }
+        if isComplete { return studyL10n("拼对 %lld / %lld", correctCount, wordIds.count) }
         if let choiceStage {
             let submitted = choiceOffset + (choices?.selectedWordID == nil ? 0 : 1)
-            return "\(choiceStage.title) \(submitted) / \(wordIds.count)"
+            return "\(studyL10n(choiceStage.title)) \(submitted) / \(wordIds.count)"
         }
-        if studied == wordIds.count { return "拼写 \(answers.count) / \(wordIds.count)" }
-        if studied > 0 { return "认读 \(studied) / \(wordIds.count)" }
-        return roundCount > 0 ? "第 \(roundCount + 1) 轮 · 准备重练" : "准备认读"
+        if studied == wordIds.count { return studyL10n("拼写 %lld / %lld", answers.count, wordIds.count) }
+        if studied > 0 { return studyL10n("认读 %lld / %lld", studied, wordIds.count) }
+        return roundCount > 0 ? studyL10n("第 %lld 轮 · 准备重练", roundCount + 1) : studyL10n("准备认读")
     }
 }
 
@@ -728,6 +728,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let loaded = entries
         entries = replacingRetiredWordIds(in: loaded)
         refreshCachedState(changedKeys: nil)
+        StudyLocalizationStore.shared.setLanguage(read(Self.appLanguageKey, default: StudyAppLanguage.system))
         if entries != loaded { save() }
     }
 
@@ -763,11 +764,11 @@ struct StudyReviewBatch: Codable, Hashable {
             return nil
         }
         guard let lastBackupDate else {
-            return "尚未备份学习记录。重签或换机前建议保存一份 JSON 备份。"
+            return studyL10n("尚未备份学习记录。重签或换机前建议保存一份 JSON 备份。")
         }
         let days = max(0, Int(date.timeIntervalSince(lastBackupDate) / 86_400))
         guard days >= staleDays else { return nil }
-        return "距离上次备份已过 \(days) 天，建议导出 JSON 备份到「文件」。"
+        return studyL10n("距离上次备份已过 %lld 天，建议导出 JSON 备份到「文件」。", days)
     }
 
     private var appearanceOverride: AppearanceOverride { decodeEntry(Self.appearanceKey, default: .manual) }
@@ -2056,7 +2057,7 @@ struct StudyReviewBatch: Codable, Hashable {
 
     private enum BackupError: LocalizedError {
         case invalid
-        var errorDescription: String? { "此文件不是有效的 Alef 备份。" }
+        var errorDescription: String? { studyL10n("此文件不是有效的 Alef 备份。") }
     }
 }
 
@@ -2149,8 +2150,66 @@ extension StudyProgress {
 
     var appLanguage: StudyAppLanguage {
         get { read(Self.appLanguageKey, default: StudyAppLanguage.system) }
-        set { write(newValue, for: Self.appLanguageKey) }
+        set {
+            StudyLocalizationStore.shared.setLanguage(newValue)
+            write(newValue, for: Self.appLanguageKey)
+        }
     }
+}
+
+final class StudyLocalizationStore {
+    static let shared = StudyLocalizationStore()
+    private let lock = NSLock()
+    private var language: StudyAppLanguage = .system
+    private var bundles: [String: Bundle] = [:]
+
+    func setLanguage(_ language: StudyAppLanguage) {
+        lock.lock()
+        self.language = language
+        lock.unlock()
+    }
+
+    var currentLanguage: StudyAppLanguage {
+        lock.lock()
+        defer { lock.unlock() }
+        return language
+    }
+
+    func string(forKey key: String) -> String {
+        let code: String
+        lock.lock()
+        code = language.resolvedCode
+        let cached = bundles[code]
+        lock.unlock()
+
+        let bundle: Bundle
+        if let cached {
+            bundle = cached
+        } else if let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+                  let loaded = Bundle(path: path) {
+            lock.lock()
+            bundles[code] = loaded
+            lock.unlock()
+            bundle = loaded
+        } else {
+            bundle = Bundle.main
+        }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+
+    func format(_ key: String, arguments: [CVarArg]) -> String {
+        let template = string(forKey: key)
+        guard !arguments.isEmpty else { return template }
+        return String(format: template, locale: currentLanguage.locale, arguments: arguments)
+    }
+}
+
+func studyL10n(_ key: String) -> String {
+    StudyLocalizationStore.shared.string(forKey: key)
+}
+
+func studyL10n(_ key: String, _ args: CVarArg...) -> String {
+    StudyLocalizationStore.shared.format(key, arguments: args)
 }
 
 enum StudyAppLanguage: String, CaseIterable, Identifiable, Codable {

@@ -34,6 +34,7 @@
 		A1EF20000000000000000014 /* WordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000013 /* WordsView.swift */; };
 		A1EF20000000000000000016 /* StudyAssets in Resources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000015 /* StudyAssets */; };
 		A1EF200000000000000000C2 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000C1 /* Localizable.xcstrings */; };
+		A1EF200000000000000000C3 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1EF200000000000000000C1 /* Localizable.xcstrings */; };
 		A1EF20000000000000000018 /* DailyVocabularyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000017 /* DailyVocabularyView.swift */; };
 		A1EF2000000000000000001A /* StudyReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF20000000000000000019 /* StudyReminders.swift */; };
 		A1EF2000000000000000001C /* StudyRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1EF2000000000000000001B /* StudyRecorder.swift */; };
@@ -352,6 +353,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1EF10000000000000000011 /* widget-words.json in Resources */,
+				A1EF200000000000000000C3 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

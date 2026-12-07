@@ -107,12 +107,12 @@ final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDele
             }
             if !recordingFirst, try await playRecording(urls, text: text, rate: rate) { return }
             playbackError = !canSynthesize
-                ? "无法播放此发音的内置音频。"
-                : "没有可播放的希伯来语音频。可在 iOS 的辅助功能语音设置中下载希伯来语。"
+                ? studyL10n("无法播放此发音的内置音频。")
+                : studyL10n("没有可播放的希伯来语音频。可在 iOS 的辅助功能语音设置中下载希伯来语。")
         } catch is CancellationError {
             return
         } catch {
-            playbackError = "暂时无法播放发音。请重试，或到「我的」查看发音设置。"
+            playbackError = studyL10n("暂时无法播放发音。请重试，或到「我的」查看发音设置。")
         }
     }
 
@@ -301,7 +301,7 @@ final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDele
         DispatchQueue.main.async {
             if self.player === completed.object {
                 self.player = nil
-                if !flag { self.playbackError = "录音播放失败。" }
+                if !flag { self.playbackError = studyL10n("录音播放失败。") }
                 self.finishPronunciation()
             } else if self.feedbackPlayer === completed.object {
                 self.feedbackPlayer = nil

@@ -49,7 +49,7 @@ struct StudyAchievementsView: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("已解锁 \(unlocked) 项成就，共 \(total) 项")
+            .accessibilityLabel(studyL10n("已解锁 %lld 项成就，共 %lld 项", unlocked, total))
             ProgressView(value: Double(unlocked), total: Double(total))
                 .tint(.white)
                 .accessibilityHidden(true)
@@ -115,7 +115,7 @@ struct StudyAchievementsView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(achievement.title)，\(achievement.requirement)")
-        .accessibilityValue(Text(unlocked ? "已解锁" : "待解锁，进度 \(current) / \(achievement.goal)"))
+        .accessibilityValue(Text(unlocked ? studyL10n("已解锁") : studyL10n("待解锁，进度 %lld / %lld", current, achievement.goal)))
     }
 }
 
@@ -138,12 +138,12 @@ private extension StudyAchievement {
 
     var requirement: String {
         switch self {
-        case .firstPractice: "记录第一次学习"
-        case .tenLetters, .alphabet: "掌握 \(goal) 个字母"
-        case .firstVocabularyGroup: "完成一组「今日记词」"
-        case .twentyWords, .fiftyWords: "掌握 \(goal) 个单词"
-        case .threeDays, .sevenDays: "连续学习 \(goal) 天"
-        case .comboThree, .comboFive, .comboTen: "单轮连续答对 \(goal) 题"
+        case .firstPractice: studyL10n("记录第一次学习")
+        case .tenLetters, .alphabet: studyL10n("掌握 %lld 个字母", goal)
+        case .firstVocabularyGroup: studyL10n("完成一组「今日记词」")
+        case .twentyWords, .fiftyWords: studyL10n("掌握 %lld 个单词", goal)
+        case .threeDays, .sevenDays: studyL10n("连续学习 %lld 天", goal)
+        case .comboThree, .comboFive, .comboTen: studyL10n("单轮连续答对 %lld 题", goal)
         }
     }
 

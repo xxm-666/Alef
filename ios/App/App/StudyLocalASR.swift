@@ -54,13 +54,13 @@ enum StudyLocalASRError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .engineUnavailable: "当前构建未内置本地语音识别引擎。"
-        case .notDownloaded: "尚未下载本地识别模型，请先到「我的 → AI 与语音识别」下载。"
-        case .invalidDownload: "模型文件大小与预期不符，请重试下载。"
-        case .verificationFailed: "模型完整性校验（SHA-256）失败，已自动清理，请重试下载。"
-        case .invalidAudio: "无法解码本次跟读录音，请重录后再试。"
-        case .modelLoadFailed: "无法加载本地识别模型，可能是设备可用内存不足，请关闭部分后台应用后重试。"
-        case .transcriptionFailed: "本地识别未完成，请重录后再试。"
+        case .engineUnavailable: studyL10n("当前构建未内置本地语音识别引擎。")
+        case .notDownloaded: studyL10n("尚未下载本地识别模型，请先到「我的 → AI 与语音识别」下载。")
+        case .invalidDownload: studyL10n("模型文件大小与预期不符，请重试下载。")
+        case .verificationFailed: studyL10n("模型完整性校验（SHA-256）失败，已自动清理，请重试下载。")
+        case .invalidAudio: studyL10n("无法解码本次跟读录音，请重录后再试。")
+        case .modelLoadFailed: studyL10n("无法加载本地识别模型，可能是设备可用内存不足，请关闭部分后台应用后重试。")
+        case .transcriptionFailed: studyL10n("本地识别未完成，请重录后再试。")
         }
     }
 }
@@ -446,7 +446,7 @@ actor StudyLocalWhisperEngine {
         guard model.downloadURLs.indices.contains(sourceIndex) else {
             activeTaskID = nil
             state = .notDownloaded
-            errorMessage = "模型下载失败，请检查网络后重试。"
+            errorMessage = studyL10n("模型下载失败，请检查网络后重试。")
             return
         }
         UserDefaults.standard.set(sourceIndex, forKey: Self.sourceIndexKey)
@@ -479,7 +479,7 @@ actor StudyLocalWhisperEngine {
             errorMessage = nil
             state = .notDownloaded
         } catch {
-            errorMessage = "暂时无法删除本地模型文件。"
+            errorMessage = studyL10n("暂时无法删除本地模型文件。")
         }
     }
 
@@ -543,7 +543,7 @@ actor StudyLocalWhisperEngine {
               http.url?.scheme == "https"
         else {
             let status = (downloadTask.response as? HTTPURLResponse)?.statusCode
-            let msg = status.map { "模型下载失败（HTTP \($0)），请重试。" } ?? "未收到有效的模型下载响应。"
+            let msg = status.map { studyL10n("模型下载失败（HTTP %lld），请重试。", $0) } ?? studyL10n("未收到有效的模型下载响应。")
             DispatchQueue.main.async {
                 self.handleDownloadFailure(taskID: id, message: msg, allowFallback: true)
             }
@@ -569,7 +569,7 @@ actor StudyLocalWhisperEngine {
             }
         } catch {
             DispatchQueue.main.async {
-                self.handleDownloadFailure(taskID: id, message: "本地模型保存失败，请检查设备剩余空间后重试。", allowFallback: false)
+                self.handleDownloadFailure(taskID: id, message: studyL10n("本地模型保存失败，请检查设备剩余空间后重试。"), allowFallback: false)
             }
         }
     }
@@ -581,7 +581,7 @@ actor StudyLocalWhisperEngine {
             return
         }
         let id = task.taskIdentifier
-        let message = "模型下载连接失败（\(nsError.code)），请检查网络后重试。"
+        let message = studyL10n("模型下载连接失败（%lld），请检查网络后重试。", nsError.code)
         DispatchQueue.main.async {
             self.handleDownloadFailure(taskID: id, message: message, allowFallback: true)
         }

@@ -210,14 +210,14 @@ struct WordsView: View {
 
     private func searchField(for kind: StudyWordPackKind) -> some View {
         let hint: String = switch kind {
-        case .words: "按希伯来语、中文、音译或词根搜索"
-        case .phrases: "按希伯来语、中文、音译或用法说明搜索"
-        case .readings: "按篇名或出处搜索"
-        case .course: "搜索课程单元或课次"
+        case .words: studyL10n("按希伯来语、中文、音译或词根搜索")
+        case .phrases: studyL10n("按希伯来语、中文、音译或用法说明搜索")
+        case .readings: studyL10n("按篇名或出处搜索")
+        case .course: studyL10n("搜索课程单元或课次")
         }
         return HStack(spacing: 9) {
             Image(systemName: "magnifyingglass").foregroundStyle(progress.theme.mutedInk).accessibilityHidden(true)
-            TextField(currentPack.map { "在「\($0.shortTitle)」中搜索" } ?? "搜索单词", text: setting(\.searchQuery))
+            TextField(currentPack.map { studyL10n("在「%@」中搜索", studyL10n($0.shortTitle)) } ?? studyL10n("搜索单词"), text: setting(\.searchQuery))
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
                 .focused($searchFocused)
@@ -550,7 +550,7 @@ struct WordsView: View {
             ContentUnavailableView {
                 Label("没有匹配的单词", systemImage: "magnifyingglass")
             } description: {
-                Text("当前仅在「\(activePack?.shortTitle ?? "当前包")」中检索，可更换搜索词或切换其他学习包。")
+                Text(studyL10n("当前仅在「%@」中检索，可更换搜索词或切换其他学习包。", activePack.map { studyL10n($0.shortTitle) } ?? studyL10n("当前包")))
             } actions: {
                 Button("清除搜索和筛选") {
                     var state = prefs
@@ -723,7 +723,7 @@ struct WordsView: View {
                 return inCategory && matchesQuery
             }
             if phrases.isEmpty {
-                ContentUnavailableView(query.isEmpty ? "还没有收藏短语" : "没有匹配的短语",
+                ContentUnavailableView(LocalizedStringKey(query.isEmpty ? "还没有收藏短语" : "没有匹配的短语"),
                                        systemImage: query.isEmpty ? "bookmark" : "magnifyingglass")
             }
             let prefs = preferences
@@ -736,7 +736,7 @@ struct WordsView: View {
     }
 
     private func phraseScope(_ title: String, key: String) -> some View {
-        Button(title) { phraseCategory = key }
+        Button(LocalizedStringKey(title)) { phraseCategory = key }
             .buttonStyle(StudyButtonStyle(selected: phraseCategory == key))
             .accessibilityAddTraits(phraseCategory == key ? .isSelected : [])
     }
@@ -765,7 +765,7 @@ struct WordsView: View {
                     Button("慢速播放（0.68×）", systemImage: "tortoise") {
                         audio.speak(phrase.hebrew, rate: 0.68, scope: audioScope)
                     }
-                    Button(isShadowing ? "收起跟读" : "跟读", systemImage: "mic") {
+                    Button(LocalizedStringKey(isShadowing ? "收起跟读" : "跟读"), systemImage: "mic") {
                         shadowingPhraseId = isShadowing ? nil : phrase.id
                     }
                 } label: {
@@ -1039,7 +1039,7 @@ struct WordDetailView: View {
                     progress.toggleFavorite(word.id)
                 } label: {
                     let saved = progress.favorites.contains(word.id)
-                    Label(saved ? "取消收藏" : "收藏", systemImage: saved ? "bookmark.fill" : "bookmark")
+                    Label(LocalizedStringKey(saved ? "取消收藏" : "收藏"), systemImage: saved ? "bookmark.fill" : "bookmark")
                 }
             }
         }
@@ -1335,7 +1335,7 @@ struct StudyReadingView: View {
                             if revealedPointed.contains(index) { revealedPointed.remove(index) }
                             else { revealedPointed.insert(index) }
                         } label: {
-                            Label(showingPointed ? "隐藏带点" : "带点对照",
+                            Label(LocalizedStringKey(showingPointed ? "隐藏带点" : "带点对照"),
                                   systemImage: showingPointed ? "eye.slash" : "eye")
                         }
                         .buttonStyle(StudyButtonStyle(selected: showingPointed))
@@ -1467,12 +1467,12 @@ struct WordQuizView: View {
                     }
                 } else if started {
                     ContentUnavailableView(
-                        untilMastered ? "本阶单词已全部记住" : (reviewing ? "没有到期的单词" : "没有可用的单词"),
+                        LocalizedStringKey(untilMastered ? "本阶单词已全部记住" : (reviewing ? "没有到期的单词" : "没有可用的单词")),
                         systemImage: untilMastered ? "checkmark.seal.fill" : (reviewing ? "calendar.badge.checkmark" : "character.book.closed"),
                         description: Text(
                             untilMastered
-                                ? "本阶全部 \(words.count) 个单词均已掌握，可返回查看学习进度。"
-                                : (reviewing ? "在词库标记掌握度后，这里会显示到期的单词。" : "可以返回练习中心选择其他题型。")
+                                ? studyL10n("本阶全部 %lld 个单词均已掌握，可返回查看学习进度。", words.count)
+                                : (reviewing ? studyL10n("在词库标记掌握度后，这里会显示到期的单词。") : studyL10n("可以返回练习中心选择其他题型。"))
                         )
                     )
                 }
@@ -1483,7 +1483,7 @@ struct WordQuizView: View {
             }
         }
         .studyDetail(
-            reviewing ? "到期复习" : (mistakePractice ? "\(kind.title)错题练习" : (untilMastered ? "本阶单词测验" : "\(kind.title)练习")),
+            reviewing ? "到期复习" : (mistakePractice ? studyL10n("%@错题练习", studyL10n(kind.title)) : (untilMastered ? "本阶单词测验" : studyL10n("%@练习", studyL10n(kind.title)))),
             showsTabBar: showsSummary || (started && target == nil)
         )
         .studyAnswerCelebration(answerRun.celebration)
@@ -1629,9 +1629,9 @@ struct WordQuizView: View {
         let allMastered = untilMastered && remainingMasteryWords.isEmpty
         let title = reviewing ? "完成到期复习" : (mistakePractice ? "完成错题练习" : (allMastered ? "本阶单词已全部记住" : "完成练习"))
         let message: String? = if allMastered {
-            "本阶 \(words.count) 个高频词均已牢记。"
+            studyL10n("本阶 %lld 个高频词均已牢记。", words.count)
         } else if untilMastered {
-            "已牢记 \(max(0, words.count - remainingMasteryWords.count)) / \(words.count) 词，可随时继续巩固。"
+            studyL10n("已牢记 %lld / %lld 词，可随时继续巩固。", max(0, words.count - remainingMasteryWords.count), words.count)
         } else {
             nil
         }
@@ -1894,7 +1894,7 @@ private struct TopicPackDetailView: View {
                 .frame(height: 6)
                 HStack(spacing: 8) {
                     StudyPackPinButton(pack: pack, content: content) {
-                        Label(pinned ? "已固定到单词页" : "固定到单词页", systemImage: pinned ? "pin.fill" : "pin")
+                        Label(LocalizedStringKey(pinned ? "已固定到单词页" : "固定到单词页"), systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 38)
                     }
@@ -1904,7 +1904,7 @@ private struct TopicPackDetailView: View {
                         let nextWords = content.dailyVocabularyWords(in: progress, packId: nextPackId)
                         progress.setDailyVocabularyPack(nextPackId, words: nextWords)
                     } label: {
-                        Label(isDailyTarget ? "今日记词学习中" : "设为今日记词",
+                        Label(LocalizedStringKey(isDailyTarget ? "今日记词学习中" : "设为今日记词"),
                               systemImage: isDailyTarget ? "calendar.badge.checkmark" : "calendar.badge.plus")
                             .font(.caption.weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 38)
@@ -1946,7 +1946,7 @@ private struct TopicPackDetailView: View {
                 let counts = Dictionary(grouping: packWords, by: { $0.topic ?? $0.category }).mapValues(\.count)
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {
-                        togglePill("全部 (\(packWords.count))", active: selectedSubcategory == nil) {
+                        togglePill(studyL10n("全部 (%lld)", packWords.count), active: selectedSubcategory == nil) {
                             selectedSubcategory = nil
                         }
                         ForEach(topics) { sub in
@@ -1963,7 +1963,7 @@ private struct TopicPackDetailView: View {
 
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass").foregroundStyle(progress.theme.mutedInk).accessibilityHidden(true)
-                TextField("在「\(pack.title)」中搜索", text: $searchQuery)
+                TextField(studyL10n("在「%@」中搜索", studyL10n(pack.title)), text: $searchQuery)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .submitLabel(.search)
@@ -2025,9 +2025,9 @@ private struct TopicPackDetailView: View {
         Button(action: action) {
             Group {
                 if let symbol {
-                    Label(label, systemImage: symbol)
+                    Label(LocalizedStringKey(label), systemImage: symbol)
                 } else {
-                    Text(label)
+                    Text(LocalizedStringKey(label))
                 }
             }
             .font(.caption.weight(.semibold))
@@ -2049,7 +2049,7 @@ private struct TopicPackDetailView: View {
             HStack(spacing: 0) {
                 VStack(spacing: 3) {
                     Image(systemName: mastery.symbol).font(.subheadline)
-                    Text(mastery.title).font(.caption2.weight(.semibold))
+                    Text(LocalizedStringKey(mastery.title)).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(tint)
                 .padding(.horizontal, 6)
@@ -2127,7 +2127,7 @@ private struct StudyPackManagerView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("已固定 \(pinnedCount) 个学习包到内容库顶部")
                             .font(.subheadline.weight(.semibold))
-                        Text("今日记词：\(activeDailyPack?.title ?? "未选择") · 点按图钉固定，点按卡片进入学习")
+                        Text(studyL10n("今日记词：%@ · 点按图钉固定，点按卡片进入学习", activeDailyPack.map { studyL10n($0.title) } ?? studyL10n("未选择")))
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -2366,7 +2366,7 @@ private struct PhrasePackDetailView: View {
                     }
                     Spacer(minLength: 0)
                     StudyPackPinButton(pack: pack, content: content) {
-                        Label(pinned ? "已固定" : "固定", systemImage: pinned ? "pin.fill" : "pin")
+                        Label(LocalizedStringKey(pinned ? "已固定" : "固定"), systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                     }
                     .buttonStyle(StudyButtonStyle(selected: pinned))
@@ -2421,7 +2421,7 @@ private struct PhrasePackDetailView: View {
                                 Button("慢速播放（0.68×）", systemImage: "tortoise") {
                                     audio.speak(phrase.hebrew, rate: 0.68, scope: audioScope)
                                 }
-                                Button(isShadowing ? "收起跟读" : "跟读", systemImage: "mic") {
+                                Button(LocalizedStringKey(isShadowing ? "收起跟读" : "跟读"), systemImage: "mic") {
                                     shadowingPhraseId = isShadowing ? nil : phrase.id
                                 }
                             } label: {
@@ -2481,7 +2481,7 @@ private struct ReadingPackDetailView: View {
                     }
                     Spacer(minLength: 0)
                     StudyPackPinButton(pack: pack, content: content) {
-                        Label(pinned ? "已固定" : "固定", systemImage: pinned ? "pin.fill" : "pin")
+                        Label(LocalizedStringKey(pinned ? "已固定" : "固定"), systemImage: pinned ? "pin.fill" : "pin")
                             .font(.caption.weight(.semibold))
                     }
                     .buttonStyle(StudyButtonStyle(selected: pinned))
@@ -2636,7 +2636,7 @@ struct LearnedWordsView: View {
                             .font(.caption2)
                             .foregroundStyle(Color.white.opacity(0.86))
                         Spacer()
-                        Text(due.isEmpty ? "✓ 当前无到期词" : "\(due.count) 词到期需复习")
+                        Text(due.isEmpty ? studyL10n("✓ 当前无到期词") : studyL10n("%lld 词到期需复习", due.count))
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.white.opacity(0.95))
                     }
@@ -2732,7 +2732,7 @@ struct LearnedWordsView: View {
                 Button {
                     showNiqqud.toggle()
                 } label: {
-                    Text(showNiqqud ? "● 元音点" : "○ 无点")
+                    Text(LocalizedStringKey(showNiqqud ? "● 元音点" : "○ 无点"))
                         .font(.caption.weight(.semibold))
                 }
             }
@@ -3092,7 +3092,7 @@ struct StudyGlobalSearchView: View {
                                                             .background(progress.theme.highlightedSurface, in: Capsule())
                                                     }
                                                 }
-                                                Text(word.root.map { "\(word.meaningZh) · 词根 \($0)" } ?? word.meaningZh)
+                                                Text(word.root.map { studyL10n("%@ · 词根 %@", word.meaningZh, $0) } ?? word.meaningZh)
                                                     .font(.caption)
                                                     .foregroundStyle(progress.theme.mutedInk)
                                                     .lineLimit(1)
@@ -3264,11 +3264,12 @@ struct StudyGlobalSearchView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(Self.hotTags, id: \.self) { tag in
+                        let displayTag = studyL10n(tag)
                         Button {
-                            query = tag
-                            progress.recordGlobalSearch(tag)
+                            query = displayTag
+                            progress.recordGlobalSearch(displayTag)
                         } label: {
-                            Text("# \(tag)")
+                            Text("# \(displayTag)")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(progress.theme.accent)
                                 .padding(.horizontal, 10)

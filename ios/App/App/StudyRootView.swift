@@ -311,12 +311,12 @@ enum StudyAvatarPalette: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .ocean: "海洋青蓝"
-        case .emerald: "翡翠森林"
-        case .amber: "耶路撒冷金"
-        case .rose: "玫瑰绯红"
-        case .violet: "紫罗兰夜"
-        case .slate: "极夜玄青"
+        case .ocean: studyL10n("海洋青蓝")
+        case .emerald: studyL10n("翡翠森林")
+        case .amber: studyL10n("耶路撒冷金")
+        case .rose: studyL10n("玫瑰绯红")
+        case .violet: studyL10n("紫罗兰夜")
+        case .slate: studyL10n("极夜玄青")
         }
     }
 
@@ -691,7 +691,7 @@ private struct StudyLaunchOverlay: View {
             finishSplash()
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Alef 正在启动，\(greeting.meaningZh)，轻点跳过")
+        .accessibilityLabel(studyL10n("Alef 正在启动，%@，轻点跳过", studyL10n(greeting.meaningZh)))
     }
 
     private func watermark(_ letter: String, size: CGFloat, angle: Double, x: CGFloat, y: CGFloat) -> some View {
@@ -821,16 +821,16 @@ extension StudyTheme {
 
     func packStyle(for pack: StudyWordPack) -> (label: String, tint: Color) {
         switch pack.kind {
-        case .phrases: return ("短语", palette(light: 0x136762, dark: 0x5EC9C2))
-        case .readings: return ("阅读", palette(light: 0x57439A, dark: 0xBEA8FF))
-        case .course: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
+        case .phrases: return (studyL10n("短语"), palette(light: 0x136762, dark: 0x5EC9C2))
+        case .readings: return (studyL10n("阅读"), palette(light: 0x57439A, dark: 0xBEA8FF))
+        case .course: return (studyL10n("系统课程"), palette(light: 0x0E7490, dark: 0x5EEAD4))
         case .words:
             switch pack.group {
-            case .frequency: return ("分级词包", palette(light: 0x24558C, dark: 0x8EC0FF))
-            case .featured: return ("进阶专题", palette(light: 0x904821, dark: 0xFFB884))
-            case .core: return ("基础主题", palette(light: 0x426238, dark: 0x9AD89B))
-            case .content: return ("词汇", accent)
-            case .courses: return ("系统课程", palette(light: 0x0E7490, dark: 0x5EEAD4))
+            case .frequency: return (studyL10n("分级词包"), palette(light: 0x24558C, dark: 0x8EC0FF))
+            case .featured: return (studyL10n("进阶专题"), palette(light: 0x904821, dark: 0xFFB884))
+            case .core: return (studyL10n("基础主题"), palette(light: 0x426238, dark: 0x9AD89B))
+            case .content: return (studyL10n("词汇"), accent)
+            case .courses: return (studyL10n("系统课程"), palette(light: 0x0E7490, dark: 0x5EEAD4))
             }
         }
     }
@@ -1320,13 +1320,13 @@ enum StudyProficiencyStyle {
 
     static func stageTitle(for proficiency: Int) -> String {
         switch min(100, max(0, proficiency)) {
-        case 0: "未开始"
-        case 1..<25: "初识"
-        case 25..<45: "初记"
-        case 45..<65: "巩固"
-        case 65..<85: "熟悉"
-        case 85..<100: "熟练"
-        default: "牢记"
+        case 0: studyL10n("未开始")
+        case 1..<25: studyL10n("初识")
+        case 25..<45: studyL10n("初记")
+        case 45..<65: studyL10n("巩固")
+        case 65..<85: studyL10n("熟悉")
+        case 85..<100: studyL10n("熟练")
+        default: studyL10n("牢记")
         }
     }
 }
@@ -1375,9 +1375,9 @@ struct StudyProficiencyCard: View {
 
     private var subtitle: String {
         if schedule?.isDecayed(mastery: mastery) == true {
-            return "久未复习记忆有所回落"
+            return studyL10n("久未复习记忆有所回落")
         }
-        return proficiency == 0 ? "正常拼读或复习会自动累积熟练度" : "继续练习颜色会逐步过渡到绿色"
+        return proficiency == 0 ? studyL10n("正常拼读或复习会自动累积熟练度") : studyL10n("继续练习颜色会逐步过渡到绿色")
     }
 
     var body: some View {
@@ -1408,7 +1408,7 @@ struct StudyProficiencyCard: View {
                     Spacer(minLength: 4)
                     let remembered = mastery == .mastered
                     Button(action: onToggleRemembered) {
-                        Label(remembered ? "已记住" : "标记已记住",
+                        Label(LocalizedStringKey(remembered ? "已记住" : "标记已记住"),
                               systemImage: remembered ? "checkmark.seal.fill" : "checkmark.seal")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(remembered ? progress.theme.success : progress.theme.accent)
@@ -1435,15 +1435,15 @@ struct StudyMemoryCurveEntry: View {
 
         var reviewInstructions: String {
             switch self {
-            case .letter: "在「复习字母」提交答案，或翻开字母闪卡后选择自评。闪卡自评和到期题首次作答会更新排程。"
-            case .word: "在「复习单词」首次提交答案后，系统根据作答结果和以往记录安排下次复习。完成「今日记词」的单词拼写也会更新排程。"
+            case .letter: studyL10n("在「复习字母」提交答案，或翻开字母闪卡后选择自评。闪卡自评和到期题首次作答会更新排程。")
+            case .word: studyL10n("在「复习单词」首次提交答案后，系统根据作答结果和以往记录安排下次复习。完成「今日记词」的单词拼写也会更新排程。")
             }
         }
 
         func resultLabel(for grade: ReviewGrade) -> String {
             switch self {
-            case .letter: grade.title
-            case .word: grade == .again ? "答错" : "答对"
+            case .letter: studyL10n(grade.title)
+            case .word: grade == .again ? studyL10n("答错") : studyL10n("答对")
             }
         }
     }
@@ -1495,8 +1495,8 @@ private struct StudyMemoryCurveView: View {
                             .font(.title2.bold().monospacedDigit())
                         curve(schedule: schedule, mastery: mastery, now: now)
                         Text(schedule.reviewDate >= start
-                             ? "圆点是现在，虚线是复习日期。横轴从本轮起点算起，分数为模型估算。"
-                             : "圆点是现在。复习日期早于本轮起点，见下方排程。分数为模型估算。")
+                             ? studyL10n("圆点是现在，虚线是复习日期。横轴从本轮起点算起，分数为模型估算。")
+                             : studyL10n("圆点是现在。复习日期早于本轮起点，见下方排程。分数为模型估算。"))
                             .font(.footnote)
                             .foregroundStyle(progress.theme.mutedInk)
                     }
@@ -2124,7 +2124,7 @@ struct StudyQuizFeedback: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(correct ? (combo > 1 ? "回答正确 · \(combo) 连击" : "回答正确") : "答案有误",
+            Label(correct ? (combo > 1 ? studyL10n("回答正确 · %lld 连击", combo) : studyL10n("回答正确")) : studyL10n("答案有误"),
                   systemImage: correct ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.headline)
                 .foregroundStyle(correct ? progress.theme.success : progress.theme.error)
@@ -2204,7 +2204,7 @@ private struct StudyAnswerToast: View {
             if celebration.isMilestone && !reduceMotion {
                 fireworks(colors: [theme.reminder, theme.success, theme.accent])
             }
-            Label(celebration.combo > 1 ? "\(celebration.combo) 连击" : "回答正确",
+            Label(celebration.combo > 1 ? studyL10n("%lld 连击", celebration.combo) : studyL10n("回答正确"),
                   systemImage: celebration.isMilestone ? "sparkles" : "hand.thumbsup.fill")
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .foregroundStyle(tint)

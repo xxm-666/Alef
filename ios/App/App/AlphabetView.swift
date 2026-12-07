@@ -154,7 +154,7 @@ struct AlphabetView: View {
         Menu {
             Button("定制字母卡片", systemImage: "slider.horizontal.3") { showsDisplay = true }
             Toggle("快速操作", isOn: $quickActions)
-            Button(progress.alphabetFromRight ? "改为从左向右排列" : "改为从右向左排列",
+            Button(LocalizedStringKey(progress.alphabetFromRight ? "改为从左向右排列" : "改为从右向左排列"),
                    systemImage: "arrow.left.arrow.right") {
                 progress.alphabetFromRight.toggle()
             }
@@ -201,7 +201,7 @@ struct AlphabetView: View {
                     .padding(.horizontal, detailed ? 8 : 6)
                     .frame(minWidth: 44, minHeight: 44)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(letter.nameChinese)的状态")
+                    .accessibilityLabel(studyL10n("%@的状态", letter.nameChinese))
                     .accessibilityValue(mastery.title)
                 }
                 .padding(.horizontal, 4)
@@ -299,7 +299,7 @@ struct LetterTileContent: View {
                             .foregroundStyle(tint)
                             .frame(width: 20, height: 20)
                             .background(surface, in: Circle())
-                            .accessibilityLabel(proficiency.map { "\(mastery.title)，记忆熟练度 \(StudyProficiencyStyle.stageTitle(for: $0))" } ?? mastery.title)
+                            .accessibilityLabel(proficiency.map { studyL10n("%@，记忆熟练度 %@", studyL10n(mastery.title), StudyProficiencyStyle.stageTitle(for: $0)) } ?? studyL10n(mastery.title))
                     }
                 }
             }
@@ -374,7 +374,7 @@ struct LetterTileContent: View {
                             .padding(.vertical, 4)
                             .background(tint.opacity(0.14), in: Capsule())
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(mastery.title)，记忆熟练度 \(StudyProficiencyStyle.stageTitle(for: proficiency))")
+                            .accessibilityLabel(studyL10n("%@，记忆熟练度 %@", studyL10n(mastery.title), StudyProficiencyStyle.stageTitle(for: proficiency)))
                         } else {
                             HStack(spacing: 3) {
                                 Image(systemName: mastery.symbol)
@@ -820,7 +820,7 @@ struct LetterStudyView: View {
                         }
                     }
                     Text(activeSofit?.nameChinese ?? letter.nameChinese).font(.headline)
-                    Text(activeSofit?.finalIpa ?? "现代读音 \(letter.modernIpa)")
+                    Text(activeSofit?.finalIpa ?? studyL10n("现代读音 %@", letter.modernIpa))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(progress.theme.accent)
                 }
@@ -843,7 +843,7 @@ struct LetterStudyView: View {
 
     private func letterForm(cursive: Bool) -> some View {
         VStack(spacing: 2) {
-            Text(cursive ? "手写体" : "印刷体").font(.caption).foregroundStyle(progress.theme.mutedInk)
+            Text(LocalizedStringKey(cursive ? "手写体" : "印刷体")).font(.caption).foregroundStyle(progress.theme.mutedInk)
             if cursive {
                 StudyCursiveLetter(letter: letter, finalForm: showsFinalForm, size: 39)
             } else {
@@ -958,7 +958,7 @@ struct StudySofitView: View {
                                 }
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(rowTitle)，\(form.medialGlyph) 的词尾形是 \(form.finalGlyph)，\(form.finalIpa ?? letter.modernIpa)")
+                            .accessibilityLabel(studyL10n("%@，%@ 的词尾形是 %@，%@", studyL10n(rowTitle), form.medialGlyph, form.finalGlyph, form.finalIpa ?? letter.modernIpa))
                             PronunciationButton(hebrew: spokenName,
                                                 iconOnly: true, title: "朗读词尾字母名 \(form.nameEnglish ?? letter.studyName)")
                         }
@@ -1179,7 +1179,7 @@ private struct LetterWritingView: View {
                 selectedStroke = nil
                 animationStart = .now
             } label: {
-                Label(animationStart == nil ? "播放笔顺" : "重播笔顺",
+                Label(LocalizedStringKey(animationStart == nil ? "播放笔顺" : "重播笔顺"),
                       systemImage: animationStart == nil ? "play" : "arrow.counterclockwise")
                     .frame(maxWidth: .infinity)
             }

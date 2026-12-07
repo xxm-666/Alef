@@ -144,7 +144,7 @@ struct StudyTodayReviewView: View {
                         .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
                     if let batch = overview.availableBatch {
                         Button(action: startReview) {
-                            Label(overview.savedBatch == nil ? "开始一组" : "继续这一组",
+                            Label(LocalizedStringKey(overview.savedBatch == nil ? "开始一组" : "继续这一组"),
                                   systemImage: "play.fill")
                                 .frame(maxWidth: .infinity)
                         }
@@ -242,7 +242,7 @@ private struct StudyMistakeBookView: View {
                                 WordDetailView(word: word, content: content)
                             } label: {
                                 StudyRow(title: word.hebrew, symbol: "character.book.closed",
-                                     subtitle: "\(word.meaningZh) · 上次答错 \(mistake.lastMissedAt.formatted(.dateTime.month().day()))",
+                                     subtitle: studyL10n("%@ · 上次答错 %@", word.meaningZh, mistake.lastMissedAt.formatted(.dateTime.month().day().locale(progress.appLanguage.locale))),
                                          value: "错 \(mistake.count) 次")
                             }
                             .buttonStyle(.plain)

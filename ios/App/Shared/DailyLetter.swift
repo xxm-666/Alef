@@ -68,7 +68,7 @@ struct StudyWidgetWordCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(title, systemImage: "text.book.closed")
+            Label(LocalizedStringKey(title), systemImage: "text.book.closed")
                 .font(.caption.bold())
                 .widgetAccentable()
             Spacer(minLength: 2)
@@ -86,7 +86,7 @@ struct StudyWidgetWordCard: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
             } else {
-                Text(emptyMessage).font(.footnote)
+                Text(LocalizedStringKey(emptyMessage)).font(.footnote)
             }
             Spacer(minLength: 0)
         }
@@ -124,21 +124,21 @@ struct StudyWidgetWordAccessory: View {
                         Text(word.hebrew).font(.title3.weight(.semibold))
                         Text(word.meaningZh).font(.caption)
                     } else {
-                        Text(emptyMessage).font(.caption)
+                        Text(LocalizedStringKey(emptyMessage)).font(.caption)
                     }
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, alignment: .leading)
             case .inline:
-                Label(word.map { "\($0.hebrew) · \($0.meaningZh)" } ?? "已学单词",
+                Label(word.map { "\($0.hebrew) · \($0.meaningZh)" } ?? String(localized: "已学单词"),
                       systemImage: "text.book.closed")
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(word.map {
-            "已学单词，\($0.hebrew)，\($0.transliteration)，\($0.meaningZh)"
-        } ?? emptyMessage))
+            String(localized: "已学单词，\($0.hebrew)，\($0.transliteration)，\($0.meaningZh)")
+        } ?? String(localized: String.LocalizationValue(emptyMessage))))
     }
 }
 
