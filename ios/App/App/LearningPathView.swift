@@ -216,7 +216,7 @@ private struct LearningStageDetailView: View {
                 } label: {
                     StudyCard(padding: 10) {
                         StudyRow(title: stageReading.title, symbol: "text.book.closed",
-                                 subtitle: "\(stageReading.sentences.count) 句 · 带点与无点过渡阅读")
+                                 subtitle: studyL10n("%lld 句 · 带点与无点过渡阅读", stageReading.sentences.count))
                     }
                 }
                 .buttonStyle(.plain)

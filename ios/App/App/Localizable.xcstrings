@@ -30195,6 +30195,23 @@
           }
         }
       }
+    },
+    "词尾字母名": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾字母名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final letter name"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -396,9 +396,9 @@ struct StudyCourseHomeView: View {
 
             if availableSummary == nil {
                 StudyNotice(
-                    title: "\(roadmap.code) 课程内容即将上线",
+                    title: studyL10n("%@ 课程内容即将上线", roadmap.code),
                     symbol: "clock.badge.checkmark",
-                    note: "通过跳级考核后可提前解锁 \(roadmap.code) 资格，内容上线后立即可学。"
+                    note: studyL10n("通过跳级考核后可提前解锁 %@ 资格，内容上线后立即可学。", roadmap.code)
                 )
             }
         }
@@ -1567,7 +1567,7 @@ struct StudyCourseLessonView: View {
                 ForEach(Array(listening.paragraphs.enumerated()), id: \.offset) { index, paragraph in
                     PronunciationButton(
                         hebrew: paragraph, rate: effectiveRate,
-                        title: listening.paragraphs.count == 1 ? "播放希伯来语" : "播放第 \(index + 1) 段",
+                        title: listening.paragraphs.count == 1 ? studyL10n("播放希伯来语") : studyL10n("播放第 %lld 段", index + 1),
                         prominent: true,
                         recordingKey: CourseRecordingField.listening.key(owner: lesson.id, index: index, text: paragraph)
                     )

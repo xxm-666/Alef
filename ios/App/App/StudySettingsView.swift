@@ -229,14 +229,14 @@ struct StudySettingsView: View {
         if count > 0 {
             let sizeText = StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes)
             if courseAudio.isDownloading {
-                return "正在下载 \(courseAudio.progress.count) 个 · 已占用 \(sizeText)"
+                return studyL10n("正在下载 %lld 个 · 已占用 %@", courseAudio.progress.count, sizeText)
             }
-            return "\(count) 个音频包 · \(sizeText)"
+            return studyL10n("%lld 个音频包 · %@", count, sizeText)
         }
         if courseAudio.isDownloading {
-            return "正在下载 \(courseAudio.progress.count) 个音频包"
+            return studyL10n("正在下载 %lld 个音频包", courseAudio.progress.count)
         }
-        return "暂无已下载音频"
+        return studyL10n("暂无已下载音频")
     }
 
     private var statistics: some View {
@@ -331,7 +331,7 @@ struct StudySettingsView: View {
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: progress.showNiqqud)
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: progress.showCursive)
                         .accessibilityLabel(
-                            "\(progress.showNiqqud ? "传统标音" : "现代无点")，\(progress.showCursive ? "手写体" : "印刷体")预览"
+                            studyL10n("%@，%@预览", studyL10n(progress.showNiqqud ? "传统标音" : "现代无点"), studyL10n(progress.showCursive ? "手写体" : "印刷体"))
                         )
                 }
 
@@ -711,14 +711,14 @@ private struct StudySpeechView: View {
                         title: "已下载音频清理",
                         symbol: "arrow.down.circle",
                         subtitle: courseAudio.installed.isEmpty
-                            ? "暂无已下载音频"
-                            : "\(courseAudio.installed.count) 个音频包 · \(StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes))",
+                            ? studyL10n("暂无已下载音频")
+                            : studyL10n("%lld 个音频包 · %@", courseAudio.installed.count, StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes)),
                         badgeColors: progress.theme.warmGradient
                     )
                 }
                 .buttonStyle(.plain)
             }
-            StudyNotice(title: "\(Set(content.audio.values).count) 段内置离线录音", symbol: "waveform",
+            StudyNotice(title: studyL10n("%lld 段内置离线录音", Set(content.audio.values).count), symbol: "waveform",
                         note: progress.prefersRecordings
                             ? "有录音时优先播放录音，缺少录音时使用 iOS 希伯来语语音。"
                             : "优先使用 iOS 希伯来语语音。系统语音不可用时会尝试播放内置音频。")
@@ -883,7 +883,7 @@ private struct StudyDownloadedAudioView: View {
             Text("将删除所有已下载的课程单元与词包音频，并取消正在进行的下载任务。不会影响学习进度和内置基础发音。")
         }
         .confirmationDialog(
-            "清理「\(pendingGroupClear?.title ?? "")」？",
+            studyL10n("清理「%@」？", pendingGroupClear?.title ?? ""),
             isPresented: Binding(
                 get: { pendingGroupClear != nil },
                 set: { if !$0 { pendingGroupClear = nil } }
@@ -910,7 +910,7 @@ private struct StudyDownloadedAudioView: View {
 
     private func summaryPill(title: String, value: String) -> some View {
         HStack(spacing: 4) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .foregroundStyle(progress.theme.mutedInk)
             Text(value)
                 .fontWeight(.bold)
@@ -952,7 +952,7 @@ private struct StudyDownloadedAudioView: View {
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(progress.theme.ink)
                                 .multilineTextAlignment(.leading)
-                            Text("\(group.items.count) 个音频包 · \(Self.formatBytes(group.totalBytes))")
+                            Text(studyL10n("%lld 个音频包 · %@", group.items.count, Self.formatBytes(group.totalBytes)))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(progress.theme.mutedInk)
@@ -967,7 +967,7 @@ private struct StudyDownloadedAudioView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(group.title)，\(group.items.count) 个音频包，\(Self.formatBytes(group.totalBytes))，\(isExpanded ? "收起" : "展开")单元列表")
+                .accessibilityLabel(studyL10n("%@，%lld 个音频包，%@，%@单元列表", group.title, group.items.count, Self.formatBytes(group.totalBytes), studyL10n(isExpanded ? "收起" : "展开")))
 
                 Button {
                     pendingGroupClear = group
@@ -994,7 +994,7 @@ private struct StudyDownloadedAudioView: View {
                             Text(item.title)
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(progress.theme.ink)
-                            Text("\(item.recordingCount) 段录音 · \(Self.formatBytes(item.bytes))")
+                            Text(studyL10n("%lld 段录音 · %@", item.recordingCount, Self.formatBytes(item.bytes)))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(progress.theme.mutedInk)
@@ -1011,8 +1011,8 @@ private struct StudyDownloadedAudioView: View {
                                 let removed = courseAudio.remove(unitIDs: [item.id])
                                 feedbackIsError = removed == 0
                                 feedbackMessage = removed > 0
-                                    ? "已删除「\(item.title)」，释放 \(sizeText)。"
-                                    : "暂时无法删除「\(item.title)」。"
+                                    ? studyL10n("已删除「%@」，释放 %@。", item.title, sizeText)
+                                    : studyL10n("暂时无法删除「%@」。", item.title)
                             } label: {
                                 Image(systemName: "trash")
                                     .font(.subheadline)
@@ -1021,7 +1021,7 @@ private struct StudyDownloadedAudioView: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("删除 \(item.title)")
+                            .accessibilityLabel(studyL10n("删除 %@", item.title))
                         }
                     }
                 }
@@ -1052,10 +1052,10 @@ private struct StudyDownloadedAudioView: View {
             let bytes = Int64(pack.offer.bytes)
             let count = pack.offer.recordingCount
             if unitID.hasPrefix("pack-") {
-                let title = wordPackTitles[unitID] ?? unitID
+                let title = wordPackTitles[unitID].map(studyL10n) ?? unitID
                 libraryItems.append(InstalledPackItem(id: unitID, title: title, bytes: bytes, recordingCount: count))
             } else if let split = parseCourseUnitID(unitID) {
-                let title = "\(split.stageCode) 第 \(split.unitNumber) 单元"
+                let title = studyL10n("%@ 第 %lld 单元", split.stageCode, split.unitNumber)
                 courseBuckets[split.stageID, default: []].append(
                     InstalledPackItem(id: unitID, title: title, bytes: bytes, recordingCount: count)
                 )
@@ -1068,8 +1068,8 @@ private struct StudyDownloadedAudioView: View {
         if !libraryItems.isEmpty {
             groups.append(InstalledPackGroup(
                 id: "library",
-                title: "词库与阅读音频包",
-                subtitle: "高频词包、主题词包与分级阅读",
+                title: studyL10n("词库与阅读音频包"),
+                subtitle: studyL10n("高频词包、主题词包与分级阅读"),
                 symbol: "books.vertical",
                 items: libraryItems
             ))
@@ -1093,8 +1093,8 @@ private struct StudyDownloadedAudioView: View {
             guard let items = courseBuckets[stageKey], !items.isEmpty else { continue }
             groups.append(InstalledPackGroup(
                 id: "course-\(stageKey)",
-                title: "\(stageKey.uppercased()) 课程音频",
-                subtitle: "系统课程单元",
+                title: studyL10n("%@ 课程音频", stageKey.uppercased()),
+                subtitle: studyL10n("系统课程单元"),
                 symbol: "graduationcap",
                 items: items
             ))
@@ -1103,8 +1103,8 @@ private struct StudyDownloadedAudioView: View {
         if !otherItems.isEmpty {
             groups.append(InstalledPackGroup(
                 id: "other",
-                title: "其他已下载音频",
-                subtitle: "离线音频包",
+                title: studyL10n("其他已下载音频"),
+                subtitle: studyL10n("离线音频包"),
                 symbol: "waveform",
                 items: otherItems
             ))
@@ -1482,7 +1482,7 @@ private struct StudyBackupView: View {
                 StudyNotice(title: "学习数据将回到备份时点", symbol: "exclamationmark.triangle",
                             note: "备份较旧或字段缺失时，下方列出的记录可能回退或移除。")
             }
-            StudySectionTitle(changes.isEmpty ? "当前方式没有可恢复的内容" : "将更新 \(changes.count) 项数据")
+            StudySectionTitle(changes.isEmpty ? studyL10n("当前方式没有可恢复的内容") : studyL10n("将更新 %lld 项数据", changes.count))
             if !changes.isEmpty {
                 StudyCard {
                     ForEach(changes, id: \.self) { key in
@@ -1526,10 +1526,10 @@ private struct StudyBackupView: View {
 
     private func backupChangeLabel(_ key: String, restored: Data?) -> String? {
         if let change = progress.backupRecordChanges(key, restored: restored) {
-            return [(change.added, "新增"), (change.replaced, "覆盖"), (change.removed, "移除")]
+            return [(change.added, studyL10n("新增")), (change.replaced, studyL10n("覆盖")), (change.removed, studyL10n("移除"))]
                 .filter { $0.0 > 0 }.map { "\($0.1) \($0.0)" }.joined(separator: " · ")
         }
-        return restored == nil ? "将移除" : backupCount(key, data: restored)
+        return restored == nil ? studyL10n("将移除") : backupCount(key, data: restored)
     }
 
     private func backupSymbol(_ key: String) -> String {
@@ -1554,13 +1554,13 @@ private struct StudyBackupView: View {
         switch key {
         case "alef.mastery.v1", "alef.wordMastery.v1", "alef.wordSrs.v1", StudyProgress.letterScheduleKey,
              "alef.studyStats.v1", "alef.displayConfig.v1":
-            return (value as? [String: Any]).map { "\($0.count) 项" }
+            return (value as? [String: Any]).map { studyL10n("%lld 项", $0.count) }
         case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1", StudyAchievement.storageKey:
-            return (value as? [String]).map { "\($0.count) 项" }
+            return (value as? [String]).map { studyL10n("%lld 项", $0.count) }
         case StudyWordMistake.storageKey:
-            return (value as? [[String: Any]]).map { "\($0.count) 项" }
+            return (value as? [[String: Any]]).map { studyL10n("%lld 项", $0.count) }
         case StudyProgress.bestAnswerComboKey:
-            return (value as? Int).map { "\($0) 连击" }
+            return (value as? Int).map { studyL10n("%lld 连击", $0) }
         default:
             return nil
         }
@@ -1689,7 +1689,7 @@ private struct StudyFolderSyncSection: View {
     private var unconfiguredCard: some View {
         StudyCard(highlighted: true) {
             StudyRow(title: "免付费账号自动云同步", symbol: "icloud",
-                     subtitle: "授权「iCloud Drive」中你自建的文件夹后，会自动把 \(StudyFolderSyncManager.syncFileName) 同步到云端。",
+                     subtitle: studyL10n("授权「iCloud Drive」中你自建的文件夹后，会自动把 %@ 同步到云端。", StudyFolderSyncManager.syncFileName),
                      chevron: false)
             StudyNotice(title: "请勿选在「我的 iPhone → Alef」目录中", symbol: "info.circle",
                         note: "请选在 iCloud Drive 下自建文件夹（如 iCloud Drive/Alef），卸载或重装后重新选该文件夹即可自动恢复。")

@@ -186,7 +186,7 @@ struct AlphabetView: View {
                     .frame(height: 1)
                 HStack(spacing: 0) {
                     PronunciationButton(hebrew: letter.nameHebrew, iconOnly: true,
-                                        title: "朗读\(letter.nameChinese)")
+                                        title: studyL10n("朗读%@", letter.nameChinese))
                     Spacer(minLength: 0)
                     let proficiency = progress.letterProficiency(letter.id)
                     let tint = proficiency > 0 ? StudyProficiencyStyle.color(for: proficiency) : progress.theme.mutedInk
@@ -904,7 +904,7 @@ struct LetterStudyView: View {
             if let sofitNameHebrew = form.nameHebrew {
                 PronunciationButton(
                     hebrew: sofitNameHebrew,
-                    title: "朗读 \(form.nameEnglish ?? "词尾字母名")（\(sofitNameHebrew)）"
+                    title: studyL10n("朗读 %@（%@）", form.nameEnglish ?? studyL10n("词尾字母名"), sofitNameHebrew)
                 )
             }
             if let finalIpa = form.finalIpa {
@@ -976,7 +976,7 @@ struct StudySofitView: View {
                     ForEach(letters) { letter in
                         if let form = letter.sofitInfo {
                             LabeledContent("\(letter.studyName) · \(form.finalGlyph)",
-                                           value: "标准 \(letter.gematria) / 扩展 \(form.sofitGematria)")
+                                           value: studyL10n("标准 %lld / 扩展 %lld", letter.gematria, form.sofitGematria))
                                 .font(.subheadline)
                         }
                     }

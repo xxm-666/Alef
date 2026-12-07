@@ -160,7 +160,7 @@ struct StudyTodayReviewView: View {
                 } label: {
                     StudyCard(padding: 10) {
                         StudyRow(title: "错题本", symbol: "arrow.counterclockwise",
-                                 value: "\(progress.wordMistakes.count) 项")
+                                 value: studyL10n("%lld 项", progress.wordMistakes.count))
                     }
                 }
                 .buttonStyle(.plain)
@@ -230,7 +230,7 @@ private struct StudyMistakeBookView: View {
                                  kind: kind == .spelling ? .spelling : .meaning, mistakePractice: true)
                 } label: {
                     StudyRow(title: "练习这些错题", symbol: "play.fill",
-                             subtitle: "最多 \(StudyReviewBatch.limit) 题 · 优先练常错的词", emphasized: true)
+                             subtitle: studyL10n("最多 %lld 题 · 优先练常错的词", StudyReviewBatch.limit), emphasized: true)
                 }
                 .buttonStyle(.plain)
                 Text("下一次正式复习答对同类题后，词条会移出错题本。")
@@ -243,7 +243,7 @@ private struct StudyMistakeBookView: View {
                             } label: {
                                 StudyRow(title: word.hebrew, symbol: "character.book.closed",
                                      subtitle: studyL10n("%@ · 上次答错 %@", word.meaningZh, mistake.lastMissedAt.formatted(.dateTime.month().day().locale(progress.appLanguage.locale))),
-                                         value: "错 \(mistake.count) 次")
+                                         value: studyL10n("错 %lld 次", mistake.count))
                             }
                             .buttonStyle(.plain)
                             Divider()

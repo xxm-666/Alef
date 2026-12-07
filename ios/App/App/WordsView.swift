@@ -641,7 +641,7 @@ struct WordsView: View {
                 HStack(spacing: 0) {
                     if stacked { wordMasteryMenu(word, mastery: mastery) }
                     PronunciationButton(hebrew: word.hebrew, iconOnly: true,
-                                        title: "播放\(word.meaningZh)的发音")
+                                        title: studyL10n("播放%@的发音", word.meaningZh))
                     if stacked { Spacer(minLength: 0) }
                     Button { progress.toggleFavorite(word.id) } label: {
                         Image(systemName: favorite ? "bookmark.fill" : "bookmark")
@@ -1057,9 +1057,9 @@ struct WordDetailView: View {
                         RootFamilyView(root: root, content: content)
                     } label: {
                         StudyCard(padding: 10) {
-                            StudyRow(title: "词根 · \(root)",
+                            StudyRow(title: studyL10n("词根 · %@", root),
                                      symbol: "point.3.connected.trianglepath.dotted",
-                                     value: "\(familyCount) 词")
+                                     value: studyL10n("%lld 词", familyCount))
                         }
                     }
                     .buttonStyle(.plain)
@@ -1085,7 +1085,7 @@ struct WordDetailView: View {
                                 }
                                 Spacer(minLength: 0)
                                 PronunciationButton(hebrew: form.hebrew, iconOnly: true,
-                                                    title: "播放\(form.label ?? label)")
+                                                    title: studyL10n("播放%@", form.label ?? label))
                             }
                         }
                     }
@@ -2093,7 +2093,7 @@ private struct TopicPackDetailView: View {
                 }
                 .buttonStyle(.plain)
 
-                PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)的发音")
+                PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: studyL10n("播放%@的发音", word.meaningZh))
                 Button { progress.toggleFavorite(word.id) } label: {
                     Image(systemName: favorite ? "bookmark.fill" : "bookmark")
                         .frame(width: 44, height: 44)
@@ -2815,7 +2815,7 @@ struct LearnedWordsView: View {
                 .buttonStyle(.plain)
 
                 VStack(spacing: 2) {
-                    PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)的发音")
+                    PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: studyL10n("播放%@的发音", word.meaningZh))
                     Button {
                         progress.toggleFavorite(word.id)
                     } label: {

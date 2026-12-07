@@ -187,7 +187,7 @@ struct StudyRulesView: View {
                     }
                     Spacer(minLength: 0)
                     PronunciationButton(hebrew: item.nameHebrew, iconOnly: true,
-                                        title: "朗读\(item.nameChinese)")
+                                        title: studyL10n("朗读%@", item.nameChinese))
                 }
                 Text(item.note).font(.subheadline).foregroundStyle(progress.theme.mutedInk)
             }
@@ -290,7 +290,7 @@ struct StudyRulesView: View {
         NavigationLink {
             LetterStudyView(letter: letter, content: content)
         } label: {
-            StudyRow(title: "查看\(letter.nameChinese)", symbol: "book", subtitle: letter.studyName)
+            StudyRow(title: studyL10n("查看%@", letter.nameChinese), symbol: "book", subtitle: letter.studyName)
         }
         .buttonStyle(.plain)
     }
@@ -426,7 +426,7 @@ private struct RootDirectoryView: View {
                                     title: family.root,
                                     symbol: "point.3.connected.trianglepath.dotted",
                                     subtitle: family.words.prefix(3).map(\.meaningZh).joined(separator: "、"),
-                                    value: "\(family.words.count) 词"
+                                    value: studyL10n("%lld 词", family.words.count)
                                 )
                             }
                         }
