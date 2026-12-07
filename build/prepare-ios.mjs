@@ -95,11 +95,15 @@ const sharedMeta = {
 await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, ...sharedMeta }));
 
 const preparedLocales = [];
+let englishMeaningById = new Map();
 for (const locale of SUPPORTED_CONTENT_LOCALES) {
   const overlay = await loadLocaleOverlay(root, locale);
   if (!overlay) continue;
   validateLocaleOverlay(content, overlay, locale);
   const localized = applyLocaleOverlay(content, overlay);
+  if (locale === 'en' && Array.isArray(localized.words)) {
+    englishMeaningById = new Map(localized.words.map((w) => [w.id, w.meaningZh]));
+  }
   const localizedCourses = Array.isArray(localized.courses) ? localized.courses : [];
   if (overlay.courses && Object.keys(overlay.courses).length > 0) {
     const localizedCoursesDir = new URL(`courses.${locale}/`, assets);
@@ -128,8 +132,12 @@ for (const locale of SUPPORTED_CONTENT_LOCALES) {
   );
   preparedLocales.push(locale);
 }
-const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>
-  ({ id, hebrew, transliteration, meaningZh }));
+const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) => {
+  const meaningEn = englishMeaningById.get(id);
+  return meaningEn && meaningEn !== meaningZh
+    ? { id, hebrew, transliteration, meaningZh, meaningEn }
+    : { id, hebrew, transliteration, meaningZh };
+});
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
 await ensureWhisperXCFramework(root);
 console.log(

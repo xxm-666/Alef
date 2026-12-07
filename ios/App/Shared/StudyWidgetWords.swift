@@ -5,8 +5,17 @@ struct StudyWidgetWord: Decodable, Equatable {
     let hebrew: String
     let transliteration: String
     let meaningZh: String
+    var meaningEn: String? = nil
 
-    static let preview = Self(id: "shalom", hebrew: "שָׁלוֹם", transliteration: "shalom", meaningZh: "你好；和平")
+    var localizedMeaning: String {
+        let preferred = Locale.preferredLanguages.first?.lowercased() ?? "zh-hans"
+        if preferred.hasPrefix("en"), let meaningEn, !meaningEn.isEmpty {
+            return meaningEn
+        }
+        return meaningZh
+    }
+
+    static let preview = Self(id: "shalom", hebrew: "שָׁלוֹם", transliteration: "shalom", meaningZh: "你好；和平", meaningEn: "hello; peace")
 }
 
 enum StudyWidgetWords {

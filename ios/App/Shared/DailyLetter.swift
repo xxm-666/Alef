@@ -81,7 +81,7 @@ struct StudyWidgetWordCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Text(word.meaningZh)
+                Text(word.localizedMeaning)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
@@ -122,7 +122,7 @@ struct StudyWidgetWordAccessory: View {
                     Text("已学单词").font(.caption2.weight(.semibold))
                     if let word {
                         Text(word.hebrew).font(.title3.weight(.semibold))
-                        Text(word.meaningZh).font(.caption)
+                        Text(word.localizedMeaning).font(.caption)
                     } else {
                         Text(LocalizedStringKey(emptyMessage)).font(.caption)
                     }
@@ -131,13 +131,13 @@ struct StudyWidgetWordAccessory: View {
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, alignment: .leading)
             case .inline:
-                Label(word.map { "\($0.hebrew) · \($0.meaningZh)" } ?? String(localized: "已学单词"),
+                Label(word.map { "\($0.hebrew) · \($0.localizedMeaning)" } ?? String(localized: "已学单词"),
                       systemImage: "text.book.closed")
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(word.map {
-            String(localized: "已学单词，\($0.hebrew)，\($0.transliteration)，\($0.meaningZh)")
+            String(localized: "已学单词，\($0.hebrew)，\($0.transliteration)，\($0.localizedMeaning)")
         } ?? String(localized: String.LocalizationValue(emptyMessage))))
     }
 }
