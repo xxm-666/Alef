@@ -1,0 +1,397 @@
+{
+  "readings": {
+    "introduction": {
+      "title": "Self-Introduction",
+      "sentences": [
+        { "chinese": "Hello! My name is Dani." },
+        { "chinese": "I am from China and live in Haifa." },
+        { "chinese": "I study Hebrew every day." }
+      ],
+      "question": { "prompt": "Where does Dani live?", "choices": ["Haifa", "Beijing", "Tel Aviv"] }
+    },
+    "cafe": {
+      "title": "At the Cafe",
+      "sentences": [
+        { "chinese": "Excuse me, may I have a cup of coffee?" },
+        { "chinese": "Sure. With milk or without milk?" },
+        { "chinese": "Without milk, thank you." }
+      ],
+      "question": { "prompt": "What did the customer order?", "choices": ["Coffee with milk", "Coffee without milk", "A cup of hot tea"] }
+    },
+    "library": {
+      "title": "Going to the Library",
+      "sentences": [
+        { "chinese": "I go to the library." },
+        { "chinese": "There is a Hebrew book there." },
+        { "chinese": "I read two pages." }
+      ],
+      "question": { "prompt": "How many pages does the speaker read?", "choices": ["One page", "Three pages", "Two pages"] }
+    },
+    "rainy-day": {
+      "title": "A Rainy Day",
+      "sentences": [
+        { "chinese": "It is raining today." },
+        { "chinese": "Maya opens the window." },
+        { "chinese": "She listens to the rain and drinks hot tea." }
+      ],
+      "question": { "prompt": "What is Maya drinking?", "choices": ["Hot tea", "Coffee", "Milk"] }
+    },
+    "genesis": {
+      "title": "In the Beginning, Let There Be Light",
+      "source": "Genesis 1:1, 1:3",
+      "sentences": [
+        { "chinese": "In the beginning God created the heavens and the earth." },
+        { "chinese": "And God said, 'Let there be light,' and there was light." }
+      ],
+      "question": { "prompt": "According to the first verse, what did God create?", "choices": ["Grass and trees", "The heavens and the earth", "Seas and fish"] }
+    },
+    "psalm-23": {
+      "title": "Green Pastures and Still Waters",
+      "source": "Psalm 23:2–3",
+      "sentences": [
+        { "chinese": "He makes me lie down in green pastures; he leads me beside still waters." },
+        { "chinese": "He restores my soul; he leads me in paths of righteousness for his name's sake." }
+      ],
+      "question": { "prompt": "What kind of paths does he lead me in?", "choices": ["Steep mountain trails", "Roads back to the city", "Paths of righteousness"] }
+    },
+    "first-meeting": {
+      "title": "First Meeting",
+      "sentences": [
+        { "chinese": "Hello, how are you? (to a male)" },
+        { "chinese": "Everything is fine, thank you!" },
+        { "chinese": "My name is David." },
+        { "chinese": "Very nice to meet you." }
+      ],
+      "question": { "prompt": "What is the speaker's name?", "choices": ["Dani", "David", "Maya"] }
+    },
+    "ordering-lunch": {
+      "title": "Ordering Lunch",
+      "sentences": [
+        { "chinese": "May I have a menu, please?" },
+        { "chinese": "Do you have a vegetarian dish?" },
+        { "chinese": "May I have a glass of cold water?" },
+        { "chinese": "This is very delicious!" }
+      ],
+      "question": { "prompt": "What kind of dish did the guest ask about?", "choices": ["Vegetarian dishes", "Seafood dishes", "Sugar-free desserts"] }
+    },
+    "asking-way": {
+      "title": "Asking Directions to the Train Station",
+      "sentences": [
+        { "chinese": "Excuse me, where is the train station?" },
+        { "chinese": "Go straight, then turn right." },
+        { "chinese": "No, it's very close—five minutes on foot." }
+      ],
+      "question": { "prompt": "About how long does it take to walk to the train station?", "choices": ["15 minutes", "5 minutes", "Half an hour"] }
+    },
+    "at-the-market": {
+      "title": "Shopping at a Store",
+      "sentences": [
+        { "chinese": "How much does this cost?" },
+        { "chinese": "That's a bit too expensive." },
+        { "chinese": "Can I pay by credit card?" },
+        { "chinese": "May I have a receipt, please?" }
+      ],
+      "question": { "prompt": "What did the customer ask for at the end?", "choices": ["A bag", "A larger size", "A receipt"] }
+    },
+    "hotel-airport": {
+      "title": "Checking In at a Hotel",
+      "sentences": [
+        { "chinese": "I have a reservation under the name..." },
+        { "chinese": "Here is my passport." },
+        { "chinese": "What is the Wi-Fi password?" },
+        { "chinese": "What time is breakfast served?" }
+      ],
+      "question": { "prompt": "Which two things did the guest ask about?", "choices": ["Check-out time & luggage", "Wi-Fi password & breakfast time", "Boarding gate & taxi"] }
+    },
+    "learning-hebrew": {
+      "title": "Talking About Learning Hebrew",
+      "sentences": [
+        { "chinese": "I am learning Hebrew step by step." },
+        { "chinese": "I didn't understand, could you say that again?" },
+        { "chinese": "How do you say this in Hebrew?" },
+        { "chinese": "Well done! Your Hebrew is excellent." }
+      ],
+      "question": { "prompt": "How do you ask someone to repeat what they said?", "choices": ["אֶפְשָׁר שׁוּב?", "מָה זֹאת אוֹמֶרֶת?", "כַּמָּה זֶה עוֹלֶה?"] }
+    },
+    "meeting-noa": {
+      "title": "Introducing a Friend at an Event",
+      "sentences": [
+        { "chinese": "Maya and Noa came to the gathering together." },
+        { "chinese": "This is my friend Noa." },
+        { "chinese": "Dani asks how they know each other." },
+        { "chinese": "Noa replies that they are classmates." }
+      ],
+      "question": { "prompt": "How do Maya and Noa know each other?", "choices": ["They live in the same building", "They take the same class", "They just met at this event"] }
+    },
+    "soup-substitute": {
+      "title": "No Vegetable Soup Today",
+      "sentences": [
+        { "chinese": "Dana wants a soup without meat." },
+        { "chinese": "There is no vegetable soup today." },
+        { "chinese": "The server recommends a fresh salad to her." },
+        { "chinese": "Then I'll take the salad, thank you." }
+      ],
+      "question": { "prompt": "Why did Dana switch to salad?", "choices": ["The soup she wanted isn't available today", "She only wanted a drink", "The server said salad was sold out"] }
+    },
+    "market-transfer": {
+      "title": "One Transfer to the Station",
+      "sentences": [
+        { "chinese": "Dani got on the bus and asked the driver for directions." },
+        { "chinese": "Does this line go to the train station?" },
+        { "chinese": "The driver told him to get off next to the market." },
+        { "chinese": "From there he can transfer to another bus to the train station." },
+        { "chinese": "The next bus arrives in ten minutes." }
+      ],
+      "question": { "prompt": "Why does Dani get off next to the market?", "choices": ["To buy groceries", "He already reached the train station", "To transfer to a bus going to the train station"] }
+    },
+    "blue-coat": {
+      "title": "Exchanging for a Better-Fitting Coat",
+      "sentences": [
+        { "chinese": "Yael returned to the shop with the coat and receipt." },
+        { "chinese": "This coat is too small on me." },
+        { "chinese": "The clerk brought her a larger blue coat." },
+        { "chinese": "She tried it on, and the size fit just right." }
+      ],
+      "question": { "prompt": "Why did Yael want to exchange the coat?", "choices": ["She lost the receipt", "The original one was too small", "She didn't like blue"] }
+    },
+    "late-checkout": {
+      "title": "Can I Check Out Late?",
+      "sentences": [
+        { "chinese": "Rut's train doesn't leave until the evening." },
+        { "chinese": "May I check out a bit later?" },
+        { "chinese": "Yes, up until 1:00 PM." },
+        { "chinese": "After one o'clock, Rut left her suitcase at the hotel and went for a walk." }
+      ],
+      "question": { "prompt": "How did Rut spend the time waiting for her train after check-out?", "choices": ["Stored her suitcase and went for a walk", "Carried her luggage onto the train", "Stayed inside her room"] }
+    },
+    "one-sentence": {
+      "title": "Clarifying the Homework",
+      "sentences": [
+        { "chinese": "At the end of class, Li opened the book." },
+        { "chinese": "Which page do we need to read?" },
+        { "chinese": "Only the first page." },
+        { "chinese": "The teacher added that they also need to write one sentence about the story." }
+      ],
+      "question": { "prompt": "Besides reading the first page, what else does Li need to do?", "choices": ["Copy the entire text", "Read another page", "Write one sentence about the story"] }
+    },
+    "friday-plans": {
+      "title": "Are You Free Friday Afternoon?",
+      "sentences": [
+        { "chinese": "Noa, are you free on Friday?" },
+        { "chinese": "Friday works for me." },
+        { "chinese": "Shall we meet at four?" },
+        { "chinese": "At four I'm still at work." },
+        { "chinese": "How about six o'clock next to the park?" },
+        { "chinese": "Great, see you then." }
+      ],
+      "question": { "prompt": "When did the two finally agree to meet?", "choices": ["Friday at 4:00", "Friday at 6:00", "Saturday at 6:00"] }
+    },
+    "new-meeting-place": {
+      "title": "Change of Meeting Place",
+      "sentences": [
+        { "chinese": "Hi Dani, there's a small change in plans." },
+        { "chinese": "The cafe we agreed on is closed." },
+        { "chinese": "There is a library across the street." },
+        { "chinese": "Let's meet at the entrance." },
+        { "chinese": "The meeting time stays the same." },
+        { "chinese": "If you arrive before me, wait for me there." }
+      ],
+      "question": { "prompt": "Where should Dani wait?", "choices": ["Inside the cafe", "By the bus stop", "At the library entrance"] }
+    },
+    "first-day-home": {
+      "title": "First Day After Moving In",
+      "sentences": [
+        { "chinese": "We moved into a new apartment." },
+        { "chinese": "There is a table in the kitchen." },
+        { "chinese": "Our chairs won't be delivered until tomorrow." },
+        { "chinese": "I knocked on our neighbor's door." },
+        { "chinese": "May I borrow a chair?" },
+        { "chinese": "She brought us two chairs—and a cake too." }
+      ],
+      "question": { "prompt": "Why did the narrator knock on the neighbor's door?", "choices": ["Their own chairs hadn't arrived yet", "To borrow a table", "They planned to bake a cake together"] }
+    },
+    "water-notice": {
+      "title": "Water Shutoff Tomorrow",
+      "sentences": [
+        { "chinese": "Attention residents of this building." },
+        { "chinese": "Tomorrow morning a technician will come by." },
+        { "chinese": "He will repair the water pipe in the courtyard." },
+        { "chinese": "From 9:00 to 11:00, water will be shut off in all apartments." },
+        { "chinese": "We recommend filling water bottles tonight." },
+        { "chinese": "Thank you for your patience." }
+      ],
+      "question": { "prompt": "When does the notice recommend storing water?", "choices": ["Tomorrow at 10:00", "Tonight", "After the pipe is repaired"] }
+    },
+    "clinic-call": {
+      "title": "First Phone Call to Book an Appointment",
+      "sentences": [
+        { "chinese": "Li called the clinic in the morning." },
+        { "chinese": "Can I book an appointment?" },
+        { "chinese": "The receptionist asked if Monday works." },
+        { "chinese": "Li works until two o'clock that day." },
+        { "chinese": "There is an opening at 3:30." },
+        { "chinese": "Li wrote the time down in her planner." }
+      ],
+      "question": { "prompt": "Why does the 3:30 appointment work for Li?", "choices": ["The clinic is only open on weekends", "She has another morning appointment", "She is off work by then"] }
+    },
+    "clinic-reminder": {
+      "title": "Reminder from the Clinic",
+      "sentences": [
+        { "chinese": "Hello Li, this is an appointment reminder." },
+        { "chinese": "Your appointment is tomorrow morning at 9:00." },
+        { "chinese": "Please arrive ten minutes early." },
+        { "chinese": "You need to bring your ID card." },
+        { "chinese": "The reception desk is on the ground floor." },
+        { "chinese": "If you cannot make it, please call today to let us know." }
+      ],
+      "question": { "prompt": "What time should Li arrive at reception?", "choices": ["8:50", "9:00 sharp", "9:10"] }
+    },
+    "room-change": {
+      "title": "The Teacher Changed Classrooms",
+      "sentences": [
+        { "chinese": "Good morning everyone." },
+        { "chinese": "The class moved to another room." },
+        { "chinese": "Our usual room is occupied today." },
+        { "chinese": "We are meeting in Room 20 on the second floor." },
+        { "chinese": "Class starts at 9:00 as usual." },
+        { "chinese": "Please bring your workbook." }
+      ],
+      "question": { "prompt": "What changed about today's class?", "choices": ["The start time", "The classroom", "The required book changed to a dictionary"] }
+    },
+    "shift-handover": {
+      "title": "Who Can Cover Today's Shift?",
+      "sentences": [
+        { "chinese": "Dani sent a message to the team." },
+        { "chinese": "I won't be able to make it today." },
+        { "chinese": "Who can cover for me?" },
+        { "chinese": "Noa replied that she can arrive at 1:00." },
+        { "chinese": "Dani left the key for her in the drawer." },
+        { "chinese": "At one o'clock, Noa unlocked the shop door." }
+      ],
+      "question": { "prompt": "Where should Noa get the key for her shift?", "choices": ["Outside the door", "At Dani's home", "In the drawer"] }
+    },
+    "light-and-dark": {
+      "title": "Light and Dark, Day and Night",
+      "source": "Genesis 1:4–5",
+      "sentences": [
+        { "chinese": "God saw that the light was good." },
+        { "chinese": "God separated the light from the darkness." },
+        { "chinese": "God called the light Day, and the darkness he called Night." },
+        { "chinese": "And there was evening and there was morning, the first day." }
+      ],
+      "question": { "prompt": "In the passage, what was the darkness named?", "choices": ["Night", "Evening", "Morning"] }
+    },
+    "a-time-for-everything": {
+      "title": "A Time for Everything",
+      "source": "Ecclesiastes 3:1–4",
+      "sentences": [
+        { "chinese": "For everything there is a season, and a time for every matter under heaven." },
+        { "chinese": "A time to be born, and a time to die; a time to plant, and a time to pluck up what is planted." },
+        { "chinese": "A time to kill, and a time to heal; a time to break down, and a time to build up." },
+        { "chinese": "A time to weep, and a time to laugh; a time to mourn, and a time to dance." }
+      ],
+      "question": { "prompt": "In the final verse, which action is paired opposite to mourning?", "choices": ["Planting", "Dancing", "Building"] }
+    },
+    "gentle-answer": {
+      "title": "A Gentle Answer",
+      "source": "Proverbs 15:1",
+      "sentences": [
+        { "chinese": "A soft answer turns away wrath." },
+        { "chinese": "A harsh word stirs up anger." }
+      ],
+      "question": { "prompt": "What are the respective effects of a gentle answer and a harsh word?", "choices": ["The first stirs anger, the second calms it", "Both stir up anger", "The first calms anger, the second stirs it up"] }
+    },
+    "where-help-comes-from": {
+      "title": "Where Does My Help Come From?",
+      "source": "Psalm 121:1–2",
+      "sentences": [
+        { "chinese": "A Song of Ascents. I lift up my eyes to the hills—from where does my help come?" },
+        { "chinese": "My help comes from the Lord, who made heaven and earth." }
+      ],
+      "question": { "prompt": "How does the second verse answer the first verse's question?", "choices": ["Help comes from the Creator of heaven and earth", "Help comes from people in the hills", "Help comes from the poet alone"] }
+    },
+    "priestly-blessing": {
+      "title": "May You Have Peace",
+      "source": "Numbers 6:24–26",
+      "sentences": [
+        { "chinese": "The Lord bless you and keep you." },
+        { "chinese": "The Lord make his face shine upon you and be gracious to you." },
+        { "chinese": "The Lord lift up his countenance upon you and give you peace." }
+      ],
+      "question": { "prompt": "What final blessing does the third line bestow?", "choices": ["Harvest", "Peace", "Wisdom"] }
+    },
+    "say-little": {
+      "title": "Say Little, Do Much",
+      "source": "Pirkei Avot 1:15 (excerpt) · Mishnaic Hebrew",
+      "sentences": [
+        { "chinese": "Say little." },
+        { "chinese": "Do much." }
+      ],
+      "question": { "prompt": "Where does Shammai apply 'much'?", "choices": ["Speaking", "Listening", "Action"] }
+    },
+    "dove-and-leaf": {
+      "title": "What Did the Dove Bring Back?",
+      "source": "Genesis 8:10–12",
+      "sentences": [
+        { "chinese": "He waited another seven days, and again he sent forth the dove out of the ark." },
+        { "chinese": "And the dove came back to him in the evening, and behold, in her mouth was a freshly plucked olive leaf." },
+        { "chinese": "So Noah knew that the waters had subsided from the earth." },
+        { "chinese": "Then he waited another seven days and sent forth the dove, and she did not return to him anymore." }
+      ],
+      "question": { "prompt": "What did Noah conclude from the olive leaf?", "choices": ["The waters on the earth had receded", "The dove would never return", "The ark needed seven more days to build"] }
+    },
+    "two-together": {
+      "title": "Two Are Better Than One",
+      "source": "Ecclesiastes 4:9–10",
+      "sentences": [
+        { "chinese": "Two are better than one, because they have a good reward for their toil." },
+        { "chinese": "For if they fall, one will lift up his fellow." },
+        { "chinese": "But woe to him who is alone when he falls and has not another to lift him up!" }
+      ],
+      "question": { "prompt": "What example does the author give for why two together is better?", "choices": ["They can take turns traveling", "If one falls, the companion can help them up", "They receive the same wages"] }
+    },
+    "where-you-go": {
+      "title": "Where You Go I Will Go",
+      "source": "Ruth 1:16–17",
+      "sentences": [
+        { "chinese": "Ruth said, 'Do not urge me to leave you or to return from following you." },
+        { "chinese": "For where you go I will go, and where you lodge I will lodge. Your people shall be my people, and your God my God." },
+        { "chinese": "Where you die I will die, and there will I be buried." },
+        { "chinese": "May the Lord do so to me and more also if anything but death parts me from you.'" }
+      ],
+      "question": { "prompt": "In Ruth's vow, what alone can separate the two of them?", "choices": ["Leaving their homeland", "A long journey", "Death"] }
+    },
+    "samuel-called": {
+      "title": "Who Is Calling Me?",
+      "source": "1 Samuel 3:4–6",
+      "sentences": [
+        { "chinese": "Then the Lord called Samuel, and he said, 'Here I am!'" },
+        { "chinese": "And he ran to Eli and said, 'Here I am, for you called me.'" },
+        { "chinese": "But Eli said, 'I did not call; lie down again.' So he went and lay down." },
+        { "chinese": "And the Lord called again, 'Samuel!'" },
+        { "chinese": "Samuel arose and went to Eli and said, 'Here I am, for you called me.'" },
+        { "chinese": "But he said, 'I did not call, my son; lie down again.'" }
+      ],
+      "question": { "prompt": "Who was actually calling Samuel, and who did Samuel think it was?", "choices": ["The Lord called him; he thought it was Eli", "Eli called him; he thought it was the Lord", "Eli called him; he thought it was his father"] }
+    },
+    "winter-passed": {
+      "title": "Winter Is Past, Flowers Appear",
+      "source": "Song of Songs 2:11–12",
+      "sentences": [
+        { "chinese": "For behold, the winter is past; the rain is over and gone." },
+        { "chinese": "The flowers appear on the earth, the time of singing has come." },
+        { "chinese": "And the voice of the turtledove is heard in our land." }
+      ],
+      "question": { "prompt": "In the final line, what sound is heard in the land?", "choices": ["Falling rain", "The voice of the turtledove", "Wind through the leaves"] }
+    },
+    "who-is-wise": {
+      "title": "Who Is Wise?",
+      "source": "Pirkei Avot 4:1 (opening) · Mishnaic Hebrew",
+      "sentences": [
+        { "chinese": "Ben Zoma says: 'Who is wise?" },
+        { "chinese": "One who learns from every person.'" }
+      ],
+      "question": { "prompt": "According to Ben Zoma, who is wise?", "choices": ["One who learns only from elders", "One who can answer every question", "One who learns from every person"] }
+    }
+  }
+}

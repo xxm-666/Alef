@@ -1,0 +1,39 @@
+{
+  "courses": {
+    "course_pre_a1": {
+      "title": "Pre-A1 First Words & Sentences",
+      "shortTitle": "Pre-A1 Course",
+      "subtitle": "Zero-basis listening & speaking · greetings, asking for repetition, ordering drinks, Sofit endings & daily replies"
+    },
+    "course_a1": {
+      "title": "A1 Everyday Life",
+      "shortTitle": "A1 Course",
+      "subtitle": "Personal info, daily routines, directions, ordering food, making plans, shopping, weather, hobbies & messages"
+    },
+    "course_a2": {
+      "title": "A2 Handling Daily Tasks",
+      "shortTitle": "A2 Course",
+      "subtitle": "Out-of-stock swaps, rescheduling, transit transfers, returns, phone bookings, repairs & practical problem-solving"
+    },
+    "course_b1": {
+      "title": "B1 Independent Problem Solving",
+      "shortTitle": "B1 Course",
+      "subtitle": "Solving everyday problems independently"
+    },
+    "course_b2": {
+      "title": "B2 Discussions & Arguments",
+      "shortTitle": "B2 Course",
+      "subtitle": "Structured discussions, opinions & evidence"
+    },
+    "course_c1": {
+      "title": "C1 Academic & Professional Hebrew",
+      "shortTitle": "C1 Course",
+      "subtitle": "Professional & academic communication"
+    },
+    "course_c2": {
+      "title": "C2 Precise & Nuanced Expression",
+      "shortTitle": "C2 Course",
+      "subtitle": "Register, nuance & editorial refinement"
+    }
+  }
+}
