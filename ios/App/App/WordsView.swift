@@ -88,7 +88,7 @@ struct WordsView: View {
         StudyPage(keyboardDismissMode: .immediately, verticalBounce: .basedOnSize,
                   showsScrollToTop: true, audioScope: audioScope) {
             HStack(alignment: .top, spacing: 12) {
-                StudyHeading(title: "内容库", eyebrow: "LIBRARY")
+                StudyHeading(title: "内容库", eyebrow: "词库与内容")
                 StudyProfileButton()
             }
             frequencyTierBar
@@ -2940,7 +2940,7 @@ struct StudyGlobalSearchView: View {
 
         StudyPage(keyboardDismissMode: .immediately, showsScrollToTop: true) {
             HStack(alignment: .top, spacing: 12) {
-                StudyHeading(title: "全局搜索", eyebrow: "GLOBAL SEARCH")
+                StudyHeading(title: "全局搜索", eyebrow: "全站内容检索")
                 StudyProfileButton()
             }
 
@@ -3180,17 +3180,17 @@ struct StudyGlobalSearchView: View {
                                     HStack {
                                         VStack(alignment: .leading, spacing: 3) {
                                             HStack(spacing: 6) {
-                                                Text(rule.badge)
+                                                Text(LocalizedStringKey(rule.badge))
                                                     .font(.caption2.weight(.bold))
                                                     .foregroundStyle(progress.theme.accent)
                                                     .padding(.horizontal, 6)
                                                     .padding(.vertical, 2)
                                                     .background(progress.theme.highlightedSurface, in: Capsule())
-                                                Text(rule.title)
+                                                Text(LocalizedStringKey(rule.title))
                                                     .font(.subheadline.weight(.bold))
                                                     .foregroundStyle(progress.theme.ink)
                                             }
-                                            Text(rule.subtitle)
+                                            Text(LocalizedStringKey(rule.subtitle))
                                                 .font(.caption)
                                                 .foregroundStyle(progress.theme.mutedInk)
                                         }

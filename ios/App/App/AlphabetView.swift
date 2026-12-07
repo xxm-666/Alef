@@ -17,7 +17,7 @@ struct AlphabetView: View {
         let focusedLetter = continueLetter
         StudyPage(maxWidth: LetterGridLayout.maximumWidth) {
             HStack(alignment: .top, spacing: 8) {
-                StudyHeading(title: "认识希伯来字母", eyebrow: "ALEF · 22 字母")
+                StudyHeading(title: "认识希伯来字母", eyebrow: "22 个希伯来字母")
                 HStack(spacing: 8) {
                     if streakDays > 0 {
                         Label("\(streakDays) 天", systemImage: "flame.fill")

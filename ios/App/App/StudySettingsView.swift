@@ -18,7 +18,7 @@ struct StudySettingsView: View {
     var body: some View {
         StudyPage {
             HStack(alignment: .top, spacing: 12) {
-                StudyHeading(title: "我的与配置", eyebrow: "PROFILE & SETTINGS")
+                StudyHeading(title: "我的与配置", eyebrow: "个人与设置")
                 if let onDismiss {
                     Button {
                         onDismiss()
@@ -52,7 +52,7 @@ struct StudySettingsView: View {
                 NavigationLink {
                     StudyAchievementsView()
                 } label: {
-                    StudyRow(title: "学习成就", symbol: "trophy",
+                    StudyRow(key: "学习成就", symbol: "trophy",
                              subtitle: "已解锁 \(progress.earnedAchievements.count) / \(StudyAchievement.allCases.count)")
                 }
                 .buttonStyle(.plain)
@@ -110,7 +110,7 @@ struct StudySettingsView: View {
                 NavigationLink {
                     StudySpeechView(content: content)
                 } label: {
-                    StudyRow(title: "发音与音效", symbol: "headphones", subtitle: "\(recordingCount) 段离线录音",
+                    StudyRow(key: "发音与音效", symbol: "headphones", subtitle: "\(recordingCount) 段离线录音",
                              badgeColors: progress.theme.heroGradient)
                 }
                 .buttonStyle(.plain)

@@ -894,7 +894,7 @@ struct StudyScenarioTheaterHubView: View {
 
     var body: some View {
         StudyPage {
-            StudyHeading(title: "情景剧场", eyebrow: "THEATER · 互动情景对话")
+            StudyHeading(title: "情景剧场", eyebrow: "互动情景剧场")
             Text("跟随图文分镜与希伯来语配音，在生活情境中练习开口表达。")
                 .font(.subheadline)
                 .foregroundStyle(progress.theme.mutedInk)

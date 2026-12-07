@@ -34,6 +34,7 @@ struct StudyRootView: View {
         let content = studyContent
         let playbackError = audio.playbackError
         rootTabView(content: content)
+        .id("root-tabs-\(progress.appLanguage.resolvedCode)")
         .modifier(StudyTabBarMinimization(isHidden: tabBarRequests[selectedTab]?.showsTabBar == false))
         .background(progress.theme.canvas)
         .tint(progress.theme.accent)
@@ -1050,7 +1051,7 @@ struct StudyHeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let eyebrow {
-                Text(eyebrow)
+                Text(LocalizedStringKey(eyebrow))
                     .font(.caption2.weight(.bold))
                     .tracking(1.2)
                     .textCase(.uppercase)
@@ -1188,13 +1189,36 @@ struct StudyProgressRing: View {
 
 struct StudyRow: View {
     @Environment(StudyProgress.self) private var progress
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
-    var subtitle: String? = nil
-    var value: String? = nil
+    var subtitle: LocalizedStringKey? = nil
+    var value: LocalizedStringKey? = nil
     var chevron = true
     var emphasized = false
     var badgeColors: [Color]? = nil
+
+    init(title: String, symbol: String, subtitle: String? = nil, value: String? = nil,
+         chevron: Bool = true, emphasized: Bool = false, badgeColors: [Color]? = nil) {
+        self.title = LocalizedStringKey(title)
+        self.symbol = symbol
+        self.subtitle = subtitle.map { LocalizedStringKey($0) }
+        self.value = value.map { LocalizedStringKey($0) }
+        self.chevron = chevron
+        self.emphasized = emphasized
+        self.badgeColors = badgeColors
+    }
+
+    init(key title: LocalizedStringKey, symbol: String, subtitle: LocalizedStringKey? = nil,
+         value: LocalizedStringKey? = nil, chevron: Bool = true, emphasized: Bool = false,
+         badgeColors: [Color]? = nil) {
+        self.title = title
+        self.symbol = symbol
+        self.subtitle = subtitle
+        self.value = value
+        self.chevron = chevron
+        self.emphasized = emphasized
+        self.badgeColors = badgeColors
+    }
 
     var body: some View {
         HStack(spacing: 11) {
@@ -1208,9 +1232,9 @@ struct StudyRow: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(emphasized ? Color.white : progress.theme.ink)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(emphasized ? Color.white : progress.theme.ink)
                 if let subtitle {
-                    Text(LocalizedStringKey(subtitle)).font(.caption).foregroundStyle(emphasized ? Color.white.opacity(0.9) : progress.theme.mutedInk)
+                    Text(subtitle).font(.caption).foregroundStyle(emphasized ? Color.white.opacity(0.9) : progress.theme.mutedInk)
                 }
             }
             Spacer(minLength: 0)

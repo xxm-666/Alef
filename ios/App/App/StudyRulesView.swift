@@ -48,7 +48,7 @@ struct StudyRulesView: View {
     private var overview: some View {
         StudyPage(audioScope: audioScope) {
             HStack(alignment: .top, spacing: 12) {
-                StudyHeading(title: "规则", eyebrow: "RULES & LAB")
+                StudyHeading(title: "规则", eyebrow: "规则与拼读实验室")
                 StudyProfileButton()
             }
             StudyHeroCard(colors: progress.theme.indigoGradient, spacing: 12) {

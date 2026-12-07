@@ -14,7 +14,7 @@ struct PracticeCenterView: View {
                                 count: typeSize.isAccessibilitySize ? 1 : 2)
         StudyPage {
             HStack(alignment: .top, spacing: 12) {
-                StudyHeading(title: "今日练习", eyebrow: "PRACTICE · 今日巩固")
+                StudyHeading(title: "今日练习", eyebrow: "今日巩固与练习")
                 StudyProfileButton()
             }
             StudyTodayReviewEntry(content: content, startReview: startReview)
