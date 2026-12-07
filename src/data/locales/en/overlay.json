@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "locale": "en",
+    "stage": "phase-1-foundation",
+    "description": "English content localization overlay for Alef. Unspecified entries automatically fall back to the base content."
+  },
+  "displayPresets": {
+    "beginner": { "label": "Beginner" },
+    "writing": { "label": "Writing" },
+    "scholar": { "label": "Scholar" },
+    "quiz_mask": { "label": "Self-Test" }
+  },
+  "wordCategories": {
+    "greetings": { "label": "Greetings & Politeness" },
+    "family": { "label": "Family & People" },
+    "time": { "label": "Time & Numbers" },
+    "daily": { "label": "Daily Life" },
+    "nature": { "label": "Nature & Weather" },
+    "verbs": { "label": "Core Verbs" },
+    "adjectives": { "label": "Adjectives" },
+    "city": { "label": "City & Travel" },
+    "body": { "label": "Body & Health" },
+    "work": { "label": "Work & Study" },
+    "biblical": { "label": "Biblical & Culture" },
+    "news": { "label": "News & Media" },
+    "tech": { "label": "Technology" },
+    "colloquial": { "label": "Colloquial & Slang" },
+    "health": { "label": "Health & Medical" },
+    "business": { "label": "Business & Finance" }
+  },
+  "phraseCategories": {
+    "greetings": { "label": "Greetings" },
+    "dining": { "label": "Dining & Cafe" },
+    "directions": { "label": "Directions" },
+    "shopping": { "label": "Shopping" },
+    "travel": { "label": "Travel" },
+    "study": { "label": "Study" },
+    "appointments": { "label": "Appointments" },
+    "home": { "label": "Home" },
+    "health": { "label": "Health" },
+    "work": { "label": "Work" }
+  },
+  "readingCategories": {
+    "modern": "Modern Hebrew",
+    "classic": "Classic & Culture"
+  },
+  "letters": {
+    "alef": {
+      "nameChinese": "Alef",
+      "meaning": "Ox · Leader · Beginning",
+      "pronunciationDesc": "Silent glottal stop in Modern Hebrew; carries the sound of its vowel mark."
+    },
+    "bet": {
+      "nameChinese": "Bet / Vet",
+      "meaning": "House",
+      "pronunciationDesc": "Pronounced /b/ with a Dagesh dot (בּ), and /v/ without a dot (ב)."
+    },
+    "gimel": {
+      "nameChinese": "Gimel",
+      "meaning": "Camel",
+      "pronunciationDesc": "Pronounced /g/ as in 'go' in Modern Hebrew."
+    }
+  },
+  "words": {
+    "shalom": {
+      "meaningZh": "Peace · Hello · Goodbye",
+      "note": "The most universal Hebrew greeting and farewell, literally meaning 'peace' or 'wholeness'.",
+      "sentence": {
+        "meaningZh": "Hello, how are you?"
+      }
+    },
+    "mayim": {
+      "meaningZh": "Water",
+      "note": "Grammatically a dual/plural noun ending in -ayim; takes plural adjectives.",
+      "sentence": {
+        "meaningZh": "I would like a glass of cold water."
+      }
+    },
+    "bayit": {
+      "meaningZh": "House · Home",
+      "note": "Shares its origin with the letter Bet; irregular plural is בָּתִּים (batim)."
+    },
+    "sefer": {
+      "meaningZh": "Book",
+      "note": "From root ס-פ-ר (s-f-r), related to סִפּוּר (story) and סִפְרִיָּה (library)."
+    }
+  }
+}

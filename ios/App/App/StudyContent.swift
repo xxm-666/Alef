@@ -4,6 +4,7 @@ struct StudyContent: Decodable {
     let letters: [StudyLetter]
     var words: [StudyWord] { isFreeEdition ? beginnerWords : allWords }
     private(set) var isFreeEdition = false
+    private(set) var localeCode = "zh-Hans"
     private let allWords: [StudyWord]
     private let beginnerWords: [StudyWord]
     let wordCategories: [String: StudyCategory]
@@ -112,7 +113,7 @@ struct StudyContent: Decodable {
             return inline
         }
         guard let summary = courseSummary(forCode: code) else { return nil }
-        return StudyCourseStageCache.shared.stage(forId: summary.id)
+        return StudyCourseStageCache.shared.stage(forId: summary.id, localeCode: localeCode)
     }
 
     func edition(hasFullAccess: Bool) -> Self {
@@ -341,11 +342,18 @@ struct StudyContent: Decodable {
         }
     }
 
-    static func load() throws -> Self {
-        guard let url = Bundle.main.url(forResource: "content", withExtension: "json", subdirectory: "StudyAssets") else {
+    static func load(localeCode: String? = nil) throws -> Self {
+        let resolved = localeCode ?? StudyAppLanguage.system.resolvedCode
+        let localizedURL = resolved != "zh-Hans"
+            ? Bundle.main.url(forResource: "content.\(resolved)", withExtension: "json", subdirectory: "StudyAssets")
+            : nil
+        guard let url = localizedURL
+                ?? Bundle.main.url(forResource: "content", withExtension: "json", subdirectory: "StudyAssets") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        var decoded = try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))
+        decoded.localeCode = localizedURL != nil ? resolved : "zh-Hans"
+        return decoded
     }
 }
 
@@ -1249,22 +1257,27 @@ final class StudyCourseStageCache: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [String: StudyCourseStage] = [:]
 
-    func stage(forId id: String) -> StudyCourseStage? {
+    func stage(forId id: String, localeCode: String = "zh-Hans") -> StudyCourseStage? {
+        let cacheKey = "\(localeCode)/\(id)"
         lock.lock()
-        if let cached = cache[id] {
+        if let cached = cache[cacheKey] {
             lock.unlock()
             return cached
         }
         lock.unlock()
 
-        guard let url = Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses"),
+        let localizedURL = localeCode != "zh-Hans"
+            ? Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses.\(localeCode)")
+            : nil
+        guard let url = localizedURL
+                ?? Bundle.main.url(forResource: id, withExtension: "json", subdirectory: "StudyAssets/courses"),
               let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(StudyCourseStage.self, from: data) else {
             return nil
         }
 
         lock.lock()
-        cache[id] = decoded
+        cache[cacheKey] = decoded
         lock.unlock()
         return decoded
     }

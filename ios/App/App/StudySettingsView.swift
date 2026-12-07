@@ -64,6 +64,25 @@ struct StudySettingsView: View {
             StudySectionTitle("外观与设备")
             StudyCard(padding: 10, spacing: 6) {
                 HStack(spacing: 8) {
+                    Text("界面与内容语言")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(progress.theme.ink)
+                    Spacer(minLength: 4)
+                    Text(LocalizedStringKey(progress.appLanguage.title))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+                .padding(.horizontal, 4)
+                .padding(.top, 2)
+                StudySegments(
+                    title: "界面与内容语言",
+                    options: StudyAppLanguage.allCases.map { ($0, $0.title) },
+                    selection: Binding(get: { progress.appLanguage }, set: { progress.appLanguage = $0 }),
+                    compact: true
+                )
+                .padding(.vertical, 2)
+                Divider()
+                HStack(spacing: 8) {
                     Text("外观主题")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(progress.theme.ink)

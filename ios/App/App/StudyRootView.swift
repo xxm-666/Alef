@@ -18,8 +18,17 @@ struct StudyRootView: View {
     @State private var purchases = StudyPurchases()
     @State private var showsProfileSheet = false
     @State private var showsLaunchSplash = true
+    @State private var localizedContent: StudyContent?
 
-    private var studyContent: StudyContent { content.edition(hasFullAccess: purchases.hasFullAccess) }
+    private var activeContent: StudyContent {
+        let desired = progress.appLanguage.resolvedCode
+        if let localizedContent, localizedContent.localeCode == desired {
+            return localizedContent
+        }
+        return content
+    }
+
+    private var studyContent: StudyContent { activeContent.edition(hasFullAccess: purchases.hasFullAccess) }
 
     var body: some View {
         let content = studyContent
@@ -29,7 +38,14 @@ struct StudyRootView: View {
         .background(progress.theme.canvas)
         .tint(progress.theme.accent)
         .preferredColorScheme(progress.theme.preferredScheme)
+        .environment(\.locale, progress.appLanguage.locale)
         .environment(\.openStudyProfile) { showsProfileSheet = true }
+        .onChange(of: progress.appLanguage, initial: true) { _, language in
+            let code = language.resolvedCode
+            if activeContent.localeCode != code, let reloaded = try? StudyContent.load(localeCode: code) {
+                localizedContent = reloaded
+            }
+        }
         .overlay {
             if showsLaunchSplash {
                 StudyLaunchOverlay {
@@ -50,6 +66,7 @@ struct StudyRootView: View {
             }
             .tint(progress.theme.accent)
             .preferredColorScheme(progress.theme.preferredScheme)
+            .environment(\.locale, progress.appLanguage.locale)
             .environment(purchases)
             .presentationDragIndicator(.visible)
         }
@@ -1039,7 +1056,7 @@ struct StudyHeading: View {
                     .textCase(.uppercase)
                     .foregroundStyle(progress.theme.accent)
             }
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.largeTitle.weight(.bold))
                 .foregroundStyle(progress.theme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -1054,7 +1071,7 @@ struct StudySectionTitle: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        Text(title)
+        Text(LocalizedStringKey(title))
             .font(.headline)
             .foregroundStyle(progress.theme.ink)
             .accessibilityAddTraits(.isHeader)
@@ -1184,7 +1201,7 @@ struct StudyRow: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(emphasized ? Color.white : progress.theme.ink)
+                Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(emphasized ? Color.white : progress.theme.ink)
                 if let subtitle {
                     Text(subtitle).font(.caption).foregroundStyle(emphasized ? Color.white.opacity(0.9) : progress.theme.mutedInk)
                 }
@@ -1584,7 +1601,7 @@ struct StudySegments<Value: Hashable>: View {
 
         if typeSize.isAccessibilitySize {
             Picker(title, selection: $selection) {
-                ForEach(options, id: \.value) { option in Text(option.title).tag(option.value) }
+                ForEach(options, id: \.value) { option in Text(LocalizedStringKey(option.title)).tag(option.value) }
             }
             .pickerStyle(.menu)
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -1611,7 +1628,7 @@ struct StudySegments<Value: Hashable>: View {
                             }
                         }
                     } label: {
-                        Text(option.title)
+                        Text(LocalizedStringKey(option.title))
                             .font((compact ? Font.footnote : Font.subheadline).weight(isSelected ? .semibold : .medium))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)

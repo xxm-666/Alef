@@ -6,6 +6,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
+import {
+  SUPPORTED_CONTENT_LOCALES,
+  applyLocaleOverlay,
+  loadLocaleOverlay,
+  validateLocaleOverlay,
+} from './localize-content.mjs';
 import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, libraryAudioTexts,
   mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
 
@@ -436,4 +442,31 @@ test('B1 through C2 use the shared course structure and include stage-specific p
   const broken = cloneContent();
   broken.courses[6].units[0].lessons[0].dialoguePractice[0].cue.afterLineCount = 999;
   await assert.rejects(validateStudyContent(broken, { rootUrl }), /invalid speaking cue/);
+});
+
+test('locale overlays validate against base content IDs, merge cleanly, and reject unknown keys', async () => {
+  const baseContent = await loadStudyContent(rootUrl);
+  for (const locale of SUPPORTED_CONTENT_LOCALES) {
+    const overlay = await loadLocaleOverlay(rootUrl, locale);
+    assert.ok(overlay, `Expected overlay.json for locale "${locale}"`);
+    const stats = validateLocaleOverlay(baseContent, overlay, locale);
+    assert.ok(stats.wordCategories.translated > 0);
+    const merged = applyLocaleOverlay(baseContent, overlay);
+    assert.equal(merged.words.length, baseContent.words.length);
+    assert.equal(merged.letters.length, baseContent.letters.length);
+    const shalom = merged.words.find((w) => w.id === 'shalom');
+    assert.equal(shalom.meaningZh, 'Peace · Hello · Goodbye');
+    assert.equal(merged.wordCategories.greetings.label, 'Greetings & Politeness');
+    // Base content remains unmutated
+    assert.notEqual(baseContent.wordCategories.greetings.label, 'Greetings & Politeness');
+  }
+
+  assert.throws(
+    () => validateLocaleOverlay(baseContent, { words: { nonexistent_word_id: { meaningZh: 'Oops' } } }, 'en'),
+    /unknown id "nonexistent_word_id"/,
+  );
+  assert.throws(
+    () => validateLocaleOverlay(baseContent, { bogusSection: {} }, 'en'),
+    /Unknown overlay section "bogusSection"/,
+  );
 });

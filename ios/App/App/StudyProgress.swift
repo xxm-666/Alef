@@ -664,10 +664,11 @@ struct StudyReviewBatch: Codable, Hashable {
     static let lastBackupAtKey = "alef.native.lastBackupAt.v1"
     static let userProfileKey = "alef.userProfile.v1"
     static let recentGlobalSearchesKey = "alef.globalSearchRecent.v1"
+    static let appLanguageKey = "alef.appLanguage.v1"
     static let nonSyncedKeys: Set<String> = [
         lastBackupAtKey, "alef.activeView.v1", "alef.selectedLetterId.v1",
         StudyReviewBatch.storageKey, StudyWordMistake.storageKey, StudyAchievement.storageKey,
-        bestAnswerComboKey, recentGlobalSearchesKey
+        bestAnswerComboKey, recentGlobalSearchesKey, appLanguageKey
     ]
     static let appearanceKey = "alef.native.appearance.v1"
     static let themeKey = "alef.theme.v1"
@@ -2144,5 +2145,45 @@ extension StudyProgress {
 
     func clearGlobalSearches() {
         write([String](), for: Self.recentGlobalSearchesKey)
+    }
+
+    var appLanguage: StudyAppLanguage {
+        get { read(Self.appLanguageKey, default: StudyAppLanguage.system) }
+        set { write(newValue, for: Self.appLanguageKey) }
+    }
+}
+
+enum StudyAppLanguage: String, CaseIterable, Identifiable, Codable {
+    case system
+    case zhHans = "zh-Hans"
+    case en
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "跟随系统"
+        case .zhHans: "简体中文"
+        case .en: "English"
+        }
+    }
+
+    var resolvedCode: String {
+        switch self {
+        case .zhHans: return "zh-Hans"
+        case .en: return "en"
+        case .system:
+            let preferred = Locale.preferredLanguages.first?.lowercased() ?? "zh-hans"
+            if preferred.hasPrefix("en") { return "en" }
+            return "zh-Hans"
+        }
+    }
+
+    var locale: Locale {
+        switch self {
+        case .system: .autoupdatingCurrent
+        case .zhHans: Locale(identifier: "zh-Hans")
+        case .en: Locale(identifier: "en")
+        }
     }
 }

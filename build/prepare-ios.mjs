@@ -1,5 +1,11 @@
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { loadStudyContent, validateStudyContent } from './validate-content.mjs';
+import {
+  SUPPORTED_CONTENT_LOCALES,
+  applyLocaleOverlay,
+  loadLocaleOverlay,
+  validateLocaleOverlay,
+} from './localize-content.mjs';
 import { excludePublishedLibraryAudio } from './export-course-audio.mjs';
 import { ensureWhisperXCFramework } from './fetch-whisper-framework.mjs';
 
@@ -82,16 +88,54 @@ const courseCatalog = courses.map((stage) => {
   };
 });
 const { courses: _splitCourses, ...baseContentPayload } = content;
-await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, downloadedLibraryAudio,
+const sharedMeta = {
+  downloadedLibraryAudio,
   ...(courseAudioCatalogUrl ? { courseAudioCatalogUrl } : {}),
-}));
+};
+await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, ...sharedMeta }));
+
+const preparedLocales = [];
+for (const locale of SUPPORTED_CONTENT_LOCALES) {
+  const overlay = await loadLocaleOverlay(root, locale);
+  if (!overlay) continue;
+  validateLocaleOverlay(content, overlay, locale);
+  const localized = applyLocaleOverlay(content, overlay);
+  const localizedCourses = Array.isArray(localized.courses) ? localized.courses : [];
+  if (overlay.courses && Object.keys(overlay.courses).length > 0) {
+    const localizedCoursesDir = new URL(`courses.${locale}/`, assets);
+    await mkdir(localizedCoursesDir, { recursive: true });
+    await Promise.all(
+      localizedCourses.map((stage) => writeFile(new URL(`${stage.id}.json`, localizedCoursesDir), JSON.stringify(stage))),
+    );
+  }
+  const localizedCatalog = localizedCourses.map((stage) => {
+    const allLessons = stage.units.flatMap((u) => u.lessons);
+    return {
+      id: stage.id,
+      code: stage.code,
+      title: stage.title,
+      shortTitle: stage.shortTitle,
+      subtitle: stage.subtitle,
+      unitCount: stage.units.length,
+      lessonCount: allLessons.length,
+      lessonIds: allLessons.map((l) => l.id),
+    };
+  });
+  const { courses: _localizedSplitCourses, ...localizedPayload } = localized;
+  await writeFile(
+    new URL(`content.${locale}.json`, assets),
+    JSON.stringify({ ...localizedPayload, courseCatalog: localizedCatalog, ...sharedMeta }),
+  );
+  preparedLocales.push(locale);
+}
 const widgetWords = content.words.map(({ id, hebrew, transliteration, meaningZh }) =>
   ({ id, hebrew, transliteration, meaningZh }));
 await writeFile(new URL('widget-words.json', assets), JSON.stringify(widgetWords));
 await ensureWhisperXCFramework(root);
 console.log(
   `Prepared ${summary.letters} letters, ${summary.words} words, ${summary.phrases} phrases, ` +
-    `${summary.readings} readings, ${summary.courses} courses (${summary.courseUnits} units / ${summary.courseLessons} lessons) ` +
+    `${summary.readings} readings, ${summary.courses} courses (${summary.courseUnits} units / ${summary.courseLessons} lessons)` +
+    `${preparedLocales.length ? `, locales [${preparedLocales.join(', ')}]` : ''} ` +
     `and ${audioSources.size} recordings for iOS (${appStore ? 'App Store' : 'sideload'}).`,
 );
 
