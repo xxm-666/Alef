@@ -5,40 +5,116 @@
     "description": "English category & preset localization overlay for Alef. Modular files (letters.json, grammar.json, phrases.json, words.json) in this folder are merged automatically."
   },
   "displayPresets": {
-    "beginner": { "label": "Beginner" },
-    "writing": { "label": "Writing" },
-    "scholar": { "label": "Scholar" },
-    "quiz_mask": { "label": "Self-Test" }
+    "beginner": {
+      "label": "Beginner"
+    },
+    "writing": {
+      "label": "Writing"
+    },
+    "scholar": {
+      "label": "Scholar"
+    },
+    "quiz_mask": {
+      "label": "Self-Test"
+    }
   },
   "wordCategories": {
-    "greetings": { "label": "Greetings & Politeness" },
-    "family": { "label": "Family & People" },
-    "time": { "label": "Time & Numbers" },
-    "daily": { "label": "Daily Life" },
-    "nature": { "label": "Nature & Weather" },
-    "verbs": { "label": "Core Verbs" },
-    "adjectives": { "label": "Adjectives" },
-    "city": { "label": "City & Travel" },
-    "body": { "label": "Body & Health" },
-    "work": { "label": "Work & Study" },
-    "biblical": { "label": "Biblical & Culture" },
-    "news": { "label": "News & Media" },
-    "tech": { "label": "Technology" },
-    "colloquial": { "label": "Colloquial & Slang" },
-    "health": { "label": "Health & Medical" },
-    "business": { "label": "Business & Finance" }
+    "greetings": {
+      "label": "Greetings & Politeness",
+      "badge": "Greet"
+    },
+    "family": {
+      "label": "Family & People",
+      "badge": "People"
+    },
+    "time": {
+      "label": "Time & Numbers",
+      "badge": "Time"
+    },
+    "daily": {
+      "label": "Daily Life",
+      "badge": "Daily"
+    },
+    "nature": {
+      "label": "Nature & Weather",
+      "badge": "Nature"
+    },
+    "verbs": {
+      "label": "Core Verbs",
+      "badge": "Verbs"
+    },
+    "adjectives": {
+      "label": "Adjectives",
+      "badge": "Adj"
+    },
+    "city": {
+      "label": "City & Travel",
+      "badge": "City"
+    },
+    "body": {
+      "label": "Body & Health",
+      "badge": "Body"
+    },
+    "work": {
+      "label": "Work & Study",
+      "badge": "Work"
+    },
+    "biblical": {
+      "label": "Biblical & Culture",
+      "badge": "Classic"
+    },
+    "news": {
+      "label": "News & Media",
+      "badge": "News"
+    },
+    "tech": {
+      "label": "Technology",
+      "badge": "Tech"
+    },
+    "colloquial": {
+      "label": "Colloquial & Slang",
+      "badge": "Slang"
+    },
+    "health": {
+      "label": "Health & Medical",
+      "badge": "Health"
+    },
+    "business": {
+      "label": "Business & Finance",
+      "badge": "Biz"
+    }
   },
   "phraseCategories": {
-    "greetings": { "label": "Greetings" },
-    "dining": { "label": "Dining & Cafe" },
-    "directions": { "label": "Directions" },
-    "shopping": { "label": "Shopping" },
-    "travel": { "label": "Travel" },
-    "study": { "label": "Study" },
-    "appointments": { "label": "Appointments" },
-    "home": { "label": "Home" },
-    "health": { "label": "Health" },
-    "work": { "label": "Work" }
+    "greetings": {
+      "label": "Greetings"
+    },
+    "dining": {
+      "label": "Dining & Cafe"
+    },
+    "directions": {
+      "label": "Directions"
+    },
+    "shopping": {
+      "label": "Shopping"
+    },
+    "travel": {
+      "label": "Travel"
+    },
+    "study": {
+      "label": "Study"
+    },
+    "appointments": {
+      "label": "Appointments"
+    },
+    "home": {
+      "label": "Home"
+    },
+    "health": {
+      "label": "Health"
+    },
+    "work": {
+      "label": "Work"
+    }
   },
   "readingCategories": {
     "modern": "Modern Hebrew",

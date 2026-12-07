@@ -46,91 +46,152 @@
       "meaning": "Definite article ('the')",
       "rule": "Attached directly to nouns and their modifying adjectives (הַבַּיִת הַגָּדוֹל, 'the big house'). Usually doubles the next consonant with a Dagesh, except before gutturals (א ה ח ע) and ר. Spelled הַ־, הָ־, or הֶ־ depending on the following consonant.",
       "examples": [
-        { "meaning": "the house / the home" },
-        { "meaning": "the book" },
-        { "meaning": "the city (becomes הָ־ before ע)" }
+        {
+          "meaning": "the house / the home"
+        },
+        {
+          "meaning": "the book"
+        },
+        {
+          "meaning": "the city (becomes הָ־ before ע)"
+        }
       ]
     },
     "ve-conjunction": {
       "meaning": "Conjunction ('and')",
       "rule": "Usually pronounced ve- (וְ). Before labial letters (ב ו מ פ) or words starting with Shva, formal Hebrew reads u- (וּ). Before definite הַ־ it stacks as וְהַ־ without merging.",
       "examples": [
-        { "meaning": "bread and water (reads u- before מ)" },
-        { "meaning": "peace and love" },
-        { "meaning": "son and daughter (reads u- before ב)" }
+        {
+          "meaning": "bread and water (reads u- before מ)"
+        },
+        {
+          "meaning": "peace and love"
+        },
+        {
+          "meaning": "son and daughter (reads u- before ב)"
+        }
       ]
     },
     "be-in": {
       "meaning": "Preposition ('in / at / by / with')",
       "rule": "Attaches to the front of a word. When combined with definite הַ־, the ה drops and merges into בַּ־ (ba-, 'in the...').",
       "examples": [
-        { "meaning": "at home / in the house (בְּ + הַבַּיִת)" },
-        { "meaning": "in Tel Aviv" },
-        { "meaning": "at the market" }
+        {
+          "meaning": "at home / in the house (בְּ + הַבַּיִת)"
+        },
+        {
+          "meaning": "in Tel Aviv"
+        },
+        {
+          "meaning": "at the market"
+        }
       ]
     },
     "le-to": {
       "meaning": "Preposition ('to / toward / for')",
       "rule": "Expresses direction, recipient, or possession (יֵשׁ לִי, 'I have'). Merges with definite הַ־ into לַ־ (la-).",
       "examples": [
-        { "meaning": "to the library (לְ + הַסִּפְרִיָּה)" },
-        { "meaning": "to Jerusalem" },
-        { "meaning": "for a friend" }
+        {
+          "meaning": "to the library (לְ + הַסִּפְרִיָּה)"
+        },
+        {
+          "meaning": "to Jerusalem"
+        },
+        {
+          "meaning": "for a friend"
+        }
       ]
     },
     "mi-from": {
       "meaning": "Preposition ('from / than')",
       "rule": "Usually reads mi- and doubles the next consonant; shifts to מֵ־ (me-) before gutturals (א ה ח ע) and ר. Keeps ה before definite nouns as מֵהַ־ (me-ha-).",
       "examples": [
-        { "meaning": "from Tel Aviv" },
-        { "meaning": "from home" },
-        { "meaning": "from the city" }
+        {
+          "meaning": "from Tel Aviv"
+        },
+        {
+          "meaning": "from home"
+        },
+        {
+          "meaning": "from the city"
+        }
       ]
     },
     "ke-like": {
       "meaning": "Preposition ('like / as / about')",
       "rule": "Used for comparisons or approximations; merges with definite הַ־ into כַּ־ (ka-). Tip: בְּ, כְּ, לְ all absorb the ה of הַ־.",
       "examples": [
-        { "meaning": "like the king" },
-        { "meaning": "as a friend" },
-        { "meaning": "nowadays / as today" }
+        {
+          "meaning": "like the king"
+        },
+        {
+          "meaning": "as a friend"
+        },
+        {
+          "meaning": "nowadays / as today"
+        }
       ]
     },
     "she-that": {
       "meaning": "Relative prefix ('that / who / which')",
       "rule": "Extremely common in both spoken and written Hebrew: attaches to a clause or verb like English 'that / who / which' (e.g., הַסֵּפֶר שֶׁאֲנִי קוֹרֵא, 'the book that I am reading').",
       "examples": [
-        { "meaning": "the book that I read" },
-        { "meaning": "have a great day" },
-        { "meaning": "the person in the room" }
+        {
+          "meaning": "the book that I read"
+        },
+        {
+          "meaning": "have a great day"
+        },
+        {
+          "meaning": "the person in the room"
+        }
       ]
     },
     "shel-possessive": {
       "meaning": "Possessive ('my / your / his / her / our')",
       "rule": "Spoken Hebrew uses שֶׁל + pronoun suffix after the noun: שֶׁלִּי (my), שֶׁלְּךָ (your m.), שֶׁלָּךְ (your f.), שֶׁלּוֹ (his), שֶׁלָּהּ (her), שֶׁלָּנוּ (our). Formal Hebrew may attach suffixes directly to the noun (בֵּיתִי, 'my house').",
       "examples": [
-        { "meaning": "my house / my home" },
-        { "meaning": "your book (to a male)" },
-        { "meaning": "our friend" }
+        {
+          "meaning": "my house / my home"
+        },
+        {
+          "meaning": "your book (to a male)"
+        },
+        {
+          "meaning": "our friend"
+        }
       ]
     },
     "plural-suffixes": {
       "meaning": "Plural & dual noun endings",
       "rule": "Masculine plural usually adds ־ִים (-im), feminine adds ־וֹת (-ot). Paired body parts and time units often take dual ־ַיִם (-ayim, e.g., יָדַיִם 'hands', יוֹמַיִם 'two days'). Some nouns use the opposite ending while keeping their grammatical gender.",
       "examples": [
-        { "meaning": "books (plural)" },
-        { "meaning": "words / things" },
-        { "meaning": "two days (dual -ayim)" }
+        {
+          "meaning": "books (plural)"
+        },
+        {
+          "meaning": "words / things"
+        },
+        {
+          "meaning": "two days (dual -ayim)"
+        }
       ]
     },
     "smikhut-construct": {
       "meaning": "Construct state ('A of B', compound nouns)",
       "rule": "When two nouns link into one compound concept, the first shifts into construct state: feminine ־ָה often becomes ־ַת (תַּחֲנָה → תַּחֲנַת הָרַכֶּבֶת, 'train station'). Definite הַ־ attaches only to the second noun.",
       "examples": [
-        { "meaning": "train station (station + train)" },
-        { "meaning": "school (house + book)" },
-        { "meaning": "a glass of water" }
-      ]
+        {
+          "meaning": "train station (station + train)"
+        },
+        {
+          "meaning": "school (house + book)"
+        },
+        {
+          "meaning": "a glass of water"
+        }
+      ],
+      "hebrew": "סְמִיכוּת (Construct)"
     }
   },
   "grammarBinyanim": {
@@ -214,34 +275,118 @@
     }
   },
   "wordTopics": {
-    "topic_conversation": { "title": "Greetings, Politeness & Phrases", "shortTitle": "Greetings" },
-    "topic_grammar": { "title": "Pronouns & Function Words", "shortTitle": "Grammar" },
-    "topic_reasoning": { "title": "Logic, Degree & Judgment", "shortTitle": "Logic" },
-    "topic_time": { "title": "Dates, Time & Frequency", "shortTitle": "Time" },
-    "topic_quantity": { "title": "Numbers, Measures & Shapes", "shortTitle": "Numbers" },
-    "topic_people": { "title": "People, Family & Relationships", "shortTitle": "People" },
-    "topic_body": { "title": "Body, Senses & Daily Routine", "shortTitle": "Body" },
-    "topic_health": { "title": "Health, Symptoms & Care", "shortTitle": "Health" },
-    "topic_feelings": { "title": "Emotions, Traits & Mind", "shortTitle": "Feelings" },
-    "topic_movement": { "title": "Movement, Posture & Motion", "shortTitle": "Movement" },
-    "topic_space": { "title": "Direction, Position & Distance", "shortTitle": "Space" },
-    "topic_home": { "title": "Home, Objects & Cleaning", "shortTitle": "Home" },
-    "topic_food": { "title": "Food, Drinks & Dining", "shortTitle": "Food" },
-    "topic_clothing": { "title": "Clothing, Accessories & Style", "shortTitle": "Clothing" },
-    "topic_places": { "title": "Towns, Places & Venues", "shortTitle": "Places" },
-    "topic_transport": { "title": "Transit, Travel & Lodging", "shortTitle": "Travel" },
-    "topic_nature": { "title": "Weather, Land & Materials", "shortTitle": "Nature" },
-    "topic_life": { "title": "Animals, Plants & Growth", "shortTitle": "Nature Life" },
-    "topic_learning": { "title": "School, Subjects & Literacy", "shortTitle": "Learning" },
-    "topic_language": { "title": "Communication & Memory", "shortTitle": "Language" },
-    "topic_culture": { "title": "Arts, Sports & Leisure", "shortTitle": "Culture" },
-    "topic_work": { "title": "Jobs, Teamwork & Workflow", "shortTitle": "Work" },
-    "topic_commerce": { "title": "Shopping, Money & Finance", "shortTitle": "Finance" },
-    "topic_technology": { "title": "Devices, Software & Web", "shortTitle": "Tech" },
-    "topic_society": { "title": "Society, Politics & Law", "shortTitle": "Society" },
-    "topic_tradition": { "title": "Tradition, Faith & Heritage", "shortTitle": "Heritage" },
-    "topic_actions": { "title": "Actions, Change & Tasks", "shortTitle": "Actions" },
-    "topic_description": { "title": "Colors, Shapes & States", "shortTitle": "Descriptions" }
+    "topic_conversation": {
+      "title": "Greetings, Politeness & Phrases",
+      "shortTitle": "Greetings"
+    },
+    "topic_grammar": {
+      "title": "Pronouns & Function Words",
+      "shortTitle": "Grammar"
+    },
+    "topic_reasoning": {
+      "title": "Logic, Degree & Judgment",
+      "shortTitle": "Logic"
+    },
+    "topic_time": {
+      "title": "Dates, Time & Frequency",
+      "shortTitle": "Time"
+    },
+    "topic_quantity": {
+      "title": "Numbers, Measures & Shapes",
+      "shortTitle": "Numbers"
+    },
+    "topic_people": {
+      "title": "People, Family & Relationships",
+      "shortTitle": "People"
+    },
+    "topic_body": {
+      "title": "Body, Senses & Daily Routine",
+      "shortTitle": "Body"
+    },
+    "topic_health": {
+      "title": "Health, Symptoms & Care",
+      "shortTitle": "Health"
+    },
+    "topic_feelings": {
+      "title": "Emotions, Traits & Mind",
+      "shortTitle": "Feelings"
+    },
+    "topic_movement": {
+      "title": "Movement, Posture & Motion",
+      "shortTitle": "Movement"
+    },
+    "topic_space": {
+      "title": "Direction, Position & Distance",
+      "shortTitle": "Space"
+    },
+    "topic_home": {
+      "title": "Home, Objects & Cleaning",
+      "shortTitle": "Home"
+    },
+    "topic_food": {
+      "title": "Food, Drinks & Dining",
+      "shortTitle": "Food"
+    },
+    "topic_clothing": {
+      "title": "Clothing, Accessories & Style",
+      "shortTitle": "Clothing"
+    },
+    "topic_places": {
+      "title": "Towns, Places & Venues",
+      "shortTitle": "Places"
+    },
+    "topic_transport": {
+      "title": "Transit, Travel & Lodging",
+      "shortTitle": "Travel"
+    },
+    "topic_nature": {
+      "title": "Weather, Land & Materials",
+      "shortTitle": "Nature"
+    },
+    "topic_life": {
+      "title": "Animals, Plants & Growth",
+      "shortTitle": "Nature Life"
+    },
+    "topic_learning": {
+      "title": "School, Subjects & Literacy",
+      "shortTitle": "Learning"
+    },
+    "topic_language": {
+      "title": "Communication & Memory",
+      "shortTitle": "Language"
+    },
+    "topic_culture": {
+      "title": "Arts, Sports & Leisure",
+      "shortTitle": "Culture"
+    },
+    "topic_work": {
+      "title": "Jobs, Teamwork & Workflow",
+      "shortTitle": "Work"
+    },
+    "topic_commerce": {
+      "title": "Shopping, Money & Finance",
+      "shortTitle": "Finance"
+    },
+    "topic_technology": {
+      "title": "Devices, Software & Web",
+      "shortTitle": "Tech"
+    },
+    "topic_society": {
+      "title": "Society, Politics & Law",
+      "shortTitle": "Society"
+    },
+    "topic_tradition": {
+      "title": "Tradition, Faith & Heritage",
+      "shortTitle": "Heritage"
+    },
+    "topic_actions": {
+      "title": "Actions, Change & Tasks",
+      "shortTitle": "Actions"
+    },
+    "topic_description": {
+      "title": "Colors, Shapes & States",
+      "shortTitle": "Descriptions"
+    }
   },
   "confusables": {
     "bet-kaf": {
@@ -297,6 +442,226 @@
         "צ has a flatter angled base, a distinct right head, and a final form ץ."
       ],
       "tip": "Check word-end forms or cursive: cursive ע looks like 'y', while cursive צ looks like a reversed '3'."
+    }
+  },
+  "vowels": {
+    "kamatz": {
+      "nameZh": "/a/ vowel",
+      "tip": "T-shaped mark below the letter. Pronounced /a/ in modern Hebrew (or /o/ as Kamatz Katan in an unstressed closed syllable)."
+    },
+    "patach": {
+      "nameZh": "/a/ vowel",
+      "tip": "Horizontal bar below the letter. Always pronounced /a/ in modern Hebrew."
+    },
+    "tzere": {
+      "nameZh": "/e/ vowel",
+      "tip": "Two horizontal dots below the letter. Pronounced /e/ in modern Hebrew."
+    },
+    "segol": {
+      "nameZh": "/e/ vowel",
+      "tip": "Three dots in an inverted triangle below. Pronounced /e/ in modern Hebrew (same as Tzere)."
+    },
+    "chirik": {
+      "nameZh": "/i/ vowel",
+      "tip": "Single dot below (often followed by י). Pronounced /i/ as in \"see\"."
+    },
+    "cholam": {
+      "nameZh": "/o/ vowel",
+      "tip": "Dot above the letter or on top of ו. Pronounced /o/ as in \"more\"."
+    },
+    "shuruk": {
+      "nameZh": "/u/ vowel",
+      "tip": "Dot inside ו (or three diagonal dots below, Kubutz). Pronounced /u/ as in \"food\"."
+    },
+    "shva": {
+      "nameZh": "Short /e/ or Silent",
+      "tip": "Two vertical dots below: silent at syllable end; at word start either silent (e.g. סְלִיחָה slicha) or light /e/ (e.g. מְדַבֵּר medaber)."
+    }
+  },
+  "minimalPairs": {
+    "mp-chet-he-1": {
+      "tip": "ח has a clear uvular fricative (/χ/), while ה is just a light breath (/h/). Focus on the second consonant."
+    },
+    "mp-chet-he-2": {
+      "tip": "Initial חַם (hot) starts with a throaty /χ/, while הֵם (they) has only light /h/ and a different vowel (a vs. e)."
+    },
+    "mp-ayin-chet-1": {
+      "tip": "In modern Israeli Hebrew, initial ע (עוֹף) is usually silent before the vowel, whereas ח (חוֹף) has a clear /χ/ fricative."
+    },
+    "mp-ayin-chet-2": {
+      "tip": "עַם opens directly with /a/; חַם puts a distinct uvular /χ/ right before /a/."
+    },
+    "mp-kaf-chet-1": {
+      "tip": "Dotted כּ is a voiceless stop /k/ (מַכִּיר), while ח is a fricative /χ/ (מְחִיר)."
+    },
+    "mp-kaf-chet-2": {
+      "tip": "כְּלוּם begins with stop /k/; חֲלוֹם begins with fricative /χa/, with slightly different vowel rhythm."
+    },
+    "mp-bet-pe-1": {
+      "tip": "Undotted ב is voiced /v/ (כְּבָר, vocal cords vibrate), while undotted פ is voiceless /f/ (כְּפָר)."
+    },
+    "mp-bet-pe-2": {
+      "tip": "Initial dotted בּ is /b/ (voiced) and dotted פּ is /p/ (voiceless puff of air)."
+    },
+    "mp-bet-pe-3": {
+      "tip": "Listen to the second consonant: קֹבֶץ (file) has voiced /v/, while קוֹפֵץ (jumps) has voiceless /f/."
+    },
+    "mp-samekh-shin-1": {
+      "tip": "ס (סִיר pot) is plain /s/; שׁ (שִׁיר song) has the dot on the right and sounds like /ʃ/ (\"sh\")."
+    },
+    "mp-samekh-shin-2": {
+      "tip": "סָלָט starts with /s/ (salad), while שַׁלָּט starts with /ʃ/ (remote control)."
+    },
+    "mp-samekh-shin-3": {
+      "tip": "סוֹפֵר (writer) opens with /s/ and שׁוֹפָר (shofar) with /ʃ/, with different second vowels too."
+    },
+    "mp-tsadi-samekh-1": {
+      "tip": "ס is a smooth fricative /s/; modern Hebrew צ is a crisp affricate /ts/ (as in \"cats\")."
+    },
+    "mp-tsadi-samekh-2": {
+      "tip": "צִפּוֹר (bird) starts with a crisp /ts/ burst; סִפּוּר (story) glides smoothly into /s/."
+    },
+    "mp-dalet-resh-1": {
+      "tip": "Middle ד in תּוֹדָה is a crisp /d/ stop; middle ר in תּוֹרָה is the modern Israeli uvular /r/."
+    },
+    "mp-dalet-resh-2": {
+      "tip": "These two words look almost identical: עוֹבֵד (worker) ends in /d/, while עוֹבֵר (passes) ends in /r/."
+    },
+    "mp-tav-dalet-1": {
+      "tip": "תּוֹדָה starts with voiceless /t/, while דּוֹדָה starts with voiced /d/."
+    },
+    "mp-tet-dalet-2": {
+      "tip": "Both ט and ת sound like /t/ today: דֹּב (bear) opens with voiced /d/, טוֹב (good) with voiceless /t/."
+    },
+    "mp-tet-dalet-3": {
+      "tip": "דֹּאַר (post office) starts with /d/ and תֹּאַר (degree/adjective) starts with /t/, with identical vowels."
+    },
+    "mp-qof-gimel-1": {
+      "tip": "גָּר (lives) begins with voiced velar /ɡ/; קָר (cold) begins with voiceless /k/."
+    },
+    "mp-qof-gimel-2": {
+      "tip": "גַּם (also) starts with voiced /ɡ/, while קָם (gets up) starts with voiceless /k/."
+    },
+    "mp-qof-gimel-3": {
+      "tip": "גֶּשֶׁר (bridge) starts with /ɡ/ and קֶשֶׁר (connection) with /k/—one of the most classic beginner minimal pairs."
+    },
+    "mp-lamed-resh-1": {
+      "tip": "Focus on the ending: סֵפֶר (book) ends in uvular /r/, while סֵפֶל (mug) ends in /l/."
+    },
+    "mp-lamed-resh-2": {
+      "tip": "רוּחַ (wind/spirit) opens with uvular /r/, while לוּחַ (board/calendar) opens with /l/."
+    },
+    "mp-shin-chet-1": {
+      "tip": "שָׁלוֹם (peace/hello) begins with /ʃ/, while חֲלוֹם (dream) begins with uvular /χ/."
+    },
+    "mp-shin-chet-2": {
+      "tip": "שֶׁמֶשׁ (sun) and חָמֵשׁ (five) both end in -mesh, differing in their opening /ʃe/ vs. /χa/."
+    }
+  },
+  "inflections": {
+    "ish": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural (Irregular)"
+      }
+    },
+    "isha": {
+      "singular": {
+        "label": "Singular (Fem.)"
+      },
+      "plural": {
+        "label": "Plural (Irregular)"
+      }
+    },
+    "yeled": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
+    },
+    "yom": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural (Irregular)"
+      }
+    },
+    "lailah": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural (-ot ending)"
+      }
+    },
+    "shanah": {
+      "singular": {
+        "label": "Singular (Fem.)"
+      },
+      "plural": {
+        "label": "Plural (-im ending)"
+      }
+    },
+    "bayit": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural (Irregular)"
+      }
+    },
+    "sefer": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
+    },
+    "ir": {
+      "singular": {
+        "label": "Singular (Fem.)"
+      },
+      "plural": {
+        "label": "Plural (Irregular)"
+      }
+    },
+    "ben": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
+    },
+    "bat": {
+      "singular": {
+        "label": "Singular (Fem.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
+    },
+    "davar": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
+    },
+    "melech": {
+      "singular": {
+        "label": "Singular (Masc.)"
+      },
+      "plural": {
+        "label": "Plural"
+      }
     }
   }
 }

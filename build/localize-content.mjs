@@ -12,7 +12,10 @@ const ALLOWED_SECTIONS = new Set([
   'readings',
   'readingCategories',
   'niqqud',
+  'vowels',
   'confusables',
+  'minimalPairs',
+  'inflections',
   'grammarAffixes',
   'grammarBinyanim',
   'learningPath',
@@ -80,6 +83,7 @@ export function validateLocaleOverlay(content, overlay, locale) {
     if (section === 'wordCategories') validIds = new Set(Object.keys(content.wordCategories || {}));
     else if (section === 'phraseCategories') validIds = new Set(Object.keys(content.phraseCategories || {}));
     else if (section === 'readingCategories') validIds = new Set(Object.keys(content.readingCategories || {}));
+    else if (section === 'inflections') validIds = new Set(Object.keys(content.inflections || {}));
     else validIds = indexIds(content[section]);
 
     const keys = Object.keys(entries);
@@ -132,17 +136,92 @@ function mergeCategoryMap(map, patchMap) {
   return result;
 }
 
+function mergeStrokeList(baseList, patchLabels) {
+  if (!Array.isArray(baseList) || !Array.isArray(patchLabels)) return baseList;
+  return baseList.map((stroke, idx) => {
+    const patch = patchLabels[idx];
+    if (!patch) return stroke;
+    if (typeof patch === 'string') return { ...stroke, label: patch };
+    return { ...stroke, ...patch };
+  });
+}
+
+function mergeStrokeGuide(base, patch) {
+  if (!base || !patch || typeof patch !== 'object') return base;
+  const {
+    blockStrokes,
+    cursiveStrokes,
+    sofitBlockStrokes,
+    sofitCursiveStrokes,
+    cursiveMarks,
+    ...rest
+  } = patch;
+  return {
+    ...base,
+    ...rest,
+    ...(blockStrokes ? { blockStrokes: mergeStrokeList(base.blockStrokes, blockStrokes) } : {}),
+    ...(cursiveStrokes ? { cursiveStrokes: mergeStrokeList(base.cursiveStrokes, cursiveStrokes) } : {}),
+    ...(sofitBlockStrokes ? { sofitBlockStrokes: mergeStrokeList(base.sofitBlockStrokes, sofitBlockStrokes) } : {}),
+    ...(sofitCursiveStrokes ? { sofitCursiveStrokes: mergeStrokeList(base.sofitCursiveStrokes, sofitCursiveStrokes) } : {}),
+    ...(Array.isArray(cursiveMarks) && Array.isArray(base.cursiveMarks)
+      ? {
+          cursiveMarks: base.cursiveMarks.map((mark, idx) => {
+            const mp = cursiveMarks[idx];
+            if (!mp) return mark;
+            const { stroke, ...mRest } = mp;
+            return {
+              ...mark,
+              ...mRest,
+              ...(stroke && mark.stroke ? { stroke: { ...mark.stroke, ...stroke } } : {}),
+            };
+          }),
+        }
+      : {}),
+  };
+}
+
+function mergeInflections(baseMap, patchMap) {
+  if (!baseMap || !patchMap) return baseMap;
+  const result = { ...baseMap };
+  for (const [id, patch] of Object.entries(patchMap)) {
+    if (!result[id] || !patch || typeof patch !== 'object') continue;
+    const entry = { ...result[id] };
+    for (const [formKey, formPatch] of Object.entries(patch)) {
+      if (entry[formKey] && typeof entry[formKey] === 'object' && formPatch && typeof formPatch === 'object') {
+        entry[formKey] = { ...entry[formKey], ...formPatch };
+      } else {
+        entry[formKey] = formPatch;
+      }
+    }
+    result[id] = entry;
+  }
+  return result;
+}
+
 export function applyLocaleOverlay(content, overlay) {
   if (!overlay) return content;
 
   const localized = {
     ...content,
     letters: mergeArrayById(content.letters, overlay.letters, 'id', (letter, patch) => {
-      const { begadkefat, sofitInfo, examples, ...rest } = patch;
+      const { begadkefat, sofitInfo, examples, strokeGuide, ...rest } = patch;
       return {
         ...letter,
         ...rest,
-        ...(begadkefat && letter.begadkefat ? { begadkefat: { ...letter.begadkefat, ...begadkefat } } : {}),
+        ...(begadkefat && letter.begadkefat
+          ? {
+              begadkefat: {
+                ...letter.begadkefat,
+                ...begadkefat,
+                ...(begadkefat.withDagesh && letter.begadkefat.withDagesh
+                  ? { withDagesh: { ...letter.begadkefat.withDagesh, ...begadkefat.withDagesh } }
+                  : {}),
+                ...(begadkefat.withoutDagesh && letter.begadkefat.withoutDagesh
+                  ? { withoutDagesh: { ...letter.begadkefat.withoutDagesh, ...begadkefat.withoutDagesh } }
+                  : {}),
+              },
+            }
+          : {}),
         ...(sofitInfo && letter.sofitInfo
           ? {
               sofitInfo: {
@@ -153,6 +232,9 @@ export function applyLocaleOverlay(content, overlay) {
                   : {}),
               },
             }
+          : {}),
+        ...(strokeGuide && letter.strokeGuide
+          ? { strokeGuide: mergeStrokeGuide(letter.strokeGuide, strokeGuide) }
           : {}),
         ...(Array.isArray(examples) && Array.isArray(letter.examples)
           ? {
@@ -193,7 +275,10 @@ export function applyLocaleOverlay(content, overlay) {
       ? { ...content.readingCategories, ...overlay.readingCategories }
       : content.readingCategories,
     niqqud: mergeArrayById(content.niqqud, overlay.niqqud),
+    vowels: mergeArrayById(content.vowels, overlay.vowels),
     confusables: mergeArrayById(content.confusables, overlay.confusables),
+    minimalPairs: mergeArrayById(content.minimalPairs, overlay.minimalPairs),
+    inflections: mergeInflections(content.inflections, overlay.inflections),
     grammarAffixes: mergeArrayById(content.grammarAffixes, overlay.grammarAffixes, 'id', (affix, patch) => {
       const { examples, ...rest } = patch;
       return {

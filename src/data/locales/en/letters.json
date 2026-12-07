@@ -8,7 +8,37 @@
       "etymology": "Derived from the Proto-Sinaitic pictogram of an ox head (ʾalp), evolving via Phoenician into Hebrew א and Greek Alpha (Α).",
       "cursiveDesc": "Written right-to-left in two strokes: a curved 'C' arc on the right, followed by a vertical line on the left (resembling '|C').",
       "biblicalDiff": "Biblical Hebrew consistently pronounced a glottal stop [ʔ]; in fast Modern Hebrew it usually drops initially and only appears occasionally mid-word.",
-      "examples": [{ "meaning": "Father" }, { "meaning": "Mom" }, { "meaning": "One (number 1)" }]
+      "examples": [
+        {
+          "meaning": "Father"
+        },
+        {
+          "meaning": "Mom"
+        },
+        {
+          "meaning": "One (number 1)"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the main diagonal from top-left down to bottom-right.",
+          "Stroke 2: Draw the upper-right arm down-left to meet the middle-lower diagonal.",
+          "Stroke 3: From the upper-left of the diagonal, draw the lower-left leg parallel to the upper arm."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start at top-right and curve counter-clockwise into a right-opening \"C\" arc.",
+          "Stroke 2: Draw a straight vertical bar \"|\" on the left from top to bottom (following right-to-left flow)."
+        ],
+        "blockStrokes": [
+          "Main diagonal",
+          "Upper-right arm",
+          "Lower-left leg"
+        ],
+        "cursiveStrokes": [
+          "Right C-arc",
+          "Left vertical"
+        ]
+      }
     },
     "bet": {
       "nameChinese": "Bet / Vet",
@@ -18,8 +48,54 @@
       "etymology": "Originated from the floor plan of a house (bayt). As a prefix, בְּ־ means 'in / at / with'.",
       "cursiveDesc": "One smooth stroke: arch from top-left toward bottom-right, dip, then rise gently and finish toward bottom-left.",
       "biblicalDiff": "Classically, undotted ב was a bilabial fricative [β]; Modern Hebrew strictly distinguishes dotted [b] from labiodental [v] (matching ו).",
-      "begadkefat": { "note": "Modern Hebrew preserves the בּ [b] vs. ב [v] contrast; word-initial Bet usually takes a Dagesh and reads [b]." },
-      "examples": [{ "meaning": "House · Home" }, { "meaning": "Good" }, { "meaning": "In the beginning" }]
+      "begadkefat": {
+        "note": "Modern Hebrew preserves the בּ [b] vs. ב [v] contrast; word-initial Bet usually takes a Dagesh and reads [b].",
+        "withDagesh": {
+          "modernSound": "[b] voiced bilabial stop (as in \"boy\")"
+        },
+        "withoutDagesh": {
+          "modernSound": "[v] voiced labiodental fricative (as in \"vine\")"
+        }
+      },
+      "examples": [
+        {
+          "meaning": "House · Home",
+          "note": "Initial with Dagesh → b"
+        },
+        {
+          "meaning": "Good",
+          "note": "Final without Dagesh → v"
+        },
+        {
+          "meaning": "In the beginning",
+          "note": "Opening word of Genesis"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the top horizontal bar left-to-right, then turn sharply down for the right stem.",
+          "Stroke 2: Draw the bottom base from left to right, extending slightly past the right stem (distinguishes it from כ)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start top-left, arch clockwise over the top and down the right, then sweep left with a slight inner crest."
+        ],
+        "blockStrokes": [
+          "Top bar & right stem",
+          "Extended base"
+        ],
+        "cursiveStrokes": [
+          "Outer arch & inner wave"
+        ],
+        "cursiveMarks": [
+          {
+            "label": "Dagesh",
+            "step": "Finally place the Dagesh dot inside the inner curve.",
+            "stroke": {
+              "label": "Dagesh"
+            }
+          }
+        ]
+      }
     },
     "gimel": {
       "nameChinese": "Gimel",
@@ -29,8 +105,46 @@
       "etymology": "From Proto-Semitic gaml (camel / throwing stick); the small foot stepping left at the base recalls a walking camel.",
       "cursiveDesc": "Two strokes: a short vertical stem downward at top-right, curving smoothly into an open-right 'C' arc.",
       "biblicalDiff": "Biblically, dotted גּ was [ɡ] and undotted ג was a soft velar fricative [ɣ]; Modern Hebrew merges both to [ɡ].",
-      "begadkefat": { "note": "One of the six Begadkefat letters, but Modern Israeli Hebrew pronounces both forms as [ɡ]." },
-      "examples": [{ "meaning": "Big" }, { "meaning": "Also" }, { "meaning": "Rain" }]
+      "begadkefat": {
+        "note": "One of the six Begadkefat letters, but Modern Israeli Hebrew pronounces both forms as [ɡ].",
+        "withDagesh": {
+          "name": "Hard Gimel",
+          "modernSound": "[ɡ] (as in \"go\")"
+        },
+        "withoutDagesh": {
+          "name": "Soft Gimel",
+          "modernSound": "[ɡ] (merged as g in modern Hebrew)"
+        }
+      },
+      "examples": [
+        {
+          "meaning": "Big"
+        },
+        {
+          "meaning": "Also"
+        },
+        {
+          "meaning": "Rain"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw a short top bar to the right and turn down into a slightly right-leaning stem.",
+          "Stroke 2: Kick a diagonal left foot from the lower stem (distinguishes it from נ)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw a short vertical stem downward at the top-right.",
+          "Stroke 2: Curve down-left into a right-opening \"C\" arc."
+        ],
+        "blockStrokes": [
+          "Top bar & stem",
+          "Left kick foot"
+        ],
+        "cursiveStrokes": [
+          "Upper-right stem",
+          "Left C-arc"
+        ]
+      }
     },
     "dalet": {
       "nameChinese": "Dalet",
@@ -40,8 +154,44 @@
       "etymology": "From the pictogram of a tent door (dalt), which later evolved into Greek Delta (Δ).",
       "cursiveDesc": "One looping stroke: arch right from top-left, form a small loop in the middle, and drop straight down on the right.",
       "biblicalDiff": "Biblically, dotted דּ was [d] and undotted ד was voiced 'th' [ð] (as in 'this'); Modern Hebrew merges both to [d].",
-      "begadkefat": { "note": "Modern Hebrew no longer distinguishes דּ from ד; both are pronounced [d]." },
-      "examples": [{ "meaning": "Door" }, { "meaning": "David" }, { "meaning": "Word · Thing" }]
+      "begadkefat": {
+        "note": "Modern Hebrew no longer distinguishes דּ from ד; both are pronounced [d].",
+        "withDagesh": {
+          "name": "Hard Dalet",
+          "modernSound": "[d] (as in \"day\")"
+        },
+        "withoutDagesh": {
+          "name": "Soft Dalet",
+          "modernSound": "[d] (merged as d in modern Hebrew)"
+        }
+      },
+      "examples": [
+        {
+          "meaning": "Door"
+        },
+        {
+          "meaning": "David"
+        },
+        {
+          "meaning": "Word · Thing"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal top bar left-to-right, leaving a slight shoulder on the right.",
+          "Stroke 2: Drop a straight vertical stem down from just inside the right end of the roof."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Arch right from top-left, form a small inner loop in the middle, and drop straight down to the baseline."
+        ],
+        "blockStrokes": [
+          "Top bar with shoulder",
+          "Inset right stem"
+        ],
+        "cursiveStrokes": [
+          "Looped vertical"
+        ]
+      }
     },
     "he": {
       "nameChinese": "He",
@@ -51,7 +201,36 @@
       "etymology": "From a figure raising both hands in joy. Also serves as the definite article prefix הַ־ ('the') and common feminine ending.",
       "cursiveDesc": "Two strokes: an outer arch curving from top-left down to bottom-right, plus a small inner ')' curve on the bottom-left (leaving a gap at top-left).",
       "biblicalDiff": "Biblical Hebrew pronounced [h] clearly (including final הּ with Mappiq); in casual Modern speech, ה often softens or drops.",
-      "examples": [{ "meaning": "Mountain" }, { "meaning": "The world (with definite הַ־)" }, { "meaning": "Year" }]
+      "examples": [
+        {
+          "meaning": "Mountain"
+        },
+        {
+          "meaning": "The world (with definite הַ־)"
+        },
+        {
+          "meaning": "Year",
+          "note": "Silent final ה"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the top horizontal roof and turn down to form the right stem.",
+          "Stroke 2: Draw a short left stem starting below the roof, leaving a clear gap at the top-left (distinguishes it from ח)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Arch from top-left over the top and down the right, tucking slightly inward at the bottom.",
+          "Stroke 2: Draw a small separate inner \")\" curve at the bottom-left without touching the outer arch."
+        ],
+        "blockStrokes": [
+          "Roof & right stem",
+          "Gapped left leg"
+        ],
+        "cursiveStrokes": [
+          "Outer arch",
+          "Detached inner arc"
+        ]
+      }
     },
     "vav": {
       "nameChinese": "Vav",
@@ -61,7 +240,33 @@
       "etymology": "From a tent peg or hook; slim and upright, and the most frequent conjunction ('and') in Hebrew.",
       "cursiveDesc": "The simplest cursive letter: a single straight vertical stroke '|'.",
       "biblicalDiff": "Classically pronounced as [w] ('water'), hence the name 'Waw'; Modern Hebrew pronounces consonant Vav as [v].",
-      "examples": [{ "meaning": "Rose" }, { "meaning": "Light" }, { "meaning": "Horse" }]
+      "examples": [
+        {
+          "meaning": "Rose"
+        },
+        {
+          "meaning": "Light",
+          "note": "וֹ as vowel /o/"
+        },
+        {
+          "meaning": "Horse",
+          "note": "וּ as vowel /u/"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Start with a short top hook to the right, then drop straight down to the baseline (shorter than ן)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw a crisp vertical line \"|\" straight down."
+        ],
+        "blockStrokes": [
+          "Hooked vertical"
+        ],
+        "cursiveStrokes": [
+          "Short vertical"
+        ]
+      }
     },
     "zayin": {
       "nameChinese": "Zayin",
@@ -71,7 +276,35 @@
       "etymology": "Derived from a sword or plow. Its top bar extends slightly on both sides, unlike ו which only extends left.",
       "cursiveDesc": "Mirror image of cursive ג: short downward stem at top-left, then a reverse-C curve opening left.",
       "biblicalDiff": "Pronunciation has remained consistent across Biblical and Modern Hebrew as [z].",
-      "examples": [{ "meaning": "Time" }, { "meaning": "Gold" }, { "meaning": "This (m.)" }]
+      "examples": [
+        {
+          "meaning": "Time"
+        },
+        {
+          "meaning": "Gold"
+        },
+        {
+          "meaning": "This (m.)"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw a short slightly slanted top cap from top-left to bottom-right.",
+          "Stroke 2: Drop a straight vertical stem down from the center of the cap to the baseline."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw a short vertical stem down at the top-left.",
+          "Stroke 2: Curve rightward into a left-opening reverse-C arc ending at the bottom-left."
+        ],
+        "blockStrokes": [
+          "Slanted cap",
+          "Center vertical"
+        ],
+        "cursiveStrokes": [
+          "Top-left stem",
+          "Right reverse-C arc"
+        ]
+      }
     },
     "chet": {
       "nameChinese": "Chet",
@@ -81,7 +314,35 @@
       "etymology": "From a courtyard wall or fence. Both legs connect completely to the top bar with no gap (distinguishing it from ה).",
       "cursiveDesc": "Looks like a lowercase printed 'n': left vertical stem slightly taller, right arch curving down.",
       "biblicalDiff": "Biblical & Mizrahi traditions pronounce a smooth pharyngeal [ħ]; mainstream Modern Hebrew merges it with undotted כ as [χ].",
-      "examples": [{ "meaning": "Life" }, { "meaning": "Friend" }, { "meaning": "Month" }]
+      "examples": [
+        {
+          "meaning": "Life"
+        },
+        {
+          "meaning": "Friend"
+        },
+        {
+          "meaning": "Month"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal roof left-to-right and turn straight down for the right stem.",
+          "Stroke 2: Start slightly above the left end of the roof and drop straight down—completely closed with no gap (distinguishes it from ה)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Arch smoothly from upper-left over the right and down, tucking slightly inward at the base.",
+          "Stroke 2: Drop a straight left vertical from just above the arch start, keeping the corner closed."
+        ],
+        "blockStrokes": [
+          "Roof & right stem",
+          "Closed left stem"
+        ],
+        "cursiveStrokes": [
+          "Right arch",
+          "Closed left vertical"
+        ]
+      }
     },
     "tet": {
       "nameChinese": "Tet",
@@ -91,7 +352,33 @@
       "etymology": "From a woven basket or wheel; opens the word טוֹב (tov, 'good').",
       "cursiveDesc": "One continuous stroke: start with a short hook on the right, curve along the round bottom, and sweep upward on the left.",
       "biblicalDiff": "Classically an emphatic pharyngealized [tˤ]; Modern Hebrew merges it with ת to plain [t].",
-      "examples": [{ "meaning": "Good" }, { "meaning": "Telephone" }, { "meaning": "Pilot" }]
+      "examples": [
+        {
+          "meaning": "Good"
+        },
+        {
+          "meaning": "Telephone"
+        },
+        {
+          "meaning": "Pilot"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the left vertical wall straight down from the top-left.",
+          "Stroke 2: Curve rightward along a rounded base up to top-right, then hook briefly down and inward."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start from a short right hook, sweep down and round the base, then curve up along the left."
+        ],
+        "blockStrokes": [
+          "Left wall",
+          "Rounded base & inner hook"
+        ],
+        "cursiveStrokes": [
+          "Rounded U-curve"
+        ]
+      }
     },
     "yod": {
       "nameChinese": "Yod",
@@ -101,7 +388,31 @@
       "etymology": "From a bent hand/arm; ancestor of Greek Iota (Ι) and Latin I/J. Numerical value: 10.",
       "cursiveDesc": "A tiny suspended vertical tick in the upper half of the line.",
       "biblicalDiff": "Consonant value [j] is unchanged; classically also served as a long-vowel marker for [iː] and [eː].",
-      "examples": [{ "meaning": "Hand" }, { "meaning": "Boy" }, { "meaning": "Israel" }]
+      "examples": [
+        {
+          "meaning": "Hand"
+        },
+        {
+          "meaning": "Boy"
+        },
+        {
+          "meaning": "Israel"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: In the upper half of the line, draw a tiny roof and short downward stroke."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw a very short vertical tick in the upper half of the line."
+        ],
+        "blockStrokes": [
+          "High short hook"
+        ],
+        "cursiveStrokes": [
+          "High short tick"
+        ]
+      }
     },
     "kaf": {
       "nameChinese": "Kaf / Khaf",
@@ -111,14 +422,76 @@
       "etymology": "From an open cupped palm. Has a final form ך (Kaf Sofit) at the end of words.",
       "cursiveDesc": "Standard cursive is a smooth reverse 'C' ('ɔ'). Final ך arches right, dips, arches inward, then drops vertically below the baseline.",
       "biblicalDiff": "Dagesh contrast is preserved across eras; classical undotted כ was velar [x], shifting slightly back to uvular [χ] in Modern speech.",
-      "begadkefat": { "note": "Modern Hebrew strictly keeps כּ [k] vs. כ [χ]; final ך without Dagesh reads [χ], as in לָךְ." },
+      "begadkefat": {
+        "note": "Modern Hebrew strictly keeps כּ [k] vs. כ [χ]; final ך without Dagesh reads [χ], as in לָךְ.",
+        "withDagesh": {
+          "modernSound": "[k] voiceless velar stop (as in \"sky\")"
+        },
+        "withoutDagesh": {
+          "modernSound": "[χ] uvular fricative (as in German \"Bach\")"
+        }
+      },
       "sofitInfo": {
         "nameChinese": "Kaf Sofit",
         "finalIpa": "Usually [χ] (kh) at word end",
         "rule": "Must be written as ך (Kaf Sofit) at the end of a word, with a long vertical leg extending below the baseline; often carries Shva (ךְ) or Kamatz (ךָ, -kha).",
-        "exampleWord": { "meaning": "King" }
+        "exampleWord": {
+          "meaning": "King"
+        }
       },
-      "examples": [{ "meaning": "Dog" }, { "meaning": "Blessing" }, { "meaning": "Way · Road" }]
+      "examples": [
+        {
+          "meaning": "Dog",
+          "note": "Initial with Dagesh → k"
+        },
+        {
+          "meaning": "Blessing",
+          "note": "Medial without Dagesh → ch"
+        },
+        {
+          "meaning": "Way · Road",
+          "note": "Final Sofit ך"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal roof left-to-right and turn down for the upper-right side.",
+          "Stroke 2: Round smoothly at the bottom-right and pull left along the base (no protruding heel on the right)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Curve smoothly clockwise from top-left around the right and tuck slightly inward at bottom-left (full reverse-C)."
+        ],
+        "sofitBlockSteps": [
+          "Stroke 1: Draw the horizontal roof left-to-right with a slight overhang.",
+          "Stroke 2: Drop a long straight vertical stem from the right side extending below the baseline."
+        ],
+        "sofitCursiveSteps": [
+          "Stroke 1: Arch clockwise over the top and down the right, lift an inner wave to the left, then pull a long stem below the baseline."
+        ],
+        "blockStrokes": [
+          "Roof & right side",
+          "Rounded base"
+        ],
+        "cursiveStrokes": [
+          "Smooth reverse-C"
+        ],
+        "sofitBlockStrokes": [
+          "Top roof",
+          "Long descending stem"
+        ],
+        "sofitCursiveStrokes": [
+          "Arch & descending tail"
+        ],
+        "cursiveMarks": [
+          {
+            "label": "Dagesh",
+            "step": "Finally place the Dagesh dot inside the curve.",
+            "stroke": {
+              "label": "Dagesh"
+            }
+          }
+        ]
+      }
     },
     "lamed": {
       "nameChinese": "Lamed",
@@ -128,7 +501,35 @@
       "etymology": "From a shepherd's staff / ox goad. As a prefix, לְ־ means 'to / for'.",
       "cursiveDesc": "A teardrop loop at the bottom whose right stem rises high and hooks gently to the right.",
       "biblicalDiff": "Pronunciation has remained consistently clear [l] from Biblical to Modern Hebrew.",
-      "examples": [{ "meaning": "Bread" }, { "meaning": "Night" }, { "meaning": "Peace · Hello" }]
+      "examples": [
+        {
+          "meaning": "Bread"
+        },
+        {
+          "meaning": "Night"
+        },
+        {
+          "meaning": "Peace · Hello"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the tall vertical neck straight down from above the top line.",
+          "Stroke 2: Pull a horizontal middle shoulder from the base of the neck to the right.",
+          "Stroke 3: Curve downward and back toward the bottom-left."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Loop a closed teardrop base at bottom-left, shoot straight up above the line, and finish with a small right hook."
+        ],
+        "blockStrokes": [
+          "Tall neck",
+          "Middle shoulder",
+          "Curved tail"
+        ],
+        "cursiveStrokes": [
+          "Base loop & tall hook"
+        ]
+      }
     },
     "mem": {
       "nameChinese": "Mem",
@@ -142,9 +543,56 @@
         "nameChinese": "Mem Sofit",
         "finalIpa": "Same [m] as regular Mem",
         "rule": "Must take closed square ם (Mem Sofit) at the end of a word, sealed on all sides with a sharp bottom-left corner (unlike rounded ס).",
-        "exampleWord": { "meaning": "Water (contains both initial מ and final ם)" }
+        "exampleWord": {
+          "meaning": "Water (contains both initial מ and final ם)"
+        }
       },
-      "examples": [{ "meaning": "Water" }, { "meaning": "King" }, { "meaning": "Peace" }]
+      "examples": [
+        {
+          "meaning": "Water"
+        },
+        {
+          "meaning": "King"
+        },
+        {
+          "meaning": "Peace",
+          "note": "Closed final ם"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Rise diagonally from bottom-left to the top, drop down the right wall, and pull left along the base leaving a small gap at bottom-left.",
+          "Stroke 2: Add a short diagonal arm from top-left meeting the main diagonal."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw the right vertical stem downward first.",
+          "Stroke 2: Sweep up-left from the bottom of the stem, then drop straight down on the left."
+        ],
+        "sofitBlockSteps": [
+          "Stroke 1: Draw the horizontal roof left-to-right and turn straight down for the right wall.",
+          "Stroke 2: Drop the left wall from the roof and close cleanly along the flat base (square bottom-left distinguishes it from round ס)."
+        ],
+        "sofitCursiveSteps": [
+          "Stroke 1: Draw a closed clockwise oval from top-left around the right and bottom.",
+          "Stroke 2: Pull a short diagonal tail down-left from the upper-left rim."
+        ],
+        "blockStrokes": [
+          "Diagonal, right wall & base",
+          "Upper-left arm"
+        ],
+        "cursiveStrokes": [
+          "Right stem",
+          "Diagonal & left stem"
+        ],
+        "sofitBlockStrokes": [
+          "Roof & right wall",
+          "Left wall & flat base"
+        ],
+        "sofitCursiveStrokes": [
+          "Clockwise loop",
+          "Outer left tail"
+        ]
+      }
     },
     "nun": {
       "nameChinese": "Nun",
@@ -158,9 +606,50 @@
         "nameChinese": "Nun Sofit",
         "finalIpa": "Same [n] as regular Nun",
         "rule": "Must be written as ן (Nun Sofit) at the end of a word, dropping its base bar to form a long vertical stem extending below the baseline (longer than ו).",
-        "exampleWord": { "meaning": "Son" }
+        "exampleWord": {
+          "meaning": "Son"
+        }
       },
-      "examples": [{ "meaning": "Candle" }, { "meaning": "Eye · Spring" }, { "meaning": "I · Me" }]
+      "examples": [
+        {
+          "meaning": "Candle"
+        },
+        {
+          "meaning": "Eye · Spring",
+          "note": "Final Sofit ן"
+        },
+        {
+          "meaning": "I · Me"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw a narrow top bar and turn straight down for the right stem (narrower than כ).",
+          "Stroke 2: Pull a flat base leftward from the bottom of the stem."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Drop straight down and curve smoothly to the left at the bottom (like a \"J\")."
+        ],
+        "sofitBlockSteps": [
+          "Stroke 1: Make a tiny top hook and drop a long straight stem well below the baseline."
+        ],
+        "sofitCursiveSteps": [
+          "Stroke 1: Draw a single long straight vertical line extending below the baseline."
+        ],
+        "blockStrokes": [
+          "Short top & stem",
+          "Flat base"
+        ],
+        "cursiveStrokes": [
+          "J-shaped left hook"
+        ],
+        "sofitBlockStrokes": [
+          "Hooked descending stem"
+        ],
+        "sofitCursiveStrokes": [
+          "Long vertical line"
+        ]
+      }
     },
     "samekh": {
       "nameChinese": "Samekh",
@@ -170,7 +659,33 @@
       "etymology": "From a support prop/pillar; cognate with Greek Xi (Ξ).",
       "cursiveDesc": "A single closed oval drawn clockwise from the top.",
       "biblicalDiff": "Stable [s] across all eras; ancient שׂ later merged into Samekh's [s] sound.",
-      "examples": [{ "meaning": "Book" }, { "meaning": "Horse" }, { "meaning": "Grandfather" }]
+      "examples": [
+        {
+          "meaning": "Book"
+        },
+        {
+          "meaning": "Horse"
+        },
+        {
+          "meaning": "Grandfather"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal top bar left-to-right.",
+          "Stroke 2: Sweep down the left side into a rounded U-shaped bottom and close up to the right end (rounded base distinguishes it from square ם)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start at the top and trace a smooth clockwise circle back to the top."
+        ],
+        "blockStrokes": [
+          "Top bar",
+          "Rounded U-bowl"
+        ],
+        "cursiveStrokes": [
+          "Clockwise circle"
+        ]
+      }
     },
     "ayin": {
       "nameChinese": "Ayin",
@@ -180,7 +695,33 @@
       "etymology": "From the pictogram of an eye (ʿayn); adopted by Greek as Omicron (Ο) and Latin as O.",
       "cursiveDesc": "Sweep from top-right down-left into a bottom loop, cross back up, and finish toward top-left.",
       "biblicalDiff": "Major historical shift: Biblical & Mizrahi traditions pronounce voiced pharyngeal [ʕ] (like Arabic ع); general Modern speech merges it with א.",
-      "examples": [{ "meaning": "Eye" }, { "meaning": "World · Eternity" }, { "meaning": "Hebrew" }]
+      "examples": [
+        {
+          "meaning": "Eye"
+        },
+        {
+          "meaning": "World · Eternity"
+        },
+        {
+          "meaning": "Hebrew"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the right main stem diagonally downward and curve into a long bottom-left tail.",
+          "Stroke 2: Draw a diagonal left arm from top-left down-right to meet the main stem."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Sweep down-left from top-right, round the bottom up the right side, cross over, and exit top-left."
+        ],
+        "blockStrokes": [
+          "Right stem & left tail",
+          "Upper-left arm"
+        ],
+        "cursiveStrokes": [
+          "Crossed bottom loop"
+        ]
+      }
     },
     "pe": {
       "nameChinese": "Pe / Fe",
@@ -190,14 +731,77 @@
       "etymology": "From an open mouth (pe); the white inner space echoes the mouth cavity. Has final form ף (Pe Sofit).",
       "cursiveDesc": "Standard cursive spirals clockwise inward from top-left. Final ף loops around the bottom, rises right into a top loop, and hooks inward on the left.",
       "biblicalDiff": "Classically undotted פ could be bilabial [ɸ]; Modern Hebrew strictly contrasts dotted [p] with labiodental [f].",
-      "begadkefat": { "note": "Modern Hebrew strictly keeps פּ [p] vs. פ [f]; native Hebrew words ending in this sound always use ף [f]." },
+      "begadkefat": {
+        "note": "Modern Hebrew strictly keeps פּ [p] vs. פ [f]; native Hebrew words ending in this sound always use ף [f].",
+        "withDagesh": {
+          "modernSound": "[p] voiceless bilabial stop (as in \"spy\")"
+        },
+        "withoutDagesh": {
+          "modernSound": "[f] voiceless labiodental fricative (as in \"fan\")"
+        }
+      },
       "sofitInfo": {
         "nameChinese": "Pe Sofit",
         "finalIpa": "Usually [f] at word end",
         "rule": "Must be written as ף (Pe Sofit) at the end of a word, with its right stem extending below the baseline and a small inner curl on the left distinguishing it from ך.",
-        "exampleWord": { "meaning": "Silver · Money" }
+        "exampleWord": {
+          "meaning": "Silver · Money"
+        }
       },
-      "examples": [{ "meaning": "Mouth" }, { "meaning": "Book" }, { "meaning": "Nose" }]
+      "examples": [
+        {
+          "meaning": "Mouth"
+        },
+        {
+          "meaning": "Book",
+          "note": "Medial without Dagesh → f"
+        },
+        {
+          "meaning": "Nose",
+          "note": "Final Sofit ף"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the top roof left-to-right and turn straight down for the right wall.",
+          "Stroke 2: Draw the flat bottom base from bottom-right to bottom-left.",
+          "Stroke 3: Drop briefly from the left of the roof and hook inward to form the inner \"mouth\"."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start at top-left, arch clockwise around the right and bottom, and spiral inward to finish."
+        ],
+        "sofitBlockSteps": [
+          "Stroke 1: Draw the top roof and drop a long straight stem below the baseline.",
+          "Stroke 2: Drop from the left of the roof and hook inward to form the small inner tongue."
+        ],
+        "sofitCursiveSteps": [
+          "Stroke 1: Sweep down the left of the lower loop, round the base up the right, loop clockwise at the top, and hook back at middle-left."
+        ],
+        "blockStrokes": [
+          "Roof & right wall",
+          "Flat base",
+          "Inner hook"
+        ],
+        "cursiveStrokes": [
+          "Clockwise inward spiral"
+        ],
+        "sofitBlockStrokes": [
+          "Roof & descending stem",
+          "Inner short hook"
+        ],
+        "sofitCursiveStrokes": [
+          "Lower loop & top hook"
+        ],
+        "cursiveMarks": [
+          {
+            "label": "Dagesh",
+            "step": "Finally place the Dagesh dot inside the spiral.",
+            "stroke": {
+              "label": "Dagesh"
+            }
+          }
+        ]
+      }
     },
     "tsadi": {
       "nameChinese": "Tsadi",
@@ -211,9 +815,54 @@
         "nameChinese": "Tsadi Sofit",
         "finalIpa": "Same [ts] as regular Tsadi",
         "rule": "Must be written as ץ (Tsadi Sofit) at the end of a word, straightening its stem below the baseline while keeping the forked 'Y' top.",
-        "exampleWord": { "meaning": "Land · Country" }
+        "exampleWord": {
+          "meaning": "Land · Country"
+        }
       },
-      "examples": [{ "meaning": "North" }, { "meaning": "Justice" }, { "meaning": "Tree" }]
+      "examples": [
+        {
+          "meaning": "North"
+        },
+        {
+          "meaning": "Justice"
+        },
+        {
+          "meaning": "Tree",
+          "note": "Final Sofit ץ"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the main diagonal from top-left down-right to the baseline.",
+          "Stroke 2: Pull a flat base leftward from the bottom-right.",
+          "Stroke 3: Draw a branch arm from top-right down-left into the middle of the diagonal."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Trace a full upper curve, pinch inward at the middle, and sweep a smaller lower curve flicking up-left (like the digit \"3\")."
+        ],
+        "sofitBlockSteps": [
+          "Stroke 1: Draw a long straight stem down from top-left below the baseline.",
+          "Stroke 2: Draw a branch arm from top-right down-left to meet the middle of the stem."
+        ],
+        "sofitCursiveSteps": [
+          "Stroke 1: Drop from the left of the lower loop, round the base up the right into an upper loop, and finish up-left."
+        ],
+        "blockStrokes": [
+          "Left diagonal",
+          "Flat base",
+          "Upper-right branch"
+        ],
+        "cursiveStrokes": [
+          "3-shaped double curve"
+        ],
+        "sofitBlockStrokes": [
+          "Long straight stem",
+          "Upper-right fork"
+        ],
+        "sofitCursiveStrokes": [
+          "Lower & upper loops"
+        ]
+      }
     },
     "qof": {
       "nameChinese": "Qof",
@@ -223,7 +872,37 @@
       "etymology": "From the back of the head/neck or needle eye; distant ancestor of Latin Q.",
       "cursiveDesc": "A rounded arch on the right opening toward top-left, paired with a separate long vertical stem on the left.",
       "biblicalDiff": "Classically a deep uvular stop [q] (like Arabic ق); Modern Israeli Hebrew merges it with כּ as [k].",
-      "examples": [{ "meaning": "Small" }, { "meaning": "Voice · Sound" }, { "meaning": "Morning" }]
+      "examples": [
+        {
+          "meaning": "Small"
+        },
+        {
+          "meaning": "Voice · Sound"
+        },
+        {
+          "meaning": "Morning"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal top bar left-to-right.",
+          "Stroke 2: Curve down and inward from the right end of the roof.",
+          "Stroke 3: Leave a gap below the left side of the roof and drop a long vertical stem below the baseline."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Draw a curved arch on the right looping down and inward.",
+          "Stroke 2: Draw a separate long vertical stem on the left extending below the baseline."
+        ],
+        "blockStrokes": [
+          "Top roof",
+          "Curved right arm",
+          "Descending left stem"
+        ],
+        "cursiveStrokes": [
+          "Right curved top",
+          "Descending left stem"
+        ]
+      }
     },
     "resh": {
       "nameChinese": "Resh",
@@ -233,7 +912,31 @@
       "etymology": "From a human head in profile (raʾš); ancestor of Greek Rho (Ρ) and Latin R. Like gutturals, it rejects doubling Dagesh.",
       "cursiveDesc": "One smooth stroke arching from top-left to top-right, descending on the right, and curving gently inward at the bottom.",
       "biblicalDiff": "Historically (and in Sephardi/Mizrahi traditions) an alveolar tap/trill [ɾ/r]; mainstream Modern Hebrew uses uvular [ʁ].",
-      "examples": [{ "meaning": "Head · Leader" }, { "meaning": "Wind · Spirit" }, { "meaning": "Word · Matter" }]
+      "examples": [
+        {
+          "meaning": "Head · Leader"
+        },
+        {
+          "meaning": "Wind · Spirit"
+        },
+        {
+          "meaning": "Word · Matter"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the top roof left-to-right, curve smoothly around the corner, and drop down to the baseline (rounded top-right distinguishes it from square ד)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: In one smooth stroke, arch right from top-left, curve down the right, and tuck slightly inward at the base."
+        ],
+        "blockStrokes": [
+          "Rounded roof & stem"
+        ],
+        "cursiveStrokes": [
+          "Smooth inward arch"
+        ]
+      }
     },
     "shin": {
       "nameChinese": "Shin / Sin",
@@ -243,7 +946,54 @@
       "etymology": "From two front teeth or a trident; Cyrillic Ш directly borrowed its shape.",
       "cursiveDesc": "Main body resembles a cursive lowercase 'e' starting from the outer bottom-right, followed by the Shin (right) or Sin (left) dot.",
       "biblicalDiff": "Earliest שׂ was a lateral fricative [ɬ], merging into [s] by late Biblical times; Modern Hebrew firmly preserves right-dot [ʃ] and left-dot [s].",
-      "examples": [{ "meaning": "Peace · Hello" }, { "meaning": "Name" }, { "meaning": "Happy" }]
+      "examples": [
+        {
+          "meaning": "Peace · Hello",
+          "note": "Right dot שׁ → sh"
+        },
+        {
+          "meaning": "Name",
+          "note": "Right dot שׁ → sh"
+        },
+        {
+          "meaning": "Happy",
+          "note": "Left dot שׂ → s"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Slant down-left from top-right to bottom-right, then pull left across the flat base.",
+          "Stroke 2: Draw the straight left wall upward from bottom-left to top-left.",
+          "Stroke 3: Slant the middle prong down-left from the center (parallel to the right wall) to meet the base."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Start from the bottom-right tail, scoop left around the base, loop up the left and over the top, crossing back down-left."
+        ],
+        "blockStrokes": [
+          "Right wall & flat base",
+          "Left upward wall",
+          "Center diagonal prong"
+        ],
+        "cursiveStrokes": [
+          "Looped e-shape"
+        ],
+        "cursiveMarks": [
+          {
+            "label": "Right dot",
+            "step": "Finally place the Shin dot above the right side.",
+            "stroke": {
+              "label": "Right dot"
+            }
+          },
+          {
+            "label": "Left dot",
+            "step": "Finally place the Sin dot above the left side.",
+            "stroke": {
+              "label": "Left dot"
+            }
+          }
+        ]
+      }
     },
     "tav": {
       "nameChinese": "Tav",
@@ -253,8 +1003,55 @@
       "etymology": "From a cross/mark sign (taw), originally drawn '+' or 'X'; ancestor of Greek Tau (Τ) and Latin T.",
       "cursiveDesc": "Two strokes: an arch from top-left down to bottom-right, then a left leg descending and hooking outward to the left.",
       "biblicalDiff": "Biblical Tiberian Hebrew pronounced undotted ת as 'th' [θ] ('think'); Ashkenazi tradition often read [s]. Modern Hebrew merges both to [t].",
-      "begadkefat": { "note": "Classically undotted ת was [θ] ('think'); Modern Israeli Hebrew pronounces both תּ and ת as [t]." },
-      "examples": [{ "meaning": "Thank you" }, { "meaning": "Torah · Teaching" }, { "meaning": "House" }]
+      "begadkefat": {
+        "note": "Classically undotted ת was [θ] ('think'); Modern Israeli Hebrew pronounces both תּ and ת as [t].",
+        "withDagesh": {
+          "name": "Hard Tav",
+          "modernSound": "[t] (always t in modern Hebrew)"
+        },
+        "withoutDagesh": {
+          "name": "Soft Tav",
+          "modernSound": "[t] (merged as t in modern Hebrew; Ashkenazi [s])"
+        }
+      },
+      "examples": [
+        {
+          "meaning": "Thank you"
+        },
+        {
+          "meaning": "Torah · Teaching"
+        },
+        {
+          "meaning": "House"
+        }
+      ],
+      "strokeGuide": {
+        "blockSteps": [
+          "Stroke 1: Draw the horizontal roof left-to-right and turn straight down for the right stem.",
+          "Stroke 2: Drop the left stem directly from the roof and finish with a flat little foot to the left (distinguishes it from ח)."
+        ],
+        "cursiveSteps": [
+          "Stroke 1: Arch smoothly from top-left over the top and down the right, tucking slightly inward at the base.",
+          "Stroke 2: Drop the left stem from the top-left start and curve a small foot to the left."
+        ],
+        "blockStrokes": [
+          "Roof & right stem",
+          "Left stem with foot"
+        ],
+        "cursiveStrokes": [
+          "Right outer arch",
+          "Footed left stem"
+        ],
+        "cursiveMarks": [
+          {
+            "label": "Dagesh",
+            "step": "Finally place the Dagesh dot inside the arch.",
+            "stroke": {
+              "label": "Dagesh"
+            }
+          }
+        ]
+      }
     }
   }
 }
