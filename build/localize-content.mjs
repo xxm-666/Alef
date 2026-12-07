@@ -56,6 +56,31 @@ export async function loadLocaleOverlay(rootUrl, locale) {
       }
     }
   }
+
+  // Optional per-stage course string maps in src/data/locales/<locale>/courses/<stageId>.json
+  const coursesSubdir = new URL('courses/', dirUrl);
+  try {
+    const courseEntries = await readdir(coursesSubdir, { withFileTypes: true });
+    const courseFiles = courseEntries
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+      .map((entry) => entry.name)
+      .sort();
+    if (courseFiles.length > 0) {
+      merged._courseStrings = {};
+      for (const name of courseFiles) {
+        const stageId = name.slice(0, -'.json'.length);
+        const raw = await readFile(new URL(name, coursesSubdir), 'utf8');
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error(`Course locale file "${locale}/courses/${name}" must be a JSON object.`);
+        }
+        merged._courseStrings[stageId] = parsed.strings && typeof parsed.strings === 'object' ? parsed.strings : parsed;
+      }
+    }
+  } catch (error) {
+    if (!(error && error.code === 'ENOENT')) throw error;
+  }
+
   return merged;
 }
 
@@ -69,6 +94,25 @@ export function validateLocaleOverlay(content, overlay, locale) {
 
   for (const section of Object.keys(overlay)) {
     if (section === '$schema' || section === '_meta') continue;
+    if (section === '_courseStrings') {
+      const validCourseIds = indexIds(content.courses);
+      for (const [stageId, strMap] of Object.entries(overlay._courseStrings || {})) {
+        if (!validCourseIds.has(stageId)) {
+          errors.push(`[${locale}] _courseStrings contains unknown course stage "${stageId}".`);
+          continue;
+        }
+        if (!strMap || typeof strMap !== 'object' || Array.isArray(strMap)) {
+          errors.push(`[${locale}] _courseStrings["${stageId}"] must be a key-value map.`);
+          continue;
+        }
+        for (const [k, v] of Object.entries(strMap)) {
+          if (typeof v !== 'string' || !v.trim()) {
+            errors.push(`[${locale}] _courseStrings["${stageId}"]["${k.slice(0, 40)}"] must be a non-empty string.`);
+          }
+        }
+      }
+      continue;
+    }
     if (!ALLOWED_SECTIONS.has(section)) {
       errors.push(`[${locale}] Unknown overlay section "${section}".`);
       continue;
@@ -198,6 +242,37 @@ function mergeInflections(baseMap, patchMap) {
   return result;
 }
 
+const COURSE_PRESERVE_KEYS = new Set([
+  'id',
+  'code',
+  'hebrew',
+  'hebrewUnpointed',
+  'unpointed',
+  'transliteration',
+  'ipa',
+  'wordIds',
+  'audioKey',
+]);
+
+function applyCourseStringMap(node, strMap, keyName = '') {
+  if (!strMap) return node;
+  if (typeof node === 'string') {
+    if (COURSE_PRESERVE_KEYS.has(keyName)) return node;
+    return Object.prototype.hasOwnProperty.call(strMap, node) ? strMap[node] : node;
+  }
+  if (Array.isArray(node)) {
+    return node.map((item) => applyCourseStringMap(item, strMap, keyName));
+  }
+  if (node && typeof node === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(node)) {
+      out[k] = applyCourseStringMap(v, strMap, k);
+    }
+    return out;
+  }
+  return node;
+}
+
 export function applyLocaleOverlay(content, overlay) {
   if (!overlay) return content;
 
@@ -294,8 +369,19 @@ export function applyLocaleOverlay(content, overlay) {
     grammarBinyanim: mergeArrayById(content.grammarBinyanim, overlay.grammarBinyanim),
     learningPath: mergeArrayById(content.learningPath, overlay.learningPath, 'id'),
     displayPresets: mergeArrayById(content.displayPresets, overlay.displayPresets),
-    courses: mergeArrayById(content.courses, overlay.courses),
+    courses: mergeArrayById(content.courses, overlay.courses, 'id', (stage, patch) => {
+      const mergedStage = { ...stage, ...patch };
+      const strMap = overlay._courseStrings?.[stage.id];
+      return strMap ? applyCourseStringMap(mergedStage, strMap) : mergedStage;
+    }),
   };
+
+  if (overlay._courseStrings && (!overlay.courses || Object.keys(overlay.courses).length === 0)) {
+    localized.courses = (localized.courses || []).map((stage) => {
+      const strMap = overlay._courseStrings?.[stage.id];
+      return strMap ? applyCourseStringMap(stage, strMap) : stage;
+    });
+  }
 
   return localized;
 }
