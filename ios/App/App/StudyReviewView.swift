@@ -19,11 +19,15 @@ struct StudyTodayReviewEntry: View {
                         StudyHeroCard {
                             HStack(alignment: .top) {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(overview.savedBatch == nil ? "今日复习" : "继续复习")
+                                    Text(LocalizedStringKey(overview.savedBatch == nil ? "今日复习" : "继续复习"))
                                         .font(.title3.weight(.bold))
-                                    Text("\(batch.kind.title) · \(batch.itemIDs.count) 题")
-                                        .font(.caption)
-                                        .foregroundStyle(Color.white.opacity(0.88))
+                                    HStack(spacing: 4) {
+                                        Text(LocalizedStringKey(batch.kind.title))
+                                        Text("·")
+                                        Text("\(batch.itemIDs.count) 题")
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(Color.white.opacity(0.88))
                                 }
                                 Spacer(minLength: 8)
                                 Image(systemName: "bolt.circle.fill")
@@ -34,7 +38,7 @@ struct StudyTodayReviewEntry: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "play.fill")
                                     .font(.caption.weight(.bold))
-                                Text(overview.savedBatch == nil ? "开始本组复习" : "继续本组复习")
+                                Text(LocalizedStringKey(overview.savedBatch == nil ? "开始本组复习" : "继续本组复习"))
                                     .font(.subheadline.weight(.bold))
                             }
                             .foregroundStyle(progress.theme.primaryButton)
@@ -53,7 +57,7 @@ struct StudyTodayReviewEntry: View {
             } else {
                 NavigationLink(value: StudyPracticeRoute.reviewOverview) {
                     StudyCard(padding: 12) {
-                        StudyRow(title: "今日复习", symbol: "calendar.badge.checkmark", subtitle: overview.summary,
+                        StudyRow(key: "今日复习", symbol: "calendar.badge.checkmark", subtitle: overview.summaryKey,
                                  badgeColors: [progress.theme.success, progress.theme.accent])
                     }
                 }
@@ -113,6 +117,7 @@ struct StudyReviewOverview {
 
     var hasDueItems: Bool { !words.isEmpty || !letters.isEmpty }
     var summary: String { "剩余 \(words.count + letters.count) 项 · 今日已复习 \(completed) 项" }
+    var summaryKey: LocalizedStringKey { "剩余 \(words.count + letters.count) 项 · 今日已复习 \(completed) 项" }
     var availableBatch: StudyReviewBatch? { savedBatch ?? nextBatch }
 
     static func startBatch(content: StudyContent, progress: StudyProgress, at date: Date = .now) -> StudyReviewBatch? {

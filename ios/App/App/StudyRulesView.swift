@@ -13,12 +13,12 @@ struct StudyRulesView: View {
         self.topic = topic
     }
 
-    private var categories: [(key: String, title: String, symbol: String, subtitle: String, value: String)] {
+    private var categories: [(key: String, title: String, symbol: String, subtitle: String, value: LocalizedStringKey?)] {
         [
             ("sofit", "词尾变形", "textformat.abc", "Sofit", "5 组"),
             ("begadkefat", "达盖什", "ellipsis", "Begadkefat", "6 组"),
-            ("confusable", "易混字母", "arrow.left.arrow.right", "对照辨析", ""),
-            ("guttural", "喉音字母", "headphones", "发音规则", ""),
+            ("confusable", "易混字母", "arrow.left.arrow.right", "对照辨析", nil),
+            ("guttural", "喉音字母", "headphones", "发音规则", nil),
             ("niqqud", "元音点", "character.cursor.ibeam", "Niqqud", "名称与读音"),
             ("prefixes", "前缀与后缀", "plus.square.on.square", "定冠词、介词与所有格", "\(content.grammarAffixes.count) 组"),
             ("binyanim", "动词词干", "wand.and.stars", "Binyanim 构词规律", "\(content.grammarBinyanim.count) 组"),
@@ -127,8 +127,9 @@ struct StudyRulesView: View {
                         NavigationLink {
                             StudyRulesView(content: content, topic: key)
                         } label: {
-                            StudyRow(title: title, symbol: symbol, subtitle: subtitle,
-                                     value: count.isEmpty ? nil : count,
+                            StudyRow(key: LocalizedStringKey(title), symbol: symbol,
+                                     subtitle: LocalizedStringKey(subtitle),
+                                     value: count,
                                      badgeColors: ruleBadgeColors(for: key))
                         }
                         .buttonStyle(.plain)

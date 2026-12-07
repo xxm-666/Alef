@@ -12,10 +12,11 @@ struct LearningPathEntry: View {
             LearningPathView(content: content)
         } label: {
             StudyCard(highlighted: highlighted, padding: 12) {
+                let subtitleKey: LocalizedStringKey = currentStage.map { "第 \($0.stage) 关 · \(shortTitle($0.title))" } ?? "全部阶段已掌握"
                 StudyRow(
-                    title: "零基础入门路线",
+                    key: "零基础入门路线",
                     symbol: "map",
-                    subtitle: currentStage.map { "第 \($0.stage) 关 · \(shortTitle($0.title))" } ?? "全部阶段已掌握",
+                    subtitle: subtitleKey,
                     value: "\(completedStages) / \(content.learningPath.count)",
                     badgeColors: [progress.theme.success, progress.theme.accent]
                 )
@@ -31,7 +32,13 @@ struct LearningPathEntry: View {
     }
 
     private func shortTitle(_ title: String) -> String {
-        title.components(separatedBy: "：").last ?? title
+        if let range = title.range(of: "：") {
+            return String(title[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+        }
+        if let range = title.range(of: ": ") {
+            return String(title[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+        }
+        return title
     }
 }
 

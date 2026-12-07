@@ -161,6 +161,22 @@
         }
       }
     },
+    "%lld 幕": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 幕"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Acts"
+          }
+        }
+      }
+    },
     "%lld 待练": {
       "localizations": {
         "zh-Hans": {
@@ -321,6 +337,22 @@
         }
       }
     },
+    "%lld 题": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 题"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        }
+      }
+    },
     "/ %lld 词": {
       "localizations": {
         "zh-Hans": {
@@ -433,6 +465,22 @@
         }
       }
     },
+    "A2 · B1 · 无点应变、双材料与解决问题": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A2 · B1 · 无点应变、双材料与解决问题"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A2 · B1 · Unpointed reading & problem solving"
+          }
+        }
+      }
+    },
     "AI 与语音识别": {
       "localizations": {
         "zh-Hans": {
@@ -449,6 +497,22 @@
         }
       }
     },
+    "Alef 学习者": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alef 学习者"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alef Learner"
+          }
+        }
+      }
+    },
     "Alef 完整版": {
       "localizations": {
         "zh-Hans": {
@@ -461,6 +525,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alef Full Edition"
+          }
+        }
+      }
+    },
+    "B2 · C1 · C2 · 报道对比、讲座与精准表达": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "B2 · C1 · C2 · 报道对比、讲座与精准表达"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "B2 · C1 · C2 · Media, lectures & nuance"
           }
         }
       }
@@ -497,6 +577,38 @@
         }
       }
     },
+    "Gematria 字母数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gematria 字母数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gematria Value"
+          }
+        }
+      }
+    },
+    "Gematria 数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gematria 数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gematria Value"
+          }
+        }
+      }
+    },
     "Pa’al / Pi’el / Hif’il 等核心构词规律": {
       "localizations": {
         "zh-Hans": {
@@ -509,6 +621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Core verb patterns: Pa'al, Pi'el, Hif'il & more"
+          }
+        }
+      }
+    },
+    "Pre-A1 · A1 · 零基础开口与日常问答": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre-A1 · A1 · 零基础开口与日常问答"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre-A1 · A1 · First sentences & daily Q&A"
           }
         }
       }
@@ -557,6 +685,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Names & sounds of a/e/i/o/u and Shva"
+          }
+        }
+      }
+    },
+    "he_50k 2000 名以后的进阶扩展词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "he_50k 2000 名以后的进阶扩展词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extended vocabulary beyond rank #2000"
+          }
+        }
+      }
+    },
+    "he_50k 排名 #1001–#2000（无重叠）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "he_50k 排名 #1001–#2000（无重叠）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next #1001–#2000 frequent words"
+          }
+        }
+      }
+    },
+    "he_50k 排名 #1–#1000 最高频词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "he_50k 排名 #1–#1000 最高频词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top #1–#1000 highest-frequency words"
           }
         }
       }
@@ -737,6 +913,70 @@
         }
       }
     },
+    "一周坚持": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一周坚持"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Day Streak"
+          }
+        }
+      }
+    },
+    "一次性解锁 · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次性解锁 · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Forever · %@"
+          }
+        }
+      }
+    },
+    "一次购买 · 解锁全部课程": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次购买 · 解锁全部课程"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase · Unlock all courses"
+          }
+        }
+      }
+    },
+    "三日坚持": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三日坚持"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-Day Streak"
+          }
+        }
+      }
+    },
     "三辅音词根（如 כ-ת-ב、ש-ל-מ）串联记忆": {
       "localizations": {
         "zh-Hans": {
@@ -749,6 +989,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect words via 3-letter roots (כ-ת-ב, ש-ל-מ)"
+          }
+        }
+      }
+    },
+    "三连击": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三连击"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-in-a-Row"
           }
         }
       }
@@ -881,6 +1137,22 @@
         }
       }
     },
+    "下一词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Word"
+          }
+        }
+      }
+    },
     "下一题": {
       "localizations": {
         "zh-Hans": {
@@ -929,6 +1201,22 @@
         }
       }
     },
+    "不定式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不定式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infinitive"
+          }
+        }
+      }
+    },
     "不带达盖什": {
       "localizations": {
         "zh-Hans": {
@@ -941,6 +1229,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Without Dagesh"
+          }
+        }
+      }
+    },
+    "不限": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不限"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any"
           }
         }
       }
@@ -1025,6 +1329,38 @@
         }
       }
     },
+    "中文名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Name"
+          }
+        }
+      }
+    },
+    "中段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middle"
+          }
+        }
+      }
+    },
     "主屏幕小组件": {
       "localizations": {
         "zh-Hans": {
@@ -1089,6 +1425,54 @@
         }
       }
     },
+    "五个字母位于单词末尾时换用词尾形。记忆口诀：כמנפ״ץ（Kamnapetz）。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五个字母位于单词末尾时换用词尾形。记忆口诀：כמנפ״ץ（Kamnapetz）。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five letters change shape at the end of a word. Mnemonic: כמנפ״ץ (Kamnapetz)."
+          }
+        }
+      }
+    },
+    "五连击": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五连击"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5-in-a-Row"
+          }
+        }
+      }
+    },
+    "人物家庭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人物家庭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People & Family"
+          }
+        }
+      }
+    },
     "仅在有到期复习时提醒": {
       "localizations": {
         "zh-Hans": {
@@ -1117,6 +1501,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Favorites"
+          }
+        }
+      }
+    },
+    "今天": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         }
       }
@@ -1569,6 +1969,22 @@
         }
       }
     },
+    "元音点 Niqqud": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元音点 Niqqud"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vowel Marks (Niqqud)"
+          }
+        }
+      }
+    },
     "元音点 · Niqqud": {
       "localizations": {
         "zh-Hans": {
@@ -1613,6 +2029,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Free Automatic Cloud Sync"
+          }
+        }
+      }
+    },
+    "入座要菜单、点奶咖、要冷水、夸好喝到买单": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入座要菜单、点奶咖、要冷水、夸好喝到买单"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for a menu, order coffee & water, and pay the check"
+          }
+        }
+      }
+    },
+    "入门": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入门"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginner"
           }
         }
       }
@@ -1793,6 +2241,22 @@
         }
       }
     },
+    "全部词库": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部词库"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Vocabulary"
+          }
+        }
+      }
+    },
     "全部配对成功": {
       "localizations": {
         "zh-Hans": {
@@ -1805,6 +2269,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "All Pairs Matched!"
+          }
+        }
+      }
+    },
+    "全部阶段已掌握": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部阶段已掌握"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All stages mastered"
+          }
+        }
+      }
+    },
+    "公交出行": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公交出行"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transit"
           }
         }
       }
@@ -2017,6 +2513,22 @@
         }
       }
     },
+    "再读一下原文，然后重试": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再读一下原文，然后重试"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-read the passage and try again"
+          }
+        }
+      }
+    },
     "写出「%@」": {
       "localizations": {
         "zh-Hans": {
@@ -2045,6 +2557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Step-by-step stroke animation & tracing"
+          }
+        }
+      }
+    },
+    "分段": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分段"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segments"
           }
         }
       }
@@ -2225,6 +2753,38 @@
         }
       }
     },
+    "到期字母复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期字母复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due Letter Review"
+          }
+        }
+      }
+    },
+    "到期明细": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期明细"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due Items"
+          }
+        }
+      }
+    },
     "前往包管理，点按图钉即可把常用词包、情景短语或阅读固定到这里。": {
       "localizations": {
         "zh-Hans": {
@@ -2289,6 +2849,22 @@
         }
       }
     },
+    "剩余 %lld 项 · 今日已复习 %lld 项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩余 %lld 项 · 今日已复习 %lld 项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld left · %lld reviewed today"
+          }
+        }
+      }
+    },
     "加学一组新词": {
       "localizations": {
         "zh-Hans": {
@@ -2305,12 +2881,44 @@
         }
       }
     },
+    "动词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbs"
+          }
+        }
+      }
+    },
     "动词词干": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "动词词干"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verb Stems (Binyanim)"
+          }
+        }
+      }
+    },
+    "动词词干 Binyanim": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "动词词干 Binyanim"
           }
         },
         "en": {
@@ -2353,6 +2961,102 @@
         }
       }
     },
+    "匹配词尾": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匹配词尾"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match Final Form"
+          }
+        }
+      }
+    },
+    "区分带点和不带点的读音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "区分带点和不带点的读音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distinguish dotted vs. undotted sounds"
+          }
+        }
+      }
+    },
+    "医疗与健康": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医疗与健康"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health & Medical"
+          }
+        }
+      }
+    },
+    "医疗健康": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医疗健康"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health"
+          }
+        }
+      }
+    },
+    "十连击": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十连击"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10-in-a-Row"
+          }
+        }
+      }
+    },
+    "单数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Singular"
+          }
+        }
+      }
+    },
     "单词": {
       "localizations": {
         "zh-Hans": {
@@ -2385,6 +3089,22 @@
         }
       }
     },
+    "单词拼写": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单词拼写"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word Spelling"
+          }
+        }
+      }
+    },
     "单词练习": {
       "localizations": {
         "zh-Hans": {
@@ -2397,6 +3117,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Word Drills"
+          }
+        }
+      }
+    },
+    "单词词义": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单词词义"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word Meaning"
           }
         }
       }
@@ -2497,6 +3233,22 @@
         }
       }
     },
+    "印刷与手写": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷与手写"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print & Cursive"
+          }
+        }
+      }
+    },
     "印刷体": {
       "localizations": {
         "zh-Hans": {
@@ -2509,6 +3261,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Block Print"
+          }
+        }
+      }
+    },
+    "即将上线": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将上线"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming Soon"
           }
         }
       }
@@ -2557,6 +3325,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audio"
+          }
+        }
+      }
+    },
+    "发音与语法规则": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发音与语法规则"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronunciation & Grammar Rules"
           }
         }
       }
@@ -2641,6 +3425,22 @@
         }
       }
     },
+    "取消收藏": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消收藏"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Favorite"
+          }
+        }
+      }
+    },
     "取消词包": {
       "localizations": {
         "zh-Hans": {
@@ -2701,6 +3501,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biblical %@"
+          }
+        }
+      }
+    },
+    "古典希伯来语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古典希伯来语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblical Hebrew"
+          }
+        }
+      }
+    },
+    "古典读音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古典读音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblical Sound"
+          }
+        }
+      }
+    },
+    "古典读音与字形": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古典读音与字形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblical Sound & Shape"
           }
         }
       }
@@ -2801,6 +3649,38 @@
         }
       }
     },
+    "含新闻社会、科技网络、地道口语、医疗健康、商业金融 5 个分类": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含新闻社会、科技网络、地道口语、医疗健康、商业金融 5 个分类"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News, Tech, Colloquial, Health & Business"
+          }
+        }
+      }
+    },
+    "含日常问候、生活饮食、核心动词、职场城市等 11 个分类": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含日常问候、生活饮食、核心动词、职场城市等 11 个分类"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "11 core themes from Greetings to Nature"
+          }
+        }
+      }
+    },
     "含朗读与理解": {
       "localizations": {
         "zh-Hans": {
@@ -2849,6 +3729,22 @@
         }
       }
     },
+    "听原音，找出对应的字母或单词。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听原音，找出对应的字母或单词。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen to native audio and pick the matching item."
+          }
+        }
+      }
+    },
     "听原音，选出对应单词": {
       "localizations": {
         "zh-Hans": {
@@ -2893,6 +3789,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listen and pick the matching syllable"
+          }
+        }
+      }
+    },
+    "听发音，选择中文意思": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听发音，选择中文意思"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen and pick the meaning"
+          }
+        }
+      }
+    },
+    "听发音，选择希伯来语单词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听发音，选择希伯来语单词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen and pick the Hebrew word"
           }
         }
       }
@@ -3009,6 +3937,22 @@
         }
       }
     },
+    "听音寻宝": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听音寻宝"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Hunt"
+          }
+        }
+      }
+    },
     "听音节 %@": {
       "localizations": {
         "zh-Hans": {
@@ -3021,6 +3965,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play syllable %@"
+          }
+        }
+      }
+    },
+    "听音选义": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听音选义"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio → Meaning"
+          }
+        }
+      }
+    },
+    "听音选词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听音选词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio → Word"
+          }
+        }
+      }
+    },
+    "听题目原音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听题目原音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play Prompt Audio"
           }
         }
       }
@@ -3057,6 +4049,70 @@
         }
       }
     },
+    "咖啡馆点单": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咖啡馆点单"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tel Aviv Cafe"
+          }
+        }
+      }
+    },
+    "商业与金融": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "商业与金融"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business & Finance"
+          }
+        }
+      }
+    },
+    "商业金融": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "商业金融"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business"
+          }
+        }
+      }
+    },
+    "喉音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喉音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guttural"
+          }
+        }
+      }
+    },
     "喉音字母": {
       "localizations": {
         "zh-Hans": {
@@ -3069,6 +4125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guttural Letters"
+          }
+        }
+      }
+    },
+    "喉音字母发音规则": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喉音字母发音规则"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guttural Letter Rules"
           }
         }
       }
@@ -3121,6 +4193,22 @@
         }
       }
     },
+    "回答正确": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答正确"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct!"
+          }
+        }
+      }
+    },
     "回顾已掌握与学习中词条": {
       "localizations": {
         "zh-Hans": {
@@ -3153,6 +4241,38 @@
         }
       }
     },
+    "圣经": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圣经"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblical"
+          }
+        }
+      }
+    },
+    "圣经文化": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圣经文化"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblical & Culture"
+          }
+        }
+      }
+    },
     "在词库、今日记词或复习中学习单词后，这里会自动汇总你的学习进度与 SM-2 复习排程。": {
       "localizations": {
         "zh-Hans": {
@@ -3169,6 +4289,70 @@
         }
       }
     },
+    "地道口语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地道口语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colloquial"
+          }
+        }
+      }
+    },
+    "城市": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "城市"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        }
+      }
+    },
+    "城市出行": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "城市出行"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City & Transit"
+          }
+        }
+      }
+    },
+    "基础与高频词包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基础与高频词包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starter & Frequency Packs"
+          }
+        }
+      }
+    },
     "基础主题": {
       "localizations": {
         "zh-Hans": {
@@ -3181,6 +4365,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Core Topics"
+          }
+        }
+      }
+    },
+    "基础主题包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基础主题包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core Topic Packs"
           }
         }
       }
@@ -3213,6 +4413,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beginner"
+          }
+        }
+      }
+    },
+    "基础入门 · 开始一组 %lld 词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基础入门 · 开始一组 %lld 词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginner · Start a %lld-word group"
           }
         }
       }
@@ -3297,6 +4513,22 @@
         }
       }
     },
+    "复数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plural"
+          }
+        }
+      }
+    },
     "外观与设备": {
       "localizations": {
         "zh-Hans": {
@@ -3361,6 +4593,38 @@
         }
       }
     },
+    "字形 → 发音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字形 → 发音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape → Sound"
+          }
+        }
+      }
+    },
+    "字形与发音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字形与发音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shapes & Sounds"
+          }
+        }
+      }
+    },
     "字母": {
       "localizations": {
         "zh-Hans": {
@@ -3405,6 +4669,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Right-to-Left Alphabet Order"
+          }
+        }
+      }
+    },
+    "字母侦探": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字母侦探"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letter Detective"
+          }
+        }
+      }
+    },
+    "字母入门": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字母入门"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alphabet Starter"
+          }
+        }
+      }
+    },
+    "字母全通": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字母全通"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alphabet Master"
+          }
+        }
+      }
+    },
+    "字母分类": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字母分类"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letter Categories"
           }
         }
       }
@@ -3501,6 +4829,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letter Flashcards"
+          }
+        }
+      }
+    },
+    "字源与数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字源与数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etymology & Gematria"
           }
         }
       }
@@ -3633,6 +4977,22 @@
         }
       }
     },
+    "学习起步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学习起步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Steps"
+          }
+        }
+      }
+    },
     "学习鼓励": {
       "localizations": {
         "zh-Hans": {
@@ -3677,6 +5037,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Complete a practice or review session to track your proficiency curve."
+          }
+        }
+      }
+    },
+    "完成一组「今日记词」": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成一组「今日记词」"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish a Daily Vocabulary group"
+          }
+        }
+      }
+    },
+    "完成字母复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成字母复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish Letter Review"
+          }
+        }
+      }
+    },
+    "完成字母练习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成字母练习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish Letter Practice"
           }
         }
       }
@@ -3777,6 +5185,22 @@
         }
       }
     },
+    "家庭": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家庭"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family"
+          }
+        }
+      }
+    },
     "密钥已保存在本机钥匙串": {
       "localizations": {
         "zh-Hans": {
@@ -3873,6 +5297,38 @@
         }
       }
     },
+    "尝试 %lld 次": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尝试 %lld 次"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld attempts"
+          }
+        }
+      }
+    },
+    "工作学习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作学习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work & Study"
+          }
+        }
+      }
+    },
     "已下载的离线音频": {
       "localizations": {
         "zh-Hans": {
@@ -3917,6 +5373,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Using custom photo avatar"
+          }
+        }
+      }
+    },
+    "已到期": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到期"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due"
           }
         }
       }
@@ -4001,6 +5473,22 @@
         }
       }
     },
+    "已学 %lld/%lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已学 %lld/%lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done %lld/%lld"
+          }
+        }
+      }
+    },
     "已学习": {
       "localizations": {
         "zh-Hans": {
@@ -4077,6 +5565,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Completed %lld / %lld stages"
+          }
+        }
+      }
+    },
+    "已完成 %lld / %lld 组": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成 %lld / %lld 组"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed %lld / %lld groups"
+          }
+        }
+      }
+    },
+    "已完成 %lld / %lld 题": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成 %lld / %lld 题"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed %lld / %lld"
           }
         }
       }
@@ -4273,6 +5793,38 @@
         }
       }
     },
+    "已解锁 Alef 完整版": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解锁 Alef 完整版"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alef Full Edition Unlocked"
+          }
+        }
+      }
+    },
+    "已解锁 · 购买记录": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解锁 · 购买记录"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked · Purchase history"
+          }
+        }
+      }
+    },
     "已解锁成就": {
       "localizations": {
         "zh-Hans": {
@@ -4301,6 +5853,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recorded"
+          }
+        }
+      }
+    },
+    "已记录本次复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已记录本次复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review recorded"
           }
         }
       }
@@ -4369,6 +5937,22 @@
         }
       }
     },
+    "希伯来语名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "希伯来语名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hebrew Name"
+          }
+        }
+      }
+    },
     "希伯来语词根": {
       "localizations": {
         "zh-Hans": {
@@ -4401,6 +5985,22 @@
         }
       }
     },
+    "希伯来语词根家族": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "希伯来语词根家族"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hebrew Root Families"
+          }
+        }
+      }
+    },
     "带点与不带点": {
       "localizations": {
         "zh-Hans": {
@@ -4413,6 +6013,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pointed vs. Unpointed"
+          }
+        }
+      }
+    },
+    "带点对照": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带点对照"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Niqqud"
           }
         }
       }
@@ -4481,6 +6097,22 @@
         }
       }
     },
+    "开头": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开头"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "开始": {
       "localizations": {
         "zh-Hans": {
@@ -4497,6 +6129,22 @@
         }
       }
     },
+    "开始一组": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始一组"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Batch"
+          }
+        }
+      }
+    },
     "开始下一组": {
       "localizations": {
         "zh-Hans": {
@@ -4509,6 +6157,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start Next Group"
+          }
+        }
+      }
+    },
+    "开始本组复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始本组复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Review Batch"
+          }
+        }
+      }
+    },
+    "开始答题": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始答题"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Quiz"
+          }
+        }
+      }
+    },
+    "当前单词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前单词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Word"
           }
         }
       }
@@ -4577,6 +6273,22 @@
         }
       }
     },
+    "录音提示": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音提示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording Tip"
+          }
+        }
+      }
+    },
     "录音段数": {
       "localizations": {
         "zh-Hans": {
@@ -4589,6 +6301,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audio Clips"
+          }
+        }
+      }
+    },
+    "形容": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形容"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjectives"
+          }
+        }
+      }
+    },
+    "形容与颜色": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "形容与颜色"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjectives & Colors"
+          }
+        }
+      }
+    },
+    "影视与地道口语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影视与地道口语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colloquial & Slang"
           }
         }
       }
@@ -4705,6 +6465,22 @@
         }
       }
     },
+    "恢复字母顺序": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复字母顺序"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alphabetical Order"
+          }
+        }
+      }
+    },
     "恢复学习数据": {
       "localizations": {
         "zh-Hans": {
@@ -4733,6 +6509,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restore Mode"
+          }
+        }
+      }
+    },
+    "恢复购买": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复购买"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
           }
         }
       }
@@ -4785,6 +6577,22 @@
         }
       }
     },
+    "慢速字母名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢速字母名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow Letter Name"
+          }
+        }
+      }
+    },
     "慢速播放（0.68×）": {
       "localizations": {
         "zh-Hans": {
@@ -4797,6 +6605,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Slow Audio (0.68×)"
+          }
+        }
+      }
+    },
+    "慢速词尾名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢速词尾名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow Sofit Name"
           }
         }
       }
@@ -4861,6 +6685,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cursive"
+          }
+        }
+      }
+    },
+    "手写 → 印刷": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手写 → 印刷"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive → Print"
           }
         }
       }
@@ -4945,6 +6785,22 @@
         }
       }
     },
+    "打乱顺序": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打乱顺序"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle"
+          }
+        }
+      }
+    },
     "打开包管理": {
       "localizations": {
         "zh-Hans": {
@@ -4957,6 +6813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manage Packs"
+          }
+        }
+      }
+    },
+    "打开句子操作，可查看带点原文。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开句子操作，可查看带点原文。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open sentence actions to toggle pointed text."
           }
         }
       }
@@ -5041,6 +6913,38 @@
         }
       }
     },
+    "找出字母的词尾形式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找出字母的词尾形式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the letter's Sofit form"
+          }
+        }
+      }
+    },
+    "找出指定字母，也会遇到手写体配对。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找出指定字母，也会遇到手写体配对。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spot the target letter, including cursive matches."
+          }
+        }
+      }
+    },
     "拆成字母": {
       "localizations": {
         "zh-Hans": {
@@ -5073,6 +6977,22 @@
         }
       }
     },
+    "拼写 · 第 %lld / %lld 词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼写 · 第 %lld / %lld 词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelling · Word %lld / %lld"
+          }
+        }
+      }
+    },
     "拼写抽测": {
       "localizations": {
         "zh-Hans": {
@@ -5085,6 +7005,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spelling Quiz"
+          }
+        }
+      }
+    },
+    "拼字工坊": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼字工坊"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word Builder"
           }
         }
       }
@@ -5117,6 +7053,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lab Mode"
+          }
+        }
+      }
+    },
+    "拼读简单的短词，零基础首选": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拼读简单的短词，零基础首选"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy-to-decode starter words for beginners"
           }
         }
       }
@@ -5345,6 +7297,38 @@
         }
       }
     },
+    "提交并记录复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交并记录复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit & Record"
+          }
+        }
+      }
+    },
+    "提交补练": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提交补练"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit Retry"
+          }
+        }
+      }
+    },
     "提示 · %@": {
       "localizations": {
         "zh-Hans": {
@@ -5421,6 +7405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search"
+          }
+        }
+      }
+    },
+    "搜索单词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索单词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search words"
           }
         }
       }
@@ -5505,6 +7505,22 @@
         }
       }
     },
+    "播放中，点按重听": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放中，点按重听"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing · Tap to replay"
+          }
+        }
+      }
+    },
     "播放例句": {
       "localizations": {
         "zh-Hans": {
@@ -5585,6 +7601,22 @@
         }
       }
     },
+    "播放笔顺": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放笔顺"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play Strokes"
+          }
+        }
+      }
+    },
     "播放题目": {
       "localizations": {
         "zh-Hans": {
@@ -5645,6 +7677,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Favorites %lld"
+          }
+        }
+      }
+    },
+    "收起跟读": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起跟读"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Shadowing"
+          }
+        }
+      }
+    },
+    "改为从右向左排列": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为从右向左排列"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Right-to-Left"
+          }
+        }
+      }
+    },
+    "改为从左向右排列": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为从左向右排列"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Left-to-Right"
           }
         }
       }
@@ -5713,6 +7793,54 @@
         }
       }
     },
+    "新闻与社会": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新闻与社会"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News & Society"
+          }
+        }
+      }
+    },
+    "新闻社会": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新闻社会"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "News"
+          }
+        }
+      }
+    },
+    "旅行探索": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旅行探索"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel"
+          }
+        }
+      }
+    },
     "无到期单词或字母时不打扰": {
       "localizations": {
         "zh-Hans": {
@@ -5761,6 +7889,54 @@
         }
       }
     },
+    "日常交流、出行点餐与跟读练习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常交流、出行点餐与跟读练习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyday dialogues, dining, travel & shadowing"
+          }
+        }
+      }
+    },
+    "日常问候": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常问候"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greetings"
+          }
+        }
+      }
+    },
+    "旧城一日游": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旧城一日游"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Old City Day Trip"
+          }
+        }
+      }
+    },
     "早上好": {
       "localizations": {
         "zh-Hans": {
@@ -5773,6 +7949,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Good morning"
+          }
+        }
+      }
+    },
+    "时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "时间数字": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时间数字"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time & Numbers"
+          }
+        }
+      }
+    },
+    "明天": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明天"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
           }
         }
       }
@@ -5821,6 +8045,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confusable Letters"
+          }
+        }
+      }
+    },
+    "易混字母对照辨析": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "易混字母对照辨析"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confusable Letters Guide"
           }
         }
       }
@@ -5933,6 +8173,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Morning Greeting"
+          }
+        }
+      }
+    },
+    "普通形": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regular Form"
           }
         }
       }
@@ -6065,6 +8321,38 @@
         }
       }
     },
+    "暂无待学新词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无待学新词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new words left in pack"
+          }
+        }
+      }
+    },
+    "暂无节奏评分": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无节奏评分"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Rhythm Score"
+          }
+        }
+      }
+    },
     "暂无记忆曲线": {
       "localizations": {
         "zh-Hans": {
@@ -6081,6 +8369,22 @@
         }
       }
     },
+    "更多例词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多例词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Examples"
+          }
+        }
+      }
+    },
     "更多备份操作": {
       "localizations": {
         "zh-Hans": {
@@ -6093,6 +8397,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "More Backup Actions"
+          }
+        }
+      }
+    },
+    "更多显示项 · 5 项": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多显示项 · 5 项"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Display Options · 5 items"
           }
         }
       }
@@ -6257,6 +8577,22 @@
         }
       }
     },
+    "朗读词尾名": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朗读词尾名"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronounce Sofit Name"
+          }
+        }
+      }
+    },
     "朗读词尾字母名 %@": {
       "localizations": {
         "zh-Hans": {
@@ -6417,6 +8753,22 @@
         }
       }
     },
+    "本组单词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本组单词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group Words"
+          }
+        }
+      }
+    },
     "本组完成": {
       "localizations": {
         "zh-Hans": {
@@ -6461,6 +8813,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Group Word List"
+          }
+        }
+      }
+    },
+    "本阶单词已全部记住": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本阶单词已全部记住"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All stage words mastered!"
+          }
+        }
+      }
+    },
+    "本阶单词测验（剩 %lld 词）": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本阶单词测验（剩 %lld 词）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage Quiz (%lld words left)"
           }
         }
       }
@@ -6529,6 +8913,22 @@
         }
       }
     },
+    "构词与语法": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构词与语法"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word Building & Grammar"
+          }
+        }
+      }
+    },
     "查看": {
       "localizations": {
         "zh-Hans": {
@@ -6541,6 +8941,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "View"
+          }
+        }
+      }
+    },
+    "查看 %lld 个笔画步骤": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 %lld 个笔画步骤"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View %lld stroke steps"
+          }
+        }
+      }
+    },
+    "查看 / 重练": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 / 重练"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review / Retry"
+          }
+        }
+      }
+    },
+    "查看 Alef 完整版": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 Alef 完整版"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Alef Full Edition"
           }
         }
       }
@@ -6593,6 +9041,22 @@
         }
       }
     },
+    "查看复习结果": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看复习结果"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Review Summary"
+          }
+        }
+      }
+    },
     "查看本组全部单词": {
       "localizations": {
         "zh-Hans": {
@@ -6605,6 +9069,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "View All Words in Group"
+          }
+        }
+      }
+    },
+    "查看本组结果": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看本组结果"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Results"
           }
         }
       }
@@ -6657,6 +9137,54 @@
         }
       }
     },
+    "标准 Gematria": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准 Gematria"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard Gematria"
+          }
+        }
+      }
+    },
+    "标准数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard Value"
+          }
+        }
+      }
+    },
+    "标准数值与扩展数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标准数值与扩展数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard & Extended Values"
+          }
+        }
+      }
+    },
     "标音": {
       "localizations": {
         "zh-Hans": {
@@ -6701,6 +9229,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Top 1000"
+          }
+        }
+      }
+    },
+    "核心动词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核心动词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core Verbs"
           }
         }
       }
@@ -6753,6 +9297,22 @@
         }
       }
     },
+    "正在回放": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在回放"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing Back"
+          }
+        }
+      }
+    },
     "正在拼写答题中": {
       "localizations": {
         "zh-Hans": {
@@ -6765,6 +9325,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spelling quiz in progress"
+          }
+        }
+      }
+    },
+    "正在联系 App Store…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在联系 App Store…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacting App Store…"
           }
         }
       }
@@ -6865,6 +9441,38 @@
         }
       }
     },
+    "没有到期的单词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有到期的单词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No due words"
+          }
+        }
+      }
+    },
+    "没有到期的字母": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有到期的字母"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Due Letters"
+          }
+        }
+      }
+    },
     "没有匹配的单词": {
       "localizations": {
         "zh-Hans": {
@@ -6877,6 +9485,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "No Matching Words"
+          }
+        }
+      }
+    },
+    "没有匹配的短语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的短语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Matching Phrases"
           }
         }
       }
@@ -7265,6 +9889,22 @@
         }
       }
     },
+    "特拉维夫咖啡馆": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特拉维夫咖啡馆"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tel Aviv Cafe"
+          }
+        }
+      }
+    },
     "玫瑰": {
       "localizations": {
         "zh-Hans": {
@@ -7313,6 +9953,54 @@
         }
       }
     },
+    "现代与古典读音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代与古典读音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modern & Biblical Pronunciation"
+          }
+        }
+      }
+    },
+    "现代保留音变": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代保留音变"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast Preserved"
+          }
+        }
+      }
+    },
+    "现代希伯来语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代希伯来语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modern Hebrew"
+          }
+        }
+      }
+    },
     "现代无点": {
       "localizations": {
         "zh-Hans": {
@@ -7325,6 +10013,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unpointed"
+          }
+        }
+      }
+    },
+    "现代读音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代读音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modern Sound"
+          }
+        }
+      }
+    },
+    "现代读音 %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代读音 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modern %@"
+          }
+        }
+      }
+    },
+    "现代读音已合并": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现代读音已合并"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merged in Modern Hebrew"
+          }
+        }
+      }
+    },
+    "生活": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生活"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily"
           }
         }
       }
@@ -7345,6 +10097,22 @@
         }
       }
     },
+    "生活饮食": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生活饮食"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Food & Daily"
+          }
+        }
+      }
+    },
     "用户昵称": {
       "localizations": {
         "zh-Hans": {
@@ -7357,6 +10125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nickname"
+          }
+        }
+      }
+    },
+    "用法与词形": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用法与词形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usage & Forms"
           }
         }
       }
@@ -7405,6 +10189,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flip Back"
+          }
+        }
+      }
+    },
+    "看字母，选读音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看字母，选读音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identify a letter's sound"
+          }
+        }
+      }
+    },
+    "看词义或听原音，从右往左拼出单词。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看词义或听原音，从右往左拼出单词。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the meaning or listen and spell right-to-left."
+          }
+        }
+      }
+    },
+    "看词选义": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看词选义"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word → Meaning"
           }
         }
       }
@@ -7569,6 +10401,38 @@
         }
       }
     },
+    "科技与互联网": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "科技与互联网"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tech & Internet"
+          }
+        }
+      }
+    },
+    "科技网络": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "科技网络"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tech"
+          }
+        }
+      }
+    },
     "移除密钥": {
       "localizations": {
         "zh-Hans": {
@@ -7713,6 +10577,22 @@
         }
       }
     },
+    "第 %lld 关 · %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 关 · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage %lld · %@"
+          }
+        }
+      }
+    },
     "第 %lld 天": {
       "localizations": {
         "zh-Hans": {
@@ -7729,6 +10609,22 @@
         }
       }
     },
+    "第 %lld 组": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 组"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group %lld"
+          }
+        }
+      }
+    },
     "第 %lld 组 · %@": {
       "localizations": {
         "zh-Hans": {
@@ -7741,6 +10637,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Group %lld · %@"
+          }
+        }
+      }
+    },
+    "第 %lld 组 · %lld 词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 组 · %lld 词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group %lld · %lld words"
+          }
+        }
+      }
+    },
+    "第一组记词": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一组记词"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Word Group"
           }
         }
       }
@@ -7821,6 +10749,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Filter & Sort"
+          }
+        }
+      }
+    },
+    "精学": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精学"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scholar"
           }
         }
       }
@@ -8017,6 +10961,22 @@
         }
       }
     },
+    "经典短文、过渡元音点与阅读理解": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典短文、过渡元音点与阅读理解"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graded passages, assisted Niqqud & quizzes"
+          }
+        }
+      }
+    },
     "结合本阶内容掌握发音与构词规律": {
       "localizations": {
         "zh-Hans": {
@@ -8029,6 +10989,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Master pronunciation and word-building rules for this stage"
+          }
+        }
+      }
+    },
+    "结尾": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结尾"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End"
           }
         }
       }
@@ -8065,6 +11041,38 @@
         }
       }
     },
+    "继续复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Review"
+          }
+        }
+      }
+    },
+    "继续学习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续学习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
     "继续学习 %@ · %@": {
       "localizations": {
         "zh-Hans": {
@@ -8081,6 +11089,22 @@
         }
       }
     },
+    "继续本组复习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续本组复习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Review Batch"
+          }
+        }
+      }
+    },
     "继续第 %lld 关": {
       "localizations": {
         "zh-Hans": {
@@ -8093,6 +11117,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue Stage %lld"
+          }
+        }
+      }
+    },
+    "继续这一组": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续这一组"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Batch"
+          }
+        }
+      }
+    },
+    "综合内容包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "综合内容包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-in-One Packs"
           }
         }
       }
@@ -8145,6 +11201,70 @@
         }
       }
     },
+    "翻开两张牌，配对字形或词义。": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻开两张牌，配对字形或词义。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip two cards to match letters or meanings."
+          }
+        }
+      }
+    },
+    "翻牌配对": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻牌配对"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory Match"
+          }
+        }
+      }
+    },
+    "职场": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "职场"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work"
+          }
+        }
+      }
+    },
+    "自定义": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
     "自定义头像与昵称": {
       "localizations": {
         "zh-Hans": {
@@ -8177,6 +11297,38 @@
         }
       }
     },
+    "自然": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature"
+          }
+        }
+      }
+    },
+    "自然世界": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然世界"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature"
+          }
+        }
+      }
+    },
     "至少保留一种字形。": {
       "localizations": {
         "zh-Hans": {
@@ -8189,6 +11341,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep at least one script visible."
+          }
+        }
+      }
+    },
+    "英文名称": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文名称"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English Name"
           }
         }
       }
@@ -8305,6 +11473,22 @@
         }
       }
     },
+    "订正拼写「%@」": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订正拼写「%@」"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correct spelling for \"%@\""
+          }
+        }
+      }
+    },
     "认识希伯来字母": {
       "localizations": {
         "zh-Hans": {
@@ -8385,6 +11569,22 @@
         }
       }
     },
+    "记录第一次学习": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录第一次学习"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete your first study session"
+          }
+        }
+      }
+    },
     "记忆曲线": {
       "localizations": {
         "zh-Hans": {
@@ -8433,6 +11633,38 @@
         }
       }
     },
+    "识别手写体对应的印刷体": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "识别手写体对应的印刷体"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Match cursive to block print"
+          }
+        }
+      }
+    },
+    "词义": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词义"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meaning"
+          }
+        }
+      }
+    },
     "词义 · 听力 · 拼写": {
       "localizations": {
         "zh-Hans": {
@@ -8445,6 +11677,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meaning · Listening · Spelling"
+          }
+        }
+      }
+    },
+    "词尾": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofit"
           }
         }
       }
@@ -8465,12 +11713,60 @@
         }
       }
     },
+    "词尾印刷": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾印刷"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final Print"
+          }
+        }
+      }
+    },
+    "词尾发音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾发音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final-Form Sound"
+          }
+        }
+      }
+    },
     "词尾变形": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "词尾变形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final Forms (Sofit)"
+          }
+        }
+      }
+    },
+    "词尾变形 Sofit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾变形 Sofit"
           }
         },
         "en": {
@@ -8493,6 +11789,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Final Forms · Sofit"
+          }
+        }
+      }
+    },
+    "词尾形": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final Form"
           }
         }
       }
@@ -8525,6 +11837,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Final Form · Sofit"
+          }
+        }
+      }
+    },
+    "词尾手写": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾手写"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final Cursive"
+          }
+        }
+      }
+    },
+    "词尾扩展数值": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词尾扩展数值"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extended Final Value"
           }
         }
       }
@@ -8673,6 +12017,38 @@
         }
       }
     },
+    "词汇起步": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词汇起步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocab Starter"
+          }
+        }
+      }
+    },
+    "词汇进阶": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "词汇进阶"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocab Builder"
+          }
+        }
+      }
+    },
     "词缀类型": {
       "localizations": {
         "zh-Hans": {
@@ -8801,6 +12177,22 @@
         }
       }
     },
+    "请先选取学习词包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先选取学习词包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a study pack first"
+          }
+        }
+      }
+    },
     "课程单元与词包音频缓存": {
       "localizations": {
         "zh-Hans": {
@@ -8829,6 +12221,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shadowing"
+          }
+        }
+      }
+    },
+    "跟读对比": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟读对比"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadowing Comparison"
+          }
+        }
+      }
+    },
+    "跟读录音对比": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟读录音对比"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadowing Comparison"
           }
         }
       }
@@ -8881,6 +12305,38 @@
         }
       }
     },
+    "身体情绪": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体情绪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body & Feelings"
+          }
+        }
+      }
+    },
+    "身心": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身心"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body"
+          }
+        }
+      }
+    },
     "转写 · %@": {
       "localizations": {
         "zh-Hans": {
@@ -8909,6 +12365,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Transcription Model"
+          }
+        }
+      }
+    },
+    "轻": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft"
           }
         }
       }
@@ -9041,6 +12513,70 @@
         }
       }
     },
+    "达盖什字形": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达盖什字形"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagesh Form"
+          }
+        }
+      }
+    },
+    "达盖什软硬音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达盖什软硬音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagesh Hard & Soft Sounds"
+          }
+        }
+      }
+    },
+    "达盖什辨音": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达盖什辨音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagesh Sound Quiz"
+          }
+        }
+      }
+    },
+    "过去式": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过去式"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past Tense"
+          }
+        }
+      }
+    },
     "过渡": {
       "localizations": {
         "zh-Hans": {
@@ -9085,6 +12621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Back"
+          }
+        }
+      }
+    },
+    "返回结果": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回结果"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Summary"
           }
         }
       }
@@ -9153,6 +12705,22 @@
         }
       }
     },
+    "这次暂不评分": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次暂不评分"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Scored This Time"
+          }
+        }
+      }
+    },
     "进入完整拼读实验室": {
       "localizations": {
         "zh-Hans": {
@@ -9197,6 +12765,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Featured"
+          }
+        }
+      }
+    },
+    "进阶专题包": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进阶专题包"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Featured Topic Packs"
           }
         }
       }
@@ -9457,6 +13041,22 @@
         }
       }
     },
+    "重": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        }
+      }
+    },
     "重听我的选项": {
       "localizations": {
         "zh-Hans": {
@@ -9485,6 +13085,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Replay Correct Answer"
+          }
+        }
+      }
+    },
+    "重播笔顺": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重播笔顺"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay Strokes"
+          }
+        }
+      }
+    },
+    "重新发牌": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新发牌"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deal Again"
+          }
+        }
+      }
+    },
+    "重新获取价格": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新获取价格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Price"
           }
         }
       }
@@ -9601,6 +13249,22 @@
         }
       }
     },
+    "错题重练": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "错题重练"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Mistakes"
+          }
+        }
+      }
+    },
     "闪卡选项": {
       "localizations": {
         "zh-Hans": {
@@ -9613,6 +13277,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flashcard Options"
+          }
+        }
+      }
+    },
+    "问候": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "问候"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greetings"
+          }
+        }
+      }
+    },
+    "问线路、找站点、听到站时间": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "问线路、找站点、听到站时间"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check bus lines, find stops & catch arrival times"
           }
         }
       }
@@ -9681,6 +13377,70 @@
         }
       }
     },
+    "阳性单数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阳性单数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masc. Sg."
+          }
+        }
+      }
+    },
+    "阳性复数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阳性复数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masc. Pl."
+          }
+        }
+      }
+    },
+    "阴性单数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阴性单数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fem. Sg."
+          }
+        }
+      }
+    },
+    "阴性复数": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阴性复数"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fem. Pl."
+          }
+        }
+      }
+    },
     "隐私政策": {
       "localizations": {
         "zh-Hans": {
@@ -9725,6 +13485,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide translation to self-test"
+          }
+        }
+      }
+    },
+    "隐藏带点": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏带点"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Niqqud"
+          }
+        }
+      }
+    },
+    "集市买石榴、老城问路、庭院畅聊与日落告别": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集市买石榴、老城问路、庭院畅聊与日落告别"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy pomegranates at the shuk, ask directions & chat"
+          }
+        }
+      }
+    },
+    "雨天换乘": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨天换乘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rainy Bus Transfer"
           }
         }
       }
@@ -9793,6 +13601,22 @@
         }
       }
     },
+    "音译": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音译"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transliteration"
+          }
+        }
+      }
+    },
     "音频包": {
       "localizations": {
         "zh-Hans": {
@@ -9825,6 +13649,22 @@
         }
       }
     },
+    "预览": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
     "预览备份": {
       "localizations": {
         "zh-Hans": {
@@ -9841,6 +13681,22 @@
         }
       }
     },
+    "餐饮点单": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "餐饮点单"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dining"
+          }
+        }
+      }
+    },
     "首字母": {
       "localizations": {
         "zh-Hans": {
@@ -9853,6 +13709,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starting Letter"
+          }
+        }
+      }
+    },
+    "首字母 %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首字母 %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts with %@"
           }
         }
       }
@@ -9889,6 +13761,38 @@
         }
       }
     },
+    "高频优先": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高频优先"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Frequency"
+          }
+        }
+      }
+    },
+    "高频前缀与后缀": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高频前缀与后缀"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common Prefixes & Suffixes"
+          }
+        }
+      }
+    },
     "高频词包、主题词包与分级阅读": {
       "localizations": {
         "zh-Hans": {
@@ -9901,6 +13805,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frequency packs, topic packs & graded readings"
+          }
+        }
+      }
+    },
+    "默认": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
           }
         }
       }

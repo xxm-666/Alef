@@ -15,22 +15,30 @@ struct DailyVocabularyEntry: View {
             let plan = progress.dailyVocabularyPlan(words: words, date: timeline.date)
             let starterGroup = starterWords.isEmpty ? nil : plan.nextGroup
             let activePack = content.dailyVocabularyPack(in: progress)
-            let status = activePack == nil ? "请先选取学习词包" : (plan.groups.isEmpty ? "暂无待学新词" : "已完成 \(plan.completedCount) / \(plan.groups.count) 组")
+            let summaryKey: LocalizedStringKey = {
+                if let starterGroup {
+                    return "基础入门 · 开始一组 \(starterGroup.wordIds.count) 词"
+                }
+                if activePack == nil {
+                    return "请先选取学习词包"
+                }
+                if plan.groups.isEmpty {
+                    return "暂无待学新词"
+                }
+                return "已完成 \(plan.completedCount) / \(plan.groups.count) 组"
+            }()
             Button {
                 guard !showsDailyVocabulary else { return }
                 initialGroupID = content.startIntroductoryDailyVocabulary(in: progress)?.id
                 showsDailyVocabulary = true
             } label: {
-                let packPrefix = activePack.map { "\($0.shortTitle) · " } ?? ""
-                let summary = starterGroup.map { "基础入门 · 开始一组 \($0.wordIds.count) 词" }
-                    ?? (activePack == nil ? status : packPrefix + (plan.nextGroup.map { "\(status) · \($0.status)" } ?? status))
                 if emphasized {
                     StudyHeroCard(colors: progress.theme.warmGradient, padding: 14, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("今日记词")
                                     .font(.headline.weight(.bold))
-                                Text(summary)
+                                Text(summaryKey)
                                     .font(.caption)
                                     .foregroundStyle(Color.white.opacity(0.9))
                             }
@@ -52,7 +60,7 @@ struct DailyVocabularyEntry: View {
                     }
                 } else {
                     StudyCard(padding: 12) {
-                        StudyRow(title: "今日记词", symbol: "calendar.badge.checkmark", subtitle: summary,
+                        StudyRow(key: "今日记词", symbol: "calendar.badge.checkmark", subtitle: summaryKey,
                                  badgeColors: progress.theme.warmGradient)
                     }
                 }

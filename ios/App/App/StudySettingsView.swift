@@ -188,11 +188,18 @@ struct StudySettingsView: View {
                 .accessibilityLabel("编辑用户头像")
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(profile.nickname.isEmpty ? "Alef 学习者" : profile.nickname)
-                        .font(.headline)
-                        .foregroundStyle(progress.theme.ink)
-                        .lineLimit(1)
-                    Text(profile.usesCustomPhoto ? "已使用自定义照片头像" : "点按头像可上传照片或换徽章")
+                    if profile.nickname.isEmpty || profile.nickname == "Alef 学习者" {
+                        Text("Alef 学习者")
+                            .font(.headline)
+                            .foregroundStyle(progress.theme.ink)
+                            .lineLimit(1)
+                    } else {
+                        Text(profile.nickname)
+                            .font(.headline)
+                            .foregroundStyle(progress.theme.ink)
+                            .lineLimit(1)
+                    }
+                    Text(LocalizedStringKey(profile.usesCustomPhoto ? "已使用自定义照片头像" : "点按头像可上传照片或换徽章"))
                         .font(.caption)
                         .foregroundStyle(progress.theme.mutedInk)
                         .lineLimit(1)
@@ -1323,7 +1330,7 @@ struct StudyLetterDisplayView: View {
     private func displayToggle(_ key: String, title: String) -> some View {
         let otherGlyph = key == "showBlock" ? "showCursive" : "showBlock"
         let glyph = key == "showBlock" || key == "showCursive"
-        return Toggle(title, isOn: Binding(get: { config[key] == true }, set: { enabled in
+        return Toggle(LocalizedStringKey(title), isOn: Binding(get: { config[key] == true }, set: { enabled in
             var options = config
             options[key] = enabled
             draft = content.displayWithGlyph(options)

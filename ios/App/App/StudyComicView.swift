@@ -48,13 +48,16 @@ enum StudyComicScenario: String, CaseIterable, Identifiable {
         }
     }
 
-    var actCountBadge: String {
-        let count = switch self {
+    var actCount: Int {
+        switch self {
         case .telAvivCafe: ScenarioAct.cafeActs.count
         case .oldCityDayTrip: ScenarioAct.oldCityActs.count
         case .rainyTransfer: RainyTransferSession.actTitles.count
         }
-        return "\(count) 幕 · \(categoryTag)"
+    }
+
+    var actCountBadge: String {
+        "\(actCount) 幕 · \(categoryTag)"
     }
 }
 
@@ -836,13 +839,17 @@ struct StudyScenarioPosterCard: View {
 
                         VStack(alignment: .leading, spacing: 0) {
                             HStack {
-                                Text(scenario.actCountBadge)
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(Color.white)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(.ultraThinMaterial, in: Capsule())
-                                    .environment(\.colorScheme, .dark)
+                                HStack(spacing: 4) {
+                                    Text("\(scenario.actCount) 幕")
+                                    Text("·")
+                                    Text(LocalizedStringKey(scenario.categoryTag))
+                                }
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(Color.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .environment(\.colorScheme, .dark)
                                 Spacer()
                             }
 
@@ -850,10 +857,10 @@ struct StudyScenarioPosterCard: View {
 
                             HStack(alignment: .bottom, spacing: 10) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(scenario.cardTitle)
+                                    Text(LocalizedStringKey(scenario.cardTitle))
                                         .font(.headline.weight(.bold))
                                         .foregroundStyle(Color.white)
-                                    Text(scenario.cardSubtitle)
+                                    Text(LocalizedStringKey(scenario.cardSubtitle))
                                         .font(.caption)
                                         .foregroundStyle(Color.white.opacity(0.88))
                                         .lineLimit(1)
@@ -861,7 +868,7 @@ struct StudyScenarioPosterCard: View {
                                 Spacer(minLength: 4)
                                 HStack(spacing: 3) {
                                     let isLocked = !purchases.hasFullAccess && !scenario.isFree
-                                    Text(isLocked ? "预览" : "开始")
+                                    Text(LocalizedStringKey(isLocked ? "预览" : "开始"))
                                     Image(systemName: isLocked ? "lock" : "chevron.right")
                                         .font(.caption2.weight(.bold))
                                 }

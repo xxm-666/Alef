@@ -526,9 +526,13 @@ struct WordsView: View {
         let showRank = activePack != nil || prefs.sortOrder == "frequency"
         HStack(spacing: 8) {
             if let activePack {
-                Text("\(activePack.title) · 共 \(words.count) 词")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(progress.theme.accent)
+                HStack(spacing: 4) {
+                    Text(LocalizedStringKey(activePack.title))
+                    Text("·")
+                    Text("共 \(words.count) 词")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(progress.theme.accent)
             } else {
                 Text("共 \(words.count) 词")
                     .font(.caption.weight(.medium))
@@ -2209,7 +2213,7 @@ private struct StudyPackManagerView: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
-                    Text(pack.title)
+                    Text(LocalizedStringKey(pack.title))
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2226,7 +2230,7 @@ private struct StudyPackManagerView: View {
                             .background(progress.theme.highlightedSurface, in: Capsule())
                     }
                 }
-                Text(pack.subtitle)
+                Text(LocalizedStringKey(pack.subtitle))
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .lineLimit(2)
@@ -2251,7 +2255,11 @@ private struct StudyPackManagerView: View {
                     HStack {
                         Text(stageLabel)
                         Spacer(minLength: 0)
-                        Text(totalLessons > 0 ? "已学 \(completed)/\(totalLessons)" : "即将上线")
+                        if totalLessons > 0 {
+                            Text("已学 \(completed)/\(totalLessons)")
+                        } else {
+                            Text("即将上线")
+                        }
                     }
                     .font(.caption2.weight(.medium))
                     .monospacedDigit()
