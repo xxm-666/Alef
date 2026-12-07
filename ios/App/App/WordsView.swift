@@ -297,9 +297,9 @@ struct WordsView: View {
         Button(action: action) {
             Group {
                 if let symbol {
-                    Label(title, systemImage: symbol)
+                    Label(LocalizedStringKey(title), systemImage: symbol)
                 } else {
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                 }
             }
             .font(.caption.weight(.semibold))
@@ -431,9 +431,9 @@ struct WordsView: View {
         Button(action: action) {
             Group {
                 if let symbol {
-                    Label(title, systemImage: symbol)
+                    Label(LocalizedStringKey(title), systemImage: symbol)
                 } else {
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                 }
             }
             .font(.caption.weight(.semibold))
@@ -658,7 +658,7 @@ struct WordsView: View {
         let surface = proficiency > 0 ? tint.opacity(0.14) : progress.theme.insetSurface
         return VStack(spacing: 3) {
             Image(systemName: mastery.symbol).font(.subheadline)
-            Text(mastery.title).font(.caption2.weight(.semibold))
+            Text(LocalizedStringKey(mastery.title)).font(.caption2.weight(.semibold))
         }
         .foregroundStyle(tint)
         .padding(.horizontal, 6)
@@ -1229,7 +1229,7 @@ struct StudyReadingView: View {
                     Toggle("手写体", isOn: $showCursive)
                     Picker("元音点", selection: $niqqudMode) {
                         ForEach(ReadingNiqqudMode.allCases, id: \.self) { mode in
-                            Text(mode.title).tag(mode)
+                            Text(LocalizedStringKey(mode.title)).tag(mode)
                         }
                     }
                 }
@@ -2670,9 +2670,9 @@ struct LearnedWordsView: View {
             StudySegments(
                 title: "掌握状态筛选",
                 options: [
-                    (StatusFilter.all, "全部已学 (\(learned.count))"),
-                    (StatusFilter.mastered, "已掌握 (\(mastered.count))"),
-                    (StatusFilter.learning, "学习中 (\(learning.count))")
+                    (StatusFilter.all, "全部已学"),
+                    (StatusFilter.mastered, "已掌握"),
+                    (StatusFilter.learning, "学习中")
                 ],
                 selection: $statusFilter
             )
@@ -2685,7 +2685,7 @@ struct LearnedWordsView: View {
                             Button {
                                 sortMode = mode
                             } label: {
-                                Text(mode.title)
+                                Text(LocalizedStringKey(mode.title))
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(active ? Color.white : progress.theme.mutedInk)
                                     .padding(.horizontal, 11)
@@ -2751,7 +2751,7 @@ struct LearnedWordsView: View {
                         Button {
                             progress.setWord(word.id, mastery: level)
                         } label: {
-                            Label(level.title, systemImage: level.symbol)
+                            Label(LocalizedStringKey(level.title), systemImage: level.symbol)
                         }
                     }
                 } label: {
@@ -2786,7 +2786,7 @@ struct LearnedWordsView: View {
                                 .minimumScaleFactor(0.75)
                         }
                         HStack(spacing: 6) {
-                            Text(mastery.title)
+                            Text(LocalizedStringKey(mastery.title))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(tint)
                                 .padding(.horizontal, 6)
@@ -2823,7 +2823,7 @@ struct LearnedWordsView: View {
         }
     }
 
-    private func dueLabel(for schedule: ReviewSchedule?) -> String {
+    private func dueLabel(for schedule: ReviewSchedule?) -> LocalizedStringKey {
         guard let schedule else { return "已记录学习" }
         if schedule.isDue { return "已到期复习" }
         let days = max(1, Int(ceil(schedule.reviewDate.timeIntervalSinceNow / 86_400)))
@@ -2985,7 +2985,7 @@ struct StudyGlobalSearchView: View {
                         Button {
                             scope = item
                         } label: {
-                            Text(item.title)
+                            Text(LocalizedStringKey(item.title))
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(active ? Color.white : progress.theme.ink)
                                 .padding(.horizontal, 12)
@@ -3076,7 +3076,7 @@ struct StudyGlobalSearchView: View {
                                                         .foregroundStyle(progress.theme.ink)
                                                         .lineLimit(1)
                                                     if mastery != .unlearned {
-                                                        Text(mastery.title)
+                                                        Text(LocalizedStringKey(mastery.title))
                                                             .font(.caption2.weight(.semibold))
                                                             .foregroundStyle(progress.theme.accent)
                                                             .padding(.horizontal, 6)

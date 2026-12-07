@@ -102,7 +102,7 @@ struct PracticeCenterView: View {
         .studyHome()
     }
 
-    private func practiceTile(title: String, subtitle: String, symbol: String) -> some View {
+    private func practiceTile(title: LocalizedStringKey, subtitle: LocalizedStringKey, symbol: String) -> some View {
         StudyCard(padding: 14, spacing: 10) {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
@@ -353,7 +353,7 @@ struct StudyFlashcardsView: View {
                     } label: {
                         VStack(spacing: 2) {
                             Image(systemName: grade.symbol)
-                            Text(grade.title)
+                            Text(LocalizedStringKey(grade.title))
                         }
                         .font(.caption.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
@@ -677,7 +677,7 @@ private struct FlashQuizView: View {
                     audio.playSelectionHaptic()
                     progress.adjustLetterReview(letter.id, base: preAnswerSchedule, grade: grade, date: answeredDate)
                 } label: {
-                    Text(grade.title)
+                    Text(LocalizedStringKey(grade.title))
                         .font(.caption.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 40)
                 }

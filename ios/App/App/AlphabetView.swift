@@ -193,7 +193,7 @@ struct AlphabetView: View {
                     HStack(spacing: 4) {
                         Image(systemName: mastery.symbol)
                         if detailed {
-                            Text(mastery.title)
+                            Text(LocalizedStringKey(mastery.title))
                                 .font(.caption2.weight(.bold))
                         }
                     }
@@ -378,7 +378,7 @@ struct LetterTileContent: View {
                         } else {
                             HStack(spacing: 3) {
                                 Image(systemName: mastery.symbol)
-                                Text(mastery.title)
+                                Text(LocalizedStringKey(mastery.title))
                             }
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(masteryForeground(mastery))

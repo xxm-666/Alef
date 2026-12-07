@@ -605,7 +605,7 @@ private struct StudyLaunchOverlay: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack(spacing: 6) {
-                                Text(greeting.tag)
+                                Text(LocalizedStringKey(greeting.tag))
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(progress.theme.accent)
                                     .padding(.horizontal, 8)
@@ -615,7 +615,7 @@ private struct StudyLaunchOverlay: View {
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(progress.theme.ink)
                             }
-                            Text(greeting.meaningZh)
+                            Text(LocalizedStringKey(greeting.meaningZh))
                                 .font(.caption)
                                 .foregroundStyle(progress.theme.mutedInk)
                         }
@@ -1067,11 +1067,18 @@ struct StudyHeading: View {
 
 struct StudySectionTitle: View {
     @Environment(StudyProgress.self) private var progress
-    let title: String
-    init(_ title: String) { self.title = title }
+    private let content: Text
+
+    init(_ title: LocalizedStringKey) {
+        self.content = Text(title)
+    }
+
+    init<S: StringProtocol>(_ title: S) {
+        self.content = Text(LocalizedStringKey(String(title)))
+    }
 
     var body: some View {
-        Text(LocalizedStringKey(title))
+        content
             .font(.headline)
             .foregroundStyle(progress.theme.ink)
             .accessibilityAddTraits(.isHeader)
@@ -1203,7 +1210,7 @@ struct StudyRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(LocalizedStringKey(title)).font(.subheadline.weight(.semibold)).foregroundStyle(emphasized ? Color.white : progress.theme.ink)
                 if let subtitle {
-                    Text(subtitle).font(.caption).foregroundStyle(emphasized ? Color.white.opacity(0.9) : progress.theme.mutedInk)
+                    Text(LocalizedStringKey(subtitle)).font(.caption).foregroundStyle(emphasized ? Color.white.opacity(0.9) : progress.theme.mutedInk)
                 }
             }
             Spacer(minLength: 0)
@@ -1668,7 +1675,7 @@ extension View {
     }
 
     func studyDetail(_ title: String, showsTabBar: Bool? = nil) -> some View {
-        navigationTitle(title)
+        navigationTitle(LocalizedStringKey(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.visible, for: .navigationBar)
             .modifier(StudyDetailTabBar(showsTabBar: showsTabBar))

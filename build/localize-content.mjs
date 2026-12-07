@@ -12,6 +12,7 @@ const ALLOWED_SECTIONS = new Set([
   'readings',
   'readingCategories',
   'niqqud',
+  'confusables',
   'grammarAffixes',
   'grammarBinyanim',
   'learningPath',
@@ -142,7 +143,17 @@ export function applyLocaleOverlay(content, overlay) {
         ...letter,
         ...rest,
         ...(begadkefat && letter.begadkefat ? { begadkefat: { ...letter.begadkefat, ...begadkefat } } : {}),
-        ...(sofitInfo && letter.sofitInfo ? { sofitInfo: { ...letter.sofitInfo, ...sofitInfo } } : {}),
+        ...(sofitInfo && letter.sofitInfo
+          ? {
+              sofitInfo: {
+                ...letter.sofitInfo,
+                ...sofitInfo,
+                ...(sofitInfo.exampleWord && letter.sofitInfo.exampleWord
+                  ? { exampleWord: { ...letter.sofitInfo.exampleWord, ...sofitInfo.exampleWord } }
+                  : {}),
+              },
+            }
+          : {}),
         ...(Array.isArray(examples) && Array.isArray(letter.examples)
           ? {
               examples: letter.examples.map((ex, idx) => (examples[idx] ? { ...ex, ...examples[idx] } : ex)),
@@ -163,7 +174,7 @@ export function applyLocaleOverlay(content, overlay) {
     phrases: mergeArrayById(content.phrases, overlay.phrases),
     phraseCategories: mergeCategoryMap(content.phraseCategories, overlay.phraseCategories),
     readings: mergeArrayById(content.readings, overlay.readings, 'id', (reading, patch) => {
-      const { sentences, question, ...rest } = patch;
+      const { sentences, question, glosses, ...rest } = patch;
       return {
         ...reading,
         ...rest,
@@ -174,6 +185,7 @@ export function applyLocaleOverlay(content, overlay) {
               ),
             }
           : {}),
+        ...(glosses && reading.glosses ? { glosses: { ...reading.glosses, ...glosses } } : {}),
         ...(question && reading.question ? { question: { ...reading.question, ...question } } : {}),
       };
     }),
@@ -181,6 +193,7 @@ export function applyLocaleOverlay(content, overlay) {
       ? { ...content.readingCategories, ...overlay.readingCategories }
       : content.readingCategories,
     niqqud: mergeArrayById(content.niqqud, overlay.niqqud),
+    confusables: mergeArrayById(content.confusables, overlay.confusables),
     grammarAffixes: mergeArrayById(content.grammarAffixes, overlay.grammarAffixes, 'id', (affix, patch) => {
       const { examples, ...rest } = patch;
       return {

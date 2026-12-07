@@ -242,5 +242,61 @@
     "topic_tradition": { "title": "Tradition, Faith & Heritage", "shortTitle": "Heritage" },
     "topic_actions": { "title": "Actions, Change & Tasks", "shortTitle": "Actions" },
     "topic_description": { "title": "Colors, Shapes & States", "shortTitle": "Descriptions" }
+  },
+  "confusables": {
+    "bet-kaf": {
+      "comparisonNotes": [
+        "ב has a small projecting 'heel' extending right past the vertical stem, with a squarer corner.",
+        "כ curves smoothly at the bottom-right corner with no tail extending to the right."
+      ],
+      "tip": "Mnemonic: 'Bet has a Boot'—look for the tiny boot sticking out at bottom-right."
+    },
+    "dalet-resh-kafsofit": {
+      "comparisonNotes": [
+        "ד has a distinct square top-right 'shoulder' sticking out past the stem; stem stops at the baseline.",
+        "ר rounds smoothly around the top-right corner with no projecting shoulder.",
+        "ך appears only at word ends and its long stem drops clearly below the baseline."
+      ],
+      "tip": "Quick cue: ד has a sharp corner; ר is smooth and rounded; ך drops below the floor."
+    },
+    "he-chet-tav": {
+      "comparisonNotes": [
+        "ה has a clear gap ('air vent') between the top of its left leg and the roof bar.",
+        "ח connects both legs solidly to the roof bar with no left foot.",
+        "ת has a closed roof like ח, plus a small leftward 'foot' kicking out at bottom-left."
+      ],
+      "tip": "Mnemonic: ה lets air in (He = Air); ח is a closed box; ת has a little toe on the left."
+    },
+    "vav-zayin-nunsofit-yod": {
+      "comparisonNotes": [
+        "י is the tiniest letter, floating in the upper half of the line.",
+        "ו has a small head pointing left only, and stands at normal line height.",
+        "ז has a slanted top extending both left and right (like a small sword), stopping at the baseline.",
+        "ן is a final form whose extra-long stem drops well below the baseline."
+      ],
+      "tip": "Compare height (י half → ו/ז full → ן below baseline) + roof (ו one side vs. ז both sides)."
+    },
+    "samekh-memsofit-tet": {
+      "comparisonNotes": [
+        "ס is smoothly rounded like an oval and can appear anywhere in a word.",
+        "ם appears only at word ends and has crisp square corners like a closed box.",
+        "ט has an open gap at the top center with a curled right rim like a basket."
+      ],
+      "tip": "Quick cue: ס is round; ם is a square final box; ט is a basket open at the top."
+    },
+    "gimel-nun": {
+      "comparisonNotes": [
+        "ג kicks a separate slanted leg out to the bottom-left like a walking camel.",
+        "נ descends straight and bends flat along the baseline to the left."
+      ],
+      "tip": "Remember: ג (Camel) lifts its leg to walk; נ sits flat on the baseline."
+    },
+    "ayin-tsadi": {
+      "comparisonNotes": [
+        "ע looks like a tilted 'Y' with a softer rounded right arm.",
+        "צ has a flatter angled base, a distinct right head, and a final form ץ."
+      ],
+      "tip": "Check word-end forms or cursive: cursive ע looks like 'y', while cursive צ looks like a reversed '3'."
+    }
   }
 }

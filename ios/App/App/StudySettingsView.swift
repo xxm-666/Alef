@@ -87,7 +87,7 @@ struct StudySettingsView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer(minLength: 4)
-                    Text(progress.theme.title)
+                    Text(LocalizedStringKey(progress.theme.title))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(progress.theme.mutedInk)
                 }
@@ -263,7 +263,8 @@ struct StudySettingsView: View {
         }
     }
 
-    private func bentoStatCard(title: String, value: String, detail: String, symbol: String, tint: Color,
+    private func bentoStatCard(title: LocalizedStringKey, value: LocalizedStringKey, detail: LocalizedStringKey,
+                               symbol: String, tint: Color,
                                progressValue: Double? = nil, progressTotal: Double? = nil) -> some View {
         StudyCard(padding: 13, spacing: 6) {
             HStack {
@@ -290,7 +291,6 @@ struct StudySettingsView: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title) \(value)，\(detail)")
     }
 
     private var learningSettings: some View {
@@ -662,7 +662,7 @@ private struct StudyThemeChoices: View {
                                         .foregroundStyle(theme == .dark ? Color.white : Color.black)
                                 }
                             }
-                        Text(theme == .system ? "系统" : theme.title).font(.caption2.weight(.medium))
+                        Text(LocalizedStringKey(theme == .system ? "系统" : theme.title)).font(.caption2.weight(.medium))
                             .foregroundStyle(progress.theme.ink)
                     }
                     .multilineTextAlignment(.center)
