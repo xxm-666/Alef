@@ -997,10 +997,12 @@ struct WordExampleRow: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5)) : AnyLayout(HStackLayout(spacing: 10))
+        let displayedExample = showNiqqud ? example.hebrew : withoutHebrewMarks(example.hebrew)
         VStack(alignment: .leading, spacing: 5) {
             HStack {
                 layout {
-                    HebrewText(text: showNiqqud ? example.hebrew : withoutHebrewMarks(example.hebrew), cursive: cursive, size: 29)
+                    HebrewText(text: displayedExample, cursive: cursive, size: 29)
+                        .studyCopyMenu(displayedExample)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(example.transliteration).font(.subheadline.weight(.medium)).foregroundStyle(progress.theme.ink)
                         Text(example.meaning).font(.subheadline).foregroundStyle(progress.theme.mutedInk)

@@ -896,6 +896,7 @@ struct StudyCourseUnitView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .studyCopyMenu(item.hebrew)
                 }
             }
         }
@@ -1093,6 +1094,7 @@ private struct StudyCourseMaterialsView: View {
                     minimumHitSize: 32,
                     recordingKey: field.key(owner: unitID, index: 0, text: material.hebrew)
                 )
+                StudyCopyButton(text: material.hebrew, iconOnly: true)
             }
             HebrewText(text: material.hebrew, size: 17)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1436,11 +1438,15 @@ struct StudyCourseLessonView: View {
         }
         .sheet(item: $selectedNoteLine, onDismiss: { audio.stop(scope: noteAudioScope) }) { entry in
             let line = entry.line
+            let displayedLine = showNiqqud ? line.hebrew : line.unpointed
             NavigationStack {
                 StudyPage(audioScope: noteAudioScope) {
                     StudyCard(highlighted: true, padding: 14, spacing: 10) {
-                        HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 24)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        HStack(alignment: .top, spacing: 4) {
+                            HebrewText(text: displayedLine, size: 24)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            StudyCopyButton(text: displayedLine, iconOnly: true)
+                        }
                         if let tr = line.transliteration {
                             Text(tr)
                                 .font(.caption)
@@ -1581,8 +1587,11 @@ struct StudyCourseLessonView: View {
                                 .foregroundStyle(progress.theme.mutedInk)
                         }
                         ForEach(Array(listening.paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                            HebrewText(text: paragraph, size: 20)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            HStack(alignment: .top, spacing: 4) {
+                                HebrewText(text: paragraph, size: 20)
+                                    .frame(maxWidth: .infinity, alignment: .trailing)
+                                StudyCopyButton(text: paragraph, iconOnly: true)
+                            }
                         }
                     }
                     .padding(.top, 8)
@@ -1641,14 +1650,15 @@ struct StudyCourseLessonView: View {
     }
 
     private func vocabRow(_ item: StudyCourseWordItem, field: CourseRecordingField, index: Int, tag: String? = nil) -> some View {
-        Button {
+        let displayedWord = showNiqqud ? item.hebrew : item.unpointed
+        return Button {
             audio.speak(item.hebrew, rate: effectiveRate, scope: audioScope,
                         recordingKey: field.key(owner: lesson.id, index: index, text: item.hebrew))
         } label: {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 19)
+                        HebrewText(text: displayedWord, size: 19)
                         if !item.transliteration.isEmpty {
                             Text(item.transliteration)
                                 .font(.caption2)
@@ -1676,6 +1686,7 @@ struct StudyCourseLessonView: View {
             .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
+        .studyCopyMenu(displayedWord)
     }
 
     // MARK: - Act 2: Action-Driven Interactive Dialogue Theater
@@ -1788,12 +1799,14 @@ struct StudyCourseLessonView: View {
             if let cue = practice.cue {
                 StudyCard(padding: 14, spacing: 10) {
                     ForEach(Array(lines.prefix(cue.afterLineCount).enumerated()), id: \.offset) { index, line in
+                        let displayedLine = showNiqqud ? line.hebrew : line.unpointed
                         Text(line.speaker)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(progress.theme.mutedInk)
                         HStack(alignment: .top, spacing: 8) {
-                            HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
+                            HebrewText(text: displayedLine, size: 20)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
+                            StudyCopyButton(text: displayedLine, iconOnly: true)
                             PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36,
                                                 recordingKey: dialogueRecordingKey(line, at: index, scene: dialogueIndex))
                         }
@@ -1877,6 +1890,7 @@ struct StudyCourseLessonView: View {
     private func completedDialogueBubble(index: Int, line: StudyCourseDialogueLine) -> some View {
         let isBlindHidden = dialogueMode == .blind && !revealedLineIndices.contains(index)
         let recordingKey = dialogueRecordingKey(line, at: index, scene: dialogueIndex)
+        let displayedLine = showNiqqud ? line.hebrew : line.unpointed
         return VStack(alignment: line.isLearner ? .trailing : .leading, spacing: 4) {
             Text(line.speaker)
                 .font(.caption2.weight(.semibold))
@@ -1903,8 +1917,9 @@ struct StudyCourseLessonView: View {
                     }
                 } else {
                     HStack(alignment: .top, spacing: 8) {
-                        HebrewText(text: showNiqqud ? line.hebrew : line.unpointed, size: 20)
+                        HebrewText(text: displayedLine, size: 20)
                             .frame(maxWidth: .infinity, alignment: .trailing)
+                        StudyCopyButton(text: displayedLine, iconOnly: true)
                         PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36,
                                             recordingKey: recordingKey)
                     }

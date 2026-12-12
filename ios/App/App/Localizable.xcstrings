@@ -5989,6 +5989,22 @@
         }
       }
     },
+    "复制希伯来语": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制希伯来语"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy Hebrew"
+          }
+        }
+      }
+    },
     "复数": {
       "localizations": {
         "zh-Hans": {
@@ -7204,6 +7220,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld packs pinned to Library"
+          }
+        }
+      }
+    },
+    "已复制到剪贴板": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制到剪贴板"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied to clipboard"
           }
         }
       }

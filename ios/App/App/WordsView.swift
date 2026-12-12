@@ -633,6 +633,7 @@ struct WordsView: View {
                     .accessibilityValue(mastery.title)
                 }
                 .buttonStyle(.plain)
+                .studyCopyMenu(showNiqqud ? word.hebrew : word.hebrewUnpointed)
                 if stacked {
                     Rectangle()
                         .fill(progress.theme.outline.opacity(0.55))
@@ -744,9 +745,10 @@ struct WordsView: View {
     private func phraseRow(_ phrase: StudyPhrase, favorites: [String], showNiqqud: Bool, showCursive: Bool) -> some View {
         let saved = favorites.contains(phrase.id)
         let isShadowing = shadowingPhraseId == phrase.id
+        let displayedPhrase = showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed
         return StudyCard {
             VStack(alignment: .trailing, spacing: 4) {
-                HebrewText(text: showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed,
+                HebrewText(text: displayedPhrase,
                            cursive: showCursive, size: 34, style: .title)
                 Text(phrase.transliteration).font(.subheadline).foregroundStyle(progress.theme.mutedInk)
                 if !hidePhraseTranslation {
@@ -774,6 +776,7 @@ struct WordsView: View {
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("短语播放与跟读选项")
+                StudyCopyButton(text: displayedPhrase, iconOnly: true)
                 Spacer(minLength: 0)
                 Button {
                     let updated = saved ? favorites.filter { $0 != phrase.id } : favorites + [phrase.id]
@@ -993,9 +996,12 @@ struct WordDetailView: View {
                         Text(word.meaningZh).font(.title3.weight(.bold)).foregroundStyle(progress.theme.ink)
                     }
                     Spacer(minLength: 0)
-                    PronunciationButton(hebrew: word.hebrew, iconOnly: true,
-                                        title: "播放单词发音")
-                        .disabled(isRecording)
+                    VStack(spacing: 0) {
+                        PronunciationButton(hebrew: word.hebrew, iconOnly: true,
+                                            title: "播放单词发音")
+                            .disabled(isRecording)
+                        StudyCopyButton(text: displayedWord, iconOnly: true)
+                    }
                 }
             }
             if let sentence = word.sentence {
@@ -1076,9 +1082,10 @@ struct WordDetailView: View {
                     StudySectionTitle("词形变化")
                     ForEach(formLabels, id: \.0) { key, label in
                         if let form = forms[key] {
+                            let displayedForm = showNiqqud ? form.hebrew : withoutHebrewMarks(form.hebrew)
                             HStack {
-                                HebrewText(text: showNiqqud ? form.hebrew : withoutHebrewMarks(form.hebrew),
-                                           cursive: showCursive, size: 29)
+                                HebrewText(text: displayedForm, cursive: showCursive, size: 29)
+                                    .studyCopyMenu(displayedForm)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(form.translit).font(.subheadline.weight(.medium))
                                     Text(form.label ?? label).font(.caption).foregroundStyle(progress.theme.mutedInk)
@@ -1307,6 +1314,7 @@ struct StudyReadingView: View {
                     .environment(\.layoutDirection, .rightToLeft)
                     .padding(8)
                     .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 8))
+                    .studyCopyMenu(sentence.hebrew)
             }
             if let selectedTerm, glosses.indices.contains(selectedTerm) {
                 let gloss = glosses[selectedTerm]
@@ -1323,6 +1331,7 @@ struct StudyReadingView: View {
             }
             if activeSentence == index {
                 let controls = Group {
+                    StudyCopyButton(text: text, iconOnly: true)
                     Button {
                         shadowingSentence = shadowingSentence == index ? nil : index
                     } label: {
@@ -2092,6 +2101,7 @@ private struct TopicPackDetailView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .studyCopyMenu(showNiqqud ? word.hebrew : word.hebrewUnpointed)
 
                 PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: studyL10n("播放%@的发音", word.meaningZh))
                 Button { progress.toggleFavorite(word.id) } label: {
@@ -2401,9 +2411,10 @@ private struct PhrasePackDetailView: View {
                 ForEach(phrases) { phrase in
                     let saved = favorites.contains(phrase.id)
                     let isShadowing = shadowingPhraseId == phrase.id
+                    let displayedPhrase = showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed
                     StudyCard {
                         VStack(alignment: .trailing, spacing: 4) {
-                            HebrewText(text: showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed,
+                            HebrewText(text: displayedPhrase,
                                        cursive: showCursive, size: 34, style: .title)
                             Text(phrase.transliteration).font(.subheadline).foregroundStyle(progress.theme.mutedInk)
                             if !hidePhraseTranslation {
@@ -2430,6 +2441,7 @@ private struct PhrasePackDetailView: View {
                                     .contentShape(Rectangle())
                             }
                             .accessibilityLabel("短语播放与跟读选项")
+                            StudyCopyButton(text: displayedPhrase, iconOnly: true)
                             Spacer(minLength: 0)
                             Button {
                                 let updated = saved ? favorites.filter { $0 != phrase.id } : favorites + [phrase.id]
@@ -2813,6 +2825,7 @@ struct LearnedWordsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .studyCopyMenu(showNiqqud ? word.hebrew : word.hebrewUnpointed)
 
                 VStack(spacing: 2) {
                     PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: studyL10n("播放%@的发音", word.meaningZh))
@@ -3107,6 +3120,7 @@ struct StudyGlobalSearchView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
+                                    .studyCopyMenu(progress.showNiqqud ? word.hebrew : word.hebrewUnpointed)
 
                                     PronunciationButton(hebrew: word.hebrew, iconOnly: true, title: "播放\(word.meaningZh)发音")
                                 }
@@ -3119,6 +3133,7 @@ struct StudyGlobalSearchView: View {
                     StudySectionTitle("情景短语 (\(phrases.count))")
                     VStack(spacing: 8) {
                         ForEach(phrases) { phrase in
+                            let displayedPhrase = progress.showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed
                             StudyCard(padding: 12, spacing: 6) {
                                 HStack {
                                     Text(phrase.scenario)
@@ -3129,8 +3144,9 @@ struct StudyGlobalSearchView: View {
                                         .background(progress.theme.highlightedSurface, in: Capsule())
                                     Spacer()
                                     PronunciationButton(hebrew: phrase.hebrew, iconOnly: true, title: "播放\(phrase.meaningZh)")
+                                    StudyCopyButton(text: displayedPhrase, iconOnly: true)
                                 }
-                                HebrewText(text: progress.showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed,
+                                HebrewText(text: displayedPhrase,
                                            cursive: progress.showCursive, size: 24)
                                     .frame(maxWidth: .infinity, alignment: .trailing)
                                 Text(phrase.meaningZh)

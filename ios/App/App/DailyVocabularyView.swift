@@ -632,7 +632,10 @@ private struct DailyVocabularyView: View {
         return StudyCard {
             VStack(spacing: 10) {
                 HebrewText(text: displayWord, cursive: progress.showCursive, size: 52, style: .largeTitle)
-                PronunciationButton(hebrew: word.hebrew, title: "听发音")
+                HStack(spacing: 4) {
+                    PronunciationButton(hebrew: word.hebrew, title: "听发音")
+                    StudyCopyButton(text: displayWord, iconOnly: true)
+                }
                 Text(word.meaningZh)
                     .font(.title3.bold())
                 HStack(spacing: 6) {
@@ -658,7 +661,10 @@ private struct DailyVocabularyView: View {
                     Divider()
                     VStack(spacing: 4) {
                         HebrewText(text: sentence.hebrew, cursive: progress.showCursive, size: 22)
-                        PronunciationButton(hebrew: sentence.hebrew, iconOnly: true, title: "播放例句")
+                        HStack(spacing: 4) {
+                            PronunciationButton(hebrew: sentence.hebrew, iconOnly: true, title: "播放例句")
+                            StudyCopyButton(text: sentence.hebrew, iconOnly: true)
+                        }
                         Text(sentence.meaningZh)
                             .font(.caption)
                             .foregroundStyle(progress.theme.mutedInk)

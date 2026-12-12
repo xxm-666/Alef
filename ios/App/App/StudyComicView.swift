@@ -1203,6 +1203,7 @@ private struct StudyDialogueComicView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
+                StudyCopyButton(text: bubble.hebrew, iconOnly: true)
             }
             .padding(12)
             .background(bubble.surface)
@@ -1323,6 +1324,7 @@ private struct StudyDialogueComicView: View {
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(scenario.popupItems) { item in
+                    let displayedPhrase = showNiqqud ? item.hebrew : item.unpointed
                     Button {
                         speakIfAvailable(item.hebrew)
                     } label: {
@@ -1334,7 +1336,7 @@ private struct StudyDialogueComicView: View {
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(progress.theme.accent)
                             }
-                            HebrewText(text: showNiqqud ? item.hebrew : item.unpointed, size: 16)
+                            HebrewText(text: displayedPhrase, size: 16)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                             Text(LocalizedStringKey(item.meaningZh))
                                 .font(.caption2)
@@ -1346,6 +1348,7 @@ private struct StudyDialogueComicView: View {
                         .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .studyCopyMenu(displayedPhrase)
                 }
             }
         }
@@ -1373,6 +1376,7 @@ private struct StudyDialogueComicView: View {
                     .foregroundStyle(progress.theme.mutedInk)
             } else {
                 ForEach(history) { entry in
+                    let displayedLine = showNiqqud ? entry.hebrew : entry.unpointed
                     Button {
                         speakIfAvailable(entry.hebrew)
                     } label: {
@@ -1382,7 +1386,7 @@ private struct StudyDialogueComicView: View {
                                 .foregroundStyle(entry.isUser ? progress.theme.success : progress.theme.mutedInk)
                                 .frame(width: 46, alignment: .leading)
                             VStack(alignment: .trailing, spacing: 2) {
-                                HebrewText(text: showNiqqud ? entry.hebrew : entry.unpointed, size: 16)
+                                HebrewText(text: displayedLine, size: 16)
                                 Text(LocalizedStringKey(entry.meaningZh))
                                     .font(.caption2)
                                     .foregroundStyle(progress.theme.mutedInk)
@@ -1394,6 +1398,7 @@ private struct StudyDialogueComicView: View {
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .studyCopyMenu(displayedLine)
                 }
             }
         }
@@ -1429,13 +1434,14 @@ private struct StudyDialogueComicView: View {
 
     private func choiceRow(choice: ScenarioSceneChoice, phrase: StudyPhrase) -> some View {
         let excluded = wrongChoiceIDs.contains(choice.id)
+        let displayedPhrase = showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed
         return HStack(spacing: 6) {
             PronunciationButton(hebrew: phrase.hebrew, iconOnly: true, title: "试听：\(phrase.hebrew)", bundledOnly: true)
             Button {
                 selectChoice(choice, phrase: phrase)
             } label: {
                 VStack(alignment: .trailing, spacing: 3) {
-                    HebrewText(text: showNiqqud ? phrase.hebrew : phrase.hebrewUnpointed, size: 19)
+                    HebrewText(text: displayedPhrase, size: 19)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     if showTransliteration {
                         Text(phrase.transliteration)
@@ -1468,6 +1474,7 @@ private struct StudyDialogueComicView: View {
         .background(excluded ? progress.theme.errorSurface : progress.theme.insetSurface,
                     in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .opacity(excluded ? 0.65 : 1)
+        .studyCopyMenu(displayedPhrase)
     }
 
     private var postInteractionCard: some View {
@@ -1604,6 +1611,7 @@ private struct StudyDialogueComicView: View {
                         }
                         .padding(10)
                         .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .studyCopyMenu(phrase.hebrew)
                     }
                 }
             }

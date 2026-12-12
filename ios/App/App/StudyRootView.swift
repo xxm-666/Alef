@@ -1896,6 +1896,54 @@ struct PronunciationButton: View {
     }
 }
 
+struct StudyCopyButton: View {
+    @Environment(StudyProgress.self) private var progress
+    @State private var copyID: UUID?
+
+    let text: String
+    var iconOnly = false
+
+    var body: some View {
+        if iconOnly {
+            Button(action: copy) {
+                Image(systemName: copyID == nil ? "doc.on.doc" : "checkmark")
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(copyID == nil ? progress.theme.accent : progress.theme.success)
+            .accessibilityLabel("复制希伯来语")
+            .disabled(text.isEmpty)
+            .onChange(of: text) { _, _ in copyID = nil }
+            .task(id: copyID) {
+                guard copyID != nil else { return }
+                try? await Task.sleep(for: .seconds(1.5))
+                if !Task.isCancelled { copyID = nil }
+            }
+        } else {
+            Button("复制希伯来语", systemImage: "doc.on.doc", action: copy)
+                .disabled(text.isEmpty)
+        }
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = text
+        if iconOnly { copyID = UUID() }
+        if progress.hapticsEnabled {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        UIAccessibility.post(notification: .announcement, argument: studyL10n("已复制到剪贴板"))
+    }
+}
+
+extension View {
+    func studyCopyMenu(_ text: String) -> some View {
+        contextMenu {
+            StudyCopyButton(text: text)
+        }
+    }
+}
+
 struct HebrewText: View {
     @Environment(StudyProgress.self) private var progress
     let text: String
