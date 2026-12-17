@@ -456,7 +456,7 @@ test('locale overlays validate against base content IDs, merge cleanly, and reje
   for (const locale of SUPPORTED_CONTENT_LOCALES) {
     const overlay = await loadLocaleOverlay(rootUrl, locale);
     assert.ok(overlay, `Expected overlay.json for locale "${locale}"`);
-    const stats = validateLocaleOverlay(baseContent, overlay, locale);
+    const stats = validateLocaleOverlay(baseContent, overlay, locale, { requireComplete: true });
     assert.ok(stats.wordCategories.translated > 0);
     const merged = applyLocaleOverlay(baseContent, overlay);
     assert.equal(merged.words.length, baseContent.words.length);

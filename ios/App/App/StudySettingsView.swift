@@ -802,6 +802,13 @@ private struct StudyDownloadedAudioView: View {
                     }
                 }
 
+                Toggle("打开学习包时自动下载离线音频", isOn: Binding(
+                    get: { courseAudio.automaticDownloadsEnabled },
+                    set: { courseAudio.automaticDownloadsEnabled = $0 }
+                ))
+                .font(.subheadline)
+                .frame(minHeight: 44)
+
                 if let feedbackMessage {
                     HStack(spacing: 7) {
                         Image(systemName: feedbackIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")

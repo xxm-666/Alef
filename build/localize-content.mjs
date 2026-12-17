@@ -88,9 +88,17 @@ function indexIds(items, key = 'id') {
   return new Set((Array.isArray(items) ? items : []).map((item) => item[key]).filter(Boolean));
 }
 
-export function validateLocaleOverlay(content, overlay, locale) {
+export function validateLocaleOverlay(content, overlay, locale, { requireComplete = false } = {}) {
   const errors = [];
   const stats = {};
+
+  if (requireComplete) {
+    for (const requiredSection of ['letters', 'words', 'wordCategories', 'wordTopics', 'phrases', 'phraseCategories', 'readings', 'readingCategories']) {
+      if (!overlay[requiredSection] || typeof overlay[requiredSection] !== 'object') {
+        errors.push(`[${locale}] Missing required overlay section "${requiredSection}".`);
+      }
+    }
+  }
 
   for (const section of Object.keys(overlay)) {
     if (section === '$schema' || section === '_meta') continue;
@@ -142,6 +150,15 @@ export function validateLocaleOverlay(content, overlay, locale) {
         }
       } else if (!value || typeof value !== 'object' || Array.isArray(value)) {
         errors.push(`[${locale}] ${section}["${id}"] must be an object.`);
+      }
+    }
+
+    if (requireComplete && section !== 'inflections') {
+      const present = new Set(keys);
+      for (const id of validIds) {
+        if (!present.has(id)) {
+          errors.push(`[${locale}] Section "${section}" is missing translation for id "${id}".`);
+        }
       }
     }
 
@@ -250,6 +267,7 @@ const COURSE_PRESERVE_KEYS = new Set([
   'unpointed',
   'transliteration',
   'ipa',
+  'wordId',
   'wordIds',
   'audioKey',
 ]);

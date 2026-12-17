@@ -1,4 +1,4 @@
-import { CompactWordEntry, expandWordBatch } from './helpers';
+import { expandWordBatch, type CompactWordEntry } from './helpers';
 
 const RAW_BATCH_6: CompactWordEntry[] = [
   // 数字 11-19、百位数、月份 (time)

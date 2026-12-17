@@ -1,4 +1,4 @@
-import { HebrewWord, WordCategory } from '../../types/hebrew';
+import type { HebrewWord, WordCategory } from '../../types/hebrew';
 
 export type CompactWordEntry = [
   id: string,

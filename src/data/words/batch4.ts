@@ -1,4 +1,4 @@
-import { CompactWordEntry, expandWordBatch } from './helpers';
+import { expandWordBatch, type CompactWordEntry } from './helpers';
 
 const RAW_BATCH_4: CompactWordEntry[] = [
   // 核心动词 (verbs)

@@ -99,7 +99,7 @@ let englishMeaningById = new Map();
 for (const locale of SUPPORTED_CONTENT_LOCALES) {
   const overlay = await loadLocaleOverlay(root, locale);
   if (!overlay) continue;
-  validateLocaleOverlay(content, overlay, locale);
+  validateLocaleOverlay(content, overlay, locale, { requireComplete: true });
   const localized = applyLocaleOverlay(content, overlay);
   if (locale === 'en' && Array.isArray(localized.words)) {
     englishMeaningById = new Map(localized.words.map((w) => [w.id, w.meaningZh]));

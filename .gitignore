@@ -3,5 +3,6 @@ dist/
 release/
 release-latest/
 ios/App/Frameworks/
+ios/App/App/StudyAssets/
 *.log
 .DS_Store

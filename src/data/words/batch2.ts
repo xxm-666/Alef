@@ -1,4 +1,4 @@
-import { CompactWordEntry, expandWordBatch } from './helpers';
+import { expandWordBatch, type CompactWordEntry } from './helpers';
 
 const RAW_BATCH_2: CompactWordEntry[] = [
   // 时间、数字、星期与季节 (time)

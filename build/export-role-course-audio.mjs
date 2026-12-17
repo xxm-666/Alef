@@ -167,7 +167,7 @@ const credits = [
   `已校对的角色录音使用 Fish Audio（${model}），音色包括 ${voices.join('、')}。`,
 ];
 if (summaries.some(item => item.reusedLibrary > 0)) {
-  credits.push('', '部分词汇复用 Alef 已公开发布的词包录音，来源见[音频署名](https://github.com/xxm-666/Alef/blob/ios-native-v4.0/public/audio/CREDITS.md)。');
+  credits.push('', '部分词汇复用 Alef 已公开发布的词包录音，来源见[音频署名](https://github.com/xxm-666/Alef/blob/ios-native-v4.2/public/audio/CREDITS.md)。');
 }
 if (summaries.some(item => item.reused > 0)) {
   assert(previousPacks, 'Missing --previous-packs for reused recordings');

@@ -1,4 +1,4 @@
-import { LearningPathStage } from '../types/hebrew';
+import type { LearningPathStage } from '../types/hebrew';
 
 export const LEARNING_PATH: LearningPathStage[] = [
   {

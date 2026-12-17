@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 
 command -v xcodebuild >/dev/null || { echo "App Store archives require Xcode on macOS." >&2; exit 1; }
 : "${ALEF_DEVELOPMENT_TEAM:?Set ALEF_DEVELOPMENT_TEAM to your Apple Developer Team ID}"
-version=${ALEF_MARKETING_VERSION:-3.0.0}
+version=${ALEF_MARKETING_VERSION:-4.1.0}
 build_number=${ALEF_BUILD_NUMBER:?Set ALEF_BUILD_NUMBER to an unused App Store Connect build number}
 output=${ALEF_ARCHIVE_OUTPUT:-"$PWD/release/app-store"}
 mkdir -p "$output"

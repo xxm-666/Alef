@@ -1,4 +1,4 @@
-import { CompactWordEntry, expandWordBatch } from './helpers';
+import { expandWordBatch, type CompactWordEntry } from './helpers';
 
 const RAW_BATCH_1: CompactWordEntry[] = [
   // 问候、代词、虚词与高频表达 (greetings)

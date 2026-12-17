@@ -280,6 +280,14 @@ struct StudyCourseAudioIndex: Sendable {
     private(set) var errors: [String: String] = [:]
     private(set) var catalogStatus: CatalogStatus = .unconfigured
     private(set) var isReady = false
+    var automaticDownloadsEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(automaticDownloadsEnabled, forKey: Self.automaticDownloadPreferenceKey)
+            if !automaticDownloadsEnabled {
+                queuedAutomaticDownloads.removeAll()
+            }
+        }
+    }
 
     nonisolated private let storage: StudyCourseAudioStorage
     @ObservationIgnored private var index = StudyCourseAudioIndex()
@@ -309,6 +317,8 @@ struct StudyCourseAudioIndex: Sendable {
     private override init() {
         let storage = StudyCourseAudioStorage(directory: URL.applicationSupportDirectory.appendingPathComponent("CourseAudio", isDirectory: true))
         self.storage = storage
+        automaticDownloadsEnabled = UserDefaults.standard.object(forKey: Self.automaticDownloadPreferenceKey) as? Bool
+            ?? Self.automaticDownloadDefault
         queuedAutomaticDownloads = Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? [])
         super.init()
         Task.detached(priority: .userInitiated) { [weak self] in
@@ -459,10 +469,6 @@ struct StudyCourseAudioIndex: Sendable {
 
     func clearQueuedAutomaticDownloads() {
         queuedAutomaticDownloads.removeAll()
-    }
-
-    private var automaticDownloadsEnabled: Bool {
-        true
     }
 
     private func taskID(for unitID: String) -> Int? {

@@ -9989,6 +9989,23 @@
         }
       }
     },
+    "打开学习包时自动下载离线音频": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开学习包时自动下载离线音频"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-download offline audio when opening packs"
+          }
+        }
+      }
+    },
     "提示": {
       "localizations": {
         "zh-Hans": {

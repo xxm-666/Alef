@@ -1296,6 +1296,12 @@ final class AlefCoreTests: XCTestCase {
         let wrongWords = try StudyAITranscript(text: "בדיקה אחת שתיים", expected: "שלום חבר יקר")
         XCTAssertEqual(wrongWords.wordAccuracyScore, 0)
         XCTAssertEqual(wrongWords.combinedScore(rhythmScore: 95), 19)
+
+        // Plene ASR output (כתיב מלא) matches pointed defective prompts (כתיב חסר)
+        let plene = try StudyAITranscript(text: "בוקר טוב אימא לכולם על השולחן",
+                                          expected: "בֹּקֶר טוֹב אִמָּא לְכֻלָּם עַל הַשֻּׁלְחָן")
+        XCTAssertTrue(plene.isExactMatch)
+        XCTAssertEqual(plene.wordAccuracyScore, 100)
     }
 
     func testShadowingRejectsSilenceSteadyNoiseAndShortTransients() {

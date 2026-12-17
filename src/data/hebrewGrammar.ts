@@ -1,4 +1,4 @@
-import { GrammarAffixItem, GrammarBinyanItem } from '../types/hebrew';
+import type { GrammarAffixItem, GrammarBinyanItem } from '../types/hebrew';
 
 export const GRAMMAR_AFFIXES: GrammarAffixItem[] = [
   {

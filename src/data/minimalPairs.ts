@@ -1,4 +1,4 @@
-import { MinimalPairItem } from '../types/hebrew';
+import type { MinimalPairItem } from '../types/hebrew';
 
 export const MINIMAL_PAIRS: MinimalPairItem[] = [
   {

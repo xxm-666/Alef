@@ -1,0 +1,31 @@
+name: Content & TypeScript CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'ios-native-*'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Validate study content, audio provenance, and locale overlays
+        run: npm run verify:content

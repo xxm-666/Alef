@@ -60,7 +60,7 @@ export interface ClassifiedHebrewWord extends HebrewWord {
   equivalentTo?: string;
 }
 
-export type ThemeMode = 'dark' | 'parchment' | 'rose' | 'violet';
+export type ThemeMode = 'system' | 'white' | 'dark' | 'parchment' | 'rose' | 'violet';
 
 export type AlphabetOrder = 'rtl' | 'ltr';
 
@@ -191,14 +191,6 @@ export interface NiqqudItem {
   vowelSound: string;
   ipa: string;
   note: string;
-}
-
-export interface ElectronWindowState {
-  isAlwaysOnTop: boolean;
-  isMiniMode: boolean;
-  opacity: number;
-  isMaximized: boolean;
-  isElectron: boolean;
 }
 
 export interface WordSrsRecord {

@@ -195,7 +195,7 @@ struct StudyAITranscript: Sendable {
         let expectedWords = expectedChunks.flatMap(\.normalized)
 
         self.text = text
-        let difference = recognized.difference(from: expectedWords)
+        let difference = recognized.difference(from: expectedWords, by: Self.wordsMatch)
         var removedExpectedOffsets: Set<Int> = []
         var missing: [String] = []
         for change in difference.removals.reversed() {
@@ -256,6 +256,39 @@ struct StudyAITranscript: Sendable {
         return scalars.split { !CharacterSet.alphanumerics.contains($0) }.map {
             String(String.UnicodeScalarView($0))
         }
+    }
+
+    private static func wordsMatch(_ lhs: String, _ rhs: String) -> Bool {
+        if lhs == rhs { return true }
+        let lhsChars = Array(lhs)
+        let rhsChars = Array(rhs)
+        guard lhsChars.count >= 3, rhsChars.count >= 3,
+              lhsChars.first == rhsChars.first,
+              lhsChars.last == rhsChars.last else {
+            return false
+        }
+        // Match pointed-stripped defective spelling (כתיב חסר, e.g. בקר / שלחן / אמא)
+        // against unpointed plene ASR output (כתיב מלא, e.g. בוקר / שולחן / אימא).
+        if matresSkeleton(lhsChars) == matresSkeleton(rhsChars) {
+            return true
+        }
+        if min(lhsChars.count, rhsChars.count) >= 5,
+           SpellingComparison.editDistance(lhsChars, rhsChars) == 1 {
+            return true
+        }
+        return false
+    }
+
+    private static func matresSkeleton(_ chars: [Character]) -> [Character] {
+        guard chars.count > 2 else { return chars }
+        var result: [Character] = [chars[0]]
+        for index in 1..<(chars.count - 1) {
+            let ch = chars[index]
+            if ch == "ו" || ch == "י" { continue }
+            result.append(ch)
+        }
+        result.append(chars[chars.count - 1])
+        return result
     }
 }
 

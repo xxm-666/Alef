@@ -1,6 +1,6 @@
 # Alef — 希伯来语字母与词汇学习工具 (iOS 原生版)
 
-**Alef** 是一款基于 **SwiftUI + PencilKit + WidgetKit** 构建的离线优先希伯来语原生 iOS 学习应用（iOS 17+），内置 22 个希伯来字母的印刷体与手写体对照、分步笔顺与临摹练习、词尾形（Sofit）与 Begadkefat 规则、1,760 个词条、情景短语、分级阅读、拼读实验室、动态 SRS 间隔重复、本地学习提醒以及主屏幕/锁屏「已学单词」小组件。
+**Alef** 是一款基于 **SwiftUI + PencilKit + WidgetKit** 构建的离线优先希伯来语原生 iOS 学习应用（iOS 17+，完整支持简体中文与 English 双语界面及内容），内置 22 个希伯来字母的印刷体与手写体对照、分步笔顺与临摹练习、词尾形（Sofit）与 Begadkefat 规则、Pre-A1 至 C2 七阶系统会话课程（70 单元 / 273 课）、1,759 个核心词条、情景短语、分级阅读、拼读实验室、动态 SRS 间隔重复、本地学习提醒以及主屏幕/锁屏「已学单词」小组件。
 
 ---
 
@@ -11,7 +11,7 @@
 - **分步笔顺与手写临摹**：内置矢量笔顺动画与 `PKCanvasView` 手写描红区，支持印刷体、手写体、词尾形及加点手写形式，落笔与清空带有触感反馈。
 
 ### 2. 高频词汇、短语、阅读与每日记词
-- **词库与词形解析**：覆盖 16 个主题共 1,760 个词条，另有 10 个场景的 120 条短句、24 篇现代阅读和 14 篇经典选读。词条包含带点（Niqqud）和无点拼写、IPA 音标与语法标签，部分词条提供词根、变形和例句。
+- **词库与词形解析**：覆盖 16 个分类与 28 个学习主题共 1,759 个词条，另有 10 个场景的 120 条短句、24 篇现代阅读和 14 篇经典选读。词条包含带点（Niqqud）和无点拼写、IPA 音标与语法标签，部分词条提供词根、变形和例句。
 - **组合筛选**：可按主题、常用程度和拼读难度同时筛选。常用程度参考希伯来语字幕中无点词形的出现频率，以前 1,500 名、前 8,000 名划分「常用」「较常用」「扩展」。短语按其中最低频的词分档。拼读难度参考字母数、元音数、词数和词首辅音组合，分为「入门」「进阶」「挑战」。[字幕词频来源](https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018/he/he_50k.txt)
 - **今日记词小组**：按天分组（默认每组 5 词），支持“先认读、再拼写（屏内希伯来语键盘含词尾形，或切换系统键盘）”流程。
 
@@ -34,7 +34,7 @@
 
 ## iPhone 安装方式
 
-1. 在 GitHub 仓库打开 **Actions → Build Alef iOS IPA → Run workflow**，选择 3.0 分支和默认的 `sideload`。默认使用 **Xcode 27** runner，也可以选择 **Xcode 26 (Intel)**。工作流执行内容校验和 TypeScript 类型检查，勾选 `run_unit_tests` 可以同时运行 `AppTests`。
+1. 在 GitHub 仓库打开 **Actions → Build Alef iOS IPA → Run workflow**，选择 `ios-native-v4.2` 分支和默认的 `sideload`。默认使用 **Xcode 27** runner，也可以选择 **Xcode 26 (Intel)**。工作流执行内容校验和 TypeScript 类型检查，勾选 `run_unit_tests` 可以同时运行 `AppTests`。
 2. 下载运行结果中的 **Alef-iOS**，解压得到 `Alef.ipa`。安装前仍需重签，IPA 中的临时签名用于保留小组件的 App Group 信息。
 3. Windows 用户可按 [AltStore Classic 官方指南](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows) 安装 AltServer 和 AltStore，再在 iPhone 上通过 **AltStore → My Apps → ＋** 导入 `Alef.ipa`（提示保留应用扩展时选择保留，以启用小组件）。免费 Apple 账号签名通常每 7 天需刷新一次，刷新或重装前建议在「我的 → 数据备份与恢复」导出 JSON 备份。
 4. 安装后先打开 Alef，再长按主屏幕或锁屏，在组件库中搜索 **Alef** 添加「已学单词」。主应用和小组件必须使用同一签名团队，并保留共同的 App Group，组件才能读取学习记录。
@@ -43,7 +43,7 @@
 
 ## App Store 与 TestFlight 打包
 
-使用 **Xcode 26 或更新版本**。App Store 构建默认版本为 `3.0.0`，最低系统仍为 iOS 17。该构建支持本地跟读，云端转写在编译时禁用。发音素材沿用侧载版的随包和按需下载规则，缺失录音时可使用 iOS 的希伯来语合成语音。
+使用 **Xcode 26 或更新版本**。App Store 构建默认版本为 `4.1.0`，最低系统仍为 iOS 17。该构建支持本地跟读，云端转写在编译时禁用。发音素材沿用侧载版的随包和按需下载规则，缺失录音时可使用 iOS 的希伯来语合成语音。
 
 ### 准备 Apple Developer 签名
 
@@ -62,10 +62,10 @@
 | Secret | `ALEF_APP_STORE_PROFILE_BASE64` | 主应用的 App Store 分发描述文件 |
 | Secret | `ALEF_WIDGET_STORE_PROFILE_BASE64` | 小组件的 App Store 分发描述文件 |
 
-运行原有 **Build Alef iOS IPA** 工作流，选择包含发布配置的 3.0 分支，将 `distribution` 设为 `app-store`。构建号默认使用本次工作流的运行编号，也可以手动填入。可用 GitHub CLI 指定同样的选项。
+运行原有 **Build Alef iOS IPA** 工作流，选择包含发布配置的 `ios-native-v4.2` 分支，将 `distribution` 设为 `app-store`。构建号默认使用本次工作流的运行编号，也可以手动填入。可用 GitHub CLI 指定同样的选项。
 
 ```bash
-gh workflow run build-ios.yml --ref ios-native-v3.0 -f distribution=app-store -f run_unit_tests=true
+gh workflow run build-ios.yml --ref ios-native-v4.2 -f distribution=app-store -f run_unit_tests=true
 ```
 
 将 **Alef-App-Store** 中的签名 IPA 用 Apple Transporter 上传到 App Store Connect。每次上传前确保构建号可用。工作流只导出构建产物。
@@ -140,13 +140,19 @@ npm run verify:content
 ```text
 Alef/
 ├── .github/workflows/
-│   └── build-ios.yml             # 内容校验、XCTest 与侧载 / App Store 打包工作流
+│   ├── ci.yml                    # Push / PR 自动 TypeScript 与内容管线校验
+│   ├── build-ios.yml             # 内容校验、XCTest 与侧载 / App Store 打包工作流
+│   └── publish-course-audio.yml  # 课程与词库离线音频包发布工作流
 ├── build/
 │   ├── fonts/                    # Gveret Levin 手写体字体与许可
 │   ├── prepare-ios.mjs           # 生成 iOS StudyAssets 资源包与反馈音效
+│   ├── localize-content.mjs      # 多语言内容覆盖层校验与合并
+│   ├── export-course-audio.mjs   # 课程与词包离线音频打包导出
+│   ├── export-role-course-audio.mjs # 分角色对话录音校验与导出
+│   ├── fetch-whisper-framework.mjs  # 下载校验本地离线语音识别 whisper.xcframework
 │   ├── archive-app-store.sh      # App Store 签名归档与导出
-│   ├── validate-content.mjs      # 词库、音频、Widget 字母表一致性校验
-│   └── validate-content.test.mjs # 数据校验单元测试
+│   ├── validate-content.mjs      # 词库、课程、音频、Widget 字母表一致性校验
+│   └── validate-content.test.mjs # 数据与多语言校验单元测试
 ├── ios/App/
 │   ├── App/                      # SwiftUI 主应用（字母、词库、练习、规则、我的）
 │   ├── AppTests/                 # XCTest 核心逻辑单元测试 (AlefCoreTests)
