@@ -1180,6 +1180,8 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "טֶלֶפוֹן": "audio/he_7a88fdbf0088.mp3",
   "סִיסְמָה": "audio/he_8b1bfb221c35.mp3",
   "בֹּקֶר טוֹב לְכֻלָּם.": "audio/he_20b8a9a8ac8d.mp3",
+  "קַר": "audio/he_bec0eb3363cd.mp3",
+  "לִקְרוֹא": "audio/he_e143c5a48595.mp3",
   "שַׁבָּת": "audio/he_a27f5f8a9dbc.mp3",
   "אֲנַחְנוּ": "audio/he_3fd0b095298d.mp3",
   "אֶפְשָׁר": "audio/he_7711c9344f2e.mp3",

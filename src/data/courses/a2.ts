@@ -5444,7 +5444,8 @@ export const A2_COURSE: CourseStage = {
           "hebrew": "סִיסְמָה",
           "unpointed": "סיסמה",
           "transliteration": "Sismah",
-          "meaningZh": "密码"
+          "meaningZh": "密码",
+          "wordId": "sismah"
         },
         {
           "hebrew": "חֲבִילָה",

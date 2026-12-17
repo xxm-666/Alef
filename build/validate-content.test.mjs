@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -181,22 +181,23 @@ function cloneContent() {
   return structuredClone(baseContent);
 }
 
-test('the shared iOS audio library contains human recordings and Drama 3 clips', async () => {
+test('the shared iOS audio library contains human recordings and verified Fish Audio clips', async () => {
+  const allowedFishModels = new Set(['fish-audio/drama-3', 'fish-audio/s3-pro']);
   const [credits, fish] = await Promise.all([
     readFile(new URL('public/audio/CREDITS.md', rootUrl), 'utf8'),
     readFile(new URL('public/audio/FISH-AUDIO.csv', rootUrl), 'utf8'),
   ]);
   const human = new Set([...credits.matchAll(/^\| `(he_[a-f0-9]{12}\.mp3)` \|/gm)].map(([, name]) => name));
-  const drama = new Map(fish.trim().split(/\r?\n/).slice(1).map((line) => line.split(','))
-    .filter(([, model]) => model === 'fish-audio/drama-3').map(([name, , digest]) => [name, digest]));
+  const verifiedFish = new Map(fish.trim().split(/\r?\n/).slice(1).map((line) => line.split(','))
+    .filter(([, model]) => allowedFishModels.has(model)).map(([name, , digest]) => [name, digest]));
   const audio = new Map(Object.entries(baseContent.audio).map(([text, name]) => [text.normalize('NFC'), name]));
   const missing = baseContent.words.filter(word => !audio.has(word.hebrew.normalize('NFC')));
   assert.deepEqual(missing.map(word => word.id), []);
   for (const file of new Set(audio.values())) {
     const name = file.slice('audio/'.length);
     if (human.has(name)) continue;
-    const digest = drama.get(name);
-    assert.ok(digest, `Missing Drama 3 or human recording provenance for "${file}"`);
+    const digest = verifiedFish.get(name);
+    assert.ok(digest, `Missing verified Fish Audio or human recording provenance for "${file}"`);
     const bytes = await readFile(new URL(`public/${file}`, rootUrl));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), digest, file);
   }
@@ -218,14 +219,49 @@ test('repository study content passes validation and matches DailyLetter.swift',
   assert.ok(summary.recordings > 0);
 });
 
-test('comic dialogue and props all have matching bundled audio', async () => {
-  const swiftSource = await readFile(new URL('ios/App/App/StudyComicView.swift', rootUrl), 'utf8');
+test('comic dialogue, props, and scenario phrases remain bundled even when all library packs are published', async () => {
+  const [comicSource, rainySource] = await Promise.all([
+    readFile(new URL('ios/App/App/StudyComicView.swift', rootUrl), 'utf8'),
+    readFile(new URL('ios/App/App/StudyRainyTransferView.swift', rootUrl), 'utf8'),
+  ]);
   const literalFields = /partnerReplyHebrew: "([^"]+)"|partner: ScenarioPartnerPrompt\(\s*hebrew: "([^"]+)"|tapAudioHebrew: "([^"]+)"|ScenarioPopupItem\([^\n]*?hebrew: "([^"]+)"/gu;
-  const clips = [...swiftSource.matchAll(literalFields)].map((match) => match.slice(1).find(Boolean));
-  const audio = new Map(Object.entries(baseContent.audio).map(([key, value]) => [key.normalize('NFC'), value]));
-  assert.ok(clips.length > 0);
+  const clips = [...comicSource.matchAll(literalFields)].map((match) => match.slice(1).find(Boolean));
+  const phraseById = new Map(baseContent.phrases.map((phrase) => [phrase.id, phrase.hebrew]));
+  for (const src of [comicSource, rainySource]) {
+    for (const [, id] of src.matchAll(/"(p-[a-z0-9-]+)"/g)) {
+      const hebrew = phraseById.get(id);
+      if (hebrew) clips.push(hebrew);
+    }
+  }
+  assert.ok(clips.length >= 40);
+
+  const simulated = cloneContent();
+  const sources = new Map(
+    Array.from(new Set(Object.values(simulated.audio)), (name) => [name, new URL(`public/${name}`, rootUrl)]),
+  );
+  const pathsByKey = new Map(
+    Object.entries(simulated.audio).map(([key, name]) => [key.trim().normalize('NFC'), sources.get(name)]),
+  );
+  const fullCatalog = { version: 1, baseUrl: 'https://example.com/packs/', packs: {} };
+  for (const [id, keys] of libraryAudioTexts(simulated)) {
+    const recs = new Map();
+    for (const key of keys) {
+      const path = pathsByKey.get(key);
+      if (path) recs.set(key, await readFile(path));
+    }
+    if (recs.size > 0) {
+      const pack = createAudioPack(recs);
+      fullCatalog.packs[id] = {
+        bytes: pack.length,
+        sha256: createHash('sha256').update(pack).digest('hex'),
+        recordingCount: recs.size,
+      };
+    }
+  }
+  await excludePublishedLibraryAudio(simulated, sources, fullCatalog);
+  const bundledAfter = new Map(Object.entries(simulated.audio).map(([key, value]) => [key.normalize('NFC'), value]));
   for (const text of clips) {
-    assert.ok(audio.has(text.normalize('NFC')), `Missing comic audio for "${text}"`);
+    assert.ok(bundledAfter.has(text.normalize('NFC')), `Scenario audio stripped from bundle for "${text}"`);
   }
 });
 
@@ -538,4 +574,44 @@ test('locale overlays validate against base content IDs, merge cleanly, and reje
     () => validateLocaleOverlay(baseContent, { bogusSection: {} }, 'en'),
     /Unknown overlay section "bogusSection"/,
   );
+});
+
+test('every dictionary verb defines a canonical Hebrew root', () => {
+  const rootPattern = /^[א-ת][\u05C1\u05C2]?(?:-[א-ת][\u05C1\u05C2]?){1,4}(?:\s*\/\s*[א-ת][\u05C1\u05C2]?(?:-[א-ת][\u05C1\u05C2]?){1,4})*$/u;
+  const verbs = baseContent.words.filter((word) => (word.partOfSpeech || '').includes('动词'));
+  assert.ok(verbs.length >= 250);
+  const missing = verbs.filter((word) => !word.root);
+  assert.deepEqual(missing.map((word) => word.id), []);
+  for (const verb of verbs) {
+    assert.match(verb.root, rootPattern, `Invalid root "${verb.root}" on verb "${verb.id}"`);
+  }
+});
+
+test('iOS Swift UI Chinese literals and studyL10n keys have English translations in Localizable.xcstrings', async () => {
+  const xcstrings = JSON.parse(await readFile(new URL('ios/App/App/Localizable.xcstrings', rootUrl), 'utf8')).strings ?? {};
+  const missingEnglish = Object.entries(xcstrings)
+    .filter(([key, entry]) => /[\u4e00-\u9fff]/.test(key) && !entry?.localizations?.en?.stringUnit?.value?.trim())
+    .map(([key]) => key);
+  assert.deepEqual(missingEnglish, []);
+
+  const swiftDir = new URL('ios/App/App/', rootUrl);
+  const swiftFiles = (await readdir(swiftDir)).filter((name) => name.endsWith('.swift')).sort();
+  assert.ok(swiftFiles.length > 0);
+
+  const missingKeys = [];
+  for (const file of swiftFiles) {
+    const source = await readFile(new URL(file, swiftDir), 'utf8');
+    for (const match of source.matchAll(/studyL10n\(\s*"([^"\\]*[\u4e00-\u9fff][^"\\]*)"/g)) {
+      if (!Object.prototype.hasOwnProperty.call(xcstrings, match[1])) {
+        missingKeys.push(`${file}: studyL10n("${match[1]}")`);
+      }
+    }
+    for (const match of source.matchAll(/\b(?:Text|Label|Button|StudySectionTitle)\(\s*"([^"\\]*[\u4e00-\u9fff][^"\\]*)"/g)) {
+      if (match[1].includes('\\(')) continue;
+      if (!Object.prototype.hasOwnProperty.call(xcstrings, match[1])) {
+        missingKeys.push(`${file}: UI("${match[1]}")`);
+      }
+    }
+  }
+  assert.deepEqual(missingKeys, []);
 });

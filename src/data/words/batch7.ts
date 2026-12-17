@@ -58,7 +58,7 @@ const entries: CompactWordEntry[] = [
   ['revach', 'רֶוַח', 'רווח', 'Revach', '/ˈrevaχ/', '间隔、利润', '名词', '阳性单数', 'city'],
   ['ratsif', 'רָצִיף', 'רציף', 'Ratsif', '/raˈtsif/', '站台、码头', '名词', '阳性单数', 'city'],
   ['mevoa', 'מְבוֹאָה', 'מבואה', 'Mevoa', '/mevoˈa/', '入口大厅、门厅', '名词', '阴性单数', 'city'],
-  ['lanua', 'לָנוּעַ', 'לנוע', 'Lanua', '/laˈnua/', '移动、行进', '动词', 'Pa’al 不定式', 'verbs'],
+  ['lanua', 'לָנוּעַ', 'לנוע', 'Lanua', '/laˈnua/', '移动、行进', '动词', 'Pa’al 不定式', 'verbs', 'נ-ו-ע'],
   ['kav-yashir', 'קַו יָשִׁיר', 'קו ישיר', 'Kav yashir', '/kav jaˈʃir/', '直达线路', '名词', '阳性单数短语', 'city'],
   ['nesiat-hemshech', 'נְסִיעַת הֶמְשֵׁךְ', 'נסיעת המשך', 'Nesiat hemshech', '/nesiˈat hemˈʃeχ/', '接续行程、转乘行程', '名词', '阴性附属形短语', 'city'],
   ['kartis-aliya-lamatos', 'כַּרְטִיס עֲלִיָּה לַמָּטוֹס', 'כרטיס עלייה למטוס', 'Kartis aliya lamatos', '/karˈtis aliˈja lamaˈtos/', '登机牌', '名词', '阳性附属形短语', 'city'],

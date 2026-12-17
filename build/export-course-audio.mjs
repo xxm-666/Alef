@@ -53,8 +53,14 @@ export function vocabularyAudioTexts(content) {
 export function libraryAudioTexts(content) {
   const { phrases, readings } = content;
   const packs = vocabularyAudioTexts(content);
-  packs.set('pack-phrases', new Set(phrases.map(phrase => keyFor(phrase.hebrew))));
-  packs.set('pack-readings', new Set(readings.flatMap(reading => reading.sentences.map(sentence => keyFor(sentence.hebrew)))));
+  const localKeys = introductoryAudioTexts(content);
+  const recorded = new Map(Object.entries(content.audio).map(([text, path]) => [keyFor(text), path]));
+  const localFiles = new Set([...localKeys].map(key => recorded.get(key)).filter(Boolean));
+  const filterNonStarter = (items) => new Set(
+    items.map(keyFor).filter(key => !localKeys.has(key) && !localFiles.has(recorded.get(key))),
+  );
+  packs.set('pack-phrases', filterNonStarter(phrases.map(phrase => phrase.hebrew)));
+  packs.set('pack-readings', filterNonStarter(readings.flatMap(reading => reading.sentences.map(sentence => sentence.hebrew))));
   return packs;
 }
 
@@ -83,6 +89,53 @@ function introductoryAudioTexts(content) {
   return keys;
 }
 
+async function bundledRequiredAudioTexts(content, rootUrl = root) {
+  const keys = introductoryAudioTexts(content);
+  for (const letter of content.letters ?? []) {
+    if (letter.begadkefat) {
+      for (const variant of [letter.begadkefat.withDagesh, letter.begadkefat.withoutDagesh]) {
+        const glyph = letter.begadkefat.modernPreserved ? variant.glyph : letter.begadkefat.withoutDagesh.glyph;
+        const medial = glyph.split(' / ')[0];
+        keys.add(keyFor(`${medial}\u05B5`));
+      }
+    }
+  }
+  for (const consonant of content.consonants ?? []) {
+    for (const vowel of content.vowels ?? []) {
+      keys.add(keyFor(`${consonant.glyph}${vowel.mark ?? ''}${vowel.suffix ?? ''}`));
+    }
+  }
+  for (const affix of content.grammarAffixes ?? []) {
+    for (const example of affix.examples ?? []) {
+      if (example?.hebrew) keys.add(keyFor(example.hebrew));
+    }
+  }
+  for (const ruleExample of ['רוּחַ', 'אָח', 'סְלִיחָה', 'מְדַבֵּר', 'שָׁלוֹם']) {
+    keys.add(keyFor(ruleExample));
+  }
+  try {
+    const [comicSrc, rainySrc] = await Promise.all([
+      readFile(new URL('ios/App/App/StudyComicView.swift', rootUrl), 'utf8'),
+      readFile(new URL('ios/App/App/StudyRainyTransferView.swift', rootUrl), 'utf8'),
+    ]);
+    const literalFields = /partnerReplyHebrew: "([^"]+)"|partner: ScenarioPartnerPrompt\(\s*hebrew: "([^"]+)"|tapAudioHebrew: "([^"]+)"|ScenarioPopupItem\([^\n]*?hebrew: "([^"]+)"/gu;
+    for (const match of comicSrc.matchAll(literalFields)) {
+      const text = match.slice(1).find(Boolean);
+      if (text) keys.add(keyFor(text));
+    }
+    const phraseById = new Map((content.phrases ?? []).map(p => [p.id, p.hebrew]));
+    for (const src of [comicSrc, rainySrc]) {
+      for (const [, id] of src.matchAll(/"(p-[a-z0-9-]+)"/g)) {
+        const hebrew = phraseById.get(id);
+        if (hebrew) keys.add(keyFor(hebrew));
+      }
+    }
+  } catch {
+    // Allow isolated unit tests without Swift source files.
+  }
+  return keys;
+}
+
 async function loadPackRecordings(keys, paths, loaded) {
   const recordings = new Map();
   for (const key of keys) {
@@ -106,7 +159,7 @@ export async function excludePublishedLibraryAudio(content, sources, catalog) {
   const loaded = new Map();
   const available = new Map();
   const packBytes = new Map();
-  const keep = introductoryAudioTexts(content);
+  const keep = await bundledRequiredAudioTexts(content);
   for (const [id, keys] of libraryAudioTexts(content)) {
     const offer = catalog.packs[id];
     if (offer) {
