@@ -246,7 +246,8 @@ struct StudySettingsView: View {
         let allUniqueWords = content.uniqueWords
         let learnedWordsCount = allUniqueWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
         let masteredWords = allUniqueWords.filter { progress.effectiveWordMastery($0.id) == .mastered }.count
-        let dueCount = content.dueWords(in: progress).count + content.dueLetters(in: progress).count
+        let due = content.reminderReviews(in: progress).counts(dueAt: .now)
+        let dueCount = due.words + due.letters + due.expressions
         let stats = progress.statistics
         let columns = Array(repeating: GridItem(.flexible(), spacing: 10),
                             count: typeSize.isAccessibilitySize ? 1 : 2)
@@ -1526,7 +1527,7 @@ private struct StudyBackupView: View {
         switch key {
         case "alef.mastery.v1": "book"
         case "alef.wordMastery.v1": "square.stack.3d.up"
-        case "alef.wordSrs.v1", StudyProgress.letterScheduleKey: "calendar"
+        case "alef.wordSrs.v1", StudyProgress.letterScheduleKey, StudyProgress.expressionScheduleKey: "calendar"
         case StudyReviewBatch.storageKey: "calendar.badge.clock"
         case StudyWordMistake.storageKey: "arrow.counterclockwise"
         case StudyAchievement.storageKey: "trophy"
@@ -1549,7 +1550,7 @@ private struct StudyBackupView: View {
         guard let data, let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) else { return nil }
         switch key {
         case "alef.mastery.v1", "alef.wordMastery.v1", "alef.wordSrs.v1", StudyProgress.letterScheduleKey,
-             "alef.studyStats.v1", "alef.displayConfig.v1", StudyProgress.courseEvaluationsKey:
+             "alef.studyStats.v1", "alef.displayConfig.v1", StudyProgress.courseEvaluationsKey, StudyProgress.expressionScheduleKey:
             return (value as? [String: Any]).map { studyL10n("%lld 项", $0.count) }
         case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1", StudyAchievement.storageKey,
              StudyProgress.unlockedCourseStagesKey, StudyProgress.pinnedWordPacksKey:
@@ -1608,6 +1609,8 @@ private struct StudyBackupView: View {
         case "alef.wordMastery.v1": "单词掌握度"
         case "alef.wordSrs.v1": "单词复习排期"
         case StudyProgress.letterScheduleKey: "字母复习排期"
+        case StudyProgress.expressionScheduleKey: "课程表达复习排期"
+        case StudyProgress.appLanguageKey: "应用语言"
         case ReminderPreferences.storageKey: "学习提醒"
         case DailyVocabularyPlan.storageKey: "今日记词进度"
         case StudyReviewBatch.storageKey: "本组复习进度"

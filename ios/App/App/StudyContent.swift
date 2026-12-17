@@ -35,13 +35,14 @@ struct StudyContent: Decodable {
     let minimalPairs: [StudyMinimalPair]
     let learningPath: [StudyPathStage]
     let courseCatalog: [StudyCourseSummary]
+    let expressionsByID: [String: StudyCourseExpression]
     private let bundledCourses: [StudyCourseStage]
     private let ambiguousSpellings: Set<String>
     private let wordsByRoot: [String: [StudyWord]]
     private let beginnerWordsByRoot: [String: [StudyWord]]
 
     enum CodingKeys: CodingKey {
-        case courseAudioCatalogUrl
+        case courseAudioCatalogUrl, courseExpressions
         case wordTopics, retiredWordIds, downloadedLibraryAudio
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
@@ -91,6 +92,8 @@ struct StudyContent: Decodable {
         minimalPairs = try container.decode([StudyMinimalPair].self, forKey: .minimalPairs)
         let inlineCourses = try container.decodeIfPresent([StudyCourseStage].self, forKey: .courses) ?? []
         bundledCourses = inlineCourses
+        let expressions = try container.decodeIfPresent([StudyCourseExpression].self, forKey: .courseExpressions) ?? []
+        expressionsByID = Dictionary(expressions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         if let decodedCatalog = try container.decodeIfPresent([StudyCourseSummary].self, forKey: .courseCatalog) {
             courseCatalog = decodedCatalog
         } else {
@@ -288,7 +291,10 @@ struct StudyContent: Decodable {
         let letterSchedule = progress.letterSchedule
         return StudyReminderReviews(
             wordDates: words.compactMap { wordSchedule[$0.id]?.reviewDate },
-            letterDates: letters.compactMap { letterSchedule[$0.id]?.reviewDate }
+            letterDates: letters.compactMap { letterSchedule[$0.id]?.reviewDate },
+            expressionDates: progress.expressionSchedule.compactMap { id, schedule in
+                expressionsByID[id] == nil ? nil : schedule.reviewDate
+            }.sorted()
         )
     }
 
@@ -1137,7 +1143,17 @@ struct StudyPathStage: Decodable, Identifiable {
     let readingId: String?
 }
 
+struct StudyCourseExpression: Decodable, Identifiable {
+    let lessonID: String
+    let lessonTitle: String
+    let stageCode: String
+    let index: Int
+    let item: StudyCourseWordItem
+    var id: String { item.expressionID ?? "\(lessonID)|\(item.hebrew)" }
+}
+
 struct StudyCourseWordItem: Decodable, Identifiable, Hashable {
+    let expressionID: String?
     let hebrew: String
     let unpointed: String
     let transliteration: String

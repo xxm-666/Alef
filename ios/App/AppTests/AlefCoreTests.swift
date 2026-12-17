@@ -2632,6 +2632,123 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(merged.merged(with: roundTrip), merged)
     }
 
+    func testCourseHintsSurviveDialogueChangesUntilNextAttempt() {
+        var attempt = CourseLessonAttempt()
+        XCTAssertEqual(attempt.evaluation, .independent)
+        attempt.revealHint(at: 1)
+        XCTAssertTrue(attempt.revealedHints.contains(1))
+        attempt.resetDialogue()
+        XCTAssertTrue(attempt.revealedHints.isEmpty)
+        XCTAssertEqual(attempt.evaluation, .hinted)
+        attempt.selectedEvaluation = .independent
+        XCTAssertEqual(attempt.evaluation, .independent)
+        attempt.selectedEvaluation = .hinted
+        attempt = CourseLessonAttempt(isRepeat: true)
+        XCTAssertEqual(attempt.evaluation, .independent)
+    }
+
+    func testBackupRestoreAndUndoRefreshLocalizedStrings() throws {
+        let store = StudyLocalizationStore.shared
+        let original = store.currentLanguage
+        defer { store.setLanguage(original) }
+        progress.appLanguage = .en
+        let backup = try progress.previewBackup(progress.exportBackup())
+        progress.appLanguage = .zhHans
+        progress.applyBackup(backup, mode: .restoreSnapshot)
+        XCTAssertEqual(store.currentLanguage, .en)
+        XCTAssertTrue(progress.undoBackup())
+        XCTAssertEqual(store.currentLanguage, .zhHans)
+    }
+
+    func testExpressionIndexMatchesUnlinkedCourseItemsInBothLanguages() throws {
+        let chinese = try StudyContent.load(localeCode: "zh-Hans")
+        let english = try StudyContent.load(localeCode: "en")
+        XCTAssertEqual(english.localeCode, "en")
+        XCTAssertEqual(chinese.expressionsByID.keys, english.expressionsByID.keys)
+        for content in [chinese, english] {
+            var ids = Set<String>()
+            for summary in content.courseCatalog {
+                let stage = try XCTUnwrap(content.loadCourseStage(code: summary.code))
+                for lesson in stage.allLessons {
+                    for (index, item) in lesson.activeVocab.enumerated() {
+                        if item.wordId != nil || ["Pre-A1", "A1"].contains(stage.code) {
+                            XCTAssertNil(item.expressionID)
+                            continue
+                        }
+                        let id = try XCTUnwrap(item.expressionID)
+                        XCTAssertTrue(ids.insert(id).inserted)
+                        let card = try XCTUnwrap(content.expressionsByID[id])
+                        XCTAssertEqual(card.lessonID, lesson.id)
+                        XCTAssertEqual(card.index, index)
+                        XCTAssertEqual(card.item, item)
+                    }
+                }
+            }
+            XCTAssertFalse(ids.isEmpty)
+            XCTAssertEqual(ids, Set(content.expressionsByID.keys))
+        }
+    }
+
+    func testExpressionReviewsResumeAndRestoreWithoutRepeatingCompletedCards() throws {
+        let content = try StudyContent.load()
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "B2"))
+        let lesson = try XCTUnwrap(stage.allLessons.first {
+            $0.activeVocab.count > 1 && $0.activeVocab.allSatisfy { $0.expressionID != nil }
+        })
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        progress.setCourseEvaluation(.hinted, for: lesson, date: start)
+        let initial = progress.expressionSchedule
+        XCTAssertEqual(initial.count, lesson.activeVocab.count)
+        XCTAssertTrue(progress.schedule.isEmpty)
+        let count = progress.statistics.totalReviews
+        progress.setCourseEvaluation(.independent, for: lesson, recordsNewAttempt: true,
+                                     date: start.addingTimeInterval(60))
+        XCTAssertEqual(progress.expressionSchedule, initial)
+        XCTAssertEqual(progress.statistics.totalReviews, count)
+        XCTAssertNil(StudyReviewOverview.startBatch(content: content, progress: progress, at: start))
+
+        let due = try XCTUnwrap(initial.values.map(\.reviewDate).max())
+        let batch = try XCTUnwrap(StudyReviewOverview.startBatch(content: content, progress: progress, at: due))
+        XCTAssertEqual(batch.kind, .expressions)
+        let id = try XCTUnwrap(batch.itemIDs.first)
+        let backup = try progress.previewBackup(progress.exportBackup())
+        let before = progress.syncSnapshot()
+        progress.completeExpressionReview(id, grade: .good, date: due)
+        progress.completeExpressionReview(id, grade: .good, date: due)
+        XCTAssertEqual(progress.statistics.totalReviews, count + 1)
+        let after = progress.syncSnapshot()
+        let merged = StudySyncMerger.merge(local: before, remote: after, localUpdatedAt: 1, remoteUpdatedAt: 2)
+        XCTAssertTrue(StudySyncMerger.canonicalEqual(merged, after))
+        let reopened = StudyProgress(defaults: defaults)
+        let overview = StudyReviewOverview(content: content, progress: reopened, at: due)
+        XCTAssertEqual(overview.savedBatch?.itemIDs, Array(batch.itemIDs.dropFirst()))
+        XCTAssertEqual(content.reminderReviews(in: reopened).counts(dueAt: due).expressions, initial.count - 1)
+        reopened.applyBackup(backup, mode: .restoreSnapshot)
+        XCTAssertEqual(reopened.expressionSchedule, initial)
+        XCTAssertTrue(reopened.undoBackup())
+        XCTAssertEqual(reopened.expressionSchedule, progress.expressionSchedule)
+    }
+
+    func testPracticeUpdatesOnlyChangedReviewVersions() throws {
+        func versions() throws -> [String: Int64] {
+            let data = try XCTUnwrap(progress.syncSnapshot()[StudySyncMerger.itemVersionsKey])
+            let decoded = try JSONDecoder().decode([String: [String: Int64]].self, from: data)
+            return try XCTUnwrap(decoded["alef.wordSrs.v1"])
+        }
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        progress.recordWordPractice("shalom", correct: true, date: start)
+        progress.recordWordPractice("toda", correct: true, date: start)
+        let before = try versions()
+        XCTAssertNotNil(before["toda"])
+        progress.recordWordPractice("shalom", correct: false, date: start.addingTimeInterval(60))
+        let after = try versions()
+        XCTAssertEqual(before["toda"], after["toda"])
+        XCTAssertGreaterThan(try XCTUnwrap(after["shalom"]), try XCTUnwrap(before["shalom"]))
+        let reopened = StudyProgress(defaults: defaults)
+        XCTAssertEqual(reopened.schedule, progress.schedule)
+        XCTAssertEqual(reopened.wordMastery, progress.wordMastery)
+    }
+
     func testCourseEarlyExposureDoesNotAdvanceFormalReview() throws {
         let content = try StudyContent.load()
         let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))

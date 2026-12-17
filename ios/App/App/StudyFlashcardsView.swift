@@ -8,8 +8,6 @@ struct PracticeCenterView: View {
     let startReview: () -> Void
 
     var body: some View {
-        let words = content.dueWords(in: progress)
-        let letters = content.dueLetters(in: progress)
         let tileColumns = Array(repeating: GridItem(.flexible(), spacing: 10),
                                 count: typeSize.isAccessibilitySize ? 1 : 2)
         StudyPage {
@@ -17,8 +15,13 @@ struct PracticeCenterView: View {
                 StudyHeading(title: "今日练习", eyebrow: "今日巩固与练习")
                 StudyProfileButton()
             }
-            StudyTodayReviewEntry(content: content, startReview: startReview)
-            DailyVocabularyEntry(content: content, emphasized: words.isEmpty && letters.isEmpty)
+            TimelineView(.periodic(from: .now, by: 60)) { timeline in
+                let overview = StudyReviewOverview(content: content, progress: progress, at: timeline.date)
+                VStack(alignment: .leading, spacing: 16) {
+                    StudyTodayReviewEntry(overview: overview, startReview: startReview)
+                    DailyVocabularyEntry(content: content, emphasized: !overview.hasDueItems)
+                }
+            }
             LearningPathEntry(content: content, highlighted: false)
 
             StudySectionTitle("专项练习")

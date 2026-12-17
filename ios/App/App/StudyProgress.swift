@@ -700,13 +700,14 @@ struct StudyWordMistake: Codable, Identifiable, Equatable {
 
 struct StudyReviewBatch: Codable, Hashable {
     enum Kind: String, Codable, Hashable {
-        case letters, meaning, spelling
+        case letters, meaning, spelling, expressions
 
         var title: String {
             switch self {
             case .letters: studyL10n("字母")
             case .meaning: studyL10n("单词词义")
             case .spelling: studyL10n("单词拼写")
+            case .expressions: studyL10n("课程表达")
             }
         }
     }
@@ -751,8 +752,9 @@ struct StudyReviewBatch: Codable, Hashable {
     private static let learningBackupKeys = achievementInputKeys.union([
         "alef.wordSrs.v1", letterScheduleKey, StudyReviewBatch.storageKey,
         StudyWordMistake.storageKey, StudyAchievement.storageKey, courseEvaluationsKey,
-        unlockedCourseStagesKey
+        unlockedCourseStagesKey, expressionScheduleKey
     ])
+    static let expressionScheduleKey = "alef.expressionSrs.v1"
     static let courseEvaluationsKey = "alef.courseEvaluations.v1"
     static let unlockedCourseStagesKey = "alef.unlockedCourseStages.v1"
     static let courseStageOrder = ["Pre-A1", "A1", "A2", "B1", "B2", "C1", "C2"]
@@ -837,7 +839,6 @@ struct StudyReviewBatch: Codable, Hashable {
         let loaded = entries
         entries = replacingRetiredWordIds(in: loaded)
         refreshCachedState(changedKeys: nil)
-        StudyLocalizationStore.shared.setLanguage(read(Self.appLanguageKey, default: StudyAppLanguage.system))
         if entries != loaded { save() }
     }
 
@@ -1120,6 +1121,22 @@ struct StudyReviewBatch: Codable, Hashable {
         write(current, for: Self.pinnedWordPacksKey)
     }
 
+    var expressionSchedule: [String: ReviewSchedule] {
+        read(Self.expressionScheduleKey, default: [:])
+    }
+
+    func completeExpressionReview(_ id: String, grade: ReviewGrade, date: Date = .now) {
+        var schedules = expressionSchedule
+        guard let schedule = schedules[id], schedule.isDue(at: date) else { return }
+        schedules[id] = ReviewSchedule.next(from: schedule, grade: grade, on: date)
+        var stats = statistics
+        stats.record(on: date, installation: statisticsInstallation)
+        update(reviews: [ReviewWrite(scheduleKey: Self.expressionScheduleKey, schedules: schedules, ids: [id])]) {
+            entries, encoder in
+            entries["alef.studyStats.v1"] = try encoder.encode(stats)
+        }
+    }
+
     var courseEvaluations: [String: CourseLessonEvaluation] {
         read(Self.courseEvaluationsKey, default: [:])
     }
@@ -1198,8 +1215,15 @@ struct StudyReviewBatch: Codable, Hashable {
             map[lesson.id] = evaluation
         }
 
-        // A correction edits the lesson result, not reviews already recorded in the word queue.
-        guard previous == nil || recordsNewAttempt else {
+        // Reopening an older lesson may introduce new expressions. Never repeat an
+        // existing review merely because the learner edited their evaluation.
+        let newAttempt = previous == nil || recordsNewAttempt
+        var expressions = expressionSchedule
+        let expressionIDs = Set(lesson.activeVocab.compactMap(\.expressionID)).filter {
+            newAttempt || expressions[$0] == nil
+        }
+        let linkedIds = newAttempt ? Set(lesson.activeVocab.compactMap(\.wordId)) : []
+        guard !linkedIds.isEmpty || !expressionIDs.isEmpty else {
             if evaluationChanged { write(map, for: Self.courseEvaluationsKey) }
             return
         }
@@ -1209,16 +1233,16 @@ struct StudyReviewBatch: Codable, Hashable {
         case .hinted: .hard
         case .repractice: .again
         }
-        let linkedIds = Set(lesson.activeVocab.compactMap(\.wordId))
-        guard !linkedIds.isEmpty else {
-            if evaluationChanged { write(map, for: Self.courseEvaluationsKey) }
-            return
-        }
 
         var values: [String: Mastery] = read("alef.wordMastery.v1", default: [:])
         var dates: [String: ReviewSchedule] = read("alef.wordSrs.v1", default: [:])
         var stats = statistics
         var mistakes = wordMistakes
+        for id in expressionIDs {
+            if let existing = expressions[id], !existing.isDue(at: date), grade != .again { continue }
+            expressions[id] = ReviewSchedule.next(from: expressions[id], grade: grade, on: date)
+            stats.record(on: date, installation: statisticsInstallation)
+        }
         for wordId in linkedIds.sorted() {
             if let existing = dates[wordId], !existing.isDue(at: date), grade != .again {
                 // Early exposure improves recall without advancing SRS or clearing a formal mistake.
@@ -1236,12 +1260,15 @@ struct StudyReviewBatch: Codable, Hashable {
             mistakes = Self.applyingMistake(to: mistakes, wordID: wordId, kind: .meaning,
                                             failed: grade == .again, formal: true, date: date)
         }
-        update { entries, encoder in
+        let reviews = [
+            ReviewWrite(scheduleKey: "alef.wordSrs.v1", schedules: dates, ids: linkedIds,
+                        masteryKey: "alef.wordMastery.v1", mastery: values),
+            ReviewWrite(scheduleKey: Self.expressionScheduleKey, schedules: expressions, ids: expressionIDs)
+        ]
+        update(reviews: reviews) { entries, encoder in
             if evaluationChanged {
                 entries[Self.courseEvaluationsKey] = try encoder.encode(map)
             }
-            entries["alef.wordMastery.v1"] = try encoder.encode(values)
-            entries["alef.wordSrs.v1"] = try encoder.encode(dates)
             if stats != statistics { entries["alef.studyStats.v1"] = try encoder.encode(stats) }
             if mistakes != wordMistakes {
                 entries[StudyWordMistake.storageKey] = try encoder.encode(mistakes)
@@ -1469,9 +1496,9 @@ struct StudyReviewBatch: Codable, Hashable {
         }
         var stats = statistics
         stats.record(on: date, installation: statisticsInstallation)
-        update { entries, encoder in
-            entries[masteryKey] = try encoder.encode(values)
-            entries[scheduleKey] = try encoder.encode(dates)
+        let review = ReviewWrite(scheduleKey: scheduleKey, schedules: dates, ids: [id],
+                                 masteryKey: masteryKey, mastery: values)
+        update(reviews: [review]) { entries, encoder in
             entries["alef.studyStats.v1"] = try encoder.encode(stats)
         }
     }
@@ -1518,9 +1545,9 @@ struct StudyReviewBatch: Codable, Hashable {
         var stats = statistics
         stats.record(on: date, installation: statisticsInstallation)
         let mistakes = mistakeKind.map { updatedMistakes(wordID: id, kind: $0, failed: !correct, formal: false, date: date) }
-        update { entries, encoder in
-            entries[masteryKey] = try encoder.encode(values)
-            entries[scheduleKey] = try encoder.encode(dates)
+        let review = ReviewWrite(scheduleKey: scheduleKey, schedules: dates, ids: [id],
+                                 masteryKey: masteryKey, mastery: values)
+        update(reviews: [review]) { entries, encoder in
             entries["alef.studyStats.v1"] = try encoder.encode(stats)
             if let mistakes, mistakes != wordMistakes {
                 entries[StudyWordMistake.storageKey] = try encoder.encode(mistakes)
@@ -1553,9 +1580,9 @@ struct StudyReviewBatch: Codable, Hashable {
         let mistakes = mistakeKind.map { kind in
             updatedMistakes(wordID: id, kind: kind, failed: grade == .again, formal: dailyPlan == nil, date: date)
         }
-        update { entries, encoder in
-            entries[masteryKey] = try encoder.encode(values)
-            entries[scheduleKey] = try encoder.encode(dates)
+        let review = ReviewWrite(scheduleKey: scheduleKey, schedules: dates, ids: [id],
+                                 masteryKey: masteryKey, mastery: values)
+        update(reviews: [review]) { entries, encoder in
             if recordStats { entries["alef.studyStats.v1"] = try encoder.encode(stats) }
             if let mistakes, mistakes != wordMistakes {
                 entries[StudyWordMistake.storageKey] = try encoder.encode(mistakes)
@@ -1707,7 +1734,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let hasLocalLearning = dailyVocabulary.hasStarted || statistics.totalReviews > 0
             || !wordMastery.isEmpty || !letterMastery.isEmpty || !schedule.isEmpty || !letterSchedule.isEmpty
             || !wordMistakes.isEmpty || !earnedAchievements.isEmpty || achievementProgress.bestAnswerCombo > 0
-            || !courseEvaluations.isEmpty || !manuallyUnlockedCourseStages.isEmpty
+            || !courseEvaluations.isEmpty || !manuallyUnlockedCourseStages.isEmpty || !expressionSchedule.isEmpty
         guard hasLocalLearning else {
             let base = hasIncomingLearning ? entries.filter { !Self.learningBackupKeys.contains($0.key) } : entries
             return base.merging(incoming) { current, _ in current }
@@ -1727,12 +1754,13 @@ struct StudyReviewBatch: Codable, Hashable {
                 }
             }
         }
-        let existingEvaluations = backupRecords(entries[Self.courseEvaluationsKey])
-        let missingEvaluations = backupRecords(incoming[Self.courseEvaluationsKey]).filter { existingEvaluations[$0.key] == nil }
-        if !missingEvaluations.isEmpty {
-            let merged = existingEvaluations.merging(missingEvaluations) { current, _ in current }
+        for key in [Self.courseEvaluationsKey, Self.expressionScheduleKey] {
+            let existing = backupRecords(entries[key])
+            let missing = backupRecords(incoming[key]).filter { existing[$0.key] == nil }
+            guard !missing.isEmpty else { continue }
+            let merged = existing.merging(missing) { current, _ in current }
             if let data = try? JSONSerialization.data(withJSONObject: merged, options: .sortedKeys) {
-                restored[Self.courseEvaluationsKey] = data
+                restored[key] = data
             }
         }
         if let incomingStagesData = incoming[Self.unlockedCourseStagesKey],
@@ -1752,7 +1780,7 @@ struct StudyReviewBatch: Codable, Hashable {
 
     func backupRecordChanges(_ key: String, restored: Data?) -> (added: Int, replaced: Int, removed: Int)? {
         guard ["alef.wordMastery.v1", "alef.wordSrs.v1", "alef.mastery.v1", Self.letterScheduleKey,
-               Self.courseEvaluationsKey].contains(key) else {
+               Self.courseEvaluationsKey, Self.expressionScheduleKey].contains(key) else {
             return nil
         }
         let before = backupRecords(entries[key])
@@ -1890,10 +1918,43 @@ struct StudyReviewBatch: Codable, Hashable {
         defaults.set(entries, forKey: Self.storageKey)
     }
 
-    private func update(_ apply: (inout [String: Data], JSONEncoder) throws -> Void) {
+    private struct ReviewWrite {
+        let scheduleKey: String
+        let schedules: [String: ReviewSchedule]
+        let ids: Set<String>
+        var masteryKey: String?
+        var mastery: [String: Mastery] = [:]
+    }
+
+    private func update(reviews: [ReviewWrite] = [],
+                        _ apply: (inout [String: Data], JSONEncoder) throws -> Void) {
         var updated = entries
-        guard (try? apply(&updated, JSONEncoder())) != nil else { return }
-        saveLocalEntries(updated)
+        let encoder = JSONEncoder()
+        var changedIDs: [String: Set<String>] = [:]
+        var encodedValues: [String: Any] = [:]
+        do {
+            for review in reviews where !review.ids.isEmpty {
+                let key = review.scheduleKey
+                let old = decodeEntry(key, default: [String: ReviewSchedule]())
+                var changed = review.ids.filter { old[$0] != review.schedules[$0] }
+                if !changed.isEmpty {
+                    updated[key] = try encoder.encode(review.schedules)
+                    encodedValues[key] = review.schedules
+                }
+                if let masteryKey = review.masteryKey {
+                    let prior = decodeEntry(masteryKey, default: [String: Mastery]())
+                    let levels = review.ids.filter { prior[$0] != review.mastery[$0] }
+                    if !levels.isEmpty {
+                        changed.formUnion(levels)
+                        updated[masteryKey] = try encoder.encode(review.mastery)
+                        encodedValues[masteryKey] = review.mastery
+                    }
+                }
+                if !changed.isEmpty { changedIDs[key] = changed }
+            }
+            try apply(&updated, encoder)
+        } catch { return }
+        saveLocalEntries(updated, changedReviewIDs: changedIDs, encodedValues: encodedValues)
     }
 
     private func hasSyncableDifference(from old: [String: Data], to new: [String: Data]) -> Bool {
@@ -1915,23 +1976,28 @@ struct StudyReviewBatch: Codable, Hashable {
         defaults.set(NSNumber(value: timestamp), forKey: Self.localUpdatedAtKey)
     }
 
-    private func saveLocalEntries(_ proposed: [String: Data]) {
+    private func saveLocalEntries(_ proposed: [String: Data], changedReviewIDs: [String: Set<String>] = [:],
+                                  encodedValues: [String: Any] = [:]) {
         let allKeys = Set(entries.keys).union(proposed.keys)
         let changedKeys = Set(allKeys.filter { entries[$0] != proposed[$0] })
         guard !changedKeys.isEmpty else { return }
 
         var updated = proposed
         let hasSyncableChanges = !changedKeys.subtracting(Self.nonSyncedKeys).isEmpty
-        if hasSyncableChanges && hasSyncableDifference(from: entries, to: updated) {
+        if hasSyncableChanges && (!changedReviewIDs.isEmpty || hasSyncableDifference(from: entries, to: updated)) {
             let now = Int64(Date.now.timeIntervalSince1970 * 1_000)
             let next = localUpdatedAt < Int64.max ? localUpdatedAt + 1 : localUpdatedAt
             let timestamp = max(now, next)
-            StudySyncMerger.stampChanges(from: entries, to: &updated, at: timestamp)
+            StudySyncMerger.stampChanges(from: entries, to: &updated, at: timestamp, changedReviewIDs: changedReviewIDs)
             observeSyncTimestamp(timestamp)
             syncRevision += 1
         }
         for key in changedKeys {
-            readCache.removeValue(forKey: key)
+            if let value = encodedValues[key], let data = updated[key] {
+                readCache[key] = (data, value)
+            } else {
+                readCache.removeValue(forKey: key)
+            }
         }
         entries = updated
         refreshCachedState(changedKeys: changedKeys)
@@ -1982,7 +2048,7 @@ struct StudyReviewBatch: Codable, Hashable {
             return schedules
         }
         replace(StudyReviewBatch.storageKey, as: StudyReviewBatch.self) { batch in
-            batch.kind == .letters ? batch : StudyReviewBatch(kind: batch.kind, itemIDs: unique(batch.itemIDs))
+            batch.kind == .letters || batch.kind == .expressions ? batch : StudyReviewBatch(kind: batch.kind, itemIDs: unique(batch.itemIDs))
         }
         replace(StudyWordMistake.storageKey, as: [StudyWordMistake].self) { stored in
             guard stored.contains(where: { retiredWordIds[$0.wordID] != nil }) else { return stored }
@@ -2032,6 +2098,9 @@ struct StudyReviewBatch: Codable, Hashable {
             return keys.contains(where: changedKeys.contains)
         }
 
+        if touches(Self.appLanguageKey) {
+            StudyLocalizationStore.shared.setLanguage(decodeEntry(Self.appLanguageKey, default: StudyAppLanguage.system))
+        }
         if touches(Self.appearanceKey, Self.themeKey) {
             let resolvedTheme: StudyTheme = switch appearanceOverride {
             case .system: .system
@@ -2176,7 +2245,7 @@ struct StudyReviewBatch: Codable, Hashable {
             _ = try decoder.decode([String: Mastery].self, from: data)
         case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1":
             _ = try decoder.decode([String].self, from: data)
-        case "alef.wordSrs.v1", Self.letterScheduleKey:
+        case "alef.wordSrs.v1", Self.letterScheduleKey, Self.expressionScheduleKey:
             let dates = try decoder.decode([String: ReviewSchedule].self, from: data)
             guard dates.values.allSatisfy(\.isValid) else { throw BackupError.invalid }
         case ReminderPreferences.storageKey:
@@ -2226,6 +2295,8 @@ struct StudyReviewBatch: Codable, Hashable {
             guard items.allSatisfy({ !$0.isEmpty }), Set(items).count == items.count else { throw BackupError.invalid }
         case Self.activeCourseStageKey, Self.dailyVocabularyPackKey:
             _ = try decoder.decode(String.self, from: data)
+        case Self.appLanguageKey:
+            _ = try decoder.decode(StudyAppLanguage.self, from: data)
         case Self.userProfileKey:
             _ = try decoder.decode(StudyUserProfile.self, from: data)
         default:
@@ -2352,10 +2423,7 @@ extension StudyProgress {
 
     var appLanguage: StudyAppLanguage {
         get { read(Self.appLanguageKey, default: StudyAppLanguage.system) }
-        set {
-            StudyLocalizationStore.shared.setLanguage(newValue)
-            write(newValue, for: Self.appLanguageKey)
-        }
+        set { write(newValue, for: Self.appLanguageKey) }
     }
 }
 

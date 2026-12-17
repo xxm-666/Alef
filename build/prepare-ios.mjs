@@ -64,6 +64,29 @@ await Promise.all([
 const coursesDir = new URL('courses/', assets);
 await mkdir(coursesDir, { recursive: true });
 const courses = Array.isArray(content.courses) ? content.courses : [];
+// Keep review prompts available without decoding full course stages on the home screen.
+function indexExpressions(stages) {
+  const expressions = [];
+  const ids = new Set();
+  for (const stage of stages) {
+    if (!['A2', 'B1', 'B2', 'C1', 'C2'].includes(stage.code)) continue;
+    for (const unit of stage.units) {
+      for (const lesson of unit.lessons) {
+        lesson.activeVocab.forEach((item, index) => {
+          if (item.wordId) return;
+          // Independent of the UI language and of later reordering within a lesson.
+          item.expressionID = `${lesson.id}|${item.hebrew.trim().normalize('NFC')}`;
+          if (ids.has(item.expressionID)) throw new Error(`Duplicate course expression: ${item.expressionID}`);
+          ids.add(item.expressionID);
+          expressions.push({ lessonID: lesson.id, lessonTitle: lesson.title, stageCode: stage.code, index, item });
+        });
+      }
+    }
+  }
+  return expressions;
+}
+const courseExpressions = indexExpressions(courses);
+const expressionIDs = new Set(courseExpressions.map(({ item }) => item.expressionID));
 const expectedCourseFiles = new Set(courses.map((stage) => `${stage.id}.json`));
 const existingCourseEntries = await readdir(coursesDir, { withFileTypes: true });
 await Promise.all(
@@ -92,7 +115,7 @@ const sharedMeta = {
   downloadedLibraryAudio,
   ...(courseAudioCatalogUrl ? { courseAudioCatalogUrl } : {}),
 };
-await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, ...sharedMeta }));
+await writeFile(new URL('content.json', assets), JSON.stringify({ ...baseContentPayload, courseCatalog, courseExpressions, ...sharedMeta }));
 
 const preparedLocales = [];
 let englishMeaningById = new Map();
@@ -105,7 +128,12 @@ for (const locale of SUPPORTED_CONTENT_LOCALES) {
     englishMeaningById = new Map(localized.words.map((w) => [w.id, w.meaningZh]));
   }
   const localizedCourses = Array.isArray(localized.courses) ? localized.courses : [];
-  if (overlay.courses && Object.keys(overlay.courses).length > 0) {
+  const localizedExpressions = indexExpressions(localizedCourses);
+  if (localizedExpressions.length !== expressionIDs.size ||
+      localizedExpressions.some(({ item }) => !expressionIDs.has(item.expressionID))) {
+    throw new Error(`Course expression IDs differ for locale ${locale}`);
+  }
+  if (localizedCourses.length > 0) {
     const localizedCoursesDir = new URL(`courses.${locale}/`, assets);
     await mkdir(localizedCoursesDir, { recursive: true });
     await Promise.all(
@@ -128,7 +156,7 @@ for (const locale of SUPPORTED_CONTENT_LOCALES) {
   const { courses: _localizedSplitCourses, ...localizedPayload } = localized;
   await writeFile(
     new URL(`content.${locale}.json`, assets),
-    JSON.stringify({ ...localizedPayload, courseCatalog: localizedCatalog, ...sharedMeta }),
+    JSON.stringify({ ...localizedPayload, courseCatalog: localizedCatalog, courseExpressions: localizedExpressions, ...sharedMeta }),
   );
   preparedLocales.push(locale);
 }

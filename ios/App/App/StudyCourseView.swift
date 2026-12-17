@@ -1,6 +1,6 @@
 import SwiftUI
 
-private enum CourseRecordingField {
+enum CourseRecordingField {
     case coreWords, materialA, materialB, activeVocab, receptiveVocab, recycledVocab
     case dialogue, variantDialogue, thirdDialogue
     case additionalDialogue(Int)
@@ -1106,6 +1106,32 @@ private struct StudyCourseMaterialsView: View {
     }
 }
 
+struct CourseLessonAttempt {
+    let isRepeat: Bool
+    private var usedHint = false
+    private(set) var revealedHints: Set<Int> = []
+    var selectedEvaluation: CourseLessonEvaluation?
+
+    init(isRepeat: Bool = false) {
+        self.isRepeat = isRepeat
+    }
+
+    var evaluation: CourseLessonEvaluation {
+        if let selectedEvaluation, selectedEvaluation.isCompleted { return selectedEvaluation }
+        return usedHint ? .hinted : .independent
+    }
+
+    mutating func revealHint(at line: Int) {
+        revealedHints.insert(line)
+        usedHint = true
+    }
+
+    mutating func resetDialogue() {
+        // Line numbers belong to one dialogue. The evaluation covers the whole lesson.
+        revealedHints.removeAll()
+    }
+}
+
 struct StudyCourseLessonView: View {
     private enum ClassroomAct: Int, CaseIterable, Hashable {
         case warmup = 1
@@ -1179,7 +1205,7 @@ struct StudyCourseLessonView: View {
     @State private var replyInputMode: ReplyInputMode = .choose
     @State private var wrongReplyIndex: Int?
     @State private var revealedLineIndices: Set<Int> = []
-    @State private var peekedHintIndices: Set<Int> = []
+    @State private var attempt = CourseLessonAttempt()
     @State private var expandedNoteKeys: Set<String> = []
     @State private var shuffledChallengeOptions: [(offset: Int, element: StudyCourseChallengeOption)] = []
     @State private var pickedChallengeIndex: Int?
@@ -1188,18 +1214,9 @@ struct StudyCourseLessonView: View {
     @State private var warmupDialogueTask: Task<Void, Never>?
     @State private var isPlayingWarmupDialogue = false
     @State private var heardWarmupDialogue = false
-    @State private var isRepeatingLesson = false
-    @State private var selectedEvaluation: CourseLessonEvaluation?
 
     private var showNiqqud: Bool {
         showNiqqudOverride ?? progress.showNiqqud
-    }
-
-    private var effectiveEvaluation: CourseLessonEvaluation {
-        if let selectedEvaluation, selectedEvaluation.isCompleted {
-            return selectedEvaluation
-        }
-        return !peekedHintIndices.isEmpty ? .hinted : .independent
     }
 
     private var effectiveRate: Double {
@@ -1303,9 +1320,10 @@ struct StudyCourseLessonView: View {
             resetDialogueProgress()
         }
         .onChange(of: lesson.id) { _, _ in
+            attempt = CourseLessonAttempt()
+            resetDialogueProgress()
             shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
             pickedChallengeIndex = nil
-            selectedEvaluation = nil
         }
         .loadsOfflineAudioPack(unit.id)
         .onDisappear(perform: cancelDialoguePlayback)
@@ -1802,7 +1820,7 @@ struct StudyCourseLessonView: View {
 
     private func roleplayActionCard(targetIndex: Int, line: StudyCourseDialogueLine, allLines: [StudyCourseDialogueLine]) -> some View {
         let options = replyOptions(for: targetIndex, in: allLines)
-        let isPeeked = peekedHintIndices.contains(targetIndex)
+        let isPeeked = attempt.revealedHints.contains(targetIndex)
 
         return StudyCard(highlighted: true, padding: 14, spacing: 10) {
             HStack(alignment: .top, spacing: 8) {
@@ -1876,7 +1894,7 @@ struct StudyCourseLessonView: View {
 
                     if line.hint != nil && !isPeeked {
                         Button {
-                            peekedHintIndices.insert(targetIndex)
+                            attempt.revealHint(at: targetIndex)
                         } label: {
                             Text("偷看首词")
                         }
@@ -2034,9 +2052,7 @@ struct StudyCourseLessonView: View {
 
     private func completeCurrentLesson() {
         cancelDialoguePlayback()
-        let shouldRecordAttempt = isRepeatingLesson || progress.courseEvaluation(for: lesson.id) == nil
-        progress.setCourseEvaluation(effectiveEvaluation, for: lesson, recordsNewAttempt: shouldRecordAttempt)
-        isRepeatingLesson = false
+        progress.setCourseEvaluation(attempt.evaluation, for: lesson, recordsNewAttempt: attempt.isRepeat)
         audio.playFeedback(.correct, scope: UUID())
         dismiss()
     }
@@ -2045,7 +2061,7 @@ struct StudyCourseLessonView: View {
         cancelDialoguePlayback()
         wrongReplyIndex = nil
         revealedLineIndices.removeAll()
-        peekedHintIndices.removeAll()
+        attempt.resetDialogue()
         expandedNoteKeys.removeAll()
         let lines = activeDialogueLines
         if dialogueMode == .full {
@@ -2196,6 +2212,10 @@ struct StudyCourseLessonView: View {
                     Text("本课表达回顾")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.mutedInk)
+                    if lesson.activeVocab.contains(where: { $0.expressionID != nil }) {
+                        Text("完成本课后，到期的表达会出现在「今日复习」。")
+                            .font(.caption).foregroundStyle(progress.theme.mutedInk)
+                    }
                     ForEach(Array(lesson.activeVocab.enumerated()), id: \.offset) { index, item in
                         vocabRow(item, field: .activeVocab, index: index)
                     }
@@ -2208,10 +2228,10 @@ struct StudyCourseLessonView: View {
                     .foregroundStyle(progress.theme.success)
 
                 ForEach([CourseLessonEvaluation.independent, .hinted]) { option in
-                    let active = effectiveEvaluation == option
+                    let active = attempt.evaluation == option
                     Button {
                         audio.playSelectionHaptic()
-                        selectedEvaluation = option
+                        attempt.selectedEvaluation = option
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: option.symbol)
@@ -2241,13 +2261,12 @@ struct StudyCourseLessonView: View {
             }
 
             Button {
-                isRepeatingLesson = true
+                attempt = CourseLessonAttempt(isRepeat: true)
                 heardWarmupDialogue = false
                 dialogueIndex = 0
                 resetDialogueProgress()
                 shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
                 pickedChallengeIndex = nil
-                selectedEvaluation = nil
                 showTransferReference = false
                 changeAct(to: .warmup)
             } label: {

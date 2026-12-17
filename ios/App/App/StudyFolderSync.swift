@@ -4,9 +4,10 @@ import Observation
 enum StudySyncMerger {
     static let itemVersionsKey = "alef.sync.itemVersions.v1"
     private typealias ItemVersions = [String: [String: Int64]]
-    private static let reviewKeys = [
+    private static let reviewKeys: [(String, String?)] = [
         ("alef.wordSrs.v1", "alef.wordMastery.v1"),
-        (StudyProgress.letterScheduleKey, "alef.mastery.v1")
+        (StudyProgress.letterScheduleKey, "alef.mastery.v1"),
+        (StudyProgress.expressionScheduleKey, nil)
     ]
     private static let favoriteKeys = ["alef.favoriteWords.v1", "alef.native.phraseFavorites.v1"]
 
@@ -16,14 +17,20 @@ enum StudySyncMerger {
     private static let courseEvaluationsKey = StudyProgress.courseEvaluationsKey
     private static let unlockedCourseStagesKey = StudyProgress.unlockedCourseStagesKey
 
-    static func stampChanges(from old: [String: Data], to updated: inout [String: Data], at timestamp: Int64) {
+    static func stampChanges(from old: [String: Data], to updated: inout [String: Data], at timestamp: Int64,
+                             changedReviewIDs: [String: Set<String>] = [:]) {
         var versions = decode(ItemVersions.self, from: old[itemVersionsKey]) ?? [:]
         for (scheduleKey, masteryKey) in reviewKeys {
-            guard old[scheduleKey] != updated[scheduleKey] || old[masteryKey] != updated[masteryKey] else { continue }
+            if let changed = changedReviewIDs[scheduleKey] {
+                for id in changed { versions[scheduleKey, default: [:]][id] = timestamp }
+                continue
+            }
+            let masteryChanged = masteryKey.map { old[$0] != updated[$0] } ?? false
+            guard old[scheduleKey] != updated[scheduleKey] || masteryChanged else { continue }
             let oldSchedules = decode([String: ReviewSchedule].self, from: old[scheduleKey]) ?? [:]
             let newSchedules = decode([String: ReviewSchedule].self, from: updated[scheduleKey]) ?? [:]
-            let oldMastery = decode([String: Mastery].self, from: old[masteryKey]) ?? [:]
-            let newMastery = decode([String: Mastery].self, from: updated[masteryKey]) ?? [:]
+            let oldMastery = decode([String: Mastery].self, from: masteryKey.flatMap { old[$0] }) ?? [:]
+            let newMastery = decode([String: Mastery].self, from: masteryKey.flatMap { updated[$0] }) ?? [:]
             let ids = Set(oldSchedules.keys).union(newSchedules.keys).union(oldMastery.keys).union(newMastery.keys)
             for id in ids where oldSchedules[id] != newSchedules[id] || oldMastery[id] != newMastery[id] {
                 versions[scheduleKey, default: [:]][id] = timestamp
@@ -89,11 +96,11 @@ enum StudySyncMerger {
 
         for (scheduleKey, masteryKey) in reviewKeys {
             remaining.remove(scheduleKey)
-            remaining.remove(masteryKey)
+            if let masteryKey { remaining.remove(masteryKey) }
             let localSchedules = decode([String: ReviewSchedule].self, from: local[scheduleKey]) ?? [:]
             let remoteSchedules = decode([String: ReviewSchedule].self, from: remote[scheduleKey]) ?? [:]
-            let localMastery = decode([String: Mastery].self, from: local[masteryKey]) ?? [:]
-            let remoteMastery = decode([String: Mastery].self, from: remote[masteryKey]) ?? [:]
+            let localMastery = decode([String: Mastery].self, from: masteryKey.flatMap { local[$0] }) ?? [:]
+            let remoteMastery = decode([String: Mastery].self, from: masteryKey.flatMap { remote[$0] }) ?? [:]
             var schedules = localSchedules.merging(remoteSchedules) { a, b in
                 preferRemoteSchedule(a, b, remotePreferOnTie: remoteUpdatedAt > localUpdatedAt) ? b : a
             }
@@ -124,7 +131,7 @@ enum StudySyncMerger {
             if local[scheduleKey] != nil || remote[scheduleKey] != nil || !schedules.isEmpty {
                 result[scheduleKey] = encode(schedules)
             }
-            if local[masteryKey] != nil || remote[masteryKey] != nil || !mastery.isEmpty {
+            if let masteryKey, local[masteryKey] != nil || remote[masteryKey] != nil || !mastery.isEmpty {
                 result[masteryKey] = encode(mastery)
             }
         }

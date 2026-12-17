@@ -7,12 +7,11 @@ enum StudyPracticeRoute: Hashable {
 
 struct StudyTodayReviewEntry: View {
     @Environment(StudyProgress.self) private var progress
-    let content: StudyContent
+    let overview: StudyReviewOverview
     let startReview: () -> Void
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { timeline in
-            let overview = StudyReviewOverview(content: content, progress: progress, at: timeline.date)
+        Group {
             if let batch = overview.availableBatch {
                 VStack(alignment: .leading, spacing: 8) {
                     Button(action: startReview) {
@@ -277,7 +276,8 @@ private struct StudyExpressionReviewView: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 135))], spacing: 10) {
                         ForEach(ReviewGrade.allCases) { grade in
                             Button {
-                                guard revealed, expressions[position].id == card.id else { return }
+                                guard revealed, expressions.indices.contains(position),
+                                      expressions[position].id == card.id else { return }
                                 audio.stop(scope: audioScope)
                                 progress.completeExpressionReview(card.id, grade: grade)
                                 revealed = false

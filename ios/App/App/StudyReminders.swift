@@ -36,13 +36,15 @@ struct ReminderPreferences: Codable, Equatable, Hashable {
 struct StudyReminderReviews: Equatable {
     let wordDates: [Date]
     let letterDates: [Date]
+    var expressionDates: [Date] = []
 
     var earliest: Date? {
-        [wordDates.min(), letterDates.min()].compactMap { $0 }.min()
+        [wordDates.min(), letterDates.min(), expressionDates.min()].compactMap { $0 }.min()
     }
 
-    func counts(dueAt date: Date) -> (words: Int, letters: Int) {
-        (wordDates.filter { $0 <= date }.count, letterDates.filter { $0 <= date }.count)
+    func counts(dueAt date: Date) -> (words: Int, letters: Int, expressions: Int) {
+        (wordDates.filter { $0 <= date }.count, letterDates.filter { $0 <= date }.count,
+         expressionDates.filter { $0 <= date }.count)
     }
 }
 
@@ -195,8 +197,10 @@ final class StudyReminderManager {
         content.sound = .default
         if preferences.onlyWhenDue {
             let counts = reviews.counts(dueAt: fireDate)
-            content.title = studyL10n("Alef · 有 %lld 项复习已到期", counts.words + counts.letters)
+            content.title = studyL10n("Alef · 有 %lld 项复习已到期", counts.words + counts.letters + counts.expressions)
             switch (counts.words, counts.letters) {
+            case _ where counts.expressions > 0:
+                content.body = studyL10n("其中有 %lld 条课程表达，试着凭记忆说出来。", counts.expressions)
             case (0, let letters): content.body = studyL10n("有 %lld 个到期字母等你回顾。", letters)
             case (let words, 0): content.body = studyL10n("有 %lld 个到期单词等你回顾。", words)
             case (let words, let letters): content.body = studyL10n("有 %lld 个单词和 %lld 个字母等你回顾。", words, letters)
