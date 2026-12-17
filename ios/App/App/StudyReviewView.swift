@@ -330,7 +330,7 @@ private struct StudyMistakeBookView: View {
             StudySegments(title: "错题类型", options: StudyWordMistakeKind.allCases.map { ($0, $0.title) },
                           selection: $kind)
             if mistakes.isEmpty {
-                ContentUnavailableView(Text(studyL10n("暂无%@错题", kind.title)), systemImage: "checkmark.circle")
+                ContentUnavailableView(studyL10n("暂无%@错题", kind.title), systemImage: "checkmark.circle")
             } else {
                 NavigationLink {
                     WordQuizView(content: content, words: mistakes.prefix(StudyReviewBatch.limit).compactMap { content.word(for: $0.wordID) },
