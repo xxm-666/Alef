@@ -624,10 +624,54 @@
     writingSelectedStroke: null,
     writingPlaying: false,
 
-    // Words & Filter & Reading & Shadowing
+    // Words & Content Packs & Filter & Reading & Shadowing
     wordsMode: 'words',
+    pinnedPackIds: ['course_starter', 'pack_top1000', 'pack_top1001_2000', 'pack_phrases', 'pack_readings'],
+    activePackId: 'course_starter',
+    dailyPackId: 'pack_top1000',
     wordFilter: { scope: 'all', topic: null, initial: 'all', sort: 'default', niqqud: true, cursive: false, cardLayout: false, query: '' },
     activeWordId: 'shalom',
+    // Course System State
+    course: {
+      selectedCode: 'Pre-A1',
+      activePackId: 'course_starter',
+      activeUnitId: 'pre-a1-u1',
+      activeLessonId: 'pre-a1-u1-l1',
+      act: 1, // 1: warmup, 2: dialogue, 3: practice, 4: wrapup
+      showNiqqud: null, // null inherits state.wordFilter.niqqud
+      slowAudio: false,
+      heardWarmup: false,
+      warmupVocabOpen: false,
+      dialogueMode: 'roleplay', // roleplay | blind | full
+      showTranslation: true,
+      dialogueScene: 0,
+      visibleCount: 1,
+      replyInputMode: 'choose', // choose | speak
+      wrongReplyIdx: null,
+      revealedBlind: [],
+      peekedHints: [],
+      expandedNotes: [],
+      pickedChallenge: null,
+      showTransferRef: false,
+      selectedEval: null,
+      unitRefOpen: false,
+      capstoneOpen: false,
+      completedLessons: { 'pre-a1-u1-l1': 'independent' }
+    },
+    // Rainy Transfer Scenario State
+    rainy: {
+      phase: 'askDriver', // askDriver | driverReply | askTransfer | chooseStop | listen | waitHere | summary
+      foundStop: false,
+      hasReviewedAnnouncement: false,
+      showBroadcastText: false,
+      showTranscript: false,
+      hint: null,
+      transcript: [],
+      showNiqqud: null,
+      showTranslit: false,
+      showZh: false
+    },
+    appLanguage: 'zh-Hans', // system | zh-Hans | en
     phraseScenario: '全部',
     phraseHideZh: false,
     phraseShadowId: null,
@@ -955,6 +999,29 @@
   // =========================================================================
   function renderScreenContent() {
     const top = currentTop();
+    if (top?.view === 'courseLesson') {
+      const c = state.course;
+      const nextLabel = c.act === 1 ? '进入对话 →' : c.act === 2 ? '进入练习 →' : c.act === 3 ? '查看小结 →' : '✓ 完成本课';
+      dockEl.innerHTML = `
+        <div class="pointer-events-auto liquid-glass rounded-full p-1.5 flex items-center gap-2 max-w-[354px] w-full">
+          ${c.act > 1 ? `<button id="dock-cl-prev" class="spring-tap flex-1 py-2.5 rounded-full text-xs font-bold" style="background:var(--p-inset);">上一幕</button>` : ''}
+          <button id="dock-cl-next" class="spring-tap flex-1 py-2.5 rounded-full text-xs font-extrabold text-white" style="background:var(--p-accent);">${nextLabel}</button>
+        </div>
+      `;
+      document.getElementById('dock-cl-prev')?.addEventListener('click', () => { c.act = Math.max(1, c.act - 1); renderAll(true); });
+      document.getElementById('dock-cl-next')?.addEventListener('click', () => {
+        if (c.act < 4) {
+          c.act += 1;
+          renderAll(true);
+        } else {
+          c.completedLessons[c.activeLessonId] = c.selectedEval || (c.peekedHints.length ? 'hinted' : 'independent');
+          playTone(780, 0.14);
+          popView();
+        }
+      });
+      return;
+    }
+
     if (top) {
       const map = {
         letterDetail: [renderLetterDetail, bindLetterDetail],
@@ -963,6 +1030,10 @@
         sofit: [renderSofitView, bindSofitView],
         wordDetail: [renderWordDetail, bindWordDetail],
         learnedWords: [renderLearnedWordsView, bindLearnedWordsEvents],
+        packManager: [renderPackManagerView, bindPackManagerEvents],
+        courseHome: [renderCourseHomeView, bindCourseHomeEvents],
+        courseUnit: [renderCourseUnitView, bindCourseUnitEvents],
+        courseLesson: [renderCourseLessonView, bindCourseLessonEvents],
         readingDetail: [renderReadingDetail, bindReadingDetail],
         todayReview: [renderTodayReview, bindTodayReview],
         mistakeBook: [renderMistakeBook, bindMistakeBook],
@@ -978,6 +1049,7 @@
         stageDetail: [renderStageDetail, bindStageDetail],
         cafeComic: [() => { if (state.cafe.scenario !== 'cafe') { state.cafe.scenario = 'cafe'; resetCafeState(); } return renderCafeComic(); }, bindCafeComic],
         oldCityComic: [() => { if (state.cafe.scenario !== 'oldCity') { state.cafe.scenario = 'oldCity'; resetCafeState(); } return renderCafeComic(); }, bindCafeComic],
+        rainyTransfer: [renderRainyTransferView, bindRainyTransferEvents],
         scenarioHub: [renderScenarioHub, bindScenarioHub],
         syllableLab: [renderSyllableLab, bindSyllableLab],
         ruleDetail: [renderRuleDetail, bindRuleDetail],
@@ -1082,6 +1154,7 @@
           ${list.map(l => renderLetterTile(l, opts, isDetailed)).join('')}
         </div>
 
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="btn-alpha-path" class="spring-tap alef-card p-3.5 text-left space-y-1.5">
             <span class="inline-flex w-8 h-8 rounded-xl items-center justify-center text-white text-sm bg-gradient-to-br from-emerald-500 to-teal-600">🧭</span>
@@ -1638,8 +1711,235 @@
     return arr;
   }
 
+  // =========================================================================
+  // 7A. CONTENT PACKS & COURSE DATA (Synced with StudyContent.swift)
+  // =========================================================================
+  const CONTENT_PACKS = [
+    { id: 'course_starter', title: '入门与日常', shortTitle: '入门课程', subtitle: '零基础开口与日常问答', icon: '🎓', group: 'courses', kind: 'course', stages: ['Pre-A1', 'A1'], totalLessons: 73, tint: '#0F7682' },
+    { id: 'course_intermediate', title: '生活与进阶', shortTitle: '进阶课程', subtitle: '无点应变与日常解决问题', icon: '🗺️', group: 'courses', kind: 'course', stages: ['A2', 'B1'], totalLessons: 88, tint: '#2563EB' },
+    { id: 'course_advanced', title: '讨论与专业', shortTitle: '高阶课程', subtitle: '报道对比、讲座与精准表达', icon: '💬', group: 'courses', kind: 'course', stages: ['B2', 'C1', 'C2'], totalLessons: 112, tint: '#7C3AED' },
+    { id: 'pack_phrases', title: '情景短语', shortTitle: '情景短语', subtitle: '日常交流、出行点餐与跟读练习', icon: '🗣️', group: 'content', kind: 'phrases', tint: '#D97706' },
+    { id: 'pack_readings', title: '分级阅读', shortTitle: '阅读', subtitle: '经典短文、过渡元音点与阅读理解', icon: '📖', group: 'content', kind: 'readings', tint: '#059669' },
+    { id: 'pack_beginner', title: '基础入门', shortTitle: '基础入门', subtitle: '拼读简单的短词，零基础首选', icon: '✨', group: 'frequency', kind: 'words', tint: '#0891B2' },
+    { id: 'pack_top1000', title: '核心词 1–1000', shortTitle: '核心 1000', subtitle: 'he_50k 排名 #1–#1000 最高频词', icon: '🔥', group: 'frequency', kind: 'words', tint: '#EA580C' },
+    { id: 'pack_top1001_2000', title: '进阶词 1001–2000', shortTitle: '进阶 2000', subtitle: 'he_50k 排名 #1001–#2000（无重叠）', icon: '📊', group: 'frequency', kind: 'words', tint: '#4F46E5' },
+    { id: 'pack_top2001_plus', title: '扩展词 2001+', shortTitle: '扩展 2001+', subtitle: 'he_50k 2000 名以后的进阶扩展词', icon: '⭐', group: 'frequency', kind: 'words', tint: '#9333EA' },
+    { id: 'pack_featured', title: '进阶专题词包', shortTitle: '进阶专题', subtitle: '含新闻社会、科技网络、地道口语等 5 个分类', icon: '🗂️', group: 'topics', kind: 'words', tint: '#0D9488' },
+    { id: 'pack_core', title: '基础主题词包', shortTitle: '基础主题', subtitle: '含日常问候、生活饮食、核心动词等 11 个分类', icon: '🧩', group: 'topics', kind: 'words', tint: '#0284C7' }
+  ];
+
+  const PACK_GROUPS = [
+    { id: 'courses', title: '系统课程' },
+    { id: 'content', title: '综合内容' },
+    { id: 'frequency', title: '高频词库' },
+    { id: 'topics', title: '主题词库' }
+  ];
+
+  const COURSE_STAGES = [
+    {
+      code: 'Pre-A1',
+      name: '初次开口',
+      title: '初次开口',
+      unlocked: true,
+      entryRequirement: '零基础即可开始，边学字母边开口交流',
+      exitTask: '向新朋友问好、报名字，听漏时请对方重复，从图文菜单要一种饮品。',
+      units: [
+        {
+          id: 'pre-a1-u1', number: 1, title: '打招呼与报名字',
+          summary: '用最自然的口语问好、介绍自己，并礼貌询问对方名字。',
+          unitTask: '见到新朋友时完成问候、报名字与道别。',
+          coreWords: [
+            { he: 'שָׁלוֹם', unpointed: 'שלום', tr: 'shalom', zh: '你好 / 再见' },
+            { he: 'אֲנִי', unpointed: 'אני', tr: 'ani', zh: '我' },
+            { he: 'נָעִים מְאוֹד', unpointed: 'נעים מאוד', tr: 'naim meod', zh: '很高兴认识你' },
+            { he: 'תּוֹדָה', unpointed: 'תודה', tr: 'toda', zh: '谢谢' }
+          ],
+          keyExpressions: ['שָׁלוֹם, אֲנִי…（你好，我是……）', 'נָעִים מְאוֹד（很高兴认识你）', 'אֵיךְ קוֹרְאִים לְךָ?（你叫什么名字？）'],
+          materialA: { title: '材料甲 · 见面名牌', he: 'שָׁלוֹם! אֲנִי נוֹעָה מִתֵּל אָבִיב.', zh: '你好！我是来自特拉维夫的诺亚。' },
+          materialB: { title: '材料乙 · 自我介绍卡', he: 'נָעִים מְאוֹד! אֲנִי דָּנִי.', zh: '很高兴认识你！我是丹尼。' },
+          lessons: [
+            {
+              id: 'pre-a1-u1-l1', number: 1, title: '第一句问候与自我介绍',
+              scenario: '你在特拉维夫语言角的门口遇见新同学，互相问好并介绍名字。',
+              speakingFocus: '用 שָׁלוֹם 打招呼并用 אֲנִי 报出名字',
+              listenQuestion: '先听一遍对话：两位新朋友分别叫什么名字？',
+              activeVocab: [
+                { he: 'שָׁלוֹם', unpointed: 'שלום', tr: 'shalom', zh: '你好 / 再见' },
+                { he: 'אֲנִי', unpointed: 'אני', tr: 'ani', zh: '我' },
+                { he: 'נָעִים מְאוֹד', unpointed: 'נעים מאוד', tr: 'naim meod', zh: '很高兴认识你' }
+              ],
+              scenes: [
+                {
+                  label: '主对话',
+                  lines: [
+                    { speaker: '诺亚', isLearner: false, he: 'שָׁלוֹם! אֲנִי נוֹעָה.', unpointed: 'שלום! אני נועה.', tr: 'shalom! ani Noa.', zh: '你好！我是诺亚。', note: '现代希伯来语现在时省略“是”（be 动词），直接说 אֲנִי + 名字即可。' },
+                    { speaker: '你', isLearner: true, he: 'שָׁלוֹם נוֹעָה, אֲנִי דָּנִי.', unpointed: 'שלום נועה, אני דני.', tr: 'shalom Noa, ani Dani.', zh: '你好诺亚，我是丹尼。', hint: 'שָׁלוֹם…' },
+                    { speaker: '诺亚', isLearner: false, he: 'נָעִים מְאוֹד, דָּנִי!', unpointed: 'נעים מאוד, דני!', tr: 'naim meod, Dani!', zh: '很高兴认识你，丹尼！', note: 'נָעִים מְאוֹד 字面意思是“非常愉快”，是初次见面最常用的客套话。' },
+                    { speaker: '你', isLearner: true, he: 'נָעִים מְאוֹד! תּוֹדָה.', unpointed: 'נעים מאוד! תודה.', tr: 'naim meod! toda.', zh: '我也很高兴认识你！谢谢。', hint: 'נָעִים…' }
+                  ]
+                },
+                {
+                  label: '换角再说',
+                  lines: [
+                    { speaker: '你', isLearner: true, he: 'שָׁלוֹם! אֲנִי דָּנִי.', unpointed: 'שלום! אני דני.', tr: 'shalom! ani Dani.', zh: '你好！我是丹尼。', hint: 'שָׁלוֹם…' },
+                    { speaker: '诺亚', isLearner: false, he: 'שָׁלוֹם דָּנִי, נָעִים מְאוֹד!', unpointed: 'שלום דני, נעים מאוד!', tr: 'shalom Dani, naim meod!', zh: '你好丹尼，很高兴认识你！' }
+                  ]
+                }
+              ],
+              challengePrompt: '对方微笑着说「שָׁלוֹם! אֲנִי נוֹעָה」，最自然的回应是？',
+              challengeOptions: [
+                { he: 'שָׁלוֹם נוֹעָה, אֲנִי דָּנִי.', unpointed: 'שלום נועה, אני דני.', zh: '你好诺亚，我是丹尼。', ok: true },
+                { he: 'אֶפְשָׁר מַיִם בְּבַקָּשָׁה?', unpointed: 'אפשר מים בבקשה?', zh: '请问可以来点水吗？', ok: false },
+                { he: 'אֶת הַחֶשְׁבּוֹן בְּבַקָּשָׁה.', unpointed: 'את החשבון בבקשה.', zh: '请结账。', ok: false }
+              ],
+              transferTask: '假设你在咖啡馆拼桌认识了一位以色列朋友，主动用希伯来语向对方问好并报出你的真实名字。',
+              transferReference: '参考：שָׁלוֹם! אֲנִי [你的名字]. נָעִים מְאוֹד!',
+              grammarNote: '希伯来语现在时陈述句不需要系动词“是”，主语代词 אֲנִי（我）直接接名字或身份即可构成完整句子。'
+            },
+            {
+              id: 'pre-a1-u1-l2', number: 2, title: '听漏时请对方再说一遍',
+              scenario: '街头有点嘈杂，你没听清对方说的名字，礼貌请对方慢一点再说一遍。',
+              speakingFocus: '使用 סְלִיחָה 和 עוֹד פַּעַם 请求重复',
+              listenQuestion: '听一听：当没听清时，说话人用了哪两个词请求重复？',
+              activeVocab: [
+                { he: 'סְלִיחָה', unpointed: 'סליחה', tr: 'slicha', zh: '不好意思 / 请问' },
+                { he: 'עוֹד פַּעַם', unpointed: 'עוד פעם', tr: 'od paam', zh: '再一次' },
+                { he: 'לְאַט', unpointed: 'לאט', tr: 'leat', zh: '慢一点' }
+              ],
+              scenes: [
+                {
+                  label: '主对话',
+                  lines: [
+                    { speaker: '路人', isLearner: false, he: 'שָׁלוֹם, אֲנִי יוֹתָם.', unpointed: 'שלום, אני יותם.', tr: 'shalom, ani Yotam.', zh: '你好，我是约坦。' },
+                    { speaker: '你', isLearner: true, he: 'סְלִיחָה, אֶפְשָׁר עוֹד פַּעַם לְאַט?', unpointed: 'סליחה, אפשר עוד פעם לאט?', tr: 'slicha, efshar od paam leat?', zh: '不好意思，可以慢一点再说一次吗？', hint: 'סְלִיחָה…', note: 'אֶפְשָׁר（可以……吗）是最万能的礼貌请求句首。' },
+                    { speaker: '路人', isLearner: false, he: 'בְּוַדַּאי! אֲנִי יוֹתָם.', unpointed: 'בוודאי! אני יותם.', tr: 'bevadai! ani Yotam.', zh: '当然！我是约坦。' }
+                  ]
+                }
+              ],
+              challengePrompt: '对方语速太快你没听清，应该怎么礼貌开口？',
+              challengeOptions: [
+                { he: 'סְלִיחָה, אֶפְשָׁר עוֹד פַּעַם לְאַט?', unpointed: 'סליחה, אפשר עוד פעם לאט?', zh: '不好意思，可以慢一点再说一次吗？', ok: true },
+                { he: 'זֶה מְאוֹד טָעִים!', unpointed: 'זה מאוד טעים!', zh: '这非常好吃！', ok: false }
+              ],
+              transferTask: '想象在车站广播听漏了站名，请身旁乘客慢一点重复一遍。',
+              transferReference: '参考：סְלִיחָה, אֶפְשָׁר עוֹד פַּעַם לְאַט בְּבַקָּשָׁה?',
+              grammarNote: '请求重复时把 סְלִיחָה（不好意思）放在句首，接 אֶפְשָׁר + 动词/副词，语气自然又礼貌。'
+            },
+            {
+              id: 'pre-a1-u1-l3', number: 3, title: '点一杯咖啡或冷水',
+              scenario: '坐进街角咖啡馆，礼貌向店员要一杯冰水或热拿铁。',
+              speakingFocus: '用 אֶפְשָׁר… בְּבַקָּשָׁה 点饮品',
+              listenQuestion: '听听看：顾客最终点了什么饮品？',
+              activeVocab: [
+                { he: 'אֶפְשָׁר', unpointed: 'אפשר', tr: 'efshar', zh: '可以……吗' },
+                { he: 'קָפֶה', unpointed: 'קפה', tr: 'kafe', zh: '咖啡' },
+                { he: 'מַיִם קָרִים', unpointed: 'מים קרים', tr: 'mayim karim', zh: '冰水' }
+              ],
+              scenes: [
+                {
+                  label: '主对话',
+                  lines: [
+                    { speaker: '店员', isLearner: false, he: 'בֹּקֶר טוֹב! מָה לְהָכִין לְךָ?', unpointed: 'בוקר טוב! מה להכין לך?', tr: 'boker tov! ma lehachin lecha?', zh: '早上好！想来点什么？' },
+                    { speaker: '你', isLearner: true, he: 'אֶפְשָׁר קָפֶה וּמַיִם קָרִים בְּבַקָּשָׁה?', unpointed: 'אפשר קפה ומים קרים בבקשה?', tr: 'efshar kafe umayim karim bevakasha?', zh: '请问可以来一杯咖啡和冰水吗？', hint: 'אֶפְשָׁר…' }
+                  ]
+                }
+              ],
+              challengePrompt: '想礼貌点一杯冰水，应该说？',
+              challengeOptions: [
+                { he: 'אֶפְשָׁר מַיִם קָרִים בְּבַקָּשָׁה?', unpointed: 'אפשר מים קרים בבקשה?', zh: '请问可以来一杯冰水吗？', ok: true },
+                { he: 'נָעִים מְאוֹד!', unpointed: 'נעים מאוד!', zh: '很高兴认识你！', ok: false }
+              ],
+              transferTask: '把冰水换成热咖啡或茶，完整说出一句点单请求。',
+              transferReference: '参考：אֶפְשָׁר קָפֶה בְּבַקָּשָׁה? תּוֹדָה!',
+              grammarNote: '希伯来语形容词放在名词后面并保持性数一致：מַיִם（水，复数）+ קָרִים（冷的，阳性复数）。'
+            }
+          ]
+        },
+        {
+          id: 'pre-a1-u2', number: 2, title: '在咖啡馆看菜单与点单',
+          summary: '看懂常见饮品词，点单并礼貌表达感谢与结账。',
+          unitTask: '独立完成从要菜单到结账的完整小对话。',
+          coreWords: [
+            { he: 'תַּפְרִיט', unpointed: 'תפריט', tr: 'tafrit', zh: '菜单' },
+            { he: 'קָפֶה הָפוּךְ', unpointed: 'קפה הפוך', tr: 'kafe hafuch', zh: '奶咖' },
+            { he: 'חֶשְׁבּוֹן', unpointed: 'חשבון', tr: 'cheshbon', zh: '账单' }
+          ],
+          keyExpressions: ['אֶפְשָׁר תַּפְרִיט?（可以给我菜单吗？）', 'אֶת הַחֶשְׁבּוֹן בְּבַקָּשָׁה（请结账）'],
+          lessons: [
+            {
+              id: 'pre-a1-u2-l1', number: 1, title: '礼貌要菜单',
+              scenario: '入座后向店员要一份菜单。',
+              speakingFocus: 'אֶפְשָׁר תַּפְרִיט בְּבַקָּשָׁה?',
+              listenQuestion: '顾客向店员要了什么？',
+              activeVocab: [{ he: 'תַּפְרִיט', unpointed: 'תפריט', tr: 'tafrit', zh: '菜单' }],
+              scenes: [{ label: '主对话', lines: [{ speaker: '店员', isLearner: false, he: 'שָׁלוֹם! אֵיךְ אֶפְשָׁר לַעֲזֹר?', unpointed: 'שלום! איך אפשר לעזור?', tr: 'shalom! eich efshar laazor?', zh: '你好！有什么可以帮你？' }, { speaker: '你', isLearner: true, he: 'אֶפְשָׁר תַּפְרִיט בְּבַקָּשָׁה?', unpointed: 'אפשר תפריט בבקשה?', tr: 'efshar tafrit bevakasha?', zh: '请问可以给我一份菜单吗？', hint: 'אֶפְשָׁר…' }] }],
+              challengePrompt: '坐下后想看菜单，怎么说？',
+              challengeOptions: [
+                { he: 'אֶפְשָׁר תַּפְרִיט בְּבַקָּשָׁה?', unpointed: 'אפשר תפריט בבקשה?', zh: '请问可以给我一份菜单吗？', ok: true },
+                { he: 'לְהִתְרָאוֹת!', unpointed: 'להתראות!', zh: '再见！', ok: false }
+              ],
+              transferTask: '向服务员同时要菜单和一杯冷水。',
+              transferReference: '参考：אֶפְשָׁר תַּפְרִיט וּמַיִם קָרִים בְּבַקָּשָׁה?',
+              grammarNote: '连接词 וְ / וּ（和）直接附着在第二个名词词首，不需要空格。'
+            }
+          ]
+        },
+        {
+          id: 'pre-a1-u3', number: 3, title: '数字、时间与问路起步',
+          summary: '听懂常见数字与方向提示，完成简单问路。',
+          unitTask: '问清去车站或集市的方向。',
+          coreWords: [
+            { he: 'אֵיפֹה', unpointed: 'איפה', tr: 'eifo', zh: '在哪里' },
+            { he: 'יָשָׁר', unpointed: 'ישר', tr: 'yashar', zh: '直走' },
+            { he: 'שׁוּק', unpointed: 'שוק', tr: 'shuk', zh: '集市' }
+          ],
+          keyExpressions: ['אֵיפֹה הַשּׁוּק?（集市在哪里？）', 'יָשָׁר וְיָמִינָה（直走然后右转）'],
+          lessons: [
+            {
+              id: 'pre-a1-u3-l1', number: 1, title: '问清去集市的路',
+              scenario: '在老城巷口向当地人问去集市怎么走。',
+              speakingFocus: '用 אֵיפֹה 提问地点',
+              listenQuestion: '听听看：集市在哪个方向？',
+              activeVocab: [{ he: 'אֵיפֹה', unpointed: 'איפה', tr: 'eifo', zh: '在哪里' }],
+              scenes: [{ label: '主对话', lines: [{ speaker: '你', isLearner: true, he: 'סְלִיחָה, אֵיפֹה הַשּׁוּק?', unpointed: 'סליחה, איפה השוק?', tr: 'slicha, eifo hashuk?', zh: '请问集市在哪里？', hint: 'סְלִיחָה…' }, { speaker: '向导', isLearner: false, he: 'יָשָׁר וְאָז יָמִינָה.', unpointed: 'ישר ואז ימינה.', tr: 'yashar veaz yemina.', zh: '直走然后右转。' }] }],
+              challengePrompt: '想问“集市在哪里”，应该说？',
+              challengeOptions: [
+                { he: 'סְלִיחָה, אֵיפֹה הַשּׁוּק?', unpointed: 'סליחה, איפה השוק?', zh: '请问集市在哪里？', ok: true },
+                { he: 'תּוֹדָה רַבָּה!', unpointed: 'תודה רבה!', zh: '非常感谢！', ok: false }
+              ],
+              transferTask: '把“集市”换成“火车站”（הַתַּחֲנָה）问一次路。',
+              transferReference: '参考：סְלִיחָה, אֵיפֹה הַתַּחֲנָה?',
+              grammarNote: '定冠词 הַ（这/那）直接加在名词前，如 שׁוּק → הַשּׁוּק（那个集市）。'
+            }
+          ]
+        }
+      ]
+    },
+    { code: 'A1', name: '我与日常生活', title: '我与日常生活', unlocked: true, entryRequirement: '已能识别常见元音点与日常短句', exitTask: '读懂一条邀约，回复时间地点，到店后听懂简单追问并独立点单。', units: [] },
+    { code: 'A2', name: '办好日常小事', title: '办好日常小事', unlocked: false, entryRequirement: '完成 A1 或通过跳级考核', exitTask: '处理一次改约或售罄变化，听清新安排并发消息确认。', units: [] },
+    { code: 'B1', name: '独立解决问题', title: '独立解决问题', unlocked: false, entryRequirement: '完成 A2 或通过跳级考核', exitTask: '处理交通或住宿变动，为同伴说明可行安排并回应追问。', units: [] },
+    { code: 'B2', name: '参与讨论', title: '参与讨论', unlocked: false, entryRequirement: '完成 B1 或通过跳级考核', exitTask: '比较两种方案，在讨论后写出有依据、有取舍的书面建议。', units: [] },
+    { code: 'C1', name: '学习与专业交流', title: '学习与专业交流', unlocked: false, entryRequirement: '完成 B2 或通过跳级考核', exitTask: '主持一次专题讨论，写决策摘要并面向不同受众作口头说明。', units: [] },
+    { code: 'C2', name: '精确而灵活地表达', title: '精确而灵活地表达', unlocked: false, entryRequirement: '完成 C1 或通过跳级考核', exitTask: '综合有分歧的材料，接受临场追问，并为两类读者改写。', units: [] }
+  ];
+
+  function getCourseStage(code) {
+    return COURSE_STAGES.find(s => s.code === code) || COURSE_STAGES[0];
+  }
+  function getCoursePack(packId) {
+    return CONTENT_PACKS.find(p => p.id === packId) || CONTENT_PACKS[0];
+  }
+  function courseStageLessons(stage) {
+    return (stage.units || []).flatMap(u => u.lessons.map(l => ({ unit: u, lesson: l })));
+  }
+  function completedCountInStage(stage) {
+    return courseStageLessons(stage).filter(({ lesson }) => !!state.course.completedLessons[lesson.id]).length;
+  }
+
   function renderWordsTab() {
     const f = state.wordFilter;
+    const pinnedPacks = state.pinnedPackIds.map(id => CONTENT_PACKS.find(p => p.id === id)).filter(Boolean);
+    const activePack = pinnedPacks.find(p => p.id === state.activePackId) || pinnedPacks[0] || CONTENT_PACKS[0];
     const list = filteredWords();
     const learnedAll = learnedWordsList();
     const masteredWordsCount = WORDS.filter(w => w.mastery === 'mastered').length;
@@ -1650,19 +1950,28 @@
       <div class="view-enter space-y-3.5">
         <div class="flex items-start justify-between gap-2 pt-1">
           <div>
-            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">VOCABULARY · 1,053 词库</p>
-            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">词库与情景阅读</h2>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">词库与内容</p>
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">内容库</h2>
           </div>
           ${renderTopProfileButton()}
         </div>
 
-        <div class="p-1 rounded-full grid grid-cols-3 text-xs font-semibold" style="background: var(--p-inset);">
-          ${[['words', '单词'], ['phrases', '情景短语'], ['reading', '阅读']].map(([k, t]) => `
-            <button data-words-mode="${k}" class="spring-tap py-2 rounded-full ${state.wordsMode === k ? 'liquid-pill-active font-bold' : ''}" style="color: ${state.wordsMode === k ? 'var(--p-ink)' : 'var(--p-muted)'};">${t}</button>
-          `).join('')}
+        <!-- Pinned Content Packs Bar (Matches iOS WordsView.frequencyTierBar) -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${pinnedPacks.map(pack => {
+            const active = activePack.id === pack.id;
+            return `
+              <button data-pack-select="${pack.id}" class="spring-tap px-3 py-2 rounded-[11px] text-xs font-semibold whitespace-nowrap flex items-center gap-1 shrink-0" style="${active ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-ink);'}">
+                <span>${pack.icon}</span><span>${pack.shortTitle}</span>
+              </button>
+            `;
+          }).join('')}
+          <button id="btn-open-pack-manager" class="spring-tap px-3 py-2 rounded-[11px] text-xs font-semibold whitespace-nowrap flex items-center gap-1 shrink-0" style="background:color-mix(in srgb, var(--p-accent) 14%, transparent);color:var(--p-accent);">
+            <span>⊞</span><span>包管理</span>
+          </button>
         </div>
 
-        ${state.wordsMode === 'words' ? `
+        ${activePack.kind === 'course' ? renderCoursePackPreview(activePack) : activePack.kind === 'phrases' ? renderPhrasesView() : activePack.kind === 'readings' ? renderReadingListView() : `
           <!-- Learned Words Quick Entry Banner -->
           <button id="btn-open-learned-words" class="spring-tap alef-card w-full p-3.5 flex items-center justify-between gap-3 text-left">
             <div class="flex items-center gap-3 min-w-0">
@@ -1697,7 +2006,7 @@
                 const b = masteryBadge(w.mastery);
                 return `
                   <div class="alef-card p-3 flex ${f.cardLayout ? 'flex-col gap-2' : 'items-center gap-2.5'}">
-                    ${!f.cardLayout ? `<button data-cycle-word="${w.id}" class="spring-tap w-8 h-8 rounded-xl text-xs font-bold shrink-0" style="background:${b.bg};color:${b.color};">${b.icon}</button>` : ''}
+                    ${!f.cardLayout && w.mastery !== 'unlearned' ? `<button data-cycle-word="${w.id}" class="spring-tap w-8 h-8 rounded-xl text-xs font-bold shrink-0" style="background:${b.bg};color:${b.color};">${b.icon}</button>` : ''}
                     <button data-open-word="${w.id}" class="spring-tap flex-1 min-w-0 flex ${f.cardLayout ? 'flex-col items-stretch gap-2' : 'items-center justify-between gap-2'} text-left">
                       ${f.cardLayout ? `
                         <div class="w-full rounded-xl px-2.5 py-2.5 text-center border" style="background: var(--p-inset); border-color: var(--p-border);">
@@ -1716,7 +2025,7 @@
                       `}
                     </button>
                     <div class="flex items-center ${f.cardLayout ? 'justify-between pt-2 border-t' : 'gap-1'} shrink-0" style="${f.cardLayout ? 'border-color: var(--p-border);' : ''}">
-                      ${f.cardLayout ? `<button data-cycle-word="${w.id}" class="spring-tap px-2 h-8 rounded-full text-xs font-bold" style="background:${b.bg};color:${b.color};">${b.icon}</button>` : ''}
+                      ${f.cardLayout && w.mastery !== 'unlearned' ? `<button data-cycle-word="${w.id}" class="spring-tap px-2 h-8 rounded-full text-xs font-bold" style="background:${b.bg};color:${b.color};">${b.icon}</button>` : ''}
                       <button data-speak-word="${w.id}" class="spring-tap w-8 h-8 rounded-full text-xs" style="background:var(--p-inset);color:var(--p-accent);">🔊</button>
                       <button data-fav-word="${w.id}" class="spring-tap w-8 h-8 rounded-full text-sm" style="color:${w.fav ? 'var(--p-warn)' : 'var(--p-muted)'};">${w.fav ? '★' : '☆'}</button>
                     </div>
@@ -1725,9 +2034,733 @@
               }).join('')}
             </div>
           `}
-        ` : state.wordsMode === 'phrases' ? renderPhrasesView() : renderReadingListView()}
+        `}
       </div>
     `;
+  }
+
+  function renderCoursePackPreview(pack) {
+    const stage = getCourseStage(pack.stages[0]);
+    const done = completedCountInStage(stage);
+    const total = pack.totalLessons || 24;
+    const pct = Math.min(100, Math.round((done / Math.max(1, total)) * 100));
+    const nextItem = courseStageLessons(stage).find(({ lesson }) => !state.course.completedLessons[lesson.id]) || courseStageLessons(stage)[0];
+    return `
+      <div class="space-y-3.5">
+        <div class="alef-hero p-4 text-white space-y-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-full border-[3px] border-white/30 flex items-center justify-center font-extrabold text-xs shrink-0" style="background:rgba(255,255,255,0.14);">${pct}%</div>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-white/85">${pack.title} · ${pack.stages.join(' / ')}</p>
+              <h3 class="text-lg font-extrabold leading-tight">${stage.title}</h3>
+              <p class="text-[11px] text-white/85 tabular-nums">本包已学 ${done} / ${total} 课</p>
+            </div>
+          </div>
+          <p class="text-xs text-white/90 leading-relaxed">${pack.subtitle}</p>
+          <div class="grid ${nextItem ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button data-open-course-home="${pack.id}" class="spring-tap py-2.5 px-3 rounded-[14px] bg-white text-xs font-bold" style="color:var(--p-accent);">🗺 进入课程空间</button>
+            ${nextItem ? `<button data-open-course-lesson="${nextItem.unit.id}|${nextItem.lesson.id}|${stage.code}" class="spring-tap py-2.5 px-3 rounded-[14px] text-xs font-bold text-white border border-white/30" style="background:rgba(255,255,255,0.2);">▶ 继续上课</button>` : ''}
+          </div>
+        </div>
+
+        ${stage.units.length ? `
+          <div class="alef-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold">${stage.code} 单元速览</span>
+              <button data-open-course-home="${pack.id}" class="text-xs font-bold" style="color:var(--p-accent);">全部单元 ›</button>
+            </div>
+            <div class="space-y-2">
+              ${stage.units.slice(0, 3).map(u => `
+                <button data-open-course-unit="${u.id}|${stage.code}" class="spring-tap w-full p-2.5 rounded-[14px] flex items-center gap-2.5 text-left" style="background:var(--p-inset);">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0" style="background:color-mix(in srgb, var(--p-accent) 16%, transparent);color:var(--p-accent);">${String(u.number).padStart(2, '0')}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold truncate">${u.title}</p>
+                    <p class="text-[11px] truncate" style="color:var(--p-muted);">${u.coreWords.map(w => state.wordFilter.niqqud ? w.he : w.unpointed).join(' · ')}</p>
+                  </div>
+                  <span class="text-xs" style="color:var(--p-muted);">›</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderPackManagerView() {
+    const pinnedCount = state.pinnedPackIds.length;
+    const dailyPack = CONTENT_PACKS.find(p => p.id === state.dailyPackId);
+    return `
+      <div class="view-enter space-y-3.5">
+        ${backHeader('包管理')}
+        <div class="alef-card p-3 flex items-center gap-2.5">
+          <span class="text-base" style="color:var(--p-accent);">📌</span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold">已固定 ${pinnedCount} 个学习包到内容库顶部</p>
+            <p class="text-[11px]" style="color:var(--p-muted);">今日记词：${dailyPack ? dailyPack.title : '未选择'} · 点按图钉固定，点按卡片进入</p>
+          </div>
+        </div>
+        ${PACK_GROUPS.map(g => {
+          const packs = CONTENT_PACKS.filter(p => p.group === g.id);
+          return `
+            <div class="space-y-2">
+              <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">${g.title}</p>
+              <div class="grid grid-cols-2 gap-2">
+                ${packs.map(pack => {
+                  const pinned = state.pinnedPackIds.includes(pack.id);
+                  const isDaily = pack.kind === 'words' && state.dailyPackId === pack.id;
+                  const stageLabel = pack.stages ? pack.stages.join(' · ') : '';
+                  return `
+                    <div class="alef-card p-3 space-y-2 border" style="border-color:${isDaily ? pack.tint : 'var(--p-border)'};">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold" style="background:${pack.tint}20;color:${pack.tint};">${pack.icon} ${pack.shortTitle}</span>
+                        <button data-pm-pin="${pack.id}" class="spring-tap w-7 h-7 rounded-full text-[11px] flex items-center justify-center" style="${pinned ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}" aria-label="固定">📌</button>
+                      </div>
+                      <button data-pm-open="${pack.id}" class="spring-tap w-full text-left space-y-1.5">
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <p class="text-xs font-extrabold leading-snug">${pack.title}</p>
+                          ${isDaily ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold" style="background:color-mix(in srgb, var(--p-accent) 16%, transparent);color:var(--p-accent);">今日</span>` : ''}
+                        </div>
+                        <p class="text-[10.5px] line-clamp-2 leading-snug" style="color:var(--p-muted);">${pack.subtitle}</p>
+                        ${pack.kind === 'course' ? `
+                          <div class="flex items-center justify-between text-[10px] font-semibold pt-1" style="color:var(--p-muted);">
+                            <span>${stageLabel}</span>
+                            <span>${pack.totalLessons} 课</span>
+                          </div>
+                        ` : pack.kind === 'words' ? `
+                          <div class="flex items-center justify-between text-[10px] font-semibold pt-1" style="color:var(--p-muted);">
+                            <span>${WORDS.length} 词</span>
+                            <span>已掌握 ${WORDS.filter(w => w.mastery === 'mastered').length}</span>
+                          </div>
+                        ` : ''}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function bindPackManagerEvents() {
+    document.querySelectorAll('[data-pm-pin]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-pm-pin');
+      if (state.pinnedPackIds.includes(id)) {
+        if (state.pinnedPackIds.length > 1) state.pinnedPackIds = state.pinnedPackIds.filter(x => x !== id);
+      } else {
+        state.pinnedPackIds.push(id);
+      }
+      renderAll();
+    }));
+    document.querySelectorAll('[data-pm-open]').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-pm-open');
+      const pack = getCoursePack(id);
+      if (pack.kind === 'course') {
+        state.course.activePackId = id;
+        state.course.selectedCode = pack.stages[0];
+        pushView('courseHome');
+      } else {
+        if (!state.pinnedPackIds.includes(id)) state.pinnedPackIds.push(id);
+        state.activePackId = id;
+        popView();
+      }
+    }));
+  }
+
+  function openCourseLesson(stageCode, unitId, lessonId) {
+    const c = state.course;
+    c.selectedCode = stageCode;
+    c.activeUnitId = unitId;
+    c.activeLessonId = lessonId;
+    c.act = 1;
+    c.heardWarmup = false;
+    c.warmupVocabOpen = false;
+    c.dialogueMode = 'roleplay';
+    c.showTranslation = true;
+    c.dialogueScene = 0;
+    c.visibleCount = 1;
+    c.replyInputMode = 'choose';
+    c.wrongReplyIdx = null;
+    c.revealedBlind = [];
+    c.peekedHints = [];
+    c.expandedNotes = [];
+    c.pickedChallenge = null;
+    c.showTransferRef = false;
+    c.selectedEval = null;
+    const stage = getCourseStage(stageCode);
+    const unit = stage.units.find(u => u.id === unitId) || stage.units[0];
+    const lesson = unit?.lessons.find(l => l.id === lessonId) || unit?.lessons[0];
+    const firstLine = lesson?.scenes?.[0]?.lines?.[0];
+    if (firstLine && firstLine.isLearner) c.visibleCount = 0;
+    pushView('courseLesson');
+  }
+
+  function renderCourseHomeView() {
+    const c = state.course;
+    const pack = getCoursePack(c.activePackId);
+    const visibleStages = COURSE_STAGES.filter(s => !pack || pack.stages.includes(s.code));
+    const stage = getCourseStage(c.selectedCode);
+    const allLessons = courseStageLessons(stage);
+    const doneCount = completedCountInStage(stage);
+    const totalCount = Math.max(1, allLessons.length);
+    const pct = Math.round((doneCount / totalCount) * 100);
+    const nextItem = allLessons.find(({ lesson }) => !c.completedLessons[lesson.id]) || allLessons[0];
+
+    return `
+      <div class="view-enter space-y-3.5">
+        ${backHeader(pack ? pack.title : '现代希伯来语课程')}
+
+        <!-- Stage Switcher -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          ${COURSE_STAGES.map(s => {
+            const active = s.code === stage.code;
+            return `
+              <button data-ch-stage="${s.code}" class="spring-tap px-3 py-2 rounded-[14px] text-left shrink-0" style="${active ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:' + (s.unlocked ? 'var(--p-ink)' : 'var(--p-muted)') + ';'}">
+                <div class="flex items-center gap-1 text-xs font-extrabold">
+                  ${!s.unlocked ? '<span>🔒</span>' : ''}<span>${s.code}</span>
+                </div>
+                <p class="text-[10px] ${active ? 'opacity-90' : 'opacity-75'}">${s.name}</p>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${!stage.unlocked ? `
+          <div class="alef-card p-4 space-y-2.5 border" style="border-color:color-mix(in srgb, var(--p-accent) 40%, transparent);">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-extrabold">🔒 CEFR ${stage.code} · ${stage.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--p-inset);color:var(--p-muted);">未解锁</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color:var(--p-muted);">完成前置阶段课程后自动解锁，或通过跳级考核直接解锁。</p>
+            <p class="text-xs leading-relaxed" style="color:var(--p-ink);">阶段结业任务：${stage.exitTask}</p>
+          </div>
+        ` : stage.units.length === 0 ? `
+          <div class="alef-card p-4 space-y-2">
+            <span class="text-xs font-bold" style="color:var(--p-accent);">CEFR ${stage.code} · ${stage.name}</span>
+            <p class="text-xs" style="color:var(--p-muted);">原型图已内置 Pre-A1 完整单元与四幕课堂演示，点击上方「Pre-A1」可体验完整交互。</p>
+            <button data-ch-stage="Pre-A1" class="spring-tap px-3.5 py-2 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">查看 Pre-A1 演示</button>
+          </div>
+        ` : `
+          <!-- Clean Stage Hero Card (Synced with StudyCourseHomeView) -->
+          <div class="alef-hero p-4 text-white space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-full border-[3px] border-white/30 flex items-center justify-center font-extrabold text-xs shrink-0" style="background:rgba(255,255,255,0.14);">${pct}%</div>
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-white/85">CEFR ${stage.code}</p>
+                <h3 class="text-xl font-extrabold leading-tight">${stage.title}</h3>
+                <p class="text-xs text-white/90 tabular-nums">已完成 ${doneCount} / ${allLessons.length} 课</p>
+              </div>
+            </div>
+            ${stage.entryRequirement ? `<p class="text-[11px] text-white/90">🏁 起点要求：${stage.entryRequirement}</p>` : ''}
+            ${nextItem ? `
+              <button data-ch-next="${nextItem.unit.id}|${nextItem.lesson.id}" class="spring-tap w-full p-3 rounded-2xl flex items-center gap-2.5 text-left border border-white/30" style="background:rgba(255,255,255,0.18);">
+                <span class="text-lg">▶</span>
+                <div class="flex-1 min-w-0">
+                  <p class="text-[10px] font-semibold text-white/85">下一节 · 单元 ${String(nextItem.unit.number).padStart(2, '0')} 第 ${String(nextItem.lesson.number).padStart(2, '0')} 课</p>
+                  <p class="text-xs font-extrabold truncate">${nextItem.lesson.title}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-white text-[11px] font-bold shrink-0" style="color:var(--p-accent);">上课 ›</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">学习路径（共 ${stage.units.length} 单元 · ${allLessons.length} 课）</p>
+
+          <div class="space-y-2.5">
+            ${stage.units.map(u => {
+              const uDone = u.lessons.filter(l => !!c.completedLessons[l.id]).length;
+              const isDone = u.lessons.length > 0 && uDone === u.lessons.length;
+              const isCurrent = nextItem && nextItem.unit.id === u.id;
+              return `
+                <div class="flex items-stretch gap-2.5">
+                  <div class="flex flex-col items-center gap-1 pt-1">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0" style="${isDone ? 'background:var(--p-success);color:#fff;' : isCurrent ? 'background:var(--p-accent);color:#fff;' : 'background:var(--p-inset);color:var(--p-muted);'}">${isDone ? '✓' : String(u.number).padStart(2, '0')}</span>
+                    <span class="w-0.5 flex-1 rounded-full" style="background:var(--p-border);"></span>
+                  </div>
+                  <button data-ch-unit="${u.id}" class="spring-tap alef-card flex-1 p-3 text-left space-y-2 border" style="border-color:${isCurrent ? 'var(--p-accent)' : 'var(--p-border)'};">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <p class="text-sm font-extrabold">${u.title}</p>
+                        <p class="text-[11px] mt-0.5 leading-snug" style="color:var(--p-muted);">${u.summary}</p>
+                      </div>
+                      <span class="text-[11px] font-bold tabular-nums shrink-0" style="color:${isDone ? 'var(--p-success)' : 'var(--p-muted)'};">${uDone}/${u.lessons.length}</span>
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                      ${u.coreWords.map(w => `
+                        <span class="px-2 py-0.5 rounded-full text-[10.5px] whitespace-nowrap shrink-0 flex items-center gap-1" style="background:var(--p-inset);">
+                          <span class="hebrew-print font-bold">${state.wordFilter.niqqud ? w.he : w.unpointed}</span>
+                          <span style="color:var(--p-muted);">${w.zh}</span>
+                        </span>
+                      `).join('')}
+                    </div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Collapsible Capstone -->
+          <div class="alef-card p-3.5 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0" style="background:var(--p-warn-bg);">🏆</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold">${stage.code} 阶段结业交付任务</p>
+                <p class="text-[11px] mt-0.5 leading-relaxed" style="color:var(--p-muted);">${stage.exitTask}</p>
+              </div>
+            </div>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function bindCourseHomeEvents() {
+    document.querySelectorAll('[data-ch-stage]').forEach(b => b.addEventListener('click', () => {
+      state.course.selectedCode = b.getAttribute('data-ch-stage');
+      renderAll();
+    }));
+    document.querySelectorAll('[data-ch-unit]').forEach(b => b.addEventListener('click', () => {
+      state.course.activeUnitId = b.getAttribute('data-ch-unit');
+      state.course.unitRefOpen = false;
+      pushView('courseUnit');
+    }));
+    document.querySelectorAll('[data-ch-next]').forEach(b => b.addEventListener('click', () => {
+      const [unitId, lessonId] = b.getAttribute('data-ch-next').split('|');
+      openCourseLesson(state.course.selectedCode, unitId, lessonId);
+    }));
+  }
+
+  function renderCourseUnitView() {
+    const c = state.course;
+    const stage = getCourseStage(c.selectedCode);
+    const unit = stage.units.find(u => u.id === c.activeUnitId) || stage.units[0];
+    if (!unit) return `<div class="view-enter">${backHeader('单元')}</div>`;
+    const showNiqqud = state.wordFilter.niqqud;
+
+    return `
+      <div class="view-enter space-y-3.5">
+        ${backHeader(`单元 ${String(unit.number).padStart(2, '0')}`)}
+
+        <!-- Compact Unit Header -->
+        <div class="alef-card p-3.5 space-y-1.5 border" style="border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-extrabold" style="color:var(--p-accent);">${stage.code} · 单元 ${String(unit.number).padStart(2, '0')}</span>
+            <span style="color:var(--p-muted);">共 ${unit.lessons.length} 课</span>
+          </div>
+          <h3 class="text-lg font-extrabold">${unit.title}</h3>
+          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">${unit.summary}</p>
+        </div>
+
+        <!-- Lessons First (Reordered above unit reference materials!) -->
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">本单元课次</p>
+        <div class="space-y-2">
+          ${unit.lessons.map(lesson => {
+            const done = !!c.completedLessons[lesson.id];
+            return `
+              <button data-cu-lesson="${lesson.id}" class="spring-tap alef-card w-full p-3 flex items-start gap-2.5 text-left">
+                <span class="w-8 h-8 rounded-[10px] flex items-center justify-center text-xs font-extrabold shrink-0" style="${done ? 'background:var(--p-success-bg);color:var(--p-success);' : 'background:color-mix(in srgb, var(--p-accent) 14%, transparent);color:var(--p-accent);'}">${done ? '✓' : String(lesson.number).padStart(2, '0')}</span>
+                <div class="flex-1 min-w-0 space-y-1">
+                  <p class="text-sm font-extrabold leading-snug">${lesson.title}</p>
+                  <p class="text-[11px] line-clamp-2" style="color:var(--p-muted);">${lesson.speakingFocus}</p>
+                  ${done ? `<p class="text-[10.5px] font-bold" style="color:var(--p-success);">✓ 已完成</p>` : ''}
+                </div>
+                <span class="text-xs pt-1" style="color:var(--p-muted);">›</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Collapsible Unit Reference Materials -->
+        <div class="alef-card p-3.5 space-y-2.5">
+          <button id="btn-cu-toggle-ref" class="spring-tap w-full flex items-center justify-between text-xs font-extrabold">
+            <span>单元词卡与背景材料</span>
+            <span style="color:var(--p-accent);">${c.unitRefOpen ? '收起 ⌃' : '展开 ⌄'}</span>
+          </button>
+          ${c.unitRefOpen ? `
+            <div class="space-y-3 pt-1">
+              <div class="p-2.5 rounded-xl text-xs" style="background:var(--p-inset);">🎯 单元任务：${unit.unitTask}</div>
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-bold" style="color:var(--p-muted);">本单元核心词（点按发音）</p>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                  ${unit.coreWords.map(w => `
+                    <button onclick="window.__alefSpeak('${w.he}','${w.zh}')" class="spring-tap px-3 py-2 rounded-2xl border shrink-0 text-left space-y-0.5" style="background:var(--p-surface);border-color:var(--p-border);">
+                      <div class="flex items-center gap-1.5"><span class="hebrew-print text-lg font-bold">${showNiqqud ? w.he : w.unpointed}</span><span class="text-[10px]" style="color:var(--p-accent);">🔊</span></div>
+                      <p class="text-[10px]" style="color:var(--p-muted);">${w.tr} · ${w.zh}</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              ${unit.keyExpressions?.length ? `
+                <div class="p-2.5 rounded-xl space-y-1 text-xs" style="background:var(--p-inset);">
+                  <p class="text-[11px] font-bold" style="color:var(--p-muted);">要能说或写的表达</p>
+                  ${unit.keyExpressions.map(e => `<p>• ${e}</p>`).join('')}
+                </div>
+              ` : ''}
+              ${unit.materialA || unit.materialB ? `
+                <div class="space-y-2">
+                  <p class="text-[11px] font-bold" style="color:var(--p-muted);">情景材料</p>
+                  ${[unit.materialA, unit.materialB].filter(Boolean).map(m => `
+                    <div class="p-2.5 rounded-xl space-y-1" style="background:var(--p-inset);">
+                      <div class="flex items-center justify-between text-[10.5px] font-bold" style="color:var(--p-accent);">
+                        <span>${m.title}</span>
+                        <button onclick="window.__alefSpeak('${m.he}','${m.zh}')" class="text-xs">🔊</button>
+                      </div>
+                      <p class="hebrew-print text-base font-bold text-right">${m.he}</p>
+                      <p class="text-[11px]" style="color:var(--p-muted);">${m.zh}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindCourseUnitEvents() {
+    document.querySelectorAll('[data-cu-lesson]').forEach(b => b.addEventListener('click', () => {
+      openCourseLesson(state.course.selectedCode, state.course.activeUnitId, b.getAttribute('data-cu-lesson'));
+    }));
+    document.getElementById('btn-cu-toggle-ref')?.addEventListener('click', () => {
+      state.course.unitRefOpen = !state.course.unitRefOpen;
+      renderAll(false);
+    });
+  }
+
+  function getActiveCourseContext() {
+    const c = state.course;
+    const stage = getCourseStage(c.selectedCode);
+    const unit = stage.units.find(u => u.id === c.activeUnitId) || stage.units[0];
+    const lesson = unit?.lessons.find(l => l.id === c.activeLessonId) || unit?.lessons[0];
+    return { c, stage, unit, lesson };
+  }
+
+  function renderCourseLessonView() {
+    const { c, stage, unit, lesson } = getActiveCourseContext();
+    if (!lesson) return `<div class="view-enter">${backHeader('课程')}</div>`;
+    const showNiqqud = c.showNiqqud ?? state.wordFilter.niqqud;
+    const actNames = ['', '情景热身', '对话剧场', '实战演练', '课后小结'];
+    const scenes = lesson.scenes || [];
+    const curScene = scenes[c.dialogueScene] || scenes[0];
+    const lines = curScene ? curScene.lines : [];
+    const rate = c.slowAudio ? 0.68 : state.speechRate;
+    const heOf = (obj) => showNiqqud ? obj.he : obj.unpointed;
+
+    return `
+      <div class="view-enter space-y-3.5 pb-6">
+        ${backHeader(`第 ${String(lesson.number).padStart(2, '0')} 课`, `
+          <button id="btn-cl-niqqud" class="spring-tap liquid-glass-subtle px-2.5 py-1 rounded-full text-[11px] font-bold" style="color:${showNiqqud ? 'var(--p-accent)' : 'var(--p-muted)'};">${showNiqqud ? '元音点' : '无点'}</button>
+          <button id="btn-cl-slow" class="spring-tap liquid-glass-subtle w-8 h-7 rounded-full text-xs flex items-center justify-center" style="color:${c.slowAudio ? 'var(--p-accent)' : 'var(--p-muted)'};" title="慢速朗读">🐢</button>
+        `)}
+
+        <!-- 4-Act Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-4 gap-1.5">
+            ${[1, 2, 3, 4].map(step => `
+              <button data-cl-act="${step}" class="py-1.5">
+                <div class="h-1.5 rounded-full transition-all" style="background:${step <= c.act ? 'var(--p-accent)' : 'var(--p-inset)'};opacity:${step === c.act ? '1' : step < c.act ? '0.55' : '1'};"></div>
+              </button>
+            `).join('')}
+          </div>
+          <p class="text-[11px] font-bold" style="color:var(--p-accent);">${stage.code} · 单元 ${String(unit.number).padStart(2, '0')} · ${actNames[c.act]}</p>
+          <h3 class="text-lg font-extrabold leading-snug">${lesson.title}</h3>
+        </div>
+
+        ${c.act === 1 ? `
+          <!-- Act 1: Warm-up (Spoiler-free collapsed vocabulary) -->
+          <div class="alef-hero p-4 text-white space-y-2.5">
+            <p class="text-[11px] font-semibold text-white/85">${lesson.scenario}</p>
+            <p class="text-base font-extrabold leading-snug">${lesson.listenQuestion}</p>
+            <button id="btn-cl-warmup-play" class="spring-tap px-4 py-2 rounded-full bg-white text-xs font-extrabold inline-flex items-center gap-1.5" style="color:var(--p-accent);">
+              <span>▶</span><span>${c.heardWarmup ? '再听一次' : '听对话'}</span>
+            </button>
+          </div>
+          <div class="alef-card p-3.5 space-y-2">
+            <button id="btn-cl-vocab-toggle" class="spring-tap w-full flex items-center justify-between text-xs font-extrabold">
+              <span>${c.heardWarmup ? '本课核心词' : '听后查看本课核心词'}</span>
+              <span style="color:var(--p-accent);">${c.warmupVocabOpen ? '收起 ⌃' : '展开 ⌄'}</span>
+            </button>
+            ${c.warmupVocabOpen ? `
+              <div class="space-y-2 pt-1">
+                ${lesson.activeVocab.map(v => `
+                  <button onclick="window.__alefSpeak('${v.he}','${v.zh}',${rate})" class="spring-tap w-full p-2.5 rounded-xl flex items-center justify-between text-left" style="background:var(--p-inset);">
+                    <div>
+                      <div class="flex items-baseline gap-2">
+                        <span class="hebrew-print text-lg font-bold">${heOf(v)}</span>
+                        <span class="text-[11px]" style="color:var(--p-muted);">${v.tr}</span>
+                      </div>
+                      <p class="text-xs font-medium">${v.zh}</p>
+                    </div>
+                    <span class="text-xs" style="color:var(--p-accent);">🔊</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : c.act === 2 ? (() => {
+          const total = lines.length;
+          const shownCount = c.dialogueMode === 'full' ? total : Math.min(total, Math.max(0, c.visibleCount));
+          const visibleLines = lines.slice(0, shownCount);
+          const nextLine = shownCount < total ? lines[shownCount] : null;
+          return `
+            <!-- Act 2: Inline Mode Pills + Translation Toggle -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${[['roleplay', '🎭 角色回应'], ['blind', '🎧 盲听闯关'], ['full', '📖 双语全文']].map(([m, label]) => `
+                <button data-cl-dmode="${m}" class="spring-tap px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border" style="${c.dialogueMode === m ? 'background:var(--p-accent);color:#fff;border-color:transparent;' : 'background:var(--p-surface);color:var(--p-ink);border-color:var(--p-border);'}">${label}</button>
+              `).join('')}
+              <button id="btn-cl-tr" class="spring-tap px-2.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border" style="${c.showTranslation ? 'background:color-mix(in srgb, var(--p-accent) 14%, transparent);color:var(--p-accent);border-color:transparent;' : 'background:var(--p-surface);color:var(--p-muted);border-color:var(--p-border);'}">${c.showTranslation ? '✓ 译文' : '译文'}</button>
+            </div>
+
+            ${scenes.length > 1 || c.dialogueMode !== 'full' ? `
+              <div class="flex items-center justify-between gap-2">
+                ${scenes.length > 1 ? `
+                  <button id="btn-cl-scene" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:color-mix(in srgb, var(--p-accent) 14%, transparent);color:var(--p-accent);">${curScene.label} (${c.dialogueScene + 1}/${scenes.length}) ⇄</button>
+                ` : '<span></span>'}
+                ${c.dialogueMode !== 'full' ? `
+                  <button id="btn-cl-reset-d" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background:var(--p-inset);color:var(--p-muted);">↺ 重演 (${Math.min(shownCount, total)}/${total})</button>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Dialogue Bubbles with Inline Language Notes -->
+            <div class="space-y-2.5">
+              ${visibleLines.map((line, idx) => {
+                const isBlindHidden = c.dialogueMode === 'blind' && !c.revealedBlind.includes(idx);
+                const noteKey = `${c.dialogueScene}-${idx}`;
+                const noteOpen = c.expandedNotes.includes(noteKey);
+                return `
+                  <div class="${line.isLearner ? 'pl-5' : 'pr-5'} space-y-1">
+                    <p class="text-[10px] font-bold px-1 ${line.isLearner ? 'text-right' : ''}" style="color:var(--p-muted);">${line.speaker}</p>
+                    <div class="p-3 rounded-[18px] border space-y-1.5" style="background:${line.isLearner ? 'color-mix(in srgb, var(--p-accent) 10%, var(--p-surface))' : 'var(--p-surface)'};border-color:${line.isLearner ? 'color-mix(in srgb, var(--p-accent) 35%, transparent)' : 'var(--p-border)'};">
+                      ${isBlindHidden ? `
+                        <button onclick="window.__alefSpeak('${line.he}','盲听',${rate})" class="spring-tap px-3 py-1.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🔊 播放语音</button>
+                      ` : `
+                        <div class="flex items-start gap-2">
+                          <p class="hebrew-print text-lg font-bold text-right flex-1 leading-snug">${heOf(line)}</p>
+                          <button onclick="window.__alefSpeak('${line.he}','${line.zh}',${rate})" class="spring-tap w-8 h-8 rounded-full text-xs shrink-0" style="background:var(--p-inset);color:var(--p-accent);">🔊</button>
+                        </div>
+                        ${c.showTranslation && line.tr ? `<p class="text-[10.5px]" style="color:var(--p-muted);">${line.tr}</p>` : ''}
+                        ${c.showTranslation || line.note ? `
+                          <div class="flex items-center justify-between gap-2">
+                            ${c.showTranslation ? `<p class="text-xs">${line.zh}</p>` : '<span></span>'}
+                            ${line.note ? `<button data-cl-note="${noteKey}" class="spring-tap px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:color-mix(in srgb, var(--p-accent) 14%, transparent);color:var(--p-accent);">${noteOpen ? '⌃ 语言点' : '💡 语言点'}</button>` : ''}
+                          </div>
+                        ` : ''}
+                        ${noteOpen && line.note ? `<div class="p-2.5 rounded-xl text-[11px] leading-relaxed" style="background:var(--p-inset);">${line.note}</div>` : ''}
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              ${c.dialogueMode === 'roleplay' && nextLine && nextLine.isLearner ? `
+                <div class="alef-card p-3.5 space-y-2.5 border" style="border-color:color-mix(in srgb, var(--p-accent) 40%, transparent);">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="text-xs font-bold" style="color:var(--p-accent);">轮到你回应：${nextLine.zh}</p>
+                    <button id="btn-cl-input-mode" class="spring-tap px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:var(--p-inset);color:var(--p-muted);">${c.replyInputMode === 'choose' ? '切到开口说' : '切到选句回应'}</button>
+                  </div>
+                  ${c.replyInputMode === 'choose' ? lines.filter((l, i) => i === shownCount || l.he !== nextLine.he).slice(0, 3).map((opt, oIdx) => {
+                    const isWrong = c.wrongReplyIdx === oIdx;
+                    return `
+                      <button data-cl-reply="${opt.he === nextLine.he ? 'ok' : oIdx}" class="spring-tap w-full p-2.5 rounded-2xl text-right space-y-1 border" style="background:${isWrong ? 'var(--p-error-bg)' : 'var(--p-inset)'};border-color:${isWrong ? 'var(--p-error)' : 'transparent'};">
+                        <p class="hebrew-print text-lg font-bold">${heOf(opt)}</p>
+                        ${isWrong ? `<p class="text-[10.5px] font-semibold text-left" style="color:var(--p-error);">× 这句意思是「${opt.zh}」，再选一句</p>` : ''}
+                      </button>
+                    `;
+                  }).join('') : `
+                    ${c.peekedHints.includes(shownCount) && nextLine.hint ? `<div class="p-2.5 rounded-xl hebrew-print text-base font-bold text-right" style="background:var(--p-inset);">${nextLine.hint}</div>` : ''}
+                    <div class="flex gap-2">
+                      <button id="btn-cl-speak-done" class="spring-tap flex-1 py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🎙 已说出，核对并继续</button>
+                      ${nextLine.hint && !c.peekedHints.includes(shownCount) ? `<button id="btn-cl-peek" class="spring-tap px-3 py-2.5 rounded-full text-xs font-bold" style="background:var(--p-inset);">偷看首词</button>` : ''}
+                    </div>
+                  `}
+                </div>
+              ` : ''}
+
+              ${c.dialogueMode === 'blind' && shownCount > 0 && !c.revealedBlind.includes(shownCount - 1) ? `
+                <div class="alef-card p-3.5 space-y-2 border" style="border-color:color-mix(in srgb, var(--p-accent) 40%, transparent);">
+                  <p class="text-xs font-bold" style="color:var(--p-accent);">听懂上面那句了吗？选出意思推进剧情：</p>
+                  ${lines.slice(0, 3).map((opt, oIdx) => `
+                    <button data-cl-blind="${opt.he === lines[shownCount - 1].he ? 'ok' : oIdx}" class="spring-tap w-full p-2.5 rounded-2xl text-left text-xs font-semibold" style="background:${c.wrongReplyIdx === oIdx ? 'var(--p-error-bg)' : 'var(--p-inset)'};color:${c.wrongReplyIdx === oIdx ? 'var(--p-error)' : 'var(--p-ink)'};">${c.wrongReplyIdx === oIdx ? '× 再听一遍试试：' : ''}${opt.zh}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        })() : c.act === 3 ? `
+          <!-- Act 3: Practice & Transfer (Solo-first, no pair-work secret cards) -->
+          <div class="alef-card p-3.5 space-y-2.5">
+            <p class="text-xs font-extrabold" style="color:var(--p-accent);">情景快答</p>
+            <p class="text-sm font-bold leading-snug">${lesson.challengePrompt}</p>
+            <div class="space-y-2">
+              ${lesson.challengeOptions.map((opt, idx) => {
+                const picked = c.pickedChallenge === idx;
+                return `
+                  <button data-cl-challenge="${idx}" class="spring-tap w-full p-3 rounded-2xl text-left space-y-1" style="background:${picked ? (opt.ok ? 'var(--p-success-bg)' : 'var(--p-error-bg)') : 'var(--p-inset)'};">
+                    <p class="hebrew-print text-lg font-bold text-right">${heOf(opt)}</p>
+                    ${picked ? `<p class="text-xs font-bold" style="color:${opt.ok ? 'var(--p-success)' : 'var(--p-error)'};">${opt.ok ? '✓ 准确回应：' : '× 再想想：'}${opt.zh}</p>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="alef-card p-3.5 space-y-2 border" style="border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold" style="color:var(--p-accent);">开口迁移</span>
+              <button id="btn-cl-ref" class="text-xs font-bold" style="color:var(--p-accent);">${c.showTransferRef ? '收起参考' : '查看参考'}</button>
+            </div>
+            <p class="text-xs leading-relaxed">${lesson.transferTask}</p>
+            ${c.showTransferRef ? `<div class="p-2.5 rounded-xl text-xs" style="background:var(--p-inset);color:var(--p-muted);">${lesson.transferReference}</div>` : ''}
+          </div>
+
+          <div class="alef-card p-3.5 space-y-1.5">
+            <p class="text-xs font-extrabold" style="color:var(--p-accent);">📖 本课语言规律</p>
+            <p class="text-xs leading-relaxed">${lesson.grammarNote}</p>
+          </div>
+        ` : `
+          <!-- Act 4: Wrap-up (2 completion options + restart button) -->
+          <div class="alef-card p-3.5 space-y-2">
+            <p class="text-xs font-bold" style="color:var(--p-muted);">本课表达回顾</p>
+            ${lesson.activeVocab.map(v => `
+              <button onclick="window.__alefSpeak('${v.he}','${v.zh}',${rate})" class="spring-tap w-full p-2.5 rounded-xl flex items-center justify-between text-left" style="background:var(--p-inset);">
+                <div>
+                  <div class="flex items-baseline gap-2"><span class="hebrew-print text-lg font-bold">${heOf(v)}</span><span class="text-[11px]" style="color:var(--p-muted);">${v.tr}</span></div>
+                  <p class="text-xs">${v.zh}</p>
+                </div>
+                <span class="text-xs" style="color:var(--p-accent);">🔊</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="alef-card p-3.5 space-y-2">
+            <p class="text-sm font-extrabold" style="color:var(--p-success);">✓ 已学完本课核心内容</p>
+            ${[
+              ['independent', '🏅', '能独立完成', '不看范句即可换条件说对，核心词进入常规间隔复习'],
+              ['hinted', '💡', '给一个提示后能完成', '需要看开头词或元音点，后续复习优先加练']
+            ].map(([val, ic, title, sub]) => {
+              const eff = c.selectedEval || (c.peekedHints.length ? 'hinted' : 'independent');
+              const active = eff === val;
+              return `
+                <button data-cl-eval="${val}" class="spring-tap w-full p-2.5 rounded-xl flex items-center gap-2.5 text-left" style="background:${active ? 'color-mix(in srgb, var(--p-accent) 14%, transparent)' : 'var(--p-inset)'};">
+                  <span>${ic}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-bold">${title}</p>
+                    <p class="text-[10.5px]" style="color:var(--p-muted);">${sub}</p>
+                  </div>
+                  ${active ? `<span style="color:var(--p-accent);">✓</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <button id="btn-cl-restart" class="spring-tap w-full py-2.5 rounded-full text-xs font-bold" style="background:var(--p-inset);">↻ 重新练习本课</button>
+        `}
+      </div>
+    `;
+  }
+
+  function bindCourseLessonEvents() {
+    const { c, lesson } = getActiveCourseContext();
+    if (!lesson) return;
+    const scenes = lesson.scenes || [];
+    const curScene = scenes[c.dialogueScene] || scenes[0];
+    const lines = curScene ? curScene.lines : [];
+    const rate = c.slowAudio ? 0.68 : state.speechRate;
+
+    document.getElementById('btn-cl-niqqud')?.addEventListener('click', () => { c.showNiqqud = !(c.showNiqqud ?? state.wordFilter.niqqud); renderAll(false); });
+    document.getElementById('btn-cl-slow')?.addEventListener('click', () => { c.slowAudio = !c.slowAudio; renderAll(false); });
+    document.querySelectorAll('[data-cl-act]').forEach(b => b.addEventListener('click', () => { c.act = parseInt(b.getAttribute('data-cl-act'), 10); renderAll(true); }));
+    document.getElementById('btn-cl-warmup-play')?.addEventListener('click', () => {
+      c.heardWarmup = true;
+      if (lines[0]) speakDemo(lines[0].he, '热身对话', 'course', rate);
+      renderAll(false);
+    });
+    document.getElementById('btn-cl-vocab-toggle')?.addEventListener('click', () => { c.warmupVocabOpen = !c.warmupVocabOpen; renderAll(false); });
+
+    const resetDialogue = () => {
+      c.wrongReplyIdx = null;
+      c.revealedBlind = [];
+      c.peekedHints = [];
+      c.expandedNotes = [];
+      const curLines = (scenes[c.dialogueScene] || scenes[0])?.lines || [];
+      c.visibleCount = c.dialogueMode === 'full' ? curLines.length : (curLines[0]?.isLearner && c.dialogueMode === 'roleplay' ? 0 : 1);
+    };
+
+    document.querySelectorAll('[data-cl-dmode]').forEach(b => b.addEventListener('click', () => {
+      c.dialogueMode = b.getAttribute('data-cl-dmode');
+      resetDialogue();
+      renderAll(false);
+    }));
+    document.getElementById('btn-cl-tr')?.addEventListener('click', () => { c.showTranslation = !c.showTranslation; renderAll(false); });
+    document.getElementById('btn-cl-scene')?.addEventListener('click', () => {
+      c.dialogueScene = (c.dialogueScene + 1) % scenes.length;
+      resetDialogue();
+      renderAll(false);
+    });
+    document.getElementById('btn-cl-reset-d')?.addEventListener('click', () => { resetDialogue(); renderAll(false); });
+    document.querySelectorAll('[data-cl-note]').forEach(b => b.addEventListener('click', () => {
+      const k = b.getAttribute('data-cl-note');
+      c.expandedNotes = c.expandedNotes.includes(k) ? c.expandedNotes.filter(x => x !== k) : [...c.expandedNotes, k];
+      renderAll(false);
+    }));
+    document.getElementById('btn-cl-input-mode')?.addEventListener('click', () => { c.replyInputMode = c.replyInputMode === 'choose' ? 'speak' : 'choose'; c.wrongReplyIdx = null; renderAll(false); });
+
+    const advanceRoleplay = () => {
+      c.wrongReplyIdx = null;
+      c.visibleCount = Math.min(lines.length, c.visibleCount + 1);
+      while (c.visibleCount < lines.length && !lines[c.visibleCount].isLearner) {
+        c.visibleCount += 1;
+      }
+      playTone(700, 0.12);
+      renderAll(false);
+    };
+    document.querySelectorAll('[data-cl-reply]').forEach(b => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-cl-reply');
+      if (v === 'ok') advanceRoleplay();
+      else { c.wrongReplyIdx = parseInt(v, 10); playTone(280, 0.12); renderAll(false); }
+    }));
+    document.getElementById('btn-cl-speak-done')?.addEventListener('click', advanceRoleplay);
+    document.getElementById('btn-cl-peek')?.addEventListener('click', () => {
+      c.peekedHints = [...c.peekedHints, c.visibleCount];
+      renderAll(false);
+    });
+    document.querySelectorAll('[data-cl-blind]').forEach(b => b.addEventListener('click', () => {
+      const v = b.getAttribute('data-cl-blind');
+      if (v === 'ok') {
+        c.wrongReplyIdx = null;
+        c.revealedBlind = [...c.revealedBlind, c.visibleCount - 1];
+        if (c.visibleCount < lines.length) c.visibleCount += 1;
+        playTone(700, 0.12);
+        renderAll(false);
+      } else {
+        c.wrongReplyIdx = parseInt(v, 10);
+        playTone(280, 0.12);
+        renderAll(false);
+      }
+    }));
+
+    document.querySelectorAll('[data-cl-challenge]').forEach(b => b.addEventListener('click', () => {
+      const idx = parseInt(b.getAttribute('data-cl-challenge'), 10);
+      c.pickedChallenge = idx;
+      const opt = lesson.challengeOptions[idx];
+      if (opt) {
+        playTone(opt.ok ? 720 : 280, 0.12);
+        speakDemo(opt.he, opt.zh, 'course', rate);
+      }
+      renderAll(false);
+    }));
+    document.getElementById('btn-cl-ref')?.addEventListener('click', () => { c.showTransferRef = !c.showTransferRef; renderAll(false); });
+    document.querySelectorAll('[data-cl-eval]').forEach(b => b.addEventListener('click', () => { c.selectedEval = b.getAttribute('data-cl-eval'); renderAll(false); }));
+    document.getElementById('btn-cl-restart')?.addEventListener('click', () => {
+      c.act = 1; c.heardWarmup = false; c.warmupVocabOpen = false; c.pickedChallenge = null; c.showTransferRef = false; c.selectedEval = null;
+      resetDialogue();
+      renderAll(true);
+    });
   }
 
   function renderPhrasesView() {
@@ -1780,7 +2813,26 @@
   }
 
   function bindWordsEvents() {
-    document.querySelectorAll('[data-words-mode]').forEach(b => b.addEventListener('click', () => { state.wordsMode = b.getAttribute('data-words-mode'); renderAll(); }));
+    document.querySelectorAll('[data-pack-select]').forEach(b => b.addEventListener('click', () => { state.activePackId = b.getAttribute('data-pack-select'); renderAll(); }));
+    document.getElementById('btn-open-pack-manager')?.addEventListener('click', () => pushView('packManager'));
+    document.querySelectorAll('[data-open-course-home]').forEach(b => b.addEventListener('click', () => {
+      const packId = b.getAttribute('data-open-course-home');
+      const pack = getCoursePack(packId);
+      state.course.activePackId = packId;
+      state.course.selectedCode = pack.stages[0];
+      pushView('courseHome');
+    }));
+    document.querySelectorAll('[data-open-course-unit]').forEach(b => b.addEventListener('click', () => {
+      const [unitId, stageCode] = b.getAttribute('data-open-course-unit').split('|');
+      state.course.selectedCode = stageCode;
+      state.course.activeUnitId = unitId;
+      state.course.unitRefOpen = false;
+      pushView('courseUnit');
+    }));
+    document.querySelectorAll('[data-open-course-lesson]').forEach(b => b.addEventListener('click', () => {
+      const [unitId, lessonId, stageCode] = b.getAttribute('data-open-course-lesson').split('|');
+      openCourseLesson(stageCode, unitId, lessonId);
+    }));
     document.getElementById('btn-open-learned-words')?.addEventListener('click', () => pushView('learnedWords'));
     document.getElementById('btn-open-wfilter')?.addEventListener('click', openWordFilterSheet);
     document.getElementById('pill-niqqud')?.addEventListener('click', () => { state.wordFilter.niqqud = !state.wordFilter.niqqud; renderAll(); });
@@ -2336,8 +3388,8 @@
       <div class="view-enter space-y-4">
         <div class="flex items-start justify-between gap-2 pt-1">
           <div>
-            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">PRACTICE · 今日巩固</p>
-            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">练习中心</h2>
+            <p class="text-[11px] font-bold tracking-widest uppercase" style="color: var(--p-accent);">今日巩固与练习</p>
+            <h2 class="text-[26px] font-extrabold tracking-tight leading-tight">今日练习</h2>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:var(--p-inset);">今日 ${state.reviewsToday} 题</span>
@@ -2375,6 +3427,7 @@
           <span class="text-xs font-bold" style="color:var(--p-muted);">›</span>
         </button>
 
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="tile-letter-ex" class="spring-tap alef-card p-3.5 text-left space-y-2">
             <span class="inline-flex w-10 h-10 rounded-2xl items-center justify-center text-white text-lg bg-gradient-to-br from-cyan-500 to-blue-600">🃏</span>
@@ -2398,13 +3451,14 @@
           <div class="flex items-center justify-between px-0.5">
             <h3 class="text-sm font-extrabold">情景剧场</h3>
             <button id="btn-go-scenario-hub" class="spring-tap text-xs font-bold flex items-center gap-0.5" style="color:var(--p-accent);">
-              <span>全部 2 个</span><span>›</span>
+              <span>全部 3 个</span><span>›</span>
             </button>
           </div>
           <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1 snap-x snap-mandatory">
             ${[
               { id: 'btn-go-comic', img: 'CafeMenuOrder', badge: '5 幕 · 餐饮点单', title: '咖啡馆点单', sub: '入座要菜单、点奶咖、要冰水、夸好喝到买单' },
-              { id: 'btn-go-oldcity', img: 'OldCityMarket', badge: '4 幕 · 旅行探索', title: '旧城一日游', sub: '集市买石榴、老城问路、庭院畅聊与日落告别' }
+              { id: 'btn-go-oldcity', img: 'OldCityMarket', badge: '4 幕 · 旅行探索', title: '旧城一日游', sub: '集市买石榴、老城问路、庭院畅聊与日落告别' },
+              { id: 'btn-go-rainy', img: 'RainyTransferDriver', badge: '4 幕 · 交通换乘', title: '雨天换乘', sub: '问公交路线、找市场旁 B 站、听站台广播确认时间' }
             ].map(card => `
               <button id="${card.id}" class="spring-tap snap-start shrink-0 w-[282px] relative rounded-[22px] overflow-hidden text-left shadow-lg border border-white/20" style="aspect-ratio:16/9;">
                 <img src="${cafeImg(card.img)}" alt="${card.title}" class="absolute inset-0 w-full h-full object-cover" />
@@ -2440,12 +3494,14 @@
     document.getElementById('btn-go-scenario-hub')?.addEventListener('click', () => pushView('scenarioHub'));
     document.getElementById('btn-go-comic')?.addEventListener('click', () => pushView('cafeComic'));
     document.getElementById('btn-go-oldcity')?.addEventListener('click', () => pushView('oldCityComic'));
+    document.getElementById('btn-go-rainy')?.addEventListener('click', () => pushView('rainyTransfer'));
   }
 
   function renderScenarioHub() {
     const cards = [
       { view: 'cafeComic', img: 'CafeMenuOrder', badge: '5 幕 · 餐饮点单', title: '咖啡馆点单', sub: '入座要菜单、点奶咖、要冰水、夸好喝到买单' },
-      { view: 'oldCityComic', img: 'OldCityMarket', badge: '4 幕 · 旅行探索', title: '旧城一日游', sub: '集市买石榴、老城问路、庭院畅聊与日落告别' }
+      { view: 'oldCityComic', img: 'OldCityMarket', badge: '4 幕 · 旅行探索', title: '旧城一日游', sub: '集市买石榴、老城问路、庭院畅聊与日落告别' },
+      { view: 'rainyTransfer', img: 'RainyTransferDriver', badge: '4 幕 · 交通换乘', title: '雨天换乘', sub: '问公交路线、找市场旁 B 站、听站台广播确认时间' }
     ];
     return `
       <div class="view-enter space-y-3.5">
@@ -2476,6 +3532,205 @@
   function bindScenarioHub() {
     document.querySelectorAll('[data-hub-scenario]').forEach(btn => {
       btn.addEventListener('click', () => pushView(btn.getAttribute('data-hub-scenario')));
+    });
+  }
+
+  // Rainy Transfer Scenario (Synced with decluttered StudyRainyTransferView.swift)
+  const RAINY_LINES = {
+    askBus: { speaker: '你', he: 'הָאוֹטוֹבּוּס הַזֶּה מַגִּיעַ לְתַחֲנַת הָרַכֶּבֶת?', unpointed: 'האוטובוס הזה מגיע לתחנת הרכבת?', tr: 'ha-otobus ha-ze magi\'a le-tachanat ha-rakevet?', zh: '这班公交车到火车站吗？', ok: true },
+    wrong1: { speaker: '你', he: 'אֶפְשָׁר קָפֶה בְּבַקָּשָׁה?', unpointed: 'אפשר קפה בבקשה?', tr: 'efshar kafe bevakasha?', zh: '请问可以来一杯咖啡吗？', ok: false },
+    driverNo: { speaker: '司机', he: 'לֹא, צָרִיךְ לְהַחֲלִיף אוֹטוֹבּוּס בַּתַּחֲנָה הַבָּאָה.', unpointed: 'לא, צריך להחליף אוטובוס בתחנה הבאה.', tr: 'lo, tzarich lehachlif otobus ba-tachana ha-ba\'a.', zh: '不到，需要在下一站换乘。' },
+    askWhere: { speaker: '你', he: 'אֵיפֹה מַחֲלִיפִים אוֹטוֹבּוּס?', unpointed: 'איפה מחליפים אוטובוס?', tr: 'eifo machlifim otobus?', zh: '在哪里换乘公交？', ok: true },
+    driverMarket: { speaker: '司机', he: 'בַּתַּחֲנָה לְיַד הַשּׁוּק.', unpointed: 'בתחנה ליד השוק.', tr: 'ba-tachana leyad ha-shuk.', zh: '在市场旁边的站点。' },
+    broadcast: { speaker: '站台广播', he: 'הָאוֹטוֹבּוּס הַבָּא יַגִּיעַ בְּעוֹד עֶשֶׂר דַּקּוֹת.', unpointed: 'האוטובוס הבא יגיע בעוד עשר דקות.', tr: 'ha-otobus ha-ba yagi\'a be\'od eser dakot.', zh: '下一班公交车将在 10 分钟后到达。' },
+    closing: { speaker: '你', he: 'תּוֹדָה, אֲנִי מְחַכֶּה כָּאן.', unpointed: 'תודה, אני מחכה כאן.', tr: 'toda, ani mechake kan.', zh: '谢谢，我就在这里等。' }
+  };
+
+  function renderRainyTransferView() {
+    const r = state.rainy;
+    const showNiqqud = r.showNiqqud ?? state.wordFilter.niqqud;
+    const heOf = (line) => showNiqqud ? line.he : line.unpointed;
+    const actMap = { askDriver: [1, '问路'], driverReply: [1, '问路'], askTransfer: [2, '找换乘站'], chooseStop: [2, '找换乘站'], listen: [3, '听站台广播'], waitHere: [4, '确认等待'], summary: [4, '完成'] };
+    const [actNum, actTitle] = actMap[r.phase] || [1, '问路'];
+    const stageImg = (r.phase === 'chooseStop' || r.phase === 'askTransfer') ? 'RainyTransferMap' : (r.phase === 'listen' || r.phase === 'waitHere') ? 'RainyTransferShelter' : 'RainyTransferDriver';
+
+    if (r.phase === 'summary') {
+      return `
+        <div class="view-enter space-y-3.5">
+          ${backHeader('雨天换乘')}
+          <div class="alef-hero p-4 text-white space-y-1.5">
+            <h3 class="text-lg font-extrabold">换乘路线已确认</h3>
+            <p class="text-xs text-white/90">在市场旁的 B 站换乘，下一班 10 分钟后到。</p>
+            <p class="text-xs text-white/85">你听出了 עשר דקות（十分钟）。</p>
+          </div>
+          <div class="alef-card p-3.5 space-y-2">
+            <p class="text-xs font-extrabold">本场对话</p>
+            ${r.transcript.map(key => {
+              const line = RAINY_LINES[key];
+              if (!line) return '';
+              return `
+                <button onclick="window.__alefSpeak('${line.he}','${line.zh}')" class="w-full p-2.5 rounded-xl text-left space-y-0.5" style="background:var(--p-inset);">
+                  <p class="text-[10px] font-bold" style="color:var(--p-accent);">${line.speaker}</p>
+                  <p class="hebrew-print text-base font-bold text-right">${heOf(line)}</p>
+                  <p class="text-[11px]" style="color:var(--p-muted);">${line.zh}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <button id="btn-rn-restart" class="spring-tap w-full py-3 rounded-full text-xs font-extrabold text-white" style="background:var(--p-accent);">↻ 再练一遍</button>
+        </div>
+      `;
+    }
+
+    const lineBox = (key, alwaysZh = false) => {
+      const line = RAINY_LINES[key];
+      return `
+        <div class="p-2.5 rounded-xl space-y-1" style="background:var(--p-inset);">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-bold" style="color:var(--p-accent);">${line.speaker}</span>
+            <button onclick="window.__alefSpeak('${line.he}','${line.zh}')" class="text-xs" style="color:var(--p-accent);">🔊</button>
+          </div>
+          <p class="hebrew-print text-lg font-bold text-right">${heOf(line)}</p>
+          ${r.showTranslit ? `<p class="text-[11px] text-right" style="color:var(--p-muted);">${line.tr}</p>` : ''}
+          ${(r.showZh || alwaysZh) ? `<p class="text-xs text-right" style="color:var(--p-muted);">${line.zh}</p>` : ''}
+        </div>
+      `;
+    };
+
+    return `
+      <div class="view-enter space-y-3">
+        ${backHeader('雨天换乘')}
+        <div>
+          <p class="text-[11px] font-bold" style="color:var(--p-accent);">雨天换乘 · 第 ${actNum} 幕 / 4 幕</p>
+          <h3 class="text-lg font-extrabold">${actTitle}</h3>
+          ${r.phase === 'askDriver' ? `<p class="text-xs mt-0.5" style="color:var(--p-muted);">雨刚停。你想坐公交去火车站，先问问面前的司机。</p>` : ''}
+        </div>
+
+        <!-- Clean Stage (Zero duplicate floating buttons) -->
+        <div class="relative w-full rounded-[20px] overflow-hidden" style="aspect-ratio:16/9;">
+          <img src="${cafeImg(stageImg)}" alt="雨天换乘" class="w-full h-full object-cover" />
+          ${r.phase === 'waitHere' ? `<span class="absolute right-[24%] top-[26%] text-white font-mono text-2xl font-bold drop-shadow">10 דקות</span>` : ''}
+        </div>
+
+        <!-- Inline Scaffolding Pills (Default: Translit OFF, Niqqud inherited) -->
+        <div class="flex items-center gap-1.5">
+          ${[['showNiqqud', '元音点', showNiqqud], ['showTranslit', '音译', r.showTranslit], ['showZh', '中文', r.showZh]].map(([k, lbl, act]) => `
+            <button data-rn-toggle="${k}" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-bold border" style="${act ? 'background:var(--p-accent);color:#fff;border-color:transparent;' : 'background:var(--p-surface);color:var(--p-muted);border-color:var(--p-border);'}">${act ? '✓ ' : ''}${lbl}</button>
+          `).join('')}
+        </div>
+
+        ${r.hint ? `<div class="p-2.5 rounded-xl text-xs font-semibold" style="background:var(--p-warn-bg);color:var(--p-warn);">👂 再试一次：${r.hint}</div>` : ''}
+
+        <!-- Task Card -->
+        <div class="alef-card p-3.5 space-y-2.5">
+          ${r.phase === 'askDriver' || r.phase === 'askTransfer' ? `
+            <p class="text-xs font-extrabold">${r.phase === 'askDriver' ? '问这班车到不到火车站' : '问司机在哪里换车'}</p>
+            ${(r.phase === 'askDriver' ? ['askBus', 'wrong1'] : ['askWhere', 'wrong1']).map(k => {
+              const line = RAINY_LINES[k];
+              return `
+                <button data-rn-line="${k}" class="spring-tap w-full p-2.5 rounded-xl text-right space-y-0.5" style="background:var(--p-inset);">
+                  <p class="hebrew-print text-lg font-bold">${heOf(line)}</p>
+                  ${r.showTranslit ? `<p class="text-[11px]" style="color:var(--p-muted);">${line.tr}</p>` : ''}
+                  ${r.showZh ? `<p class="text-xs" style="color:var(--p-muted);">${line.zh}</p>` : ''}
+                </button>
+              `;
+            }).join('')}
+          ` : r.phase === 'driverReply' ? `
+            ${lineBox('driverNo')}
+            <button id="btn-rn-next-transfer" class="spring-tap w-full py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">确认换乘站</button>
+          ` : r.phase === 'chooseStop' ? `
+            ${lineBox('driverMarket')}
+            ${r.foundStop ? `
+              <div class="p-2.5 rounded-xl text-xs font-bold" style="background:var(--p-success-bg);color:var(--p-success);">✓ 已找到 B 站 · 市场旁边的换乘站</div>
+              <button id="btn-rn-go-stop" class="spring-tap w-full py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🚶 去 B 站</button>
+            ` : `
+              <p class="text-xs font-extrabold">选出换乘站</p>
+              <div class="space-y-1.5">
+                ${[['A', '📚 A 站 · 图书馆旁'], ['B', '🧺 B 站 · 市场旁'], ['C', '⛲ C 站 · 广场旁']].map(([id, lbl]) => `
+                  <button data-rn-stop="${id}" class="spring-tap w-full p-2.5 rounded-xl text-left text-xs font-bold" style="background:var(--p-inset);">${lbl}</button>
+                `).join('')}
+              </div>
+            `}
+          ` : r.phase === 'listen' ? `
+            <p class="text-xs font-extrabold">下一班还有多久到？</p>
+            <button id="btn-rn-broadcast" class="spring-tap w-full py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🔊 播放广播</button>
+            <button id="btn-rn-toggle-text" class="spring-tap w-full py-2 rounded-full text-xs font-bold" style="background:var(--p-inset);">${r.showBroadcastText ? '收起希伯来语原文' : '查看希伯来语原文'}</button>
+            ${r.showBroadcastText ? lineBox('broadcast') : ''}
+            ${r.hasReviewedAnnouncement ? `
+              <div class="grid grid-cols-3 gap-2">
+                ${[5, 10, 20].map(m => `<button data-rn-wait="${m}" class="spring-tap py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent-2);">${m} 分钟</button>`).join('')}
+              </div>
+            ` : ''}
+          ` : `
+            <div class="p-2.5 rounded-xl text-xs font-bold" style="background:var(--p-success-bg);color:var(--p-success);">✓ 下一班 10 分钟后到</div>
+            <button id="btn-rn-finish" class="spring-tap w-full py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">✓ 就在这里等</button>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindRainyTransferEvents() {
+    const r = state.rainy;
+    document.querySelectorAll('[data-rn-toggle]').forEach(b => b.addEventListener('click', () => {
+      const k = b.getAttribute('data-rn-toggle');
+      if (k === 'showNiqqud') r.showNiqqud = !(r.showNiqqud ?? state.wordFilter.niqqud);
+      else r[k] = !r[k];
+      renderAll(false);
+    }));
+    document.querySelectorAll('[data-rn-line]').forEach(b => b.addEventListener('click', () => {
+      const k = b.getAttribute('data-rn-line');
+      const line = RAINY_LINES[k];
+      if (!line) return;
+      if (line.ok) {
+        r.hint = null;
+        r.transcript.push(k, r.phase === 'askDriver' ? 'driverNo' : 'driverMarket');
+        speakDemo(line.he, line.zh);
+        r.phase = r.phase === 'askDriver' ? 'driverReply' : 'chooseStop';
+      } else {
+        r.hint = '这句和当前问路无关，再听听另一句。';
+        playTone(280, 0.12);
+      }
+      renderAll(false);
+    }));
+    document.getElementById('btn-rn-next-transfer')?.addEventListener('click', () => { r.phase = 'askTransfer'; r.hint = null; renderAll(false); });
+    document.querySelectorAll('[data-rn-stop]').forEach(b => b.addEventListener('click', () => {
+      if (b.getAttribute('data-rn-stop') === 'B') { r.foundStop = true; r.hint = null; playTone(720, 0.12); }
+      else { r.hint = '司机说的是「市场旁边」（ליד השוק）。'; playTone(280, 0.12); }
+      renderAll(false);
+    }));
+    document.getElementById('btn-rn-go-stop')?.addEventListener('click', () => { r.phase = 'listen'; r.hint = null; renderAll(false); });
+    document.getElementById('btn-rn-broadcast')?.addEventListener('click', () => {
+      r.hasReviewedAnnouncement = true;
+      speakDemo(RAINY_LINES.broadcast.he, RAINY_LINES.broadcast.zh);
+      renderAll(false);
+    });
+    document.getElementById('btn-rn-toggle-text')?.addEventListener('click', () => {
+      r.showBroadcastText = !r.showBroadcastText;
+      if (r.showBroadcastText) r.hasReviewedAnnouncement = true;
+      renderAll(false);
+    });
+    document.querySelectorAll('[data-rn-wait]').forEach(b => b.addEventListener('click', () => {
+      if (Number(b.getAttribute('data-rn-wait')) === 10) {
+        r.hint = null;
+        r.transcript.push('broadcast');
+        r.phase = 'waitHere';
+        playTone(720, 0.12);
+      } else {
+        r.hint = '再听一遍广播里的数字：עשר דקות（10 分钟）。';
+        playTone(280, 0.12);
+      }
+      renderAll(false);
+    }));
+    document.getElementById('btn-rn-finish')?.addEventListener('click', () => {
+      r.transcript.push('closing');
+      r.phase = 'summary';
+      playTone(840, 0.15);
+      renderAll(true);
+    });
+    document.getElementById('btn-rn-restart')?.addEventListener('click', () => {
+      Object.assign(r, { phase: 'askDriver', foundStop: false, hasReviewedAnnouncement: false, showBroadcastText: false, hint: null, transcript: [] });
+      renderAll(true);
     });
   }
 
@@ -3013,7 +4268,8 @@
           <div class="alef-card p-4 text-center space-y-2">
             ${g === 'listening' ? `<p class="text-xs font-bold">听原音，找出对应字母</p><button onclick="window.__alefSpeak('${state.quizTarget.nameHe}','${state.quizTarget.nameEn}')" class="px-4 py-2 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🔊 听题目原音</button>` : `<p class="text-sm font-extrabold">找出 ${state.quizTarget.nameEn}（${state.quizTarget.nameZh}）</p>`}
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
+          <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
+        <div class="grid grid-cols-2 gap-2.5">
             ${state.gameOptions.map(o => {
               const hit = state.gameAnswer !== null && o.id === state.quizTarget.id;
               const miss = state.gameAnswer === false && state.gameChoice === o.id;
@@ -3062,6 +4318,7 @@
           <button data-mt-deck="words" class="py-1.5 rounded-full ${state.matchingDeck === 'words' ? 'liquid-pill-active font-bold' : ''}">词义 (希伯来↔中文)</button>
         </div>
         <div class="flex justify-between text-xs font-bold" style="color:var(--p-muted);"><span>已配对 ${state.matchingMatched.length / 2} / 4 对</span><span>尝试 ${state.matchingAttempts} 次</span></div>
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
         <div class="grid grid-cols-2 gap-2.5">
           ${state.matchingCards.map(c => {
             const matched = state.matchingMatched.includes(c.id);
@@ -4342,7 +5599,8 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
+        <div class="grid grid-cols-2 gap-2.5">
             <button id="btn-gs-learned" class="spring-tap alef-card p-3.5 text-left space-y-1.5">
               <span class="inline-flex w-8 h-8 rounded-xl items-center justify-center text-white text-sm" style="background:linear-gradient(135deg,var(--p-hero-from),var(--p-hero-to));">✓</span>
               <p class="text-xs font-extrabold">已学习单词 (${learnedWordsList().length})</p>
@@ -4572,33 +5830,69 @@
           <button id="btn-edit-avatar-cta" class="spring-tap px-3 py-1.5 rounded-full text-xs font-bold shrink-0" style="background: var(--p-inset); color: var(--p-ink);">编辑</button>
         </div>
 
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">专项练习</p>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">连续学习</span><p class="text-2xl font-extrabold">🔥 ${state.streakDays} 天</p><p class="text-[10px]" style="color:var(--p-success);">今日练习 ${state.reviewsToday} 次</p></div>
-          <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">掌握字母</span><p class="text-2xl font-extrabold">${ml} <span class="text-xs opacity-60">/ 22</span></p><p class="text-[10px]" style="color:var(--p-muted);">到期复习 ${dueCount} 项</p></div>
+          <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">掌握字母</span><p class="text-2xl font-extrabold">${ml} <span class="text-xs opacity-60">/ 22</span></p><p class="text-[10px]" style="color:var(--p-muted);">基础字形与发音</p></div>
           <button data-s-push="learnedWords" class="spring-tap alef-card p-3.5 text-left">
             <div class="flex items-center justify-between"><span class="text-[11px]" style="color:var(--p-muted);">已学习单词</span><span class="text-[11px] font-bold" style="color:var(--p-accent);">查看 ›</span></div>
             <p class="text-2xl font-extrabold">${learnedW} <span class="text-xs opacity-60">/ ${WORDS.length}</span></p>
-            <p class="text-[10px]" style="color:var(--p-success);">已掌握 ${mw} 词 · 点击管理</p>
+            <p class="text-[10px]" style="color:var(--p-success);">已掌握 ${mw} 词 · 查看 ›</p>
           </button>
-          <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">累计练习</span><p class="text-2xl font-extrabold">${128 + state.reviewsToday}</p><p class="text-[10px]" style="color:var(--p-accent);">SM-2 动态排程</p></div>
+          <div class="alef-card p-3.5"><span class="text-[11px]" style="color:var(--p-muted);">到期与累计</span><p class="text-2xl font-extrabold">${dueCount} <span class="text-xs opacity-60">待练</span></p><p class="text-[10px]" style="color:var(--p-accent);">累计练习 ${128 + state.reviewsToday} 次</p></div>
         </div>
 
-        <div class="alef-card p-3.5 space-y-2.5">
-          <p class="text-xs font-bold">6 套原生外观主题</p>
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${THEMES.map(t => `<button data-s-theme="${t.id}" class="spring-tap shrink-0 w-16 p-2 rounded-2xl border flex flex-col items-center gap-1" style="background:${t.bg};border-color:${state.theme === t.id ? 'var(--p-accent)' : 'var(--p-border)'};"><span class="w-6 h-6 rounded-full" style="background:linear-gradient(135deg,${t.c1},${t.c2});"></span><span class="text-[10px] font-bold" style="color:${t.id === 'dark' ? '#EDF6F8' : '#112430'};">${t.name}</span></button>`).join('')}
+        <!-- Learning Preferences Section (Matches StudySettingsView.swift) -->
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">学习偏好</p>
+        <div class="alef-card p-3 space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold">希伯来语写法</p>
+              <p class="text-[11px]" style="color:var(--p-muted);">词库、短语、短文与课程默认写法</p>
+            </div>
+            <span class="${state.wordFilter.cursive ? 'hebrew-cursive' : 'hebrew-print'} text-xl font-bold px-2.5 py-1 rounded-xl border shrink-0" style="background:var(--p-inset);border-color:var(--p-border);">${state.wordFilter.niqqud ? 'שָׁלוֹם' : 'שלום'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full" style="background:var(--p-inset);">
+            <button data-s-niqqud="1" class="spring-tap py-1.5 rounded-full font-bold ${state.wordFilter.niqqud ? 'liquid-pill-active' : ''}" style="color:${state.wordFilter.niqqud ? 'var(--p-ink)' : 'var(--p-muted)'};">传统标音</button>
+            <button data-s-niqqud="0" class="spring-tap py-1.5 rounded-full font-bold ${!state.wordFilter.niqqud ? 'liquid-pill-active' : ''}" style="color:${!state.wordFilter.niqqud ? 'var(--p-ink)' : 'var(--p-muted)'};">现代无点</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-full" style="background:var(--p-inset);">
+            <button data-s-cursive="0" class="spring-tap py-1.5 rounded-full font-bold ${!state.wordFilter.cursive ? 'liquid-pill-active' : ''}" style="color:${!state.wordFilter.cursive ? 'var(--p-ink)' : 'var(--p-muted)'};">印刷体</button>
+            <button data-s-cursive="1" class="spring-tap py-1.5 rounded-full font-bold ${state.wordFilter.cursive ? 'liquid-pill-active' : ''}" style="color:${state.wordFilter.cursive ? 'var(--p-ink)' : 'var(--p-muted)'};">手写体</button>
+          </div>
+          <div class="divide-y pt-1" style="border-color:var(--p-border);">
+            <label class="py-2.5 flex items-center justify-between cursor-pointer"><span class="font-bold">⇄ 字母从右向左排列 (${state.rtl ? 'RTL' : 'LTR'})</span><input id="chk-s-rtl" type="checkbox" ${state.rtl ? 'checked' : ''} class="accent-[var(--p-accent)]" /></label>
+            <button data-s-push="letterDisplay" class="w-full py-2.5 flex justify-between font-bold"><span>🎛 字母卡片显示项 (13 项定制)</span><span style="color:var(--p-muted);">›</span></button>
+            <button data-s-push="reminders" class="w-full py-2.5 flex justify-between font-bold"><span>🔔 学习提醒</span><span style="color:var(--p-muted);">${state.reminderEnabled ? state.reminderTime : '已关闭'} ›</span></button>
           </div>
         </div>
 
+        <!-- Appearance & Device Section -->
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">外观与设备</p>
+        <div class="alef-card p-3 space-y-3 text-xs">
+          <div class="space-y-1.5">
+            <div class="flex justify-between"><span class="font-bold">界面与内容语言</span><span style="color:var(--p-muted);">${state.appLanguage === 'system' ? '跟随系统' : state.appLanguage === 'en' ? 'English' : '简体中文'}</span></div>
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-full" style="background:var(--p-inset);">
+              ${[['system', '跟随系统'], ['zh-Hans', '简体中文'], ['en', 'English']].map(([k, lbl]) => `
+                <button data-s-lang="${k}" class="spring-tap py-1.5 rounded-full font-bold ${state.appLanguage === k ? 'liquid-pill-active' : ''}" style="color:${state.appLanguage === k ? 'var(--p-ink)' : 'var(--p-muted)'};">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-2 pt-1 border-t" style="border-color:var(--p-border);">
+            <p class="font-bold pt-1">外观主题</p>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${THEMES.map(t => `<button data-s-theme="${t.id}" class="spring-tap shrink-0 w-16 p-2 rounded-2xl border flex flex-col items-center gap-1" style="background:${t.bg};border-color:${state.theme === t.id ? 'var(--p-accent)' : 'var(--p-border)'};"><span class="w-6 h-6 rounded-full" style="background:linear-gradient(135deg,${t.c1},${t.c2});"></span><span class="text-[10px] font-bold" style="color:${t.id === 'dark' ? '#EDF6F8' : '#112430'};">${t.name}</span></button>`).join('')}
+            </div>
+          </div>
+          <button data-s-push="widgets" class="w-full pt-2.5 border-t flex justify-between font-bold" style="border-color:var(--p-border);"><span>🧩 小组件</span><span style="color:var(--p-muted);">›</span></button>
+        </div>
+
+        <!-- Audio & Data Section -->
+        <p class="text-xs font-extrabold px-0.5" style="color:var(--p-muted);">语音与数据</p>
         <div class="alef-card p-2 divide-y text-xs" style="border-color:var(--p-border);">
-          <label class="p-3 flex items-center justify-between cursor-pointer"><span class="font-bold">⇄ 字母从右向左排列 (${state.rtl ? 'RTL' : 'LTR'})</span><input id="chk-s-rtl" type="checkbox" ${state.rtl ? 'checked' : ''} class="accent-[var(--p-accent)]" /></label>
-          <button data-s-push="learnedWords" class="w-full p-3 flex justify-between font-bold"><span>✓ 已学习单词管理</span><span style="color:var(--p-muted);">${learnedW} 词 ›</span></button>
-          <button data-s-push="letterDisplay" class="w-full p-3 flex justify-between font-bold"><span>🎛 字母卡片显示项 (13 项定制)</span><span style="color:var(--p-muted);">›</span></button>
-          <button data-s-push="reminders" class="w-full p-3 flex justify-between font-bold"><span>🔔 学习提醒</span><span style="color:var(--p-muted);">${state.reminderEnabled ? state.reminderTime + (state.reminderDueOnly ? ' · 到期时' : '') : '已关闭'} ›</span></button>
-          <button data-s-push="widgets" class="w-full p-3 flex justify-between font-bold"><span>🧩 小组件预览 (4 种样式)</span><span style="color:var(--p-muted);">›</span></button>
-          <button data-s-push="speech" class="w-full p-3 flex justify-between font-bold"><span>🎧 发音与音效 (1,529 段离线录音)</span><span style="color:var(--p-muted);">${state.speechRate.toFixed(2)}× ›</span></button>
-          <button data-s-push="aiSettings" class="w-full p-3 flex justify-between font-bold"><span>✨ AI 功能 (跟读识别服务)</span><span style="color:var(--p-muted);">${state.aiEnabled ? state.aiProvider : '未启用'} ›</span></button>
-          <button data-s-push="backupSync" class="w-full p-3 flex justify-between font-bold"><span>☁ 数据备份与恢复 (iCloud Drive)</span><span style="color:var(--p-success);">${state.syncConnected ? '自动同步中' : '未配置'} ›</span></button>
+          <button data-s-push="speech" class="w-full p-3 flex justify-between font-bold"><span>🎧 发音与音效</span><span style="color:var(--p-muted);">1,529 段离线录音 ›</span></button>
+          <button data-s-push="aiSettings" class="w-full p-3 flex justify-between font-bold"><span>✨ AI 与语音识别</span><span style="color:var(--p-muted);">${state.aiEnabled ? state.aiProvider : '未启用'} ›</span></button>
+          <button data-s-push="backupSync" class="w-full p-3 flex justify-between font-bold"><span>☁ 数据备份与恢复</span><span style="color:var(--p-success);">${state.syncConnected ? '自动同步中' : '未配置'} ›</span></button>
         </div>
       </div>
     `;
@@ -4705,6 +5999,9 @@
   function bindSettingsEvents() {
     document.getElementById('btn-edit-avatar')?.addEventListener('click', openAvatarEditorSheet);
     document.getElementById('btn-edit-avatar-cta')?.addEventListener('click', openAvatarEditorSheet);
+    document.querySelectorAll('[data-s-niqqud]').forEach(b => b.addEventListener('click', () => { state.wordFilter.niqqud = b.getAttribute('data-s-niqqud') === '1'; renderAll(false); }));
+    document.querySelectorAll('[data-s-cursive]').forEach(b => b.addEventListener('click', () => { state.wordFilter.cursive = b.getAttribute('data-s-cursive') === '1'; renderAll(false); }));
+    document.querySelectorAll('[data-s-lang]').forEach(b => b.addEventListener('click', () => { state.appLanguage = b.getAttribute('data-s-lang'); renderAll(false); }));
     document.querySelectorAll('[data-s-theme]').forEach(b => b.addEventListener('click', () => { state.theme = b.getAttribute('data-s-theme'); renderAll(); }));
     document.getElementById('chk-s-rtl')?.addEventListener('change', e => { state.rtl = e.target.checked; renderAll(); });
     document.querySelectorAll('[data-s-push]').forEach(b => b.addEventListener('click', () => pushView(b.getAttribute('data-s-push'))));
@@ -4878,6 +6175,29 @@
       return;
     }
 
+    if (top?.view === 'courseLesson') {
+      const c = state.course;
+      const nextLabel = c.act === 1 ? '进入对话 →' : c.act === 2 ? '进入练习 →' : c.act === 3 ? '查看小结 →' : '✓ 完成本课';
+      dockEl.innerHTML = `
+        <div class="pointer-events-auto liquid-glass rounded-full p-1.5 flex items-center gap-2 max-w-[354px] w-full">
+          ${c.act > 1 ? `<button id="dock-cl-prev" class="spring-tap flex-1 py-2.5 rounded-full text-xs font-bold" style="background:var(--p-inset);">上一幕</button>` : ''}
+          <button id="dock-cl-next" class="spring-tap flex-1 py-2.5 rounded-full text-xs font-extrabold text-white" style="background:var(--p-accent);">${nextLabel}</button>
+        </div>
+      `;
+      document.getElementById('dock-cl-prev')?.addEventListener('click', () => { c.act = Math.max(1, c.act - 1); renderAll(true); });
+      document.getElementById('dock-cl-next')?.addEventListener('click', () => {
+        if (c.act < 4) {
+          c.act += 1;
+          renderAll(true);
+        } else {
+          c.completedLessons[c.activeLessonId] = c.selectedEval || (c.peekedHints.length ? 'hinted' : 'independent');
+          playTone(780, 0.14);
+          popView();
+        }
+      });
+      return;
+    }
+
     if (top) {
       dockEl.innerHTML = '';
       return;
@@ -4885,7 +6205,7 @@
 
     const tabs = [
       { id: 'alphabet', label: '字母', icon: 'א' },
-      { id: 'words', label: '词库', icon: '📚' },
+      { id: 'words', label: '内容', icon: '🗂️' },
       { id: 'practice', label: '练习', icon: '⚡' },
       { id: 'rules', label: '规则', icon: '📐' }
     ];
