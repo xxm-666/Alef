@@ -13,6 +13,8 @@ enum StudySyncMerger {
     private static let appearanceKeys = [StudyProgress.appearanceKey, StudyProgress.themeKey, StudyProgress.dayThemeKey]
     private static let selectionVersionItem = "selection"
     private static let dailyPackKey = StudyProgress.dailyVocabularyPackKey
+    private static let courseEvaluationsKey = StudyProgress.courseEvaluationsKey
+    private static let unlockedCourseStagesKey = StudyProgress.unlockedCourseStagesKey
 
     static func stampChanges(from old: [String: Data], to updated: inout [String: Data], at timestamp: Int64) {
         var versions = decode(ItemVersions.self, from: old[itemVersionsKey]) ?? [:]
@@ -40,6 +42,13 @@ enum StudySyncMerger {
         }
         if old[dailyPackKey] != updated[dailyPackKey] {
             versions[dailyPackKey, default: [:]][selectionVersionItem] = timestamp
+        }
+        if old[courseEvaluationsKey] != updated[courseEvaluationsKey] {
+            let oldEvaluations = decode([String: CourseLessonEvaluation].self, from: old[courseEvaluationsKey]) ?? [:]
+            let newEvaluations = decode([String: CourseLessonEvaluation].self, from: updated[courseEvaluationsKey]) ?? [:]
+            for id in Set(oldEvaluations.keys).union(newEvaluations.keys) where oldEvaluations[id] != newEvaluations[id] {
+                versions[courseEvaluationsKey, default: [:]][id] = timestamp
+            }
         }
         if !versions.isEmpty { updated[itemVersionsKey] = encode(versions) }
     }
@@ -184,6 +193,38 @@ enum StudySyncMerger {
             result[dailyPlanKey] = encode(plan)
         }
 
+        remaining.remove(courseEvaluationsKey)
+        if local[courseEvaluationsKey] != nil || remote[courseEvaluationsKey] != nil {
+            let localEvaluations = decode([String: CourseLessonEvaluation].self, from: local[courseEvaluationsKey]) ?? [:]
+            let remoteEvaluations = decode([String: CourseLessonEvaluation].self, from: remote[courseEvaluationsKey]) ?? [:]
+            var evaluations = localEvaluations.merging(remoteEvaluations) { a, b in
+                let ra = courseEvaluationRank(a)
+                let rb = courseEvaluationRank(b)
+                return ra != rb ? (rb > ra ? b : a) : (remoteUpdatedAt > localUpdatedAt ? b : a)
+            }
+            for (id, _) in versions[courseEvaluationsKey] ?? [:] {
+                let localVer = localVersions[courseEvaluationsKey]?[id] ?? -1
+                let remoteVer = remoteVersions[courseEvaluationsKey]?[id] ?? -1
+                let useRemote: Bool
+                if localVer != remoteVer {
+                    useRemote = remoteVer > localVer
+                } else {
+                    let ra = localEvaluations[id].map(courseEvaluationRank) ?? 0
+                    let rb = remoteEvaluations[id].map(courseEvaluationRank) ?? 0
+                    useRemote = ra != rb ? rb > ra : (localEvaluations[id]?.rawValue ?? "") < (remoteEvaluations[id]?.rawValue ?? "")
+                }
+                evaluations[id] = useRemote ? remoteEvaluations[id] : localEvaluations[id]
+            }
+            result[courseEvaluationsKey] = encode(evaluations)
+        }
+
+        remaining.remove(unlockedCourseStagesKey)
+        if local[unlockedCourseStagesKey] != nil || remote[unlockedCourseStagesKey] != nil {
+            let a = decode([String].self, from: local[unlockedCourseStagesKey]) ?? []
+            let b = decode([String].self, from: remote[unlockedCourseStagesKey]) ?? []
+            result[unlockedCourseStagesKey] = encode(Array(Set(a).union(b)).sorted())
+        }
+
         for key in remaining {
             if let a = local[key], let b = remote[key] {
                 result[key] = mergeEntry(key: key, local: a, remote: b,
@@ -253,6 +294,14 @@ enum StudySyncMerger {
         case .unlearned: 0
         case .learning: 1
         case .mastered: 2
+        }
+    }
+
+    private static func courseEvaluationRank(_ evaluation: CourseLessonEvaluation) -> Int {
+        switch evaluation {
+        case .repractice: 1
+        case .hinted: 2
+        case .independent: 3
         }
     }
 

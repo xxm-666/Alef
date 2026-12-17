@@ -23,11 +23,21 @@ final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDele
     private let recordings: [String: String]
     private let courseAudio: StudyCourseAudioPacks?
     private let synthesizer = AVSpeechSynthesizer()
+    private static var sharedSessionEpoch: UInt64 = 0
+
+    static func invalidateSharedSession() {
+        sharedSessionEpoch &+= 1
+    }
+
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private var feedbackPlayer: AVAudioPlayer?
     @ObservationIgnored private var utterance: AVSpeechUtterance?
-    @ObservationIgnored private var sessionActive = false
+    @ObservationIgnored private var activatedSessionEpoch: UInt64?
     @ObservationIgnored private var idleSessionRelease: Task<Void, Never>?
+
+    var hasActivePlaybackSession: Bool {
+        activatedSessionEpoch != nil && activatedSessionEpoch == Self.sharedSessionEpoch
+    }
     @ObservationIgnored private var pronunciationTask: Task<Void, Never>?
     @ObservationIgnored private var pronunciationID: UUID?
     @ObservationIgnored private var playbackIndicator: PlaybackIndicator?
@@ -257,20 +267,28 @@ final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDele
     private func activateSession() throws {
         let session = AVAudioSession.sharedInstance()
         let matchesPlayback = session.category == .playback && session.categoryOptions == .mixWithOthers
-        if sessionActive, matchesPlayback { return }
+        if hasActivePlaybackSession, matchesPlayback { return }
         if !matchesPlayback {
             try session.setCategory(.playback, options: .mixWithOthers)
         }
         try session.setActive(true)
-        sessionActive = true
+        Self.sharedSessionEpoch &+= 1
+        activatedSessionEpoch = Self.sharedSessionEpoch
     }
 
     private func releaseSessionIfIdle(immediately: Bool = false) {
-        guard sessionActive, pronunciationTask == nil, player == nil, utterance == nil, feedbackPlayer == nil else { return }
+        guard pronunciationTask == nil, player == nil, utterance == nil, feedbackPlayer == nil else { return }
+        guard hasActivePlaybackSession else {
+            idleSessionRelease?.cancel()
+            idleSessionRelease = nil
+            activatedSessionEpoch = nil
+            return
+        }
         if immediately {
             idleSessionRelease?.cancel()
             idleSessionRelease = nil
-            sessionActive = false
+            activatedSessionEpoch = nil
+            Self.sharedSessionEpoch &+= 1
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } else if idleSessionRelease == nil {
             // Reuse the session across the short pauses between dialogue lines.
@@ -293,7 +311,11 @@ final class StudyAudio: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDele
     @objc nonisolated private func interrupted(_ notification: Notification) {
         guard let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               type == AVAudioSession.InterruptionType.began.rawValue else { return }
-        DispatchQueue.main.async { self.stop() }
+        DispatchQueue.main.async {
+            Self.invalidateSharedSession()
+            self.activatedSessionEpoch = nil
+            self.stop()
+        }
     }
 
     nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {

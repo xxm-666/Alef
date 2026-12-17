@@ -87,6 +87,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         ]
 
         do {
+            StudyAudio.invalidateSharedSession()
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
             try session.setActive(true)
@@ -141,6 +142,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
         guard state != .recording, let recordingURL, hasRecording else { return }
         errorMessage = nil
         do {
+            StudyAudio.invalidateSharedSession()
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
@@ -182,6 +184,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
             guard let self else { return }
             do {
                 try Task.checkCancellation()
+                StudyAudio.invalidateSharedSession()
                 let session = AVAudioSession.sharedInstance()
                 try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
                 try session.setActive(true)
@@ -270,6 +273,7 @@ final class StudyVoiceRecorder: NSObject, AVAudioRecorderDelegate, AVAudioPlayer
     }
 
     private func releaseSession() {
+        StudyAudio.invalidateSharedSession()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

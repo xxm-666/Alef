@@ -866,6 +866,14 @@ struct StudyReviewBatch: Codable, Hashable {
                    base: letterSchedule[id], grade: grade, recordStats: true, date: date, isRetry: isRetry)
     }
 
+    func rateFlashcardLetter(_ id: String, grade: ReviewGrade, date: Date = .now) {
+        if let existing = letterSchedule[id], !existing.isDue(at: date), grade != .again {
+            recordLetterPractice(id, correct: true, date: date)
+        } else {
+            completeLetterReview(id, grade: grade, date: date)
+        }
+    }
+
     func completeLetterReview(_ id: String, correct: Bool, date: Date = .now) {
         completeLetterReview(id, grade: correct ? .good : .again, date: date)
     }
@@ -1557,6 +1565,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let hasLocalLearning = dailyVocabulary.hasStarted || statistics.totalReviews > 0
             || !wordMastery.isEmpty || !letterMastery.isEmpty || !schedule.isEmpty || !letterSchedule.isEmpty
             || !wordMistakes.isEmpty || !earnedAchievements.isEmpty || achievementProgress.bestAnswerCombo > 0
+            || !courseEvaluations.isEmpty || !manuallyUnlockedCourseStages.isEmpty
         guard hasLocalLearning else {
             let base = hasIncomingLearning ? entries.filter { !Self.learningBackupKeys.contains($0.key) } : entries
             return base.merging(incoming) { current, _ in current }
@@ -1576,6 +1585,22 @@ struct StudyReviewBatch: Codable, Hashable {
                 }
             }
         }
+        let existingEvaluations = backupRecords(entries[Self.courseEvaluationsKey])
+        let missingEvaluations = backupRecords(incoming[Self.courseEvaluationsKey]).filter { existingEvaluations[$0.key] == nil }
+        if !missingEvaluations.isEmpty {
+            let merged = existingEvaluations.merging(missingEvaluations) { current, _ in current }
+            if let data = try? JSONSerialization.data(withJSONObject: merged, options: .sortedKeys) {
+                restored[Self.courseEvaluationsKey] = data
+            }
+        }
+        if let incomingStagesData = incoming[Self.unlockedCourseStagesKey],
+           let incomingStages = try? JSONDecoder().decode([String].self, from: incomingStagesData) {
+            let existingStages = manuallyUnlockedCourseStages
+            let mergedStages = existingStages.union(incomingStages)
+            if mergedStages != existingStages, let data = try? JSONEncoder().encode(Array(mergedStages).sorted()) {
+                restored[Self.unlockedCourseStagesKey] = data
+            }
+        }
         return restored
     }
 
@@ -1584,7 +1609,8 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func backupRecordChanges(_ key: String, restored: Data?) -> (added: Int, replaced: Int, removed: Int)? {
-        guard ["alef.wordMastery.v1", "alef.wordSrs.v1", "alef.mastery.v1", Self.letterScheduleKey].contains(key) else {
+        guard ["alef.wordMastery.v1", "alef.wordSrs.v1", "alef.mastery.v1", Self.letterScheduleKey,
+               Self.courseEvaluationsKey].contains(key) else {
             return nil
         }
         let before = backupRecords(entries[key])
@@ -2050,6 +2076,16 @@ struct StudyReviewBatch: Codable, Hashable {
             guard timestamp >= 0 else { throw BackupError.invalid }
         case "alef.displayConfig.v1":
             _ = try decoder.decode([String: Bool].self, from: data)
+        case Self.courseEvaluationsKey:
+            let evaluations = try decoder.decode([String: CourseLessonEvaluation].self, from: data)
+            guard evaluations.keys.allSatisfy({ !$0.isEmpty }) else { throw BackupError.invalid }
+        case Self.unlockedCourseStagesKey, Self.pinnedWordPacksKey:
+            let items = try decoder.decode([String].self, from: data)
+            guard items.allSatisfy({ !$0.isEmpty }), Set(items).count == items.count else { throw BackupError.invalid }
+        case Self.activeCourseStageKey, Self.dailyVocabularyPackKey:
+            _ = try decoder.decode(String.self, from: data)
+        case Self.userProfileKey:
+            _ = try decoder.decode(StudyUserProfile.self, from: data)
         default:
             break
         }

@@ -1902,6 +1902,11 @@ const EQUIVALENT_WORD_IDS: Partial<Record<string, string>> = {
   'pack_coll_yalla': 'yalla',
   'pack_biz_esek': 'esek',
   'pack_biz_iska': 'iskah',
+  'pack_news_ezrach': 'ezrach',
+  'pack_biz_kabala': 'kabalah',
+  'pack_biz_sherut': 'sherut',
+  'pack_health_takin': 'takin',
+  'pack_tech_maarechet': 'maarekhet',
 };
 
 export const RETIRED_WORD_IDS = {
@@ -1909,12 +1914,7 @@ export const RETIRED_WORD_IDS = {
   pack_tech_sisma: 'sismah',
 };
 
-const seenIds = new Set<string>();
-export const HEBREW_WORDS: ClassifiedHebrewWord[] = ALL_RAW_WORDS.filter((w) => {
-  if (seenIds.has(w.id)) return false;
-  seenIds.add(w.id);
-  return true;
-}).map((word) => {
+export const HEBREW_WORDS: ClassifiedHebrewWord[] = ALL_RAW_WORDS.map((word) => {
   const equivalentTo = EQUIVALENT_WORD_IDS[word.id];
   const topic = WORD_TOPIC_BY_ID.get(word.id);
   if (!topic) throw new Error(`Missing vocabulary topic for ${word.id}`);

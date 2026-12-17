@@ -1563,8 +1563,8 @@ struct WordQuizView: View {
                 PronunciationButton(hebrew: target.hebrew,
                                     title: "播放题目", prominent: true, bundledOnly: true, allowDownloadedRecording: true)
             case .spelling:
-                Label("写出「\(target.meaningZh)」", systemImage: "pencil").font(.headline)
-                Text("提示 · \(target.transliteration)").font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+                Label(target.meaningZh, systemImage: "pencil").font(.headline)
+                WordSpellingHintButton(hint: target.transliteration, resetID: "\(target.id)-\(answered)-\(reviewIndex)")
                 Text("可输入带点写法或无点全拼").font(.caption).foregroundStyle(progress.theme.mutedInk)
             case .meaning:
                 StudySectionTitle("这个单词是什么意思？")
@@ -1708,6 +1708,52 @@ struct WordQuizView: View {
         }
         if kind == .listening, play {
             audio.speak(target.hebrew, rate: progress.speechRate, bundledOnly: true, allowDownloadedRecording: true, scope: audioScope)
+        }
+    }
+}
+
+struct WordSpellingHintButton: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let hint: String
+    let resetID: String
+    @State private var isRevealed = false
+
+    var body: some View {
+        if !hint.isEmpty {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                    isRevealed.toggle()
+                }
+            } label: {
+                if isRevealed {
+                    Label("提示 · \(hint)", systemImage: "lightbulb.fill")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(progress.theme.accent)
+                } else {
+                    Label("提示", systemImage: "lightbulb")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                isRevealed ? progress.theme.highlightedSurface : progress.theme.insetSurface,
+                in: Capsule()
+            )
+            .overlay {
+                Capsule()
+                    .strokeBorder(
+                        isRevealed ? progress.theme.accent.opacity(0.35) : progress.theme.outline.opacity(0.6),
+                        lineWidth: 1
+                    )
+            }
+            .contentShape(Capsule())
+            .buttonStyle(.plain)
+            .onChange(of: resetID) { _, _ in
+                isRevealed = false
+            }
         }
     }
 }
@@ -2592,7 +2638,6 @@ struct LearnedWordsView: View {
         let due = dueLearnedWords
         let list = displayedWords
         let favorites = Set(progress.favorites)
-        let reviewTargets = due.isEmpty ? learned : due
         let spellingTargets = learned.filter(\.canPracticeSpelling)
 
         StudyPage(showsScrollToTop: true) {
@@ -2657,9 +2702,14 @@ struct LearnedWordsView: View {
                 if !learned.isEmpty {
                     HStack(spacing: 8) {
                         NavigationLink {
-                            WordReviewView(content: content, words: reviewTargets, kind: .meaning)
+                            if due.isEmpty {
+                                WordQuizView(content: content, words: learned, kind: .meaning)
+                            } else {
+                                WordReviewView(content: content, words: due, kind: .meaning)
+                            }
                         } label: {
-                            Label("立即复习 (\(reviewTargets.count))", systemImage: "bolt.fill")
+                            Label(due.isEmpty ? studyL10n("巩固练习 (%lld)", learned.count) : studyL10n("立即复习 (%lld)", due.count),
+                                  systemImage: due.isEmpty ? "sparkles" : "bolt.fill")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(progress.theme.accent)
                                 .frame(maxWidth: .infinity, minHeight: 38)

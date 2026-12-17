@@ -1197,6 +1197,7 @@ struct StudyCourseLessonView: View {
     @State private var revealedLineIndices: Set<Int> = []
     @State private var peekedHintIndices: Set<Int> = []
     @State private var selectedNoteLine: DialogueNote?
+    @State private var shuffledChallengeOptions: [(offset: Int, element: StudyCourseChallengeOption)] = []
     @State private var pickedChallengeIndex: Int?
     @State private var showTransferReference = false
     @State private var replyTask: Task<Void, Never>?
@@ -1311,7 +1312,14 @@ struct StudyCourseLessonView: View {
         }
         .studyDetail(studyL10n("第 %@ 课", String(format: "%02d", lesson.number)), showsTabBar: false)
         .onAppear {
+            if shuffledChallengeOptions.isEmpty {
+                shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
+            }
             resetDialogueProgress()
+        }
+        .onChange(of: lesson.id) { _, _ in
+            shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
+            pickedChallengeIndex = nil
         }
         .loadsOfflineAudioPack(unit.id)
         .onDisappear(perform: cancelDialoguePlayback)
@@ -2272,13 +2280,17 @@ struct StudyCourseLessonView: View {
                     .foregroundStyle(progress.theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
 
-                ForEach(Array(lesson.challengeOptions.enumerated()), id: \.offset) { idx, option in
-                    let isPicked = pickedChallengeIndex == idx
+                let options = shuffledChallengeOptions.isEmpty
+                    ? Array(lesson.challengeOptions.enumerated())
+                    : shuffledChallengeOptions
+                ForEach(Array(options.enumerated()), id: \.offset) { displayIdx, entry in
+                    let option = entry.element
+                    let isPicked = pickedChallengeIndex == displayIdx
                     Button {
-                        pickedChallengeIndex = idx
+                        pickedChallengeIndex = displayIdx
                         audio.playFeedback(option.isCorrect ? .correct : .wrong, scope: audioScope)
                         audio.speak(option.hebrew, rate: effectiveRate, scope: audioScope,
-                                    recordingKey: CourseRecordingField.challengeOptions.key(owner: lesson.id, index: idx, text: option.hebrew))
+                                    recordingKey: CourseRecordingField.challengeOptions.key(owner: lesson.id, index: entry.offset, text: option.hebrew))
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             HebrewText(text: option.hebrew, size: 19)
@@ -2439,6 +2451,7 @@ struct StudyCourseLessonView: View {
                 heardWarmupDialogue = false
                 dialogueIndex = 0
                 resetDialogueProgress()
+                shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
                 pickedChallengeIndex = nil
                 showTransferReference = false
                 changeAct(to: .warmup)

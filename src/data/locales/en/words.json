@@ -1201,6 +1201,12 @@
       "grammarTag": "Colloquial high-frequency",
       "note": "Everyday unpointed spelling: \"מישהו\"."
     },
+    "kol-all": {
+      "meaningZh": "All · Every · Whole",
+      "partOfSpeech": "Determiner",
+      "grammarTag": "Universal quantifier",
+      "note": "Root: כ-ל-ל; everyday unpointed spelling: \"כל\"."
+    },
     "kol-echad": {
       "meaningZh": "Everyone · Each one",
       "partOfSpeech": "Pronoun phrase",

@@ -370,7 +370,7 @@ struct StudyFlashcardsView: View {
         let cards = deck
         let following = cards.isEmpty ? nil : cards[safe: (index + 1) % cards.count]?.id
         audio.playSelectionHaptic()
-        progress.completeLetterReview(current.id, grade: grade)
+        progress.rateFlashcardLetter(current.id, grade: grade)
         let next = deck.firstIndex { $0.id == following } ?? 0
         setting(\.cardIndex).wrappedValue = next
         flipped = false

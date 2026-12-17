@@ -577,8 +577,12 @@ private struct DailyVocabularyView: View {
 
         quizMeter(group, title: title)
         StudyCard {
-            StudySectionTitle(isRetrying ? "订正拼写「\(word.meaningZh)」" : "写出「\(word.meaningZh)」")
-            Text("提示 · \(word.transliteration)").font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+            if isRetrying {
+                StudySectionTitle("订正拼写「\(word.meaningZh)」")
+            } else {
+                StudySectionTitle(word.meaningZh)
+            }
+            WordSpellingHintButton(hint: word.transliteration, resetID: "\(group.id)-\(word.id)-\(index)-\(isRetrying)")
             Text("使用系统键盘输入，支持无点全拼或带点写法").font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
         WordSpellingInput(wordId: word.id, spelling: input,

@@ -22,7 +22,7 @@ const topics = [
     'betor', 'bilti', 'bishvil', 'bli', 'chutz', 'ein',
     'eizeh', 'eizo', 'eleh', 'haim', 'hakol', 'hem',
     'hen', 'hi', 'hu', 'im', 'kazeh', 'klum',
-    'kmo', 'kol-echad', 'kulam', 'lahem', 'lanu', 'lefi',
+    'kmo', 'kol-all', 'kol-echad', 'kulam', 'lahem', 'lanu', 'lefi',
     'legabei', 'lelo', 'lihyot', 'mah', 'mashu', 'mi',
     'mishehu', 'otam', 'otanu', 'shel', 'shela', 'shelanu',
     'sheli', 'shelo', 'yesh', 'zeh', 'zo', 'zot',

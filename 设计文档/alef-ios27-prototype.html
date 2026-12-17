@@ -2652,9 +2652,12 @@
     return `
       <div class="view-enter space-y-3.5">
         ${backHeader(`第 ${g.id} 组 · 拼写 ${wIdx + 1}/${g.words.length}`)}
-        <div class="alef-card p-4 space-y-1">
-          <h3 class="text-base font-extrabold">写出「${w.zh}」</h3>
-          <p class="text-xs" style="color:var(--p-muted);">提示 · ${w.tr}（支持带点或无点全拼）</p>
+        <div class="alef-card p-4 space-y-2">
+          <h3 class="text-base font-extrabold">${w.zh}</h3>
+          <div>
+            <button id="btn-dg-spell-hint" class="spring-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="${g.hintRevealed ? 'background:color-mix(in srgb, var(--p-accent) 12%, transparent);color:var(--p-accent);border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);' : 'background:var(--p-inset);color:var(--p-muted);border-color:var(--p-border);'}">${g.hintRevealed ? `💡 提示 · ${w.tr}` : '💡 提示'}</button>
+          </div>
+          <p class="text-[11px]" style="color:var(--p-muted);">支持带点或无点全拼</p>
         </div>
         ${renderHebrewKeyboard(g.spelling || '', !!g.feedback, 'dg')}
         ${g.feedback ? `
@@ -2671,11 +2674,12 @@
 
   function bindDailyVocab() {
     document.getElementById('sel-daily-limit')?.addEventListener('change', e => { state.dailyGroupsPerDay = parseInt(e.target.value, 10); renderAll(); });
-    document.querySelectorAll('[data-open-dg]').forEach(b => b.addEventListener('click', () => { state.activeDailyGroupId = parseInt(b.getAttribute('data-open-dg'), 10); renderAll(true); }));
+    document.querySelectorAll('[data-open-dg]').forEach(b => b.addEventListener('click', () => { state.activeDailyGroupId = parseInt(b.getAttribute('data-open-dg'), 10); const opened = state.dailyGroups.find(x => x.id === state.activeDailyGroupId); if (opened) opened.hintRevealed = false; renderAll(true); }));
     document.getElementById('btn-dg-back-plan')?.addEventListener('click', () => { state.activeDailyGroupId = null; renderAll(); });
     const g = state.dailyGroups.find(x => x.id === state.activeDailyGroupId);
     if (!g) return;
-    document.getElementById('btn-dg-next-study')?.addEventListener('click', () => { g.studied += 1; renderAll(true); });
+    document.getElementById('btn-dg-next-study')?.addEventListener('click', () => { g.studied += 1; g.hintRevealed = false; renderAll(true); });
+    document.getElementById('btn-dg-spell-hint')?.addEventListener('click', () => { g.hintRevealed = !g.hintRevealed; renderAll(); });
     document.querySelectorAll('[data-kb-key]').forEach(b => b.addEventListener('click', () => { g.spelling = (g.spelling || '') + b.getAttribute('data-kb-key'); renderAll(); }));
     document.getElementById('dg-bksp')?.addEventListener('click', () => { const a = Array.from(g.spelling || ''); a.pop(); g.spelling = a.join(''); renderAll(); });
     document.getElementById('dg-clr')?.addEventListener('click', () => { g.spelling = ''; renderAll(); });
@@ -2691,7 +2695,7 @@
       renderAll();
     });
     document.getElementById('btn-dg-spell-next')?.addEventListener('click', () => {
-      g.feedback = null; g.spelling = '';
+      g.feedback = null; g.spelling = ''; g.hintRevealed = false;
       if (g.answers.length >= g.words.length) g.done = true;
       renderAll(true);
     });
@@ -2834,7 +2838,7 @@
     pushView('quiz');
   }
   function nextQuizQuestion() {
-    state.quizSelected = null; state.quizSubmitted = false; state.quizSpelling = '';
+    state.quizSelected = null; state.quizSubmitted = false; state.quizSpelling = ''; state.quizHintRevealed = false;
     if (state.quizMode === 'letter') {
       const pool = state.quizKind === 'sofitMatch' ? LETTERS.filter(l => l.sofit) : state.quizKind === 'dagesh' ? LETTERS.filter(l => l.dagesh) : LETTERS;
       const target = pool[Math.floor(Math.random() * pool.length)];
@@ -2885,7 +2889,7 @@
         ` : state.quizMode === 'word' ? `
           <div class="alef-card p-5 text-center space-y-2">
             ${state.quizKind === 'listening' ? `<p class="text-xs font-bold">听发音，选择词义</p><button onclick="window.__alefSpeak('${t.hebrew}','听力题目')" class="px-5 py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🔊 播放题目</button>`
-            : state.quizKind === 'spelling' ? `<p class="text-base font-extrabold">写出「${t.zh}」</p><p class="text-xs" style="color:var(--p-muted);">提示 · ${t.tr}</p>`
+            : state.quizKind === 'spelling' ? `<p class="text-base font-extrabold">✎ ${t.zh}</p><div><button id="btn-q-spell-hint" class="spring-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="${state.quizHintRevealed ? 'background:color-mix(in srgb, var(--p-accent) 12%, transparent);color:var(--p-accent);border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);' : 'background:var(--p-inset);color:var(--p-muted);border-color:var(--p-border);'}">${state.quizHintRevealed ? `💡 提示 · ${t.tr}` : '💡 提示'}</button></div><p class="text-[11px]" style="color:var(--p-muted);">可输入带点写法或无点全拼</p>`
             : `<p class="text-xs font-bold" style="color:var(--p-muted);">这个词的意思是？</p><p class="hebrew-print text-[46px] font-bold">${t.hebrew}</p><button onclick="window.__alefSpeak('${t.hebrew}','${t.tr}')" class="px-3 py-1 rounded-full text-xs" style="background:var(--p-inset);">🔊</button>`}
           </div>
           ${state.quizKind === 'spelling' ? renderHebrewKeyboard(state.quizSpelling, state.quizSubmitted, 'wq') : `
@@ -2923,6 +2927,7 @@
   }
   function bindQuizView() {
     document.getElementById('btn-q-next')?.addEventListener('click', () => { nextQuizQuestion(); renderAll(); });
+    document.getElementById('btn-q-spell-hint')?.addEventListener('click', () => { state.quizHintRevealed = !state.quizHintRevealed; renderAll(); });
     document.querySelectorAll('[data-q-opt]').forEach(b => b.addEventListener('click', () => { if (!state.quizSubmitted) { state.quizSelected = b.getAttribute('data-q-opt'); renderAll(); } }));
     document.querySelectorAll('[data-kb-key]').forEach(b => b.addEventListener('click', () => { state.quizSpelling += b.getAttribute('data-kb-key'); renderAll(); }));
     document.getElementById('wq-bksp')?.addEventListener('click', () => { const a = Array.from(state.quizSpelling); a.pop(); state.quizSpelling = a.join(''); renderAll(); });

@@ -182,6 +182,13 @@ test('explicit vocabulary aliases point to a primary entry with the same pointed
   const wordsById = new Map(baseContent.words.map((word) => [word.id, word]));
   const aliases = baseContent.words.filter((word) => word.equivalentTo);
   assert.equal(wordsById.get('lematah')?.equivalentTo, 'lemata');
+  assert.equal(wordsById.get('pack_news_ezrach')?.equivalentTo, 'ezrach');
+  assert.equal(wordsById.get('pack_biz_kabala')?.equivalentTo, 'kabalah');
+  assert.equal(wordsById.get('pack_biz_sherut')?.equivalentTo, 'sherut');
+  assert.equal(wordsById.get('pack_health_takin')?.equivalentTo, 'takin');
+  assert.equal(wordsById.get('pack_tech_maarechet')?.equivalentTo, 'maarekhet');
+  assert.equal(wordsById.get('kol')?.hebrew, 'קוֹל');
+  assert.equal(wordsById.get('kol-all')?.hebrew, 'כָּל');
   assert.ok(wordsById.has('mishtamesh') && wordsById.has('pack_tech_mishtamesh'));
   assert.equal(wordsById.get('pack_tech_mishtamesh')?.equivalentTo, undefined);
   for (const alias of aliases) {

@@ -1545,6 +1545,12 @@ private struct StudyBackupView: View {
         case StudyProgress.lastBackupAtKey: "clock"
         case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1": "bookmark"
         case "alef.studyStats.v1": "chart.bar.xaxis"
+        case StudyProgress.courseEvaluationsKey, StudyProgress.unlockedCourseStagesKey, StudyProgress.activeCourseStageKey:
+            "graduationcap"
+        case StudyProgress.pinnedWordPacksKey, StudyProgress.dailyVocabularyPackKey:
+            "pin"
+        case StudyProgress.userProfileKey:
+            "person.crop.circle"
         default: "gearshape"
         }
     }
@@ -1553,9 +1559,10 @@ private struct StudyBackupView: View {
         guard let data, let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed) else { return nil }
         switch key {
         case "alef.mastery.v1", "alef.wordMastery.v1", "alef.wordSrs.v1", StudyProgress.letterScheduleKey,
-             "alef.studyStats.v1", "alef.displayConfig.v1":
+             "alef.studyStats.v1", "alef.displayConfig.v1", StudyProgress.courseEvaluationsKey:
             return (value as? [String: Any]).map { studyL10n("%lld 项", $0.count) }
-        case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1", StudyAchievement.storageKey:
+        case "alef.favoriteWords.v1", "alef.native.phraseFavorites.v1", StudyAchievement.storageKey,
+             StudyProgress.unlockedCourseStagesKey, StudyProgress.pinnedWordPacksKey:
             return (value as? [String]).map { studyL10n("%lld 项", $0.count) }
         case StudyWordMistake.storageKey:
             return (value as? [[String: Any]]).map { studyL10n("%lld 项", $0.count) }
@@ -1636,6 +1643,12 @@ private struct StudyBackupView: View {
         case "alef.gridState.v1": "旧版字母表选项"
         case "alef.wordsState.v1": "词表选项"
         case "alef.flashcardState.v1": "闪卡选项"
+        case StudyProgress.courseEvaluationsKey: "课程学习进度"
+        case StudyProgress.unlockedCourseStagesKey: "已解锁课程阶段"
+        case StudyProgress.activeCourseStageKey: "当前课程阶段"
+        case StudyProgress.pinnedWordPacksKey: "置顶学习包"
+        case StudyProgress.dailyVocabularyPackKey: "今日记词词包"
+        case StudyProgress.userProfileKey: "个人资料"
         default: key
         }
     }

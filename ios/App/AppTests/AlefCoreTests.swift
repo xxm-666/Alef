@@ -2516,6 +2516,107 @@ final class AlefCoreTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testCourseProgressSyncAndBackupMergeWithoutOverwriting() async throws {
+        let content = try StudyContent.load()
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))
+        let lessons = stage.allLessons
+        let firstLesson = try XCTUnwrap(lessons.first)
+        let secondLesson = try XCTUnwrap(lessons.dropFirst().first)
+
+        let suiteB = "com.xxm666.alef.tests.courseSyncB.\(UUID().uuidString)"
+        let defaultsB = UserDefaults(suiteName: suiteB)!
+        defer { defaultsB.removePersistentDomain(forName: suiteB) }
+        let progressB = StudyProgress(defaults: defaultsB)
+
+        let storage = MockStudySyncFolderStorage()
+        let syncA = StudyFolderSyncManager(defaults: defaults, storage: storage)
+        let syncB = StudyFolderSyncManager(defaults: defaultsB, storage: storage)
+        let folder = FileManager.default.temporaryDirectory
+
+        let day1 = makeDate(year: 2026, month: 11, day: 10, hour: 10)
+        progress.setCourseEvaluation(.independent, for: firstLesson, date: day1)
+        progress.unlockCourseStageByExam("A2")
+        await syncA.configureFolder(url: folder, progress: progress)
+        await syncB.configureFolder(url: folder, progress: progressB)
+
+        XCTAssertEqual(progressB.courseEvaluation(for: firstLesson.id), .independent)
+        XCTAssertTrue(progressB.manuallyUnlockedCourseStages.contains("A2"))
+
+        // Offline divergence: Device A completes lesson 2 & unlocks B1; Device B downgrades lesson 1 to .repractice
+        let day2 = makeDate(year: 2026, month: 11, day: 11, hour: 10)
+        progress.setCourseEvaluation(.hinted, for: secondLesson, date: day2)
+        progress.unlockCourseStageByExam("B1")
+        progressB.setCourseEvaluation(.repractice, for: firstLesson, date: day2.addingTimeInterval(60))
+
+        await syncA.sync(progress: progress, now: day2)
+        await syncB.sync(progress: progressB, now: day2.addingTimeInterval(60))
+        await syncA.sync(progress: progress, now: day2.addingTimeInterval(120))
+
+        XCTAssertEqual(progress.courseEvaluation(for: firstLesson.id), .repractice)
+        XCTAssertEqual(progress.courseEvaluation(for: secondLesson.id), .hinted)
+        XCTAssertEqual(progressB.courseEvaluation(for: firstLesson.id), .repractice)
+        XCTAssertEqual(progressB.courseEvaluation(for: secondLesson.id), .hinted)
+        XCTAssertEqual(progress.manuallyUnlockedCourseStages, progressB.manuallyUnlockedCourseStages)
+        XCTAssertTrue(progress.manuallyUnlockedCourseStages.contains("B1"))
+
+        let cloud = try progress.parseSyncDocument(XCTUnwrap(storage.data))
+        XCTAssertTrue(StudySyncMerger.canonicalEqual(cloud.entries, progress.syncSnapshot()))
+
+        // Manual backup in .keepCurrent mode preserves local lesson evaluations while importing missing ones
+        let suiteC = "com.xxm666.alef.tests.courseBackupC.\(UUID().uuidString)"
+        let defaultsC = UserDefaults(suiteName: suiteC)!
+        defer { defaultsC.removePersistentDomain(forName: suiteC) }
+        let progressC = StudyProgress(defaults: defaultsC)
+        progressC.setCourseEvaluation(.independent, for: firstLesson, date: day1)
+        let exported = try progress.exportBackup()
+        let preview = try progressC.previewBackup(exported)
+        progressC.applyBackup(preview, mode: .keepCurrent)
+        XCTAssertEqual(progressC.courseEvaluation(for: firstLesson.id), .independent)
+        XCTAssertEqual(progressC.courseEvaluation(for: secondLesson.id), .hinted)
+        XCTAssertTrue(progressC.manuallyUnlockedCourseStages.contains("B1"))
+    }
+
+    func testFlashcardEarlyRatingRefreshesProficiencyWithoutInflatingInterval() {
+        let day1 = makeDate(year: 2026, month: 11, day: 1, hour: 9)
+        let sameMorning = day1.addingTimeInterval(300)
+        let dueDay = makeDate(year: 2026, month: 11, day: 4, hour: 10)
+
+        // Initial rating schedules 3-day interval
+        progress.rateFlashcardLetter("alef", grade: .good, date: day1)
+        let initial = progress.letterSchedule["alef"]
+        XCTAssertEqual(initial?.intervalDays, 3)
+
+        // Non-due repeat ratings in the same session do not multiply SM-2 interval to 7 -> 18 -> 45 days
+        for _ in 0..<4 {
+            progress.rateFlashcardLetter("alef", grade: .easy, date: sameMorning)
+        }
+        XCTAssertEqual(progress.letterSchedule["alef"]?.intervalDays, 3)
+        XCTAssertGreaterThan(progress.letterProficiency("alef", at: sameMorning), initial?.proficiency(at: day1) ?? 0)
+
+        // Once actually due, rating advances the SM-2 interval normally
+        progress.rateFlashcardLetter("alef", grade: .good, date: dueDay)
+        XCTAssertEqual(progress.letterSchedule["alef"]?.intervalDays, 7)
+
+        // Non-due .again still resets interval to 1 day when forgotten
+        progress.rateFlashcardLetter("alef", grade: .again, date: dueDay.addingTimeInterval(60))
+        XCTAssertEqual(progress.letterSchedule["alef"]?.intervalDays, 1)
+    }
+
+    @MainActor
+    func testRecorderSessionInvalidationClearsAudioPlaybackSessionOwnership() async {
+        let scope = UUID()
+        let audio = StudyAudio(recordings: ["first": "audio/correct.wav"])
+        defer { audio.stop() }
+
+        audio.speak("first", rate: 1, bundledOnly: true, scope: scope)
+        _ = await audio.waitForPronunciationToFinish(scope: scope)
+        XCTAssertTrue(audio.hasActivePlaybackSession)
+
+        StudyAudio.invalidateSharedSession()
+        XCTAssertFalse(audio.hasActivePlaybackSession)
+    }
+
     private func makeWord(id: String, hebrew: String, unpointed: String,
                           alternateSpellings: [String]? = nil,
                           frequencyRank: Int? = nil,
