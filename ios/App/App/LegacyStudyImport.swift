@@ -9,8 +9,12 @@ final class LegacyStudyImport: NSObject, WKURLSchemeHandler, WKNavigationDelegat
     }
 
     func start() {
-        guard progress.needsLegacyMigration, reader == nil,
-              let url = URL(string: "capacitor://localhost/") else { return }
+        guard progress.needsLegacyMigration, reader == nil else { return }
+        guard Self.hasLegacyWebStorageDirectory(),
+              let url = URL(string: "capacitor://localhost/") else {
+            progress.completeLegacyMigration([:])
+            return
+        }
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
         configuration.setURLSchemeHandler(self, forURLScheme: "capacitor")
@@ -50,5 +54,13 @@ final class LegacyStudyImport: NSObject, WKURLSchemeHandler, WKNavigationDelegat
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         reader = nil
+    }
+
+    private static func hasLegacyWebStorageDirectory() -> Bool {
+        guard let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else {
+            return false
+        }
+        let webKitDir = library.appendingPathComponent("WebKit/WebsiteData", isDirectory: true)
+        return FileManager.default.fileExists(atPath: webKitDir.path)
     }
 }

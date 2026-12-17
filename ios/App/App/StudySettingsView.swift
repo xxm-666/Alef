@@ -241,7 +241,7 @@ struct StudySettingsView: View {
 
     private var statistics: some View {
         let masteredLetters = progress.achievementProgress.masteredLetters
-        let allUniqueWords = StudyContent.uniqueVocabulary(content.words)
+        let allUniqueWords = content.uniqueWords
         let learnedWordsCount = allUniqueWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
         let masteredWords = allUniqueWords.filter { progress.effectiveWordMastery($0.id) == .mastered }.count
         let dueCount = content.dueWords(in: progress).count + content.dueLetters(in: progress).count

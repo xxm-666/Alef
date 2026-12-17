@@ -162,16 +162,16 @@ struct ReviewSchedule: Codable, Equatable {
     var isDue: Bool { isDue(at: .now) }
 
     func displayDate(relativeTo now: Date = .now, calendar: Calendar = .current) -> String {
-        if isDue(at: now) { return "已到期" }
-        if calendar.isDate(reviewDate, inSameDayAs: now) { return "今天" }
+        if isDue(at: now) { return studyL10n("已到期") }
+        if calendar.isDate(reviewDate, inSameDayAs: now) { return studyL10n("今天") }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
-           calendar.isDate(reviewDate, inSameDayAs: tomorrow) { return "明天" }
-        return reviewDate.formatted(.dateTime.month().day().locale(Locale(identifier: "zh_CN")))
+           calendar.isDate(reviewDate, inSameDayAs: tomorrow) { return studyL10n("明天") }
+        return reviewDate.formatted(.dateTime.month().day().locale(StudyLocalizationStore.shared.currentLanguage.locale))
     }
 
     var displayDate: String { displayDate(relativeTo: .now) }
 
-    var intervalLabel: String { "\(intervalDays) 天" }
+    var intervalLabel: String { studyL10n("%lld 天", intervalDays) }
 
     var isValid: Bool {
         let validStrength = strength.map { $0.isFinite && (0...100).contains($0) } ?? true
@@ -588,7 +588,7 @@ struct DailyVocabularyPlan: Codable, Equatable {
 enum StudyWordMistakeKind: String, Codable, CaseIterable, Hashable {
     case meaning, spelling
 
-    var title: String { self == .meaning ? "词义" : "拼写" }
+    var title: String { self == .meaning ? studyL10n("词义") : studyL10n("拼写") }
 }
 
 struct StudyWordMistake: Codable, Identifiable, Equatable {
@@ -608,9 +608,9 @@ struct StudyReviewBatch: Codable, Hashable {
 
         var title: String {
             switch self {
-            case .letters: "字母"
-            case .meaning: "单词词义"
-            case .spelling: "单词拼写"
+            case .letters: studyL10n("字母")
+            case .meaning: studyL10n("单词词义")
+            case .spelling: studyL10n("单词拼写")
             }
         }
     }
@@ -715,6 +715,15 @@ struct StudyReviewBatch: Codable, Hashable {
     private var flashcardStateVersion = 0
     private var phraseFavoritesVersion = 0
     private var otherKeyVersion = 0
+
+    static func savedLocaleCode(in defaults: UserDefaults = .standard) -> String {
+        guard let stored = defaults.dictionary(forKey: storageKey) as? [String: Data],
+              let raw = stored[appLanguageKey],
+              let language = try? JSONDecoder().decode(StudyAppLanguage.self, from: raw) else {
+            return StudyAppLanguage.system.resolvedCode
+        }
+        return language.resolvedCode
+    }
 
     init(defaults: UserDefaults = .standard, letterIDs: Set<String> = [], wordIDs: Set<String> = [],
          retiredWordIds: [String: String] = [:]) {
@@ -1084,13 +1093,16 @@ struct StudyReviewBatch: Codable, Hashable {
                              recordsNewAttempt: Bool = false, date: Date = .now) {
         var map = courseEvaluations
         let previous = map[lesson.id]
-        if previous != evaluation {
+        let evaluationChanged = previous != evaluation
+        if evaluationChanged {
             map[lesson.id] = evaluation
-            write(map, for: Self.courseEvaluationsKey)
         }
 
         // A correction edits the lesson result, not reviews already recorded in the word queue.
-        guard previous == nil || recordsNewAttempt else { return }
+        guard previous == nil || recordsNewAttempt else {
+            if evaluationChanged { write(map, for: Self.courseEvaluationsKey) }
+            return
+        }
 
         let grade: ReviewGrade = switch evaluation {
         case .independent: .good
@@ -1098,8 +1110,34 @@ struct StudyReviewBatch: Codable, Hashable {
         case .repractice: .again
         }
         let linkedIds = Set(lesson.activeVocab.compactMap(\.wordId))
-        for wordId in linkedIds {
-            completeReview(wordId, grade: grade, date: date)
+        guard !linkedIds.isEmpty else {
+            if evaluationChanged { write(map, for: Self.courseEvaluationsKey) }
+            return
+        }
+
+        var values: [String: Mastery] = read("alef.wordMastery.v1", default: [:])
+        var dates: [String: ReviewSchedule] = read("alef.wordSrs.v1", default: [:])
+        var stats = statistics
+        var mistakes = wordMistakes
+        for wordId in linkedIds.sorted() {
+            let nextSchedule = ReviewSchedule.next(from: dates[wordId], grade: grade, on: date, recordsReview: true)
+            let nextProficiency = nextSchedule.proficiency(at: date, mastery: .learning)
+            values[wordId] = Self.mastery(forProficiency: nextProficiency)
+            dates[wordId] = nextSchedule
+            stats.record(on: date)
+            mistakes = Self.applyingMistake(to: mistakes, wordID: wordId, kind: .meaning,
+                                            failed: grade == .again, formal: true, date: date)
+        }
+        update { entries, encoder in
+            if evaluationChanged {
+                entries[Self.courseEvaluationsKey] = try encoder.encode(map)
+            }
+            entries["alef.wordMastery.v1"] = try encoder.encode(values)
+            entries["alef.wordSrs.v1"] = try encoder.encode(dates)
+            entries["alef.studyStats.v1"] = try encoder.encode(stats)
+            if mistakes != wordMistakes {
+                entries[StudyWordMistake.storageKey] = try encoder.encode(mistakes)
+            }
         }
     }
 
@@ -1432,7 +1470,12 @@ struct StudyReviewBatch: Codable, Hashable {
 
     private func updatedMistakes(wordID: String, kind: StudyWordMistakeKind,
                                  failed: Bool, formal: Bool, date: Date) -> [StudyWordMistake] {
-        var mistakes = wordMistakes
+        Self.applyingMistake(to: wordMistakes, wordID: wordID, kind: kind, failed: failed, formal: formal, date: date)
+    }
+
+    private static func applyingMistake(to current: [StudyWordMistake], wordID: String, kind: StudyWordMistakeKind,
+                                        failed: Bool, formal: Bool, date: Date) -> [StudyWordMistake] {
+        var mistakes = current
         if let index = mistakes.firstIndex(where: { $0.wordID == wordID && $0.kind == kind }) {
             if failed {
                 if mistakes[index].count < Int.max { mistakes[index].count += 1 }
@@ -2113,6 +2156,8 @@ struct StudyUserProfile: Codable, Equatable {
 
 enum StudyUserAvatarStore {
     private static let filename = "alef-user-avatar.jpg"
+    private static let cacheLock = NSLock()
+    private static var cachedImage: (revision: Int, image: UIImage?)?
 
     static var fileURL: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
@@ -2121,9 +2166,25 @@ enum StudyUserAvatarStore {
             .appendingPathComponent(filename)
     }
 
-    static func loadImage() -> UIImage? {
-        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return nil }
-        return UIImage(data: data)
+    static func loadImage(revision: Int = 0) -> UIImage? {
+        cacheLock.lock()
+        if let cached = cachedImage, cached.revision == revision {
+            cacheLock.unlock()
+            return cached.image
+        }
+        cacheLock.unlock()
+
+        let loaded: UIImage?
+        if let url = fileURL, let data = try? Data(contentsOf: url) {
+            loaded = UIImage(data: data)
+        } else {
+            loaded = nil
+        }
+
+        cacheLock.lock()
+        cachedImage = (revision, loaded)
+        cacheLock.unlock()
+        return loaded
     }
 
     @discardableResult
@@ -2135,6 +2196,9 @@ enum StudyUserAvatarStore {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
             try jpeg.write(to: url, options: .atomic)
+            cacheLock.lock()
+            cachedImage = nil
+            cacheLock.unlock()
             return true
         } catch {
             return false
@@ -2142,6 +2206,9 @@ enum StudyUserAvatarStore {
     }
 
     static func removeImage() {
+        cacheLock.lock()
+        cachedImage = nil
+        cacheLock.unlock()
         guard let url = fileURL else { return }
         try? FileManager.default.removeItem(at: url)
     }

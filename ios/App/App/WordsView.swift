@@ -46,11 +46,13 @@ struct WordPreferences: Codable {
     }
 
     mutating func resetFilters() {
+        searchQuery = ""
         activeFilter = "all"
         topic = nil
         initialLetter = "all"
         frequency = nil
         difficulty = nil
+        sortOrder = "default"
     }
 }
 
@@ -60,7 +62,6 @@ struct WordsView: View {
     @State private var audioScope = UUID()
     @Environment(\.dynamicTypeSize) private var typeSize
     let content: StudyContent
-    @FocusState private var searchFocused: Bool
     @State private var openedWordID: String?
     @State private var showsFilters = false
     @State private var phraseCategory = "all"
@@ -168,88 +169,9 @@ struct WordsView: View {
         })
     }
 
-    @ViewBuilder
-    private func searchControls(for kind: StudyWordPackKind) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 6))
-        let favoritesOnly = preferences.scope == "favorites"
-        layout {
-            searchField(for: kind)
-            if kind == .words {
-                HStack(spacing: 6) {
-                    Button {
-                        var state = preferences
-                        state.topic = state.selectedTopic
-                        state.activeFilter = favoritesOnly ? "all" : "favorites"
-                        progress.write(state, for: "alef.wordsState.v1")
-                    } label: {
-                        Image(systemName: favoritesOnly ? "bookmark.fill" : "bookmark")
-                            .frame(width: 44, height: 44)
-                            .background(favoritesOnly ? progress.theme.highlightedSurface : progress.theme.insetSurface,
-                                        in: RoundedRectangle(cornerRadius: 12))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("仅看收藏")
-                    .accessibilityAddTraits(favoritesOnly ? .isSelected : [])
-                    Button { showsFilters = true } label: {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .frame(width: 44, height: 44)
-                            .background(hasFilters ? progress.theme.highlightedSurface : progress.theme.insetSurface,
-                                        in: RoundedRectangle(cornerRadius: 12))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("筛选与排序")
-                }
-                .foregroundStyle(progress.theme.accent)
-            }
-        }
-    }
-
-    private func searchField(for kind: StudyWordPackKind) -> some View {
-        let hint: String = switch kind {
-        case .words: studyL10n("按希伯来语、中文、音译或词根搜索")
-        case .phrases: studyL10n("按希伯来语、中文、音译或用法说明搜索")
-        case .readings: studyL10n("按篇名或出处搜索")
-        case .course: studyL10n("搜索课程单元或课次")
-        }
-        return HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass").foregroundStyle(progress.theme.mutedInk).accessibilityHidden(true)
-            TextField(currentPack.map { studyL10n("在「%@」中搜索", studyL10n($0.shortTitle)) } ?? studyL10n("搜索单词"), text: setting(\.searchQuery))
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .focused($searchFocused)
-                .submitLabel(.search)
-                .onSubmit { searchFocused = false }
-                .accessibilityLabel("在当前学习包中搜索")
-                .accessibilityHint(hint)
-            if !preferences.searchQuery.isEmpty {
-                Button {
-                    setting(\.searchQuery).wrappedValue = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(progress.theme.mutedInk)
-                .accessibilityLabel("清除搜索")
-            }
-        }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 46)
-        .background(progress.theme.cardSurface, in: Capsule())
-        .overlay {
-            Capsule()
-                .strokeBorder(progress.theme.outline.opacity(0.8), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-    }
-
     private var filterSignature: [String] {
         let s = preferences
         return [
-            s.searchQuery,
             s.activeFilter,
             s.selectedTopic ?? "",
             s.initialLetter,
@@ -451,6 +373,7 @@ struct WordsView: View {
         let settings = preferences
         return (settings.scope != "all" && settings.scope != "favorites") || settings.selectedTopic != nil
             || settings.initialLetter != "all" || settings.frequency != nil || settings.difficulty != nil
+            || settings.sortOrder != "default"
     }
 
     private var activeFilters: some View {
@@ -476,7 +399,9 @@ struct WordsView: View {
         if let topic = settings.selectedTopic { labels.append(content.wordTopicTitle(topic) ?? topic) }
         if let frequency = settings.frequency { labels.append(frequency.label) }
         if let difficulty = settings.difficulty { labels.append(difficulty.label) }
-        if settings.initialLetter != "all" { labels.append("首字母 \(settings.initialLetter)") }
+        if settings.initialLetter != "all" { labels.append(studyL10n("首字母 %@", settings.initialLetter)) }
+        if settings.sortOrder == "frequency" { labels.append(studyL10n("高频优先")) }
+        else if settings.sortOrder == "alpha" { labels.append(studyL10n("字母")) }
         return labels.joined(separator: " · ")
     }
 
@@ -506,12 +431,14 @@ struct WordsView: View {
         switch settings.sortOrder {
         case "alpha":
             return words.sorted { $0.hebrewUnpointed < $1.hebrewUnpointed }
-        default:
+        case "frequency":
             return words.sorted {
                 let lhs = ($0.frequencyRank ?? Int.max, $0.frequency.rank, $0.hebrewUnpointed)
                 let rhs = ($1.frequencyRank ?? Int.max, $1.frequency.rank, $1.hebrewUnpointed)
                 return lhs < rhs
             }
+        default:
+            return words
         }
     }
 
@@ -550,12 +477,11 @@ struct WordsView: View {
             ContentUnavailableView {
                 Label("没有匹配的单词", systemImage: "magnifyingglass")
             } description: {
-                Text(studyL10n("当前仅在「%@」中检索，可更换搜索词或切换其他学习包。", activePack.map { studyL10n($0.shortTitle) } ?? studyL10n("当前包")))
+                Text(studyL10n("当前「%@」下没有符合筛选条件的单词，可调整筛选或切换其他学习包。", activePack.map { studyL10n($0.shortTitle) } ?? studyL10n("当前包")))
             } actions: {
-                Button("清除搜索和筛选") {
+                Button("清除筛选") {
                     var state = prefs
                     state.resetFilters()
-                    state.searchQuery = ""
                     progress.write(state, for: "alef.wordsState.v1")
                 }
                 .buttonStyle(StudyButtonStyle())
@@ -712,20 +638,12 @@ struct WordsView: View {
                 Label("短语显示", systemImage: "textformat").frame(minHeight: 44)
             }
             .buttonStyle(StudyButtonStyle())
-            let query = preferences.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            let unpointedQuery = withoutHebrewMarks(query)
             let phrases = content.phrases.filter { phrase in
-                let inCategory = phraseCategory == "all" || phrase.scenario == phraseCategory
+                phraseCategory == "all" || phrase.scenario == phraseCategory
                     || (phraseCategory == "favorites" && favorites.contains(phrase.id))
-                let matchesQuery = query.isEmpty
-                    || [phrase.hebrew, phrase.hebrewUnpointed, phrase.transliteration, phrase.meaningZh, phrase.note ?? ""]
-                        .contains { $0.localizedStandardContains(query) }
-                    || (!unpointedQuery.isEmpty && phrase.hebrewUnpointed.localizedStandardContains(unpointedQuery))
-                return inCategory && matchesQuery
             }
             if phrases.isEmpty {
-                ContentUnavailableView(LocalizedStringKey(query.isEmpty ? "还没有收藏短语" : "没有匹配的短语"),
-                                       systemImage: query.isEmpty ? "bookmark" : "magnifyingglass")
+                ContentUnavailableView("还没有收藏短语", systemImage: "bookmark")
             }
             let prefs = preferences
             LazyVStack(spacing: 9) {
@@ -1445,6 +1363,7 @@ struct WordQuizView: View {
     @State private var requeuedIds: Set<String> = []
     @State private var requeuedThisTurn = false
     @State private var isRetryAnswer = false
+    @State private var peekedSpellingHint = false
     @State private var showsSummary = false
     @State private var started = false
 
@@ -1564,7 +1483,10 @@ struct WordQuizView: View {
                                     title: "播放题目", prominent: true, bundledOnly: true, allowDownloadedRecording: true)
             case .spelling:
                 Label(target.meaningZh, systemImage: "pencil").font(.headline)
-                WordSpellingHintButton(hint: target.transliteration, resetID: "\(target.id)-\(answered)-\(reviewIndex)")
+                WordSpellingHintButton(hint: target.transliteration,
+                                       resetID: "\(target.id)-\(answered)-\(reviewIndex)") {
+                    peekedSpellingHint = true
+                }
                 Text("可输入带点写法或无点全拼").font(.caption).foregroundStyle(progress.theme.mutedInk)
             case .meaning:
                 StudySectionTitle("这个单词是什么意思？")
@@ -1669,8 +1591,12 @@ struct WordQuizView: View {
         if success { correct += 1 }
         if reviewing {
             isRetryAnswer = requeuedIds.contains(target.id)
-            progress.completeReview(target.id, correct: success, mistakeKind: kind == .spelling ? .spelling : .meaning,
-                                    isRetry: isRetryAnswer)
+            if kind == .spelling && success && peekedSpellingHint {
+                progress.completeReview(target.id, grade: .hard, mistakeKind: .spelling, isRetry: isRetryAnswer)
+            } else {
+                progress.completeReview(target.id, correct: success, mistakeKind: kind == .spelling ? .spelling : .meaning,
+                                        isRetry: isRetryAnswer)
+            }
             if !success && requeuedIds.insert(target.id).inserted {
                 queue.append(target)
                 requeuedThisTurn = true
@@ -1700,6 +1626,7 @@ struct WordQuizView: View {
         result = nil
         selectedOption = nil
         spelling = ""
+        peekedSpellingHint = false
         requeuedThisTurn = false
         isRetryAnswer = false
         guard let target else { return }
@@ -1717,14 +1644,17 @@ struct WordSpellingHintButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let hint: String
     let resetID: String
+    var onReveal: (() -> Void)? = nil
     @State private var isRevealed = false
 
     var body: some View {
         if !hint.isEmpty {
             Button {
+                let revealing = !isRevealed
                 withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
                     isRevealed.toggle()
                 }
+                if revealing { onReveal?() }
             } label: {
                 if isRevealed {
                     Label("提示 · \(hint)", systemImage: "lightbulb.fill")
@@ -1759,7 +1689,17 @@ struct WordSpellingHintButton: View {
 }
 
 struct WordSpellingInput: View {
+    private static let keyboardKeys = [
+        "א", "ב", "ג", "ד", "ה", "ו", "ז",
+        "ח", "ט", "י", "כ", "ל", "מ", "נ",
+        "ס", "ע", "פ", "צ", "ק", "ר", "ש",
+        "ת", "ך", "ם", "ן", "ף", "ץ", "׳",
+    ]
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 7)
+
     @Environment(StudyProgress.self) private var progress
+    @Environment(StudyAudio.self) private var audio
+    @AppStorage("alef.spellingSystemKeyboard.v1") private var usesSystemKeyboard = false
     let wordId: String
     @Binding var spelling: String
     let submitted: Bool
@@ -1767,51 +1707,150 @@ struct WordSpellingInput: View {
     @FocusState private var inputFocused: Bool
 
     var body: some View {
-        StudyCard {
-            if !submitted {
-                HStack(spacing: 8) {
-                    TextField("输入希伯来语单词", text: $spelling)
-                        .font(.title2)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                        .focused($inputFocused)
-                        .submitLabel(.done)
-                        .onSubmit(onSubmit)
-                        .multilineTextAlignment(.leading)
-                        .frame(minHeight: 48)
-                        .environment(\.layoutDirection, .rightToLeft)
-                    if !spelling.isEmpty {
-                        Button {
-                            spelling = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(progress.theme.mutedInk)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 10) {
+            StudyCard {
+                if !submitted && usesSystemKeyboard {
+                    HStack(spacing: 8) {
+                        TextField("输入希伯来语单词", text: $spelling)
+                            .font(.title2)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                            .focused($inputFocused)
+                            .submitLabel(.done)
+                            .onSubmit(onSubmit)
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 48)
+                            .environment(\.layoutDirection, .rightToLeft)
+                        if !spelling.isEmpty {
+                            clearButton
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("清空输入")
                     }
+                } else if !submitted {
+                    HStack(spacing: 8) {
+                        if spelling.isEmpty {
+                            Text("点选下方希伯来字母拼写")
+                                .font(.subheadline)
+                                .foregroundStyle(progress.theme.mutedInk)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                        } else {
+                            HebrewText(text: spelling, size: 38, style: .title)
+                                .frame(maxWidth: .infinity, minHeight: 48, alignment: .trailing)
+                            clearButton
+                        }
+                    }
+                } else if spelling.isEmpty {
+                    Text("未输入内容")
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                } else {
+                    HebrewText(text: spelling, size: 44, style: .largeTitle)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .textSelection(.enabled)
                 }
-            } else if spelling.isEmpty {
-                Text("未输入内容")
-                    .foregroundStyle(progress.theme.mutedInk)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-            } else {
-                HebrewText(text: spelling, size: 44, style: .largeTitle)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .textSelection(.enabled)
+            }
+
+            if !submitted {
+                if !usesSystemKeyboard {
+                    VStack(spacing: 6) {
+                        LazyVGrid(columns: Self.columns, spacing: 5) {
+                            ForEach(Self.keyboardKeys, id: \.self) { key in
+                                Button {
+                                    audio.playSelectionHaptic()
+                                    spelling.append(key)
+                                } label: {
+                                    HebrewText(text: key, size: 22)
+                                        .frame(maxWidth: .infinity, minHeight: 44)
+                                        .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(key)
+                            }
+                        }
+                        .environment(\.layoutDirection, .rightToLeft)
+
+                        HStack(spacing: 6) {
+                            Button {
+                                audio.playSelectionHaptic()
+                                spelling.append(" ")
+                            } label: {
+                                Text("空格")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(progress.theme.ink)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                guard !spelling.isEmpty else { return }
+                                audio.playSelectionHaptic()
+                                spelling.removeLast()
+                            } label: {
+                                Label("退格", systemImage: "delete.left")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(spelling.isEmpty ? progress.theme.mutedInk : progress.theme.ink)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(spelling.isEmpty)
+
+                            Button {
+                                guard !spelling.isEmpty else { return }
+                                audio.playSelectionHaptic()
+                                spelling = ""
+                            } label: {
+                                Label("清空", systemImage: "trash")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(spelling.isEmpty ? progress.theme.mutedInk : progress.theme.ink)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(spelling.isEmpty)
+                        }
+                    }
+                    .padding(8)
+                    .background(progress.theme.insetSurface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+
+                Button {
+                    audio.playSelectionHaptic()
+                    usesSystemKeyboard.toggle()
+                    inputFocused = usesSystemKeyboard && !submitted
+                } label: {
+                    Label(usesSystemKeyboard ? "切回屏内希伯来键盘" : "切换系统键盘", systemImage: "globe")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(progress.theme.mutedInk)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(progress.theme.insetSurface, in: Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .onAppear {
-            if !submitted { inputFocused = true }
+            if !submitted && usesSystemKeyboard { inputFocused = true }
         }
         .onChange(of: wordId) { _, _ in
-            inputFocused = !submitted
+            inputFocused = !submitted && usesSystemKeyboard
         }
         .onChange(of: submitted) { _, done in
-            inputFocused = !done
+            inputFocused = !done && usesSystemKeyboard
         }
+    }
+
+    private var clearButton: some View {
+        Button {
+            spelling = ""
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(progress.theme.mutedInk)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("清空输入")
     }
 }
 
@@ -2830,6 +2869,8 @@ struct LearnedWordsView: View {
                         .foregroundStyle(tint)
                         .frame(width: 38, height: 38)
                         .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("切换\(word.meaningZh)掌握状态")
@@ -2885,10 +2926,11 @@ struct LearnedWordsView: View {
                         Image(systemName: favorite ? "bookmark.fill" : "bookmark")
                             .font(.caption)
                             .foregroundStyle(favorite ? progress.theme.reminder : progress.theme.mutedInk)
-                            .frame(width: 34, height: 30)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(favorite ? "取消收藏\(word.meaningZh)" : "收藏\(word.meaningZh)")
+                    .accessibilityLabel(studyL10n(favorite ? "取消收藏%@" : "收藏%@", word.meaningZh))
                 }
             }
         }
@@ -2910,12 +2952,12 @@ struct StudyGlobalSearchView: View {
 
         var title: String {
             switch self {
-            case .all: "全部"
-            case .letters: "字母"
-            case .words: "单词"
-            case .phrases: "短语"
-            case .readings: "阅读"
-            case .rules: "规则"
+            case .all: studyL10n("全部")
+            case .letters: studyL10n("字母")
+            case .words: studyL10n("单词")
+            case .phrases: studyL10n("短语")
+            case .readings: studyL10n("阅读")
+            case .rules: studyL10n("规则")
             }
         }
     }
@@ -2995,7 +3037,9 @@ struct StudyGlobalSearchView: View {
         guard !trimmedQuery.isEmpty, scope == .all || scope == .rules else { return [] }
         let q = trimmedQuery
         return Self.ruleEntries.filter { r in
-            [r.title, r.subtitle, r.badge, r.keywords].contains { $0.localizedStandardContains(q) }
+            [r.title, r.subtitle, r.badge, r.keywords,
+             studyL10n(r.title), studyL10n(r.subtitle), studyL10n(r.badge)]
+                .contains { $0.localizedStandardContains(q) }
         }
     }
 
@@ -3006,8 +3050,9 @@ struct StudyGlobalSearchView: View {
         let readings = matchedReadings
         let rules = matchedRules
         let total = letters.count + words.count + phrases.count + readings.count + rules.count
-        let learnedCount = StudyContent.uniqueVocabulary(content.words)
-            .filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
+        let learnedCount = trimmedQuery.isEmpty
+            ? content.uniqueWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }.count
+            : 0
 
         StudyPage(keyboardDismissMode: .immediately, showsScrollToTop: true) {
             HStack(alignment: .top, spacing: 12) {
@@ -3034,7 +3079,8 @@ struct StudyGlobalSearchView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(progress.theme.mutedInk)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("清除搜索词")

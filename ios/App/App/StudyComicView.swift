@@ -983,7 +983,7 @@ private struct StudyDialogueComicView: View {
     }
 
     private var phraseIndex: [String: StudyPhrase] {
-        Dictionary(uniqueKeysWithValues: content.phrases.map { ($0.id, $0) })
+        content.phrasesByID
     }
 
     private var currentImageName: String {
@@ -1503,6 +1503,7 @@ private struct StudyDialogueComicView: View {
                     if actIndex < acts.count - 1 {
                         startAct(actIndex + 1, autoSpeak: true)
                     } else {
+                        progress.recordStudy()
                         phase = .summary
                         celebration = StudyAnswerCelebration(combo: acts.count)
                         audio.playFeedback(.correct, scope: audioScope)
@@ -2027,9 +2028,11 @@ private struct ScenarioCinemaStage: View {
                 .font(.caption)
                 .frame(width: 26, height: 26)
                 .background(.ultraThinMaterial, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(studyL10n(label))
     }
 
     private func hotspotButton(emoji: String, tint: Color, label: String, action: @escaping () -> Void) -> some View {
@@ -2049,8 +2052,10 @@ private struct ScenarioCinemaStage: View {
                     .overlay(Circle().strokeBorder(tint.opacity(0.75), lineWidth: 1))
                     .shadow(radius: 3)
             }
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .accessibilityLabel(studyL10n(label))
     }
 }

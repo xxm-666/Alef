@@ -8,7 +8,7 @@ struct StudyWidgetWord: Decodable, Equatable {
     var meaningEn: String? = nil
 
     var localizedMeaning: String {
-        let preferred = Locale.preferredLanguages.first?.lowercased() ?? "zh-hans"
+        let preferred = StudyWidgetWords.preferredLanguageCode
         if preferred.hasPrefix("en"), let meaningEn, !meaningEn.isEmpty {
             return meaningEn
         }
@@ -69,16 +69,48 @@ enum StudyWidgetWords {
     }()
 
     static var snapshotURL: URL? {
+        containerDirectory?.appendingPathComponent("learned-widget-words.json")
+    }
+
+    static var languageURL: URL? {
+        containerDirectory?.appendingPathComponent("widget-language.txt")
+    }
+
+    private static var containerDirectory: URL? {
         let manager = FileManager.default
         for group in installedGroupIdentifiers {
             if let container = manager.containerURL(forSecurityApplicationGroupIdentifier: group),
                manager.fileExists(atPath: container.path) {
-                return container.appendingPathComponent("learned-widget-words.json")
+                return container
             }
         }
         return nil
     }
     #endif
+
+    static var preferredLanguageCode: String {
+        #if os(iOS)
+        if let url = languageURL,
+           let saved = try? String(contentsOf: url, encoding: .utf8)
+               .trimmingCharacters(in: .whitespacesAndNewlines)
+               .lowercased(),
+           !saved.isEmpty {
+            return saved
+        }
+        #endif
+        return Locale.preferredLanguages.first?.lowercased() ?? "zh-hans"
+    }
+
+    static func writeLanguage(_ code: String, to url: URL) throws -> Bool {
+        let data = Data(code.utf8)
+        guard data != (try? Data(contentsOf: url)) else { return false }
+        #if os(iOS)
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        #else
+        try data.write(to: url, options: .atomic)
+        #endif
+        return true
+    }
 
     static func readIDs(from url: URL) -> Set<String> {
         guard let data = try? Data(contentsOf: url),

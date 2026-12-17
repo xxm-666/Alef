@@ -116,7 +116,7 @@ struct StudyReviewOverview {
     }
 
     var hasDueItems: Bool { !words.isEmpty || !letters.isEmpty }
-    var summary: String { "剩余 \(words.count + letters.count) 项 · 今日已复习 \(completed) 项" }
+    var summary: String { studyL10n("剩余 %lld 项 · 今日已复习 %lld 项", words.count + letters.count, completed) }
     var summaryKey: LocalizedStringKey { "剩余 \(words.count + letters.count) 项 · 今日已复习 \(completed) 项" }
     var availableBatch: StudyReviewBatch? { savedBatch ?? nextBatch }
 
@@ -149,7 +149,7 @@ struct StudyTodayReviewView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(StudyButtonStyle(learningAction: true))
-                        Text("\(batch.kind.title) · \(batch.itemIDs.count) 题")
+                        Text(studyL10n("%@ · %lld 题", batch.kind.title, batch.itemIDs.count))
                             .font(.footnote).foregroundStyle(progress.theme.mutedInk)
                     } else {
                         Text("当前没有到期项目。").font(.subheadline).foregroundStyle(progress.theme.mutedInk)
@@ -204,7 +204,7 @@ struct StudyReviewBatchView: View {
             let letters = batch.itemIDs.compactMap { id in content.letters.first { $0.id == id } }
             LetterReviewView(letters: letters, allLetters: content.letters)
         } else {
-            let words = batch.itemIDs.compactMap { id in content.words.first { $0.id == id } }
+            let words = batch.itemIDs.compactMap { content.word(for: $0) }
             WordReviewView(content: content, words: words, kind: batch.kind == .spelling ? .spelling : .meaning)
         }
     }
@@ -216,17 +216,16 @@ private struct StudyMistakeBookView: View {
     @State private var kind = StudyWordMistakeKind.meaning
 
     var body: some View {
-        let wordsByID = Dictionary(uniqueKeysWithValues: content.words.map { ($0.id, $0) })
-        let mistakes = progress.wordMistakes.filter { $0.kind == kind && wordsByID[$0.wordID] != nil }
+        let mistakes = progress.wordMistakes.filter { $0.kind == kind && content.word(for: $0.wordID) != nil }
             .sorted { lhs, rhs in lhs.count == rhs.count ? lhs.lastMissedAt > rhs.lastMissedAt : lhs.count > rhs.count }
         StudyPage {
             StudySegments(title: "错题类型", options: StudyWordMistakeKind.allCases.map { ($0, $0.title) },
                           selection: $kind)
             if mistakes.isEmpty {
-                ContentUnavailableView("暂无\(kind.title)错题", systemImage: "checkmark.circle")
+                ContentUnavailableView(Text(studyL10n("暂无%@错题", kind.title)), systemImage: "checkmark.circle")
             } else {
                 NavigationLink {
-                    WordQuizView(content: content, words: mistakes.prefix(StudyReviewBatch.limit).compactMap { wordsByID[$0.wordID] },
+                    WordQuizView(content: content, words: mistakes.prefix(StudyReviewBatch.limit).compactMap { content.word(for: $0.wordID) },
                                  kind: kind == .spelling ? .spelling : .meaning, mistakePractice: true)
                 } label: {
                     StudyRow(title: "练习这些错题", symbol: "play.fill",
@@ -237,7 +236,7 @@ private struct StudyMistakeBookView: View {
                     .font(.footnote).foregroundStyle(progress.theme.mutedInk)
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(mistakes) { mistake in
-                        if let word = wordsByID[mistake.wordID] {
+                        if let word = content.word(for: mistake.wordID) {
                             NavigationLink {
                                 WordDetailView(word: word, content: content)
                             } label: {

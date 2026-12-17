@@ -601,6 +601,7 @@ struct StudyRainyTransferView: View {
                 if audio.playbackError != nil { showBroadcastText = true }
                 session.reviewAnnouncement()
             case .closingLine:
+                progress.recordStudy()
                 session.finish()
             case nil:
                 break

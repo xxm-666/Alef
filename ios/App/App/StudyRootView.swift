@@ -344,8 +344,7 @@ struct StudyAvatarView: View {
 
     private var customImage: UIImage? {
         guard profile.usesCustomPhoto else { return nil }
-        _ = profile.photoRevision
-        return StudyUserAvatarStore.loadImage()
+        return StudyUserAvatarStore.loadImage(revision: profile.photoRevision)
     }
 
     private var isHebrewIcon: Bool {
@@ -716,18 +715,35 @@ private struct StudyLaunchOverlay: View {
 }
 
 private struct StudyWidgetWordsSyncBridge: View {
+    private struct SyncKey: Equatable {
+        let ids: Set<String>
+        let localeCode: String
+    }
+
     @Environment(StudyProgress.self) private var progress
     let content: StudyContent
 
     var body: some View {
-        let availableIDs = progress.learnedWidgetWordIDs.intersection(content.words.map(\.id))
+        let key = SyncKey(
+            ids: progress.learnedWidgetWordIDs.intersection(content.words.map(\.id)),
+            localeCode: progress.appLanguage.resolvedCode
+        )
         Color.clear
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: availableIDs, initial: true) { _, ids in
-                guard let url = StudyWidgetWords.snapshotURL,
-                      (try? StudyWidgetWords.writeIDs(ids, to: url)) == true else { return }
-                WidgetCenter.shared.reloadTimelines(ofKind: StudyWidgetWords.kind)
+            .onChange(of: key, initial: true) { _, value in
+                var changed = false
+                if let langURL = StudyWidgetWords.languageURL,
+                   (try? StudyWidgetWords.writeLanguage(value.localeCode, to: langURL)) == true {
+                    changed = true
+                }
+                if let url = StudyWidgetWords.snapshotURL,
+                   (try? StudyWidgetWords.writeIDs(value.ids, to: url)) == true {
+                    changed = true
+                }
+                if changed {
+                    WidgetCenter.shared.reloadTimelines(ofKind: StudyWidgetWords.kind)
+                }
             }
     }
 }
@@ -735,6 +751,7 @@ private struct StudyWidgetWordsSyncBridge: View {
 private struct StudyReminderSyncBridge: View {
     private struct ReminderSyncKey: Equatable {
         let active: Bool
+        let language: String
         let preferences: ReminderPreferences
         let reviews: StudyReminderReviews
     }
@@ -747,6 +764,7 @@ private struct StudyReminderSyncBridge: View {
     var body: some View {
         let key = ReminderSyncKey(
             active: scenePhase == .active,
+            language: progress.appLanguage.resolvedCode,
             preferences: progress.reminderPreferences,
             reviews: content.reminderReviews(in: progress)
         )
@@ -1850,6 +1868,7 @@ struct PronunciationButton: View {
 
     var body: some View {
         let isPlaying = playback.playingText == hebrew
+        let localizedTitle = studyL10n(title)
         Group {
             if iconOnly {
                 Button(action: play) {
@@ -1872,7 +1891,7 @@ struct PronunciationButton: View {
             } else {
                 Button(action: play) {
                     Label {
-                        Text(title)
+                        Text(localizedTitle)
                     } icon: {
                         Image(systemName: isPlaying ? "waveform" : "play.fill")
                     }
@@ -1881,7 +1900,7 @@ struct PronunciationButton: View {
                 .buttonStyle(StudyButtonStyle(prominent: prominent))
             }
         }
-        .accessibilityLabel(title)
+        .accessibilityLabel(localizedTitle)
         .onDisappear {
             if audioScope == nil {
                 audio.stop(scope: fallbackAudioScope)
@@ -1946,16 +1965,40 @@ extension View {
 
 struct HebrewText: View {
     @Environment(StudyProgress.self) private var progress
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let text: String
     var cursive = false
     var size: CGFloat = 26
     var style: Font.TextStyle = .body
-    @ScaledMetric private var scale: CGFloat = 1
+
+    private var attributedText: AttributedString {
+        var value = AttributedString(text)
+        value.languageIdentifier = "he"
+        return value
+    }
+
+    private var uiTextStyle: UIFont.TextStyle {
+        switch style {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
 
     var body: some View {
-        Text(text)
+        let _ = dynamicTypeSize
+        let scaledSize = UIFontMetrics(forTextStyle: uiTextStyle).scaledValue(for: size)
+        Text(attributedText)
             .font(cursive ? .custom("GveretLevin-Regular", size: size, relativeTo: style)
-                  : .system(size: size * scale, weight: .semibold, design: .serif))
+                  : .system(size: scaledSize, weight: .semibold, design: .serif))
             .foregroundStyle(progress.theme.ink)
             .multilineTextAlignment(.center)
             .environment(\.layoutDirection, .rightToLeft)
@@ -2123,8 +2166,8 @@ struct SpellingDiffView: View {
                     }
                 }
                 .padding(.vertical, 2)
-                .environment(\.layoutDirection, .rightToLeft)
             }
+            .environment(\.layoutDirection, .rightToLeft)
             if !comparison.summary.isEmpty {
                 Text(comparison.summary)
                     .font(.caption.weight(.semibold))
@@ -2303,12 +2346,12 @@ struct StudyQuizSummary: View {
                     .font(.largeTitle)
                     .foregroundStyle(progress.theme.reminder)
                     .accessibilityHidden(true)
-                Text(title).font(.title2.bold()).foregroundStyle(progress.theme.ink)
+                Text(studyL10n(title)).font(.title2.bold()).foregroundStyle(progress.theme.ink)
                 Text("\(correct) / \(answered)")
                     .font(.title.bold().monospacedDigit())
-                    .accessibilityLabel("答对 \(correct) 题，共 \(answered) 题")
+                    .accessibilityLabel(studyL10n("答对 %lld 题，共 %lld 题", correct, answered))
                 if let message {
-                    Label(message, systemImage: "calendar")
+                    Label(studyL10n(message), systemImage: "calendar")
                         .font(.subheadline)
                         .foregroundStyle(progress.theme.mutedInk)
                 }

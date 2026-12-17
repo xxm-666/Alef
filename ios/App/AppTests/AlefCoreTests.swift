@@ -2617,6 +2617,39 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertFalse(audio.hasActivePlaybackSession)
     }
 
+    func testSpellingNormalizationAcceptsAsciiPunctuationAndValidPartialMarks() {
+        let shalom = makeWord(id: "shalom", hebrew: "שָׁלוֹם", unpointed: "שלום")
+        XCTAssertTrue(shalom.acceptsSpelling("שׁלום"))
+        XCTAssertTrue(shalom.acceptsSpelling("שָׁלום"))
+        XCTAssertFalse(shalom.acceptsSpelling("שׂלום"))
+        XCTAssertFalse(shalom.acceptsSpelling("שֻׁלום"))
+
+        let chips = makeWord(id: "chips", hebrew: "צִ׳יפְּס", unpointed: "צ׳יפס")
+        XCTAssertTrue(chips.acceptsSpelling("צ'יפס"))
+        XCTAssertTrue(chips.acceptsSpelling("צ’יפס"))
+        XCTAssertTrue(chips.acceptsSpelling("צ׳יפס"))
+
+        let compound = makeWord(id: "al-lo", hebrew: "עַל־לֹא", unpointed: "על־לא")
+        XCTAssertTrue(compound.acceptsSpelling("על-לא"))
+        XCTAssertTrue(compound.acceptsSpelling("על־לא"))
+    }
+
+    func testIndexedContentLookupsAndSavedLocaleCode() throws {
+        let content = try StudyContent.load()
+        XCTAssertEqual(content.word(for: "kol-all")?.hebrewUnpointed, "כל")
+        XCTAssertEqual(content.word(for: "kol")?.hebrewUnpointed, "קול")
+        XCTAssertEqual(content.uniqueWords.map(\.id), StudyContent.uniqueVocabulary(content.words).map(\.id))
+        XCTAssertEqual(content.phrasesByID.count, content.phrases.count)
+
+        let free = content.edition(hasFullAccess: false)
+        XCTAssertEqual(free.uniqueWords.map(\.id), StudyContent.uniqueVocabulary(free.words).map(\.id))
+
+        progress.appLanguage = .en
+        XCTAssertEqual(StudyProgress.savedLocaleCode(in: defaults), "en")
+        progress.appLanguage = .zhHans
+        XCTAssertEqual(StudyProgress.savedLocaleCode(in: defaults), "zh-Hans")
+    }
+
     private func makeWord(id: String, hebrew: String, unpointed: String,
                           alternateSpellings: [String]? = nil,
                           frequencyRank: Int? = nil,

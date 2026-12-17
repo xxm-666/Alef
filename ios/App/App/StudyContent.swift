@@ -3,14 +3,20 @@ import Foundation
 struct StudyContent: Decodable {
     let letters: [StudyLetter]
     var words: [StudyWord] { isFreeEdition ? beginnerWords : allWords }
+    var uniqueWords: [StudyWord] { isFreeEdition ? uniqueBeginnerWords : uniqueAllWords }
     private(set) var isFreeEdition = false
     private(set) var localeCode = "zh-Hans"
     private let allWords: [StudyWord]
     private let beginnerWords: [StudyWord]
+    private let allWordsByID: [String: StudyWord]
+    private let beginnerWordsByID: [String: StudyWord]
+    private let uniqueAllWords: [StudyWord]
+    private let uniqueBeginnerWords: [StudyWord]
     let wordCategories: [String: StudyCategory]
     let wordTopics: [StudyWordPackSubcategory]
     let retiredWordIds: [String: String]
     let phrases: [StudyPhrase]
+    let phrasesByID: [String: StudyPhrase]
     let phraseCategories: [String: StudyCategory]
     let readings: [StudyReading]
     let readingCategories: [String: String]
@@ -51,6 +57,10 @@ struct StudyContent: Decodable {
         let beginnerWords = allWords.filter { $0.difficulty == .beginner || pathWordIDs.contains($0.id) }
         self.allWords = allWords
         self.beginnerWords = beginnerWords
+        allWordsByID = Dictionary(allWords.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        beginnerWordsByID = Dictionary(beginnerWords.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        uniqueAllWords = Self.uniqueVocabulary(allWords)
+        uniqueBeginnerWords = Self.uniqueVocabulary(beginnerWords)
         learningPath = path
         wordsByRoot = Self.indexWordsByRoot(allWords)
         beginnerWordsByRoot = Self.indexWordsByRoot(beginnerWords)
@@ -62,6 +72,7 @@ struct StudyContent: Decodable {
         wordTopics = try container.decodeIfPresent([StudyWordPackSubcategory].self, forKey: .wordTopics) ?? []
         retiredWordIds = try container.decodeIfPresent([String: String].self, forKey: .retiredWordIds) ?? [:]
         phrases = try container.decode([StudyPhrase].self, forKey: .phrases)
+        phrasesByID = Dictionary(phrases.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         phraseCategories = try container.decode([String: StudyCategory].self, forKey: .phraseCategories)
         readings = try container.decode([StudyReading].self, forKey: .readings)
         readingCategories = try container.decode([String: String].self, forKey: .readingCategories)
@@ -131,13 +142,12 @@ struct StudyContent: Decodable {
     }
 
     func savedDailyWord(_ id: String) -> StudyWord? {
-        let currentID = retiredWordIds[id] ?? id
-        return allWords.first { $0.id == currentID }
+        allWordsByID[retiredWordIds[id] ?? id]
     }
 
     func word(for id: String) -> StudyWord? {
         let currentID = retiredWordIds[id] ?? id
-        return words.first { $0.id == currentID }
+        return (isFreeEdition ? beginnerWordsByID : allWordsByID)[currentID]
     }
 
     func wordTopicTitle(_ id: String) -> String? {
@@ -698,15 +708,50 @@ struct StudyWord: Decodable, Identifiable {
         value.precomposedStringWithCanonicalMapping
             .split(whereSeparator: \.isWhitespace).joined(separator: " ")
             .replacingOccurrences(of: "\"", with: "״")
+            .replacingOccurrences(of: "'", with: "׳")
+            .replacingOccurrences(of: "’", with: "׳")
+            .replacingOccurrences(of: "-", with: "־")
+    }
+
+    private static func isHebrewMark(_ scalar: Unicode.Scalar) -> Bool {
+        (0x0591...0x05C7).contains(scalar.value)
     }
 
     private static func containsHebrewMarks(_ value: String) -> Bool {
-        value.unicodeScalars.contains { (0x0591...0x05C7).contains($0.value) }
+        value.unicodeScalars.contains(where: isHebrewMark)
+    }
+
+    private static func markClusters(in value: String) -> [(base: Unicode.Scalar, marks: Set<Unicode.Scalar>)]? {
+        var clusters: [(base: Unicode.Scalar, marks: Set<Unicode.Scalar>)] = []
+        for scalar in value.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if isHebrewMark(scalar) {
+                guard !clusters.isEmpty else { return nil }
+                clusters[clusters.count - 1].marks.insert(scalar)
+            } else {
+                clusters.append((base: scalar, marks: []))
+            }
+        }
+        return clusters
+    }
+
+    private static func matchesPointedOrPartialMarks(input: String, candidate: String) -> Bool {
+        if input == candidate { return true }
+        guard containsHebrewMarks(input), containsHebrewMarks(candidate),
+              let inputClusters = markClusters(in: input),
+              let candidateClusters = markClusters(in: candidate),
+              inputClusters.count == candidateClusters.count else {
+            return false
+        }
+        return zip(inputClusters, candidateClusters).allSatisfy { lhs, rhs in
+            lhs.base == rhs.base && lhs.marks.isSubset(of: rhs.marks)
+        }
     }
 
     func acceptsSpelling(_ input: String) -> Bool {
         let answer = Self.normalizeSpelling(input)
-        return ([hebrew, hebrewUnpointed] + (alternateSpellings ?? [])).contains { Self.normalizeSpelling($0) == answer }
+        guard !answer.isEmpty else { return false }
+        let candidates = ([hebrew, hebrewUnpointed] + (alternateSpellings ?? [])).map(Self.normalizeSpelling)
+        return candidates.contains { Self.matchesPointedOrPartialMarks(input: answer, candidate: $0) }
     }
 
     func spellingComparison(for input: String) -> SpellingComparison {

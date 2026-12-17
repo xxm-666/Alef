@@ -9802,6 +9802,193 @@
         }
       }
     },
+    "点选下方希伯来字母拼写": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点选下方希伯来字母拼写"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Hebrew letters below to spell"
+          }
+        }
+      }
+    },
+    "空格": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Space"
+          }
+        }
+      }
+    },
+    "退格": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backspace"
+          }
+        }
+      }
+    },
+    "切回屏内希伯来键盘": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切回屏内希伯来键盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use On-Screen Hebrew Keyboard"
+          }
+        }
+      }
+    },
+    "切换系统键盘": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换系统键盘"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use System Keyboard"
+          }
+        }
+      }
+    },
+    "清除筛选": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除筛选"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Filters"
+          }
+        }
+      }
+    },
+    "当前「%@」下没有符合筛选条件的单词，可调整筛选或切换其他学习包。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前「%@」下没有符合筛选条件的单词，可调整筛选或切换其他学习包。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No words in \"%@\" match the current filters. Adjust filters or switch to another study pack."
+          }
+        }
+      }
+    },
+    "选择本课掌握情况后点击下方「完成本课」，系统会将对应主动词汇同步到间隔复习。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择本课掌握情况后点击下方「完成本课」，系统会将对应主动词汇同步到间隔复习。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how well you handled this lesson and tap \"Complete Lesson\" to sync active vocabulary to spaced repetition."
+          }
+        }
+      }
+    },
+    "选择本课掌握情况后点击下方「完成本课」保存学习进度并返回单元。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择本课掌握情况后点击下方「完成本课」保存学习进度并返回单元。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose how well you handled this lesson and tap \"Complete Lesson\" to save progress and return to the unit."
+          }
+        }
+      }
+    },
+    "最高 %lld 连击": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 %lld 连击"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best Streak: %lld"
+          }
+        }
+      }
+    },
+    "最高答题连击 %lld 题": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高答题连击 %lld 题"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best answer streak: %lld"
+          }
+        }
+      }
+    },
     "提示": {
       "localizations": {
         "zh-Hans": {

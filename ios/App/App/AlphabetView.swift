@@ -407,7 +407,7 @@ struct LetterTileContent: View {
             if options["showCategoryBadges"] == true, !categories.isEmpty {
                 HStack(spacing: 4) {
                     ForEach(categories, id: \.0) { category in
-                        Text(category.1)
+                        Text(studyL10n(category.1))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(categoryForeground(category.0))
                             .padding(.horizontal, 7)
@@ -527,7 +527,7 @@ struct LetterTileContent: View {
             Text(glyph)
                 .font(.system(size: 14, weight: .bold, design: .serif))
                 .foregroundStyle(progress.theme.ink)
-            Text(role)
+            Text(studyL10n(role))
                 .font(.caption2)
                 .foregroundStyle(progress.theme.mutedInk)
         }
@@ -880,10 +880,10 @@ struct LetterStudyView: View {
         VStack(spacing: 5) {
             HebrewText(text: variant.glyph, size: 35)
             Text(classical ? variant.biblicalIpa : variant.modernIpa).font(.headline)
-            Text(title).font(.caption).foregroundStyle(progress.theme.mutedInk)
+            Text(studyL10n(title)).font(.caption).foregroundStyle(progress.theme.mutedInk)
             if !classical {
                 let sample = variants.modernExample(for: variant)
-                PronunciationButton(hebrew: sample, title: "听音节 \(sample)", bundledOnly: true)
+                PronunciationButton(hebrew: sample, title: studyL10n("听音节 %@", sample), bundledOnly: true)
             }
         }
         .frame(maxWidth: .infinity)
@@ -920,7 +920,7 @@ struct LetterStudyView: View {
     private func letterForms(_ title: String, glyph: String) -> some View {
         VStack(spacing: 4) {
             HebrewText(text: glyph, size: 36)
-            Text(title).font(.caption).foregroundStyle(progress.theme.mutedInk)
+            Text(studyL10n(title)).font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
     }
 

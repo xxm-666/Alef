@@ -220,8 +220,7 @@ private struct DailyVocabularyView: View {
     private func studyPage(group: DailyVocabularyGroup?, index: Int?, day: String) -> some View {
         StudyPage(audioScope: audioScope) {
             if let group, let index {
-                let title: String = "第 \(index + 1) 组"
-                StudySectionTitle(title)
+                StudySectionTitle(studyL10n("第 %lld 组", index + 1))
                     .id(ScrollTarget.question)
                 groupContent(group, day: day)
             } else {
@@ -391,8 +390,8 @@ private struct DailyVocabularyView: View {
     }
 
     private func groupRow(_ group: DailyVocabularyGroup, index: Int, nextGroupID: String?) -> some View {
-        let title = "第 \(index + 1) 组 · \(group.wordIds.count) 词"
-        let action = group.isComplete ? "查看 / 重练" : group.hasStarted ? "继续" : "开始"
+        let title = studyL10n("第 %lld 组 · %lld 词", index + 1, group.wordIds.count)
+        let action = studyL10n(group.isComplete ? "查看 / 重练" : group.hasStarted ? "继续" : "开始")
         let isNext = group.id == nextGroupID
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
@@ -424,7 +423,7 @@ private struct DailyVocabularyView: View {
                 openGroup(group.id)
             }
             .buttonStyle(StudyButtonStyle(prominent: isNext))
-            .accessibilityLabel("第 \(index + 1) 组 · \(action)")
+            .accessibilityLabel(studyL10n("第 %lld 组 · %@", index + 1, action))
         } else {
             Text("上一组完成后开始").font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
@@ -582,8 +581,13 @@ private struct DailyVocabularyView: View {
             } else {
                 StudySectionTitle(word.meaningZh)
             }
-            WordSpellingHintButton(hint: word.transliteration, resetID: "\(group.id)-\(word.id)-\(index)-\(isRetrying)")
-            Text("使用系统键盘输入，支持无点全拼或带点写法").font(.caption).foregroundStyle(progress.theme.mutedInk)
+            WordSpellingHintButton(hint: word.transliteration,
+                                   resetID: "\(group.id)-\(word.id)-\(index)-\(isRetrying)") {
+                if !isRetrying && answer == nil {
+                    _ = progress.markDailyVocabularySpellingPeeked(group, day: actionDay(day))
+                }
+            }
+            Text("可输入带点写法或无点全拼").font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
         WordSpellingInput(wordId: word.id, spelling: input,
                           submitted: isRetrying ? retryMatched : answer != nil) {
@@ -767,12 +771,12 @@ private struct DailyVocabularyView: View {
         let choiceQuestions = group.choices == nil ? 0 : group.wordIds.count * DailyVocabularyChoiceStage.allCases.count
         let choiceAnswers = (group.choices?.answered ?? 0) + (group.choices?.selectedWordID == nil ? 0 : 1)
         return meter(title, value: choiceAnswers + group.answers.count,
-                     total: choiceQuestions + group.wordIds.count, label: "本组答题进度")
+                     total: choiceQuestions + group.wordIds.count, label: studyL10n("本组答题进度"))
     }
 
     private func primaryButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).frame(maxWidth: .infinity)
+            Label(studyL10n(title), systemImage: symbol).frame(maxWidth: .infinity)
         }
         .buttonStyle(StudyButtonStyle(learningAction: true))
     }
@@ -965,7 +969,7 @@ private struct DailyVocabularyPackPickerSheet: View {
                     .background(selected ? progress.theme.primaryButton : progress.theme.highlightedSurface,
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+                    Text(studyL10n(title))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(progress.theme.ink)
                     Text(studyL10n("%@ · 待学 %lld/%lld", studyL10n(subtitle), remaining, total))

@@ -1091,7 +1091,6 @@ private struct StudyCourseMaterialsView: View {
                 PronunciationButton(
                     hebrew: material.hebrew,
                     iconOnly: true,
-                    minimumHitSize: 32,
                     recordingKey: field.key(owner: unitID, index: 0, text: material.hebrew)
                 )
                 StudyCopyButton(text: material.hebrew, iconOnly: true)
@@ -1205,6 +1204,11 @@ struct StudyCourseLessonView: View {
     @State private var isPlayingWarmupDialogue = false
     @State private var heardWarmupDialogue = false
     @State private var isRepeatingLesson = false
+    @State private var selectedEvaluation: CourseLessonEvaluation?
+
+    private var effectiveEvaluation: CourseLessonEvaluation {
+        selectedEvaluation ?? (!peekedHintIndices.isEmpty ? .hinted : .independent)
+    }
 
     private var effectiveRate: Double {
         slowAudio ? 0.68 : progress.speechRate
@@ -1320,6 +1324,7 @@ struct StudyCourseLessonView: View {
         .onChange(of: lesson.id) { _, _ in
             shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
             pickedChallengeIndex = nil
+            selectedEvaluation = nil
         }
         .loadsOfflineAudioPack(unit.id)
         .onDisappear(perform: cancelDialoguePlayback)
@@ -1815,7 +1820,7 @@ struct StudyCourseLessonView: View {
                             HebrewText(text: displayedLine, size: 20)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                             StudyCopyButton(text: displayedLine, iconOnly: true)
-                            PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate, minimumHitSize: 36,
+                            PronunciationButton(hebrew: line.hebrew, iconOnly: true, rate: effectiveRate,
                                                 recordingKey: dialogueRecordingKey(line, at: index, scene: dialogueIndex))
                         }
                     }
@@ -2207,7 +2212,7 @@ struct StudyCourseLessonView: View {
     private func completeCurrentLesson() {
         cancelDialoguePlayback()
         let shouldRecordAttempt = isRepeatingLesson || progress.courseEvaluation(for: lesson.id) == nil
-        progress.setCourseEvaluation(.independent, for: lesson, recordsNewAttempt: shouldRecordAttempt)
+        progress.setCourseEvaluation(effectiveEvaluation, for: lesson, recordsNewAttempt: shouldRecordAttempt)
         isRepeatingLesson = false
         audio.playFeedback(.correct, scope: UUID())
         dismiss()
@@ -2439,11 +2444,43 @@ struct StudyCourseLessonView: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(progress.theme.success)
                 Text(hasReviewWords
-                     ? "点击下方「完成本课」即可保存学习进度，并把词库中对应的主动词汇同步到间隔复习。"
-                     : "点击下方「完成本课」即可保存本课学习进度并返回单元。")
+                     ? "选择本课掌握情况后点击下方「完成本课」，系统会将对应主动词汇同步到间隔复习。"
+                     : "选择本课掌握情况后点击下方「完成本课」保存学习进度并返回单元。")
                     .font(.caption)
                     .foregroundStyle(progress.theme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
+
+                ForEach(CourseLessonEvaluation.allCases) { option in
+                    let active = effectiveEvaluation == option
+                    Button {
+                        audio.playSelectionHaptic()
+                        selectedEvaluation = option
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: option.symbol)
+                                .foregroundStyle(active ? progress.theme.accent : progress.theme.mutedInk)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(progress.theme.ink)
+                                Text(option.subtitle)
+                                    .font(.caption2)
+                                    .foregroundStyle(progress.theme.mutedInk)
+                            }
+                            Spacer(minLength: 0)
+                            if active {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(progress.theme.accent)
+                            }
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .background(active ? progress.theme.highlightedSurface : progress.theme.insetSurface,
+                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                }
             }
 
             Button {
@@ -2453,6 +2490,7 @@ struct StudyCourseLessonView: View {
                 resetDialogueProgress()
                 shuffledChallengeOptions = Array(lesson.challengeOptions.enumerated()).shuffled()
                 pickedChallengeIndex = nil
+                selectedEvaluation = nil
                 showTransferReference = false
                 changeAct(to: .warmup)
             } label: {

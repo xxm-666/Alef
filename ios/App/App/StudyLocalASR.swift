@@ -109,7 +109,8 @@ struct StudyLocalASRStorage: Sendable {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    func install(from downloadedURL: URL, model: StudyLocalASRModel = .ivritTurboQ5) throws -> StudyLocalASRInstallation {
+    func install(from downloadedURL: URL, model: StudyLocalASRModel = .ivritTurboQ5,
+                 moveSource: Bool = false) throws -> StudyLocalASRInstallation {
         guard let size = (try? downloadedURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init),
               size == model.bytes
         else {
@@ -125,7 +126,15 @@ struct StudyLocalASRStorage: Sendable {
         let destination = modelURL(for: model.filename)
         let staging = directory.appendingPathComponent(".installing-\(UUID().uuidString).bin")
         defer { try? manager.removeItem(at: staging) }
-        try manager.copyItem(at: downloadedURL, to: staging)
+        if moveSource {
+            do {
+                try manager.moveItem(at: downloadedURL, to: staging)
+            } catch {
+                try manager.copyItem(at: downloadedURL, to: staging)
+            }
+        } else {
+            try manager.copyItem(at: downloadedURL, to: staging)
+        }
         if manager.fileExists(atPath: destination.path) {
             try manager.removeItem(at: destination)
         }
@@ -550,26 +559,42 @@ actor StudyLocalWhisperEngine {
             return
         }
 
+        let pendingFile = FileManager.default.temporaryDirectory
+            .appendingPathComponent("alef-asr-download-\(UUID().uuidString).bin")
+        do {
+            try FileManager.default.moveItem(at: location, to: pendingFile)
+        } catch {
+            DispatchQueue.main.async {
+                self.handleDownloadFailure(taskID: id, message: studyL10n("本地模型保存失败，请检查设备剩余空间后重试。"), allowFallback: false)
+            }
+            return
+        }
+
         DispatchQueue.main.async {
             if self.activeTaskID == id { self.state = .verifying }
         }
 
-        do {
-            let installed = try storage.install(from: location, model: model)
-            DispatchQueue.main.async {
-                self.activeTaskID = nil
-                self.lastProgressUpdate = nil
-                self.errorMessage = nil
-                self.state = .installed(bytes: installed.bytes)
-            }
-        } catch let error as StudyLocalASRError {
-            let allowFallback = error == .invalidDownload || error == .verificationFailed
-            DispatchQueue.main.async {
-                self.handleDownloadFailure(taskID: id, message: error.localizedDescription, allowFallback: allowFallback)
-            }
-        } catch {
-            DispatchQueue.main.async {
-                self.handleDownloadFailure(taskID: id, message: studyL10n("本地模型保存失败，请检查设备剩余空间后重试。"), allowFallback: false)
+        let storage = self.storage
+        let model = self.model
+        DispatchQueue.global(qos: .userInitiated).async {
+            defer { try? FileManager.default.removeItem(at: pendingFile) }
+            do {
+                let installed = try storage.install(from: pendingFile, model: model, moveSource: true)
+                DispatchQueue.main.async {
+                    self.activeTaskID = nil
+                    self.lastProgressUpdate = nil
+                    self.errorMessage = nil
+                    self.state = .installed(bytes: installed.bytes)
+                }
+            } catch let error as StudyLocalASRError {
+                let allowFallback = error == .invalidDownload || error == .verificationFailed
+                DispatchQueue.main.async {
+                    self.handleDownloadFailure(taskID: id, message: error.localizedDescription, allowFallback: allowFallback)
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.handleDownloadFailure(taskID: id, message: studyL10n("本地模型保存失败，请检查设备剩余空间后重试。"), allowFallback: false)
+                }
             }
         }
     }

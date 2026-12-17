@@ -54,9 +54,9 @@ struct StudyAchievementsView: View {
                 .tint(.white)
                 .accessibilityHidden(true)
             if bestCombo > 0 {
-                Label("最高 \(bestCombo) 连击", systemImage: "bolt.fill")
+                Label(studyL10n("最高 %lld 连击", bestCombo), systemImage: "bolt.fill")
                     .font(.subheadline.weight(.semibold).monospacedDigit())
-                    .accessibilityLabel("最高答题连击 \(bestCombo) 题")
+                    .accessibilityLabel(studyL10n("最高答题连击 %lld 题", bestCombo))
             }
         }
     }
@@ -122,17 +122,17 @@ struct StudyAchievementsView: View {
 private extension StudyAchievement {
     var title: String {
         switch self {
-        case .firstPractice: "学习起步"
-        case .tenLetters: "字母入门"
-        case .alphabet: "字母全通"
-        case .firstVocabularyGroup: "第一组记词"
-        case .twentyWords: "词汇起步"
-        case .fiftyWords: "词汇进阶"
-        case .threeDays: "三日坚持"
-        case .sevenDays: "一周坚持"
-        case .comboThree: "三连击"
-        case .comboFive: "五连击"
-        case .comboTen: "十连击"
+        case .firstPractice: studyL10n("学习起步")
+        case .tenLetters: studyL10n("字母入门")
+        case .alphabet: studyL10n("字母全通")
+        case .firstVocabularyGroup: studyL10n("第一组记词")
+        case .twentyWords: studyL10n("词汇起步")
+        case .fiftyWords: studyL10n("词汇进阶")
+        case .threeDays: studyL10n("三日坚持")
+        case .sevenDays: studyL10n("一周坚持")
+        case .comboThree: studyL10n("三连击")
+        case .comboFive: studyL10n("五连击")
+        case .comboTen: studyL10n("十连击")
         }
     }
 
