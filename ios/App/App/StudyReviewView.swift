@@ -311,9 +311,21 @@ private struct StudyMistakeBookView: View {
     let content: StudyContent
     @State private var kind = StudyWordMistakeKind.meaning
 
+    private var visibleMistakes: [StudyWordMistake] {
+        var matches: [StudyWordMistake] = []
+        for mistake in progress.wordMistakes where mistake.kind == kind {
+            guard content.word(for: mistake.wordID) != nil else { continue }
+            matches.append(mistake)
+        }
+        matches.sort { lhs, rhs in
+            if lhs.count != rhs.count { return lhs.count > rhs.count }
+            return lhs.lastMissedAt > rhs.lastMissedAt
+        }
+        return matches
+    }
+
     var body: some View {
-        let mistakes = progress.wordMistakes.filter { $0.kind == kind && content.word(for: $0.wordID) != nil }
-            .sorted { lhs, rhs in lhs.count == rhs.count ? lhs.lastMissedAt > rhs.lastMissedAt : lhs.count > rhs.count }
+        let mistakes = visibleMistakes
         StudyPage {
             StudySegments(title: "错题类型", options: StudyWordMistakeKind.allCases.map { ($0, $0.title) },
                           selection: $kind)
