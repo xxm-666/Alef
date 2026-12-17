@@ -70,6 +70,7 @@ struct StudyTodayReviewEntry: View {
 struct StudyReviewOverview {
     let words: [StudyWord]
     let letters: [StudyLetter]
+    let expressions: [StudyCourseExpression]
     let completed: Int
     let nextReview: Date?
     let savedBatch: StudyReviewBatch?
@@ -83,8 +84,19 @@ struct StudyReviewOverview {
         words = dueWords
         letters = dueLetters
 
+        let expressionSchedule = progress.expressionSchedule
+        let scheduledExpressions = expressionSchedule.compactMap { id, schedule -> (StudyCourseExpression, ReviewSchedule)? in
+            guard let expression = content.expressionsByID[id] else { return nil }
+            return (expression, schedule)
+        }
+        let dueExpressions = scheduledExpressions.filter { $0.1.isDue(at: date) }.sorted {
+            ($0.1.nextReviewAt, $0.0.id) < ($1.1.nextReviewAt, $1.0.id)
+        }
+        expressions = dueExpressions.map { $0.0 }
+
         let reviews = content.words.compactMap { wordSchedule[$0.id] }
             + content.letters.compactMap { letterSchedule[$0.id] }
+            + scheduledExpressions.map { $0.1 }
         completed = reviews.filter { schedule in
             schedule.lastReview.map { calendar.isDate($0.date, inSameDayAs: date) } ?? false
         }.count
@@ -97,14 +109,21 @@ struct StudyReviewOverview {
         let dueLetterIDs = Set(dueLetters.map(\.id))
         let dueWordIDs = Set(dueWords.map(\.id))
         if let batch = progress.reviewBatch, batch.isValid {
-            savedBatch = batch.remaining(in: batch.kind == .letters ? dueLetterIDs : dueWordIDs)
+            let dueIDs: Set<String> = switch batch.kind {
+            case .letters: dueLetterIDs
+            case .expressions: Set(expressions.map(\.id))
+            case .meaning, .spelling: dueWordIDs
+            }
+            savedBatch = batch.remaining(in: dueIDs)
         } else {
             savedBatch = nil
         }
 
         let firstWordDate = dueWords.first.flatMap { wordSchedule[$0.id]?.reviewDate }
         let firstLetterDate = dueLetters.first.flatMap { letterSchedule[$0.id]?.reviewDate }
-        if let firstLetterDate, firstLetterDate < (firstWordDate ?? .distantFuture) {
+        if let first = dueExpressions.first, first.1.reviewDate <= min(firstWordDate ?? .distantFuture, firstLetterDate ?? .distantFuture) {
+            nextBatch = StudyReviewBatch(kind: .expressions, itemIDs: expressions.prefix(StudyReviewBatch.limit).map(\.id))
+        } else if let firstLetterDate, firstLetterDate < (firstWordDate ?? .distantFuture) {
             nextBatch = StudyReviewBatch(kind: .letters, itemIDs: dueLetters.prefix(StudyReviewBatch.limit).map(\.id))
         } else if let firstWord = dueWords.first {
             let batchKind = kind(for: firstWord)
@@ -115,9 +134,10 @@ struct StudyReviewOverview {
         }
     }
 
-    var hasDueItems: Bool { !words.isEmpty || !letters.isEmpty }
-    var summary: String { studyL10n("剩余 %lld 项 · 今日已复习 %lld 项", words.count + letters.count, completed) }
-    var summaryKey: LocalizedStringKey { "剩余 \(words.count + letters.count) 项 · 今日已复习 \(completed) 项" }
+    var dueCount: Int { words.count + letters.count + expressions.count }
+    var hasDueItems: Bool { dueCount > 0 }
+    var summary: String { studyL10n("剩余 %lld 项 · 今日已复习 %lld 项", dueCount, completed) }
+    var summaryKey: LocalizedStringKey { "剩余 \(dueCount) 项 · 今日已复习 \(completed) 项" }
     var availableBatch: StudyReviewBatch? { savedBatch ?? nextBatch }
 
     static func startBatch(content: StudyContent, progress: StudyProgress, at date: Date = .now) -> StudyReviewBatch? {
@@ -142,6 +162,10 @@ struct StudyTodayReviewView: View {
                     StudySectionTitle(overview.summary)
                     Text("到期单词 \(overview.words.count) · 到期字母 \(overview.letters.count)")
                         .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+                    if !overview.expressions.isEmpty {
+                        Text(studyL10n("到期课程表达 %lld", overview.expressions.count))
+                            .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+                    }
                     if let batch = overview.availableBatch {
                         Button(action: startReview) {
                             Label(LocalizedStringKey(overview.savedBatch == nil ? "开始一组" : "继续这一组"),
@@ -168,6 +192,10 @@ struct StudyTodayReviewView: View {
                     StudyCard {
                         DisclosureGroup("到期明细") {
                             LazyVStack(alignment: .leading, spacing: 0) {
+                                ForEach(overview.expressions) { expression in
+                                    StudyRow(title: expression.item.hebrew, symbol: "text.bubble",
+                                             subtitle: expression.item.meaningZh)
+                                }
                                 ForEach(overview.words) { word in
                                     NavigationLink {
                                         WordDetailView(word: word, content: content)
@@ -200,13 +228,81 @@ struct StudyReviewBatchView: View {
     let batch: StudyReviewBatch
 
     var body: some View {
-        if batch.kind == .letters {
+        if batch.kind == .expressions {
+            StudyExpressionReviewView(expressions: batch.itemIDs.compactMap { content.expressionsByID[$0] })
+        } else if batch.kind == .letters {
             let letters = batch.itemIDs.compactMap { id in content.letters.first { $0.id == id } }
             LetterReviewView(letters: letters, allLetters: content.letters)
         } else {
             let words = batch.itemIDs.compactMap { content.word(for: $0) }
             WordReviewView(content: content, words: words, kind: batch.kind == .spelling ? .spelling : .meaning)
         }
+    }
+}
+
+private struct StudyExpressionReviewView: View {
+    @Environment(StudyProgress.self) private var progress
+    @Environment(StudyAudio.self) private var audio
+    @Environment(\.dismiss) private var dismiss
+    @State private var audioScope = UUID()
+    @State private var position = 0
+    @State private var revealed = false
+    let expressions: [StudyCourseExpression]
+
+    var body: some View {
+        StudyPage(audioScope: audioScope) {
+            if expressions.indices.contains(position) {
+                let card = expressions[position]
+                ProgressView(value: Double(position + 1), total: Double(expressions.count))
+                    .accessibilityLabel("\(position + 1) / \(expressions.count)")
+                StudyCard(highlighted: true, spacing: 16) {
+                    Text("\(card.stageCode) · \(card.lessonTitle)")
+                        .font(.caption).foregroundStyle(progress.theme.mutedInk)
+                    Text(card.item.meaningZh)
+                        .font(.title2.bold()).foregroundStyle(progress.theme.ink)
+                    if revealed {
+                        HebrewText(text: progress.showNiqqud ? card.item.hebrew : card.item.unpointed, size: 28)
+                            .frame(maxWidth: .infinity)
+                        if !card.item.transliteration.isEmpty {
+                            Text(card.item.transliteration).font(.subheadline)
+                        }
+                    } else {
+                        Text("先用希伯来语说一遍，再核对表达。").font(.subheadline)
+                    }
+                    PronunciationButton(hebrew: card.item.hebrew,
+                        recordingKey: CourseRecordingField.activeVocab.key(owner: card.lessonID, index: card.index,
+                                                                          text: card.item.hebrew))
+                }
+                if revealed {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 135))], spacing: 10) {
+                        ForEach(ReviewGrade.allCases) { grade in
+                            Button {
+                                guard revealed, expressions[position].id == card.id else { return }
+                                audio.stop(scope: audioScope)
+                                progress.completeExpressionReview(card.id, grade: grade)
+                                revealed = false
+                                position += 1
+                            } label: {
+                                Label(grade.title, systemImage: grade.symbol)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(StudyButtonStyle(selected: grade == .good))
+                        }
+                    }
+                } else {
+                    Button { revealed = true } label: {
+                        Label("核对表达", systemImage: "eye").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(StudyButtonStyle(learningAction: true))
+                }
+            } else {
+                StudyCard {
+                    Label("本组表达复习完成", systemImage: "checkmark.circle.fill").font(.headline)
+                    Button("完成") { dismiss() }.buttonStyle(StudyButtonStyle(prominent: true))
+                }
+            }
+        }
+        .studyDetail("课程表达", showsTabBar: false)
     }
 }
 
@@ -253,7 +349,7 @@ private struct StudyMistakeBookView: View {
         }
         .studyDetail("错题本", showsTabBar: true)
         .onAppear {
-            if mistakes.isEmpty && progress.wordMistakes.contains(where: { $0.kind != kind && wordsByID[$0.wordID] != nil }) {
+            if mistakes.isEmpty && progress.wordMistakes.contains(where: { $0.kind != kind && content.word(for: $0.wordID) != nil }) {
                 kind = kind == .meaning ? .spelling : .meaning
             }
         }
