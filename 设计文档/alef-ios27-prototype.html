@@ -756,7 +756,7 @@
     learnedFilter: {
       status: 'all', // all | mastered | learning
       sort: 'due',   // due | mastery | alpha
-      niqqud: true
+      niqqud: null   // null inherits state.wordFilter.niqqud
     },
 
     // Interactive Cafe & Old City Dialogue State
@@ -766,8 +766,8 @@
       phase: 'prompt', // 'prompt' | 'animating' | 'interact' | 'wrong' | 'summary'
       frameStep: 2,    // 0: Approach, 1: Transfer, 2: Outcome
       animPrefix: null,
-      showNiqqud: true,
-      showTranslit: true,
+      showNiqqud: null, // null inherits state.wordFilter.niqqud
+      showTranslit: false,
       showZh: false,
       wrongIds: [],
       lastWrong: null,
@@ -1867,10 +1867,11 @@
     const totalWords = WORDS.length;
     const masteredPct = Math.round((masteredList.length / totalWords) * 100);
     const learningPct = Math.round((learningList.length / totalWords) * 100);
+    const showNiqqud = lf.niqqud ?? state.wordFilter.niqqud;
 
     return `
       <div class="view-enter space-y-3.5">
-        ${backHeader('已学习单词', `<button id="btn-lw-niqqud" class="spring-tap liquid-glass-subtle px-2.5 py-1 rounded-full text-[11px] font-bold">${lf.niqqud ? '● 元音点' : '○ 无点'}</button>`)}
+        ${backHeader('已学习单词', `<button id="btn-lw-niqqud" class="spring-tap liquid-glass-subtle px-2.5 py-1 rounded-full text-[11px] font-bold">${showNiqqud ? '● 元音点' : '○ 无点'}</button>`)}
 
         <!-- Learned Progress Hero -->
         <div class="alef-hero p-4 text-white space-y-3">
@@ -1942,10 +1943,10 @@
                         <span class="text-sm font-bold">${w.tr}</span>
                         <span class="text-xs ml-1.5" style="color:var(--p-muted);">${w.zh}</span>
                       </div>
-                      <span class="hebrew-print text-2xl font-bold shrink-0 leading-none">${lf.niqqud ? w.hebrew : w.unpointed}</span>
+                      <span class="hebrew-print text-2xl font-bold shrink-0 leading-none">${showNiqqud ? w.hebrew : w.unpointed}</span>
                     </div>
                     <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
-                      <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:${b.bg};color:${b.color};">${b.label}</span>
+                      ${lf.status === 'all' ? `<span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:${b.bg};color:${b.color};">${b.label}</span>` : ''}
                       <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:var(--p-inset);color:var(--p-muted);">${w.cat}</span>
                       <span class="px-1.5 py-0.5 rounded-md font-semibold" style="background:${isDue ? 'var(--p-warn-bg)' : 'var(--p-inset)'};color:${isDue ? 'var(--p-warn)' : 'var(--p-muted)'};">${isDue ? '⏰ 已到期' : `下次复习 · ${w.nextDue}`}</span>
                     </div>
@@ -1964,7 +1965,7 @@
   }
 
   function bindLearnedWordsEvents() {
-    document.getElementById('btn-lw-niqqud')?.addEventListener('click', () => { state.learnedFilter.niqqud = !state.learnedFilter.niqqud; renderAll(); });
+    document.getElementById('btn-lw-niqqud')?.addEventListener('click', () => { state.learnedFilter.niqqud = !(state.learnedFilter.niqqud ?? state.wordFilter.niqqud); renderAll(); });
     document.getElementById('btn-lw-review')?.addEventListener('click', () => pushView('todayReview'));
     document.getElementById('btn-lw-quiz')?.addEventListener('click', () => startQuiz('word', 'spelling'));
     document.getElementById('btn-lw-go-daily')?.addEventListener('click', () => pushView('dailyVocab'));
@@ -2449,10 +2450,6 @@
     return `
       <div class="view-enter space-y-3.5">
         ${backHeader('情景剧场')}
-        <div class="px-0.5 space-y-1">
-          <p class="text-[10px] font-bold tracking-widest uppercase" style="color:var(--p-accent);">THEATER · 互动情景对话</p>
-          <p class="text-xs leading-relaxed" style="color:var(--p-muted);">跟随图文分镜与真人希伯来语配音，在真实生活语境中练习开口表达与画面互动。</p>
-        </div>
         <div class="space-y-3">
           ${cards.map(card => `
             <button data-hub-scenario="${card.view}" class="spring-tap w-full relative rounded-[22px] overflow-hidden text-left shadow-lg border border-white/20" style="aspect-ratio:16/9;">
@@ -2552,11 +2549,14 @@
     const keys = LETTERS.map(l => l.hebrew).concat(LETTERS.filter(l => l.sofit).map(l => l.sofit.glyph)).concat(['״', ' ']);
     return `
       <div class="space-y-2">
-        <div class="alef-card p-4 text-center">
+        <div class="alef-card p-4 relative text-center">
           ${state.quizSystemKeyboard && !submitted ? `
             <input id="${targetIdPrefix}-sysinput" type="text" dir="rtl" value="${value}" placeholder="使用系统键盘输入希伯来语" class="w-full bg-transparent outline-none text-2xl text-right font-bold" />
           ` : `
-            <p class="${value ? 'hebrew-print text-3xl font-bold' : 'text-xs'}" style="color:${value ? 'var(--p-ink)' : 'var(--p-muted)'};">${value || '在下方点选希伯来字母拼写（RTL）'}</p>
+            <div class="flex items-center gap-2">
+              <p class="flex-1 ${value ? 'hebrew-print text-3xl font-bold' : 'text-xs'}" style="color:${value ? 'var(--p-ink)' : 'var(--p-muted)'};">${value || '在下方点选希伯来字母拼写（RTL）'}</p>
+              ${value && !submitted ? `<button id="${targetIdPrefix}-clr" class="spring-tap w-7 h-7 rounded-full text-xs font-bold shrink-0" style="background:var(--p-inset);color:var(--p-muted);" aria-label="清空">✕</button>` : ''}
+            </div>
           `}
         </div>
         ${!submitted ? `
@@ -2567,7 +2567,6 @@
               </div>
               <div class="flex gap-2 text-xs">
                 <button id="${targetIdPrefix}-bksp" class="spring-tap flex-1 py-2 rounded-xl font-bold" style="background:var(--p-surface);">⌫ 退格</button>
-                <button id="${targetIdPrefix}-clr" class="spring-tap flex-1 py-2 rounded-xl font-bold" style="background:var(--p-surface);">🧹 清空</button>
               </div>
             </div>
           ` : ''}
@@ -2657,7 +2656,6 @@
           <div>
             <button id="btn-dg-spell-hint" class="spring-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="${g.hintRevealed ? 'background:color-mix(in srgb, var(--p-accent) 12%, transparent);color:var(--p-accent);border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);' : 'background:var(--p-inset);color:var(--p-muted);border-color:var(--p-border);'}">${g.hintRevealed ? `💡 提示 · ${w.tr}` : '💡 提示'}</button>
           </div>
-          <p class="text-[11px]" style="color:var(--p-muted);">支持带点或无点全拼</p>
         </div>
         ${renderHebrewKeyboard(g.spelling || '', !!g.feedback, 'dg')}
         ${g.feedback ? `
@@ -2889,7 +2887,7 @@
         ` : state.quizMode === 'word' ? `
           <div class="alef-card p-5 text-center space-y-2">
             ${state.quizKind === 'listening' ? `<p class="text-xs font-bold">听发音，选择词义</p><button onclick="window.__alefSpeak('${t.hebrew}','听力题目')" class="px-5 py-2.5 rounded-full text-xs font-bold text-white" style="background:var(--p-accent);">🔊 播放题目</button>`
-            : state.quizKind === 'spelling' ? `<p class="text-base font-extrabold">✎ ${t.zh}</p><div><button id="btn-q-spell-hint" class="spring-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="${state.quizHintRevealed ? 'background:color-mix(in srgb, var(--p-accent) 12%, transparent);color:var(--p-accent);border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);' : 'background:var(--p-inset);color:var(--p-muted);border-color:var(--p-border);'}">${state.quizHintRevealed ? `💡 提示 · ${t.tr}` : '💡 提示'}</button></div><p class="text-[11px]" style="color:var(--p-muted);">可输入带点写法或无点全拼</p>`
+            : state.quizKind === 'spelling' ? `<p class="text-base font-extrabold">✎ ${t.zh}</p><div><button id="btn-q-spell-hint" class="spring-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border" style="${state.quizHintRevealed ? 'background:color-mix(in srgb, var(--p-accent) 12%, transparent);color:var(--p-accent);border-color:color-mix(in srgb, var(--p-accent) 35%, transparent);' : 'background:var(--p-inset);color:var(--p-muted);border-color:var(--p-border);'}">${state.quizHintRevealed ? `💡 提示 · ${t.tr}` : '💡 提示'}</button></div>`
             : `<p class="text-xs font-bold" style="color:var(--p-muted);">这个词的意思是？</p><p class="hebrew-print text-[46px] font-bold">${t.hebrew}</p><button onclick="window.__alefSpeak('${t.hebrew}','${t.tr}')" class="px-3 py-1 rounded-full text-xs" style="background:var(--p-inset);">🔊</button>`}
           </div>
           ${state.quizKind === 'spelling' ? renderHebrewKeyboard(state.quizSpelling, state.quizSubmitted, 'wq') : `
@@ -3416,7 +3414,7 @@
         summaryDesc: '从集市买石榴、老城巷尾问路、庭院喝茶畅聊到日落露台道别，你已完成完整旅行情景对话',
         summaryBadges: ['🍎 集市', '🗺️ 问路', '☕ 庭院', '🌅 日落'],
         partnerRole: '当地向导',
-        menuTitle: '🍎 露天集市风物卡（שׁוּק）· 点击听读音',
+        menuTitle: '🍎 露天集市风物卡（שׁוּק）',
         stageAspect: '16 / 9.2'
       };
     }
@@ -3429,7 +3427,7 @@
       summaryDesc: '从入座要菜单、点奶咖、要冰水、夸好喝到结账告别，你已完成完整特拉维夫点单对话',
       summaryBadges: ['📜 菜单', '☕ 奶咖', '💧 冰水', '🧾 买单'],
       partnerRole: '店员',
-      menuTitle: '📜 特拉维夫双语菜单 · 点击词汇听读音',
+      menuTitle: '📜 特拉维夫双语菜单',
       stageAspect: '16 / 9.2'
     };
   }
@@ -3530,7 +3528,8 @@
     const meta = activeScenarioMeta();
     const acts = meta.acts;
     const act = acts[c.act] || acts[0];
-    const heText = (obj) => c.showNiqqud ? obj.he : obj.unpointed;
+    const showNiqqud = c.showNiqqud ?? state.wordFilter.niqqud;
+    const heText = (obj) => showNiqqud ? obj.he : obj.unpointed;
 
     // Summary View
     if (c.phase === 'summary') {
@@ -3552,7 +3551,7 @@
 
           <div class="alef-card p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold">本场核心台词复盘（点击朗读）</span>
+              <span class="text-xs font-extrabold">本场核心台词复盘</span>
               <span class="text-[10px] font-semibold" style="color:var(--p-muted);">${acts.length} 句实战表达</span>
             </div>
             <div class="space-y-2">
@@ -3573,10 +3572,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="cc-restart-btn" class="spring-tap py-3 rounded-2xl text-xs font-extrabold text-white shadow-md" style="background:linear-gradient(135deg,#0F7682,#2563EB);">↻ 再演一遍</button>
-            <button id="cc-replay-bill-btn" class="spring-tap py-3 rounded-2xl text-xs font-bold border" style="border-color:var(--p-border); background:var(--p-surface);">🎬 回到第 1 幕</button>
-          </div>
+          <button id="cc-restart-btn" class="spring-tap w-full py-3 rounded-2xl text-xs font-extrabold text-white shadow-md" style="background:linear-gradient(135deg,#0F7682,#2563EB);">↻ 再演一遍</button>
         </div>
       `;
     }
@@ -3686,7 +3682,7 @@
                 <div class="min-w-0">
                   <p class="font-extrabold truncate">${c.hotspotTip.title}</p>
                   ${c.hotspotTip.he ? `<p class="hebrew-print text-sm font-bold text-right">${c.hotspotTip.he}</p>` : ''}
-                  <p class="text-[10px] opacity-85 truncate">${c.hotspotTip.sub}</p>
+                  ${c.hotspotTip.sub ? `<p class="text-[10px] opacity-85 truncate">${c.hotspotTip.sub}</p>` : ''}
                 </div>
                 <button id="cc-close-tip" class="w-6 h-6 rounded-full bg-black/10 text-[10px] font-bold shrink-0">✕</button>
               </div>
@@ -3712,7 +3708,6 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${stageBubble.tone === 'success' ? 'var(--p-success)' : stageBubble.tone === 'wrong' ? 'var(--p-error)' : 'var(--p-accent)'};">${stageBubble.speaker}</span>
-                  ${c.phase === 'prompt' ? `<span class="text-[10px]" style="color:var(--p-muted);">轻点画面人物可互动</span>` : ''}
                 </div>
                 <p class="hebrew-print text-[19px] font-bold text-right leading-snug mt-0.5">${stageBubble.he}</p>
                 ${c.showTranslit && stageBubble.tr ? `<p class="text-[11px] font-semibold mt-0.5" style="color:var(--p-accent);">${stageBubble.tr}</p>` : ''}
@@ -3723,17 +3718,14 @@
         </div>
 
         <!-- 3-Tier Learning Scaffolding Bar (Niqqud / Translit / Chinese) -->
-        <div class="flex items-center justify-between gap-1.5 px-1">
-          <div class="flex items-center gap-1.5">
-            ${[
-              ['showNiqqud', '元音点'],
-              ['showTranslit', '音译'],
-              ['showZh', '中文']
-            ].map(([key, label]) => `
-              <button data-cc-toggle="${key}" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all" style="${c[key] ? 'background:var(--p-accent); color:#fff; border-color:transparent;' : 'background:var(--p-surface); color:var(--p-muted); border-color:var(--p-border);'}">${c[key] ? '✓ ' : ''}${label}</button>
-            `).join('')}
-          </div>
-          <span class="text-[10px] font-semibold" style="color:var(--p-muted);">第 ${c.act + 1}/${acts.length} 幕</span>
+        <div class="flex items-center gap-1.5 px-1">
+          ${[
+            ['showNiqqud', '元音点', showNiqqud],
+            ['showTranslit', '音译', c.showTranslit],
+            ['showZh', '中文', c.showZh]
+          ].map(([key, label, active]) => `
+            <button data-cc-toggle="${key}" class="spring-tap px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all" style="${active ? 'background:var(--p-accent); color:#fff; border-color:transparent;' : 'background:var(--p-surface); color:var(--p-muted); border-color:var(--p-border);'}">${active ? '✓ ' : ''}${label}</button>
+          `).join('')}
         </div>
 
         <!-- Interactive Bilingual Menu / Market Sheet (Opened by Tapping Prop!) -->
@@ -3750,7 +3742,7 @@
                     <span class="text-sm">${item.emoji}</span>
                     <span class="text-[10px] font-bold" style="color:var(--p-accent);">${item.price}</span>
                   </div>
-                  <p class="hebrew-print text-sm font-bold text-right">${c.showNiqqud ? item.he : item.unpointed}</p>
+                  <p class="hebrew-print text-sm font-bold text-right">${showNiqqud ? item.he : item.unpointed}</p>
                   <p class="text-[10px] font-medium truncate" style="color:var(--p-muted);">${item.zh}</p>
                 </button>
               `).join('')}
@@ -3769,9 +3761,9 @@
               <div class="space-y-1.5 max-h-40 overflow-y-auto">
                 ${c.history.map(item => `
                   <button data-cc-speak-file="${item.audio || ''}" data-cc-speak-he="${item.he}" data-cc-speak-tr="${item.tr || item.zh}" class="w-full p-2 rounded-xl flex items-center justify-between gap-2 text-left" style="background:${item.speaker === 'user' ? 'var(--p-success-bg)' : 'var(--p-inset)'};">
-                    <span class="text-[10px] font-extrabold shrink-0" style="color:var(--p-muted);">${item.speaker === 'user' ? '你' : '店员'}</span>
+                    <span class="text-[10px] font-extrabold shrink-0" style="color:var(--p-muted);">${item.speaker === 'user' ? '你' : meta.partnerRole}</span>
                     <div class="flex-1 min-w-0 text-right">
-                      <p class="hebrew-print text-sm font-bold truncate">${c.showNiqqud ? item.he : item.unpointed}</p>
+                      <p class="hebrew-print text-sm font-bold truncate">${showNiqqud ? item.he : item.unpointed}</p>
                       <p class="text-[10px] truncate" style="color:var(--p-muted);">${item.zh}</p>
                     </div>
                   </button>
@@ -3794,14 +3786,7 @@
                 ${c.act < acts.length - 1 ? `进入第 ${c.act + 2} 幕：${acts[c.act + 1].stepLabel} →` : '完成本单元 · 查看复盘 🎉'}
               </button>
             ` : `
-              <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg shrink-0" style="background:var(--p-warn-bg);">${act.interact.emoji}</span>
-                <div class="flex-1">
-                  <p class="text-xs font-extrabold">请先在上方动画画面中互动！</p>
-                  <p class="text-[11px]" style="color:var(--p-muted);">轻点画面中闪烁的「${act.interact.label}」按钮触发下一段交互。</p>
-                </div>
-              </div>
-              <button id="cc-stage-interact-alt" class="spring-tap w-full py-2.5 rounded-2xl text-xs font-bold border" style="border-color:rgba(217,119,6,0.4); color:#B45309; background:var(--p-warn-bg);">
+              <button id="cc-stage-interact-alt" class="spring-tap w-full py-3 rounded-2xl text-xs font-extrabold text-white shadow-md" style="background:linear-gradient(135deg,#D97706,#EA580C);">
                 ${act.interact.emoji} ${act.interact.label}
               </button>
             `}
@@ -3899,7 +3884,11 @@
     document.querySelectorAll('[data-cc-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-cc-toggle');
-        c[key] = !c[key];
+        if (key === 'showNiqqud') {
+          c.showNiqqud = !(c.showNiqqud ?? state.wordFilter.niqqud);
+        } else {
+          c[key] = !c[key];
+        }
         renderAll(false);
       });
     });
@@ -3948,7 +3937,16 @@
           c.hotspotTip = { title: '💭 你的内心想法', he: '', sub: act.thought };
           playTone(540, 0.08);
         } else if (who === 'barista') {
-          c.hotspotTip = { title: '👩‍🍳 店员刚刚说', he: act.barista.he, sub: `${act.barista.tr} · ${act.barista.zh}` };
+          const showNiqqud = c.showNiqqud ?? state.wordFilter.niqqud;
+          const subParts = [
+            c.showTranslit ? act.barista.tr : '',
+            c.showZh ? act.barista.zh : ''
+          ].filter(Boolean);
+          c.hotspotTip = {
+            title: `${meta.partnerRole}刚刚说`,
+            he: showNiqqud ? act.barista.he : act.barista.unpointed,
+            sub: subParts.join(' · ')
+          };
           playCafeAudio(act.barista.audio, act.barista.he, act.barista.tr);
         }
         renderAll(false);
@@ -4568,7 +4566,7 @@
             <div class="min-w-0">
               <p class="text-base font-extrabold truncate">${p.nickname}</p>
               <p class="text-xs truncate" style="color: var(--p-muted);">${p.subtitle}</p>
-              <p class="text-[10px] font-semibold mt-0.5" style="color: var(--p-accent);">${p.avatarType === 'photo' ? '✓ 已使用自定义照片头像' : '点按头像可上传照片或换徽章'}</p>
+              ${p.avatarType === 'photo' ? `<p class="text-[10px] font-semibold mt-0.5" style="color: var(--p-accent);">✓ 已使用自定义照片头像</p>` : ''}
             </div>
           </div>
           <button id="btn-edit-avatar-cta" class="spring-tap px-3 py-1.5 rounded-full text-xs font-bold shrink-0" style="background: var(--p-inset); color: var(--p-ink);">编辑</button>
