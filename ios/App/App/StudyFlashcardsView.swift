@@ -156,7 +156,7 @@ struct PracticeCenterView: View {
                 ForEach(WordQuizKind.allCases) { kind in
                     if kind != WordQuizKind.allCases.first { Divider() }
                     NavigationLink {
-                        WordQuizView(content: content, words: StudyContent.uniqueVocabulary(content.words), kind: kind)
+                        WordQuizView(content: content, words: content.uniqueWords, kind: kind)
                     } label: {
                         StudyRow(title: kind.title, symbol: kind.symbol)
                     }
@@ -674,9 +674,10 @@ private struct FlashQuizView: View {
         HStack(spacing: 6) {
             ForEach([ReviewGrade.hard, .good, .easy]) { grade in
                 Button {
+                    guard progress.adjustLetterReview(letter.id, base: preAnswerSchedule, grade: grade,
+                                                      date: answeredDate) else { return }
                     selectedGrade = grade
                     audio.playSelectionHaptic()
-                    progress.adjustLetterReview(letter.id, base: preAnswerSchedule, grade: grade, date: answeredDate)
                 } label: {
                     Text(LocalizedStringKey(grade.title))
                         .font(.caption.weight(.semibold))
@@ -733,18 +734,21 @@ private struct FlashQuizView: View {
 
     private func grade(_ choice: String, solution: String) {
         guard answer == nil, let question else { return }
-        answer = choice
-        total += 1
         let success = choice == solution
-        if success { correct += 1 }
         if reviewing {
             let now = Date.now
             isRetryAnswer = requeuedIds.contains(question.letter.id)
             let grade: ReviewGrade = success ? .good : .again
-            preAnswerSchedule = progress.letterSchedule[question.letter.id]
+            if isRetryAnswer {
+                progress.recordStudy(on: now)
+            } else if !progress.submitDueReview(question.letter.id, kind: .letters, expected: preAnswerSchedule,
+                                                grade: grade, date: now) {
+                reviewIndex += 1
+                next()
+                return
+            }
             answeredDate = now
             selectedGrade = grade
-            progress.completeLetterReview(question.letter.id, grade: grade, isRetry: isRetryAnswer, date: now)
             if !success && requeuedIds.insert(question.letter.id).inserted {
                 queue.append(question.letter)
                 requeuedThisTurn = true
@@ -752,6 +756,9 @@ private struct FlashQuizView: View {
         } else {
             progress.recordLetterPractice(question.letter.id, correct: success)
         }
+        answer = choice
+        total += 1
+        if success { correct += 1 }
         answerRun.record(correct: success, in: progress, isRetry: isRetryAnswer)
         audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
     }
@@ -777,8 +784,14 @@ private struct FlashQuizView: View {
         answerRun.clearCelebration()
         let target: StudyLetter
         if reviewing {
+            while queue.indices.contains(reviewIndex) {
+                let id = queue[reviewIndex].id
+                if requeuedIds.contains(id) || progress.letterSchedule[id]?.isDue == true { break }
+                reviewIndex += 1
+            }
             guard queue.indices.contains(reviewIndex) else {
                 question = nil
+                if total > 0 { showsSummary = true }
                 return
             }
             target = queue[reviewIndex]
@@ -839,7 +852,7 @@ private struct FlashQuizView: View {
         selection = nil
         requeuedThisTurn = false
         isRetryAnswer = false
-        preAnswerSchedule = nil
+        preAnswerSchedule = reviewing ? progress.letterSchedule[target.id] : nil
         selectedGrade = nil
     }
 

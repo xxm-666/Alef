@@ -2212,8 +2212,12 @@ struct StudyCourseLessonView: View {
                     Text("本课表达回顾")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(progress.theme.mutedInk)
-                    if lesson.activeVocab.contains(where: { $0.expressionID != nil }) {
+                    if lesson.activeVocab.contains(where: { $0.wordId != nil || $0.expressionID != nil }) {
                         Text("完成本课后，到期的表达会出现在「今日复习」。")
+                            .font(.caption).foregroundStyle(progress.theme.mutedInk)
+                    }
+                    if lesson.activeVocab.contains(where: { $0.practiceOnly == true }) {
+                        Text("单独的字形、音节和前缀仅在课内练习，不单独安排复习。")
                             .font(.caption).foregroundStyle(progress.theme.mutedInk)
                     }
                     ForEach(Array(lesson.activeVocab.enumerated()), id: \.offset) { index, item in

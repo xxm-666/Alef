@@ -269,7 +269,7 @@ struct WordsView: View {
     }
 
     private var learnedWordsEntryBanner: some View {
-        let allWords = StudyContent.uniqueVocabulary(content.words)
+        let allWords = content.uniqueWords
         let learned = allWords.filter { progress.effectiveWordMastery($0.id) != .unlearned }
         let masteredCount = learned.filter { progress.effectiveWordMastery($0.id) == .mastered }.count
         let learningCount = learned.count - masteredCount
@@ -414,9 +414,9 @@ struct WordsView: View {
         let matches = sourceWords.filter { word in
             let include = switch scope {
             case "learned": progress.effectiveWordMastery(word.id) != .unlearned
-            case "favorites": favorites.contains(word.id)
+            case "favorites": favorites.contains(word.studyID)
             case "needs_review": progress.effectiveWordMastery(word.id) != .mastered
-            case "due_srs": schedule[word.id]?.isDue == true
+            case "due_srs": schedule[word.studyID]?.isDue == true
             default: true
             }
             return include
@@ -425,7 +425,7 @@ struct WordsView: View {
                 && (settings.difficulty == nil || word.difficulty == settings.difficulty)
                 && (settings.initialLetter == "all" || word.hebrewUnpointed.hasPrefix(settings.initialLetter))
         }
-        let words = scope == "all" ? StudyContent.uniqueVocabulary(matches) : matches
+        let words = StudyContent.uniqueVocabulary(matches)
         switch settings.sortOrder {
         case "alpha":
             return words.sorted { $0.hebrewUnpointed < $1.hebrewUnpointed }
@@ -477,7 +477,7 @@ struct WordsView: View {
         } else {
             StudyPaginatedWords(words: words, filters: filterSignature + [activePack?.id ?? ""],
                                 gridMinimumWidth: prefs.usesCards ? (typeSize.isAccessibilitySize ? 280 : 152) : nil) { word in
-                wordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id),
+                wordRow(word, favorite: favorites.contains(word.studyID), mastery: progress.effectiveWordMastery(word.id),
                         stacked: prefs.usesCards || typeSize.isAccessibilitySize,
                         showNiqqud: prefs.showNiqqud, showCursive: prefs.showCursive, showRank: showRank)
             }
@@ -680,7 +680,7 @@ struct WordsView: View {
             }
             .foregroundStyle(progress.theme.accent)
             if isShadowing {
-                ShadowingPracticeCard(hebrew: phrase.hebrew, title: "跟读短句")
+                ShadowingPracticeCard(hebrew: phrase.hebrew, acceptedSpellings: [phrase.hebrewUnpointed], title: "跟读短句")
             }
         }
     }
@@ -897,14 +897,16 @@ struct WordDetailView: View {
             let wordMastery = progress.effectiveWordMastery(word.id)
             StudyProficiencyCard(
                 proficiency: progress.wordProficiency(word.id),
-                schedule: progress.schedule[word.id],
+                schedule: progress.schedule[word.studyID],
                 mastery: wordMastery
             ) {
                 progress.setWord(word.id, mastery: wordMastery == .mastered ? .learning : .mastered)
             }
             StudyCard {
                 DisclosureGroup("跟读录音对比") {
-                    ShadowingPracticeCard(hebrew: word.hebrew, recordingState: $isRecording)
+                    ShadowingPracticeCard(hebrew: word.hebrew,
+                                          acceptedSpellings: [word.hebrewUnpointed] + (word.alternateSpellings ?? []),
+                                          recordingState: $isRecording)
                         .padding(.top, 6)
                 }
             }
@@ -931,7 +933,7 @@ struct WordDetailView: View {
                 Button {
                     progress.toggleFavorite(word.id)
                 } label: {
-                    let saved = progress.favorites.contains(word.id)
+                    let saved = progress.favorites.contains(word.studyID)
                     Label(LocalizedStringKey(saved ? "取消收藏" : "收藏"), systemImage: saved ? "bookmark.fill" : "bookmark")
                 }
             }
@@ -1240,7 +1242,8 @@ struct StudyReadingView: View {
                     VStack(alignment: .leading, spacing: 6) { controls }
                 }
                 if shadowingSentence == index {
-                    ShadowingPracticeCard(hebrew: sentence.hebrew, title: "跟读第 \(index + 1) 句", recordingState: $isRecording,
+                    ShadowingPracticeCard(hebrew: sentence.hebrew, acceptedSpellings: [sentence.unpointed],
+                                          title: "跟读第 \(index + 1) 句", recordingState: $isRecording,
                                           referenceTitle: sentence.audio?.style.title)
                 }
             }
@@ -1327,6 +1330,7 @@ struct WordQuizView: View {
     @State private var answerRun = StudyAnswerRun()
     @State private var reviewIndex = 0
     @State private var queue: [StudyWord] = []
+    @State private var questionSchedule: ReviewSchedule?
     @State private var requeuedIds: Set<String> = []
     @State private var requeuedThisTurn = false
     @State private var isRetryAnswer = false
@@ -1483,7 +1487,7 @@ struct WordQuizView: View {
             if untilMastered && correct && progress.effectiveWordMastery(target.id) == .mastered {
                 StudyNotice(title: "已牢记，已移出本轮测试", symbol: "checkmark.seal.fill")
             }
-            if let schedule = progress.schedule[target.id] {
+            if let schedule = progress.schedule[target.studyID] {
                 if reviewing && isRetryAnswer {
                     StudyNotice(title: "已记录本轮补练", symbol: "calendar.badge.checkmark")
                 } else {
@@ -1552,16 +1556,18 @@ struct WordQuizView: View {
             guard let selectedOption else { return }
             success = selectedOption == target.id
         }
-        result = success
-        answered += 1
-        if success { correct += 1 }
         if reviewing {
             isRetryAnswer = requeuedIds.contains(target.id)
-            if kind == .spelling && success && peekedSpellingHint {
-                progress.completeReview(target.id, grade: .hard, mistakeKind: .spelling, isRetry: isRetryAnswer)
+            if isRetryAnswer {
+                progress.recordStudy()
             } else {
-                progress.completeReview(target.id, correct: success, mistakeKind: kind == .spelling ? .spelling : .meaning,
-                                        isRetry: isRetryAnswer)
+                let grade: ReviewGrade = success ? (kind == .spelling && peekedSpellingHint ? .hard : .good) : .again
+                guard progress.submitDueReview(target.id, kind: kind == .spelling ? .spelling : .meaning,
+                                               expected: questionSchedule, grade: grade) else {
+                    reviewIndex += 1
+                    next(play: true)
+                    return
+                }
             }
             if !success && requeuedIds.insert(target.id).inserted {
                 queue.append(target)
@@ -1570,6 +1576,9 @@ struct WordQuizView: View {
         } else {
             progress.recordWordPractice(target.id, correct: success)
         }
+        result = success
+        answered += 1
+        if success { correct += 1 }
         answerRun.record(correct: success, in: progress, isRetry: isRetryAnswer)
         audio.playFeedback(success ? .correct : .wrong, scope: audioScope)
     }
@@ -1583,6 +1592,15 @@ struct WordQuizView: View {
         case .meaning: source
         }
         if usesQueue {
+            if reviewing {
+                while pool.indices.contains(reviewIndex) {
+                    let id = pool[reviewIndex].id
+                    questionSchedule = progress.schedule[progress.studyWordID(id)]
+                    if requeuedIds.contains(id) || questionSchedule?.isDue == true { break }
+                    reviewIndex += 1
+                }
+                if !pool.indices.contains(reviewIndex), answered > 0 { showsSummary = true }
+            }
             target = pool.indices.contains(reviewIndex) ? pool[reviewIndex] : nil
         } else {
             let others = pool.filter { $0.id != target?.id }
@@ -2059,7 +2077,7 @@ private struct TopicPackDetailView: View {
                 ContentUnavailableView("没有匹配的单词", systemImage: "magnifyingglass")
             } else {
                 StudyPaginatedWords(words: words, filters: [searchQuery, selectedSubcategory ?? "", String(unmasteredOnly)]) { word in
-                    packWordRow(word, favorite: favorites.contains(word.id), mastery: progress.effectiveWordMastery(word.id))
+                    packWordRow(word, favorite: favorites.contains(word.studyID), mastery: progress.effectiveWordMastery(word.id))
                 }
             }
         }
@@ -2493,7 +2511,7 @@ private struct PhrasePackDetailView: View {
                         }
                         .foregroundStyle(progress.theme.accent)
                         if isShadowing {
-                            ShadowingPracticeCard(hebrew: phrase.hebrew, title: "跟读短句")
+                            ShadowingPracticeCard(hebrew: phrase.hebrew, acceptedSpellings: [phrase.hebrewUnpointed], title: "跟读短句")
                         }
                     }
                 }
@@ -2573,7 +2591,7 @@ struct LearnedWordsView: View {
     private var showNiqqud: Bool { showNiqqudOverride ?? progress.showNiqqud }
 
     private var allVocabulary: [StudyWord] {
-        StudyContent.uniqueVocabulary(content.words)
+        content.uniqueWords
     }
 
     private var learnedWords: [StudyWord] {
@@ -2590,7 +2608,7 @@ struct LearnedWordsView: View {
 
     private var dueLearnedWords: [StudyWord] {
         let schedule = progress.schedule
-        return learnedWords.filter { schedule[$0.id]?.isDue == true }
+        return learnedWords.filter { schedule[$0.studyID]?.isDue == true }
     }
 
     private var displayedWords: [StudyWord] {
@@ -2603,11 +2621,11 @@ struct LearnedWordsView: View {
         switch sortMode {
         case .due:
             return base.sorted { lhs, rhs in
-                let lDue = schedule[lhs.id]?.isDue == true
-                let rDue = schedule[rhs.id]?.isDue == true
+                let lDue = schedule[lhs.studyID]?.isDue == true
+                let rDue = schedule[rhs.studyID]?.isDue == true
                 if lDue != rDue { return lDue }
-                let lTime = schedule[lhs.id]?.nextReviewAt ?? Int64.max
-                let rTime = schedule[rhs.id]?.nextReviewAt ?? Int64.max
+                let lTime = schedule[lhs.studyID]?.nextReviewAt ?? Int64.max
+                let rTime = schedule[rhs.studyID]?.nextReviewAt ?? Int64.max
                 if lTime != rTime { return lTime < rTime }
                 return lhs.hebrewUnpointed < rhs.hebrewUnpointed
             }
@@ -2776,7 +2794,7 @@ struct LearnedWordsView: View {
             } else {
                 LazyVStack(spacing: 8) {
                     ForEach(list) { word in
-                        learnedWordRow(word, favorite: favorites.contains(word.id))
+                        learnedWordRow(word, favorite: favorites.contains(word.studyID))
                     }
                 }
             }
@@ -2803,7 +2821,7 @@ struct LearnedWordsView: View {
         let mastery = progress.effectiveWordMastery(word.id)
         let proficiency = progress.wordProficiency(word.id)
         let tint = proficiency > 0 ? StudyProficiencyStyle.color(for: proficiency) : progress.theme.mutedInk
-        let schedule = progress.schedule[word.id]
+        let schedule = progress.schedule[word.studyID]
         let dueText = dueLabel(for: schedule)
         let isDue = schedule?.isDue == true
 
@@ -3122,7 +3140,7 @@ struct StudyGlobalSearchView: View {
                                     .buttonStyle(.plain)
                                     .simultaneousGesture(TapGesture().onEnded { progress.recordGlobalSearch(trimmedQuery) })
 
-                                    PronunciationButton(hebrew: letter.hebrew, iconOnly: true, title: "播放\(letter.nameChinese)发音")
+                                    PronunciationButton(hebrew: letter.nameHebrew, iconOnly: true, title: "播放\(letter.nameChinese)发音")
                                 }
                             }
                         }

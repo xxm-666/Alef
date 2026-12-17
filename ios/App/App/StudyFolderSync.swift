@@ -116,6 +116,8 @@ enum StudySyncMerger {
             for (id, _) in versions[scheduleKey] ?? [:] {
                 let localVersion = localVersions[scheduleKey]?[id] ?? -1
                 let remoteVersion = remoteVersions[scheduleKey]?[id] ?? -1
+                if localVersion == remoteVersion, localSchedules[id] == remoteSchedules[id],
+                   localMastery[id] == remoteMastery[id] { continue }
                 let useRemote: Bool
                 if localVersion != remoteVersion {
                     useRemote = remoteVersion > localVersion
@@ -251,12 +253,64 @@ enum StudySyncMerger {
         return ((try? encoder.encode(schedule)) ?? Data()) + ((try? encoder.encode(mastery)) ?? Data())
     }
 
+    struct PreparedSync: Sendable {
+        let entries: [String: Data]
+        let updatedAt: Int64
+        let localChanged: Bool
+        let upload: Data?
+    }
+
+    // Pure snapshot work. The caller rechecks the local revision and folder
+    // generation after awaiting it, before either side can be modified.
+    static func prepare(local: [String: Data], localTime: Int64, remoteData: Data,
+                        redirects: [String: String], now: Date) throws -> PreparedSync {
+        let remote = try StudyProgress.readSyncDocument(remoteData)
+        let base = max(localTime, remote.updatedAt)
+        if canonicalEqual(local, remote.entries) {
+            return PreparedSync(entries: local, updatedAt: base, localChanged: false, upload: nil)
+        }
+        let incoming = StudyProgress.normalizedWordIDs(in: remote.entries, redirects: redirects)
+        let merged = local.isEmpty ? incoming :
+            merge(local: local, remote: incoming, localUpdatedAt: localTime, remoteUpdatedAt: remote.updatedAt)
+        // JSON dictionary ordering can change during a merge. Preserve the
+        // local bytes for unchanged keys so only relevant views are invalidated.
+        var entries = merged
+        for (key, value) in merged {
+            if let current = local[key], current != value, equalEntry(key, current, value) {
+                entries[key] = current
+            }
+        }
+        let localChanged = local != entries
+        let remoteChanged = !canonicalEqual(remote.entries, merged)
+        let timestamp = localChanged && remoteChanged ? max(base, Int64(now.timeIntervalSince1970 * 1_000)) : base
+        let upload = remoteChanged ? try StudyProgress.makeSyncDocument(entries: merged, updatedAt: timestamp) : nil
+        return PreparedSync(entries: entries, updatedAt: timestamp, localChanged: localChanged, upload: upload)
+    }
+
     static func canonicalEqual(_ lhs: [String: Data], _ rhs: [String: Data]) -> Bool {
         guard Set(lhs.keys) == Set(rhs.keys) else { return false }
         return lhs.keys.allSatisfy { key in
             guard let a = lhs[key], let b = rhs[key] else { return false }
-            return canonicalJSON(a) == canonicalJSON(b)
+            return equalEntry(key, a, b)
         }
+    }
+
+    private static func equalEntry(_ key: String, _ a: Data, _ b: Data) -> Bool {
+        if a == b { return true }
+        // Avoid reserializing thousands of review objects with sorted keys.
+        switch key {
+        case "alef.wordSrs.v1", StudyProgress.letterScheduleKey, StudyProgress.expressionScheduleKey:
+            if let left = decode([String: ReviewSchedule].self, from: a),
+               let right = decode([String: ReviewSchedule].self, from: b) { return left == right }
+        case "alef.wordMastery.v1", "alef.mastery.v1":
+            if let left = decode([String: Mastery].self, from: a),
+               let right = decode([String: Mastery].self, from: b) { return left == right }
+        case itemVersionsKey:
+            if let left = decode(ItemVersions.self, from: a),
+               let right = decode(ItemVersions.self, from: b) { return left == right }
+        default: break
+        }
+        return canonicalJSON(a) == canonicalJSON(b)
     }
 
     private static func mergeEntry(key: String, local lData: Data, remote rData: Data,
@@ -276,9 +330,8 @@ enum StudySyncMerger {
 
     private static func preferRemoteSchedule(_ a: ReviewSchedule, _ b: ReviewSchedule, remotePreferOnTie: Bool) -> Bool {
         // Older documents have no per-item version. Infer when the schedule was set.
-        let calendar = Calendar.current
-        let aEdited = calendar.date(byAdding: .day, value: -a.intervalDays, to: a.reviewDate) ?? a.reviewDate
-        let bEdited = calendar.date(byAdding: .day, value: -b.intervalDays, to: b.reviewDate) ?? b.reviewDate
+        let aEdited = a.lastChangeDate
+        let bEdited = b.lastChangeDate
         if aEdited != bEdited { return bEdited > aEdited }
         if a.repetitions != b.repetitions { return b.repetitions > a.repetitions }
         if a.lapses != b.lapses { return b.lapses > a.lapses }
@@ -305,32 +358,49 @@ enum StudySyncMerger {
                                         selectionPlan: DailyVocabularyPlan, selectedPack: String?) -> DailyVocabularyPlan {
         var plan = preferred
         let sameDay = preferred.day == other.day
-        let started = (sameDay ? preferred.groups + other.groups : plan.groups).filter(\.hasStarted)
-        // Overlapping groups cannot share a word in a plan. Keep the newer round, then the furthest attempt.
-        let ranked = started.enumerated().sorted { lhs, rhs in
-            let a = groupProgress(lhs.element)
-            let b = groupProgress(rhs.element)
-            return a == b ? lhs.offset < rhs.offset : a > b
+        let completed = (preferred.completedThrough ?? [:])
+            .merging(other.completionHistory(before: plan.day) ?? [:], uniquingKeysWith: max)
+        plan.completedThrough = completed.isEmpty ? nil : completed
+        var started: [(group: DailyVocabularyGroup, origin: String)] = []
+        for source in [preferred, other] {
+            for group in source.groups where group.hasStarted {
+                if source.day < plan.day && group.isComplete { continue }
+                let origin = source.carriedFrom?[group.id] ?? source.day
+                let attempt = DailyVocabularyPlan.Completion(day: origin, round: group.roundCount)
+                let kept = group.wordIds.indices.filter { index in
+                    guard !group.isComplete, let stamp = completed[group.wordIds[index]] else { return true }
+                    return stamp < attempt
+                }
+                if let remaining = group.keeping(kept) { started.append((remaining, origin)) }
+            }
         }
+        let retained = DailyVocabularyGroup.nonOverlapping(started.map(\.group))
         let unopened = selectionPlan.day == plan.day && selectedPack != ""
             ? selectionPlan.groups.filter { !$0.hasStarted } : []
         var assigned = Set<String>()
-        var winners: [String: DailyVocabularyGroup] = [:]
-        for group in ranked.map(\.element) + unopened {
-            guard winners.count < DailyVocabularyPlan.maxGroupsPerDay,
-                  assigned.isDisjoint(with: group.wordIds) else { continue }
+        var winners: [DailyVocabularyGroup] = []
+        var origins: [String: String] = [:]
+        // A fragment with no work left is eligible for normal new-word selection.
+        for (source, group) in retained where group.hasStarted {
+            guard winners.count < DailyVocabularyPlan.maxGroupsPerDay else { break }
             assigned.formUnion(group.wordIds)
-            winners[group.id] = group
+            winners.append(group)
+            let origin = started[source].origin
+            if origin < plan.day, !group.isComplete {
+                origins[group.id] = origin
+            }
         }
-
-        let order = preferred.groups + (sameDay ? other.groups : []) + unopened
-        plan.groups = order.compactMap { winners.removeValue(forKey: $0.id) }
+        plan.carriedFrom = origins.isEmpty ? nil : origins
+        // When an older in-progress group is carried over it occupies one of
+        // today's slots. Preserve any extra groups explicitly added today.
+        let limit = sameDay ? DailyVocabularyPlan.maxGroupsPerDay : max(plan.groupsPerDay, preferred.groups.count)
+        for group in unopened where winners.count < limit {
+            guard assigned.isDisjoint(with: group.wordIds) else { continue }
+            assigned.formUnion(group.wordIds)
+            winners.append(group)
+        }
+        plan.groups = winners
         return plan
-    }
-
-    private static func groupProgress(_ group: DailyVocabularyGroup) -> (Int, Int, Int, Int, Int) {
-        (group.roundCount, group.answers.count, group.completedChoiceCount, group.studied,
-         (group.isComplete ? 2 : 0) + (group.choices?.selectedWordID != nil ? 1 : 0))
     }
 
     private static func decode<T: Decodable>(_ type: T.Type, from data: Data?) -> T? {
@@ -464,6 +534,7 @@ final class StudyFolderSyncManager {
     private var bookmarkData: Data?
     private var isSyncing = false
     private var folderGeneration = 0
+    @ObservationIgnored private var lastSync: (local: [String: Data], remote: Data)?
 
     private(set) var folderName: String?
     private(set) var state: SyncState
@@ -499,6 +570,7 @@ final class StudyFolderSyncManager {
             )
             let name = url.lastPathComponent.isEmpty ? studyL10n("同步文件夹") : url.lastPathComponent
             folderGeneration += 1
+            lastSync = nil
             saveBookmark(bookmark, name: name)
             await sync(progress: progress, force: true)
         } catch {
@@ -508,6 +580,7 @@ final class StudyFolderSyncManager {
 
     func disconnect() {
         folderGeneration += 1
+        lastSync = nil
         bookmarkData = nil
         folderName = nil
         lastSummary = nil
@@ -543,41 +616,29 @@ final class StudyFolderSyncManager {
                 let localSnapshot = progress.syncSnapshot()
 
                 if let remoteData = readResult.data {
-                    let remote: (entries: [String: Data], updatedAt: Int64)
-                    do {
-                        remote = try progress.parseSyncDocument(remoteData)
-                    } catch {
-                        state = .failed(studyL10n("同步文件 %@ 格式无效，已保留本机数据。", Self.syncFileName))
-                        return
-                    }
-
-                    let merged: [String: Data]
-                    let mergedUpdatedAt: Int64
-                    if localSnapshot.isEmpty {
-                        merged = remote.entries
-                        mergedUpdatedAt = remote.updatedAt
+                    let prepared: StudySyncMerger.PreparedSync
+                    if let lastSync, lastSync.local == localSnapshot, lastSync.remote == remoteData {
+                        prepared = .init(entries: localSnapshot, updatedAt: progress.localUpdatedAt,
+                                         localChanged: false, upload: nil)
                     } else {
-                        merged = StudySyncMerger.merge(
-                            local: localSnapshot,
-                            remote: remote.entries,
-                            localUpdatedAt: progress.localUpdatedAt,
-                            remoteUpdatedAt: remote.updatedAt
-                        )
-                        let baseTime = max(progress.localUpdatedAt, remote.updatedAt)
-                        if !StudySyncMerger.canonicalEqual(localSnapshot, merged)
-                            && !StudySyncMerger.canonicalEqual(remote.entries, merged) {
-                            mergedUpdatedAt = max(baseTime, Int64(now.timeIntervalSince1970 * 1_000))
-                        } else {
-                            mergedUpdatedAt = baseTime
+                        let localTime = progress.localUpdatedAt
+                        let redirects = progress.wordIDRedirects
+                        do {
+                            prepared = try await Task.detached(priority: .utility) {
+                                try StudySyncMerger.prepare(local: localSnapshot, localTime: localTime,
+                                                            remoteData: remoteData, redirects: redirects, now: now)
+                            }.value
+                        } catch {
+                            guard folderGeneration == generation else { continue }
+                            state = .failed(studyL10n("同步文件 %@ 格式无效，已保留本机数据。", Self.syncFileName))
+                            return
                         }
                     }
-
-                    let localChanged = !StudySyncMerger.canonicalEqual(localSnapshot, merged)
-                    let remoteChanged = !StudySyncMerger.canonicalEqual(remote.entries, merged)
-
-                    progress.observeSyncTimestamp(mergedUpdatedAt)
-                    if remoteChanged {
-                        let payload = try progress.encodeSyncDocument(entries: merged, updatedAt: mergedUpdatedAt)
+                    guard folderGeneration == generation, progress.syncRevision == localRevision else { continue }
+                    let localChanged = prepared.localChanged
+                    let remoteChanged = prepared.upload != nil
+                    progress.observeSyncTimestamp(prepared.updatedAt)
+                    if let payload = prepared.upload {
                         let refreshed = try await storage.write(payload, replacing: remoteData, bookmarkData: activeBookmark,
                                                                 fileName: Self.syncFileName)
                         guard folderGeneration == generation else { continue }
@@ -589,11 +650,12 @@ final class StudyFolderSyncManager {
 
                     guard progress.syncRevision == localRevision else { continue }
                     if localChanged {
-                        progress.applySyncedEntries(merged, updatedAt: mergedUpdatedAt, syncDate: now)
+                        progress.applyNormalizedSync(prepared.entries, updatedAt: prepared.updatedAt, syncDate: now)
                     } else {
                         progress.markBackupExported(on: now)
                     }
 
+                    lastSync = (progress.syncSnapshot(), prepared.upload ?? remoteData)
                     if localChanged && remoteChanged {
                         lastSummary = studyL10n("已双向合并本机与云端进度")
                     } else if localChanged {
@@ -606,7 +668,10 @@ final class StudyFolderSyncManager {
                 } else if !localSnapshot.isEmpty {
                     let timestamp = max(progress.localUpdatedAt, Int64(now.timeIntervalSince1970 * 1_000))
                     progress.observeSyncTimestamp(timestamp)
-                    let payload = try progress.encodeSyncDocument(entries: localSnapshot, updatedAt: timestamp)
+                    let payload = try await Task.detached(priority: .utility) {
+                        try StudyProgress.makeSyncDocument(entries: localSnapshot, updatedAt: timestamp)
+                    }.value
+                    guard folderGeneration == generation, progress.syncRevision == localRevision else { continue }
                     let refreshed = try await storage.write(payload, replacing: nil, bookmarkData: activeBookmark,
                                                             fileName: Self.syncFileName)
                     guard folderGeneration == generation else { continue }
@@ -616,6 +681,7 @@ final class StudyFolderSyncManager {
                     }
                     guard progress.syncRevision == localRevision else { continue }
                     progress.markBackupExported(on: now)
+                    lastSync = (progress.syncSnapshot(), payload)
                     lastSummary = studyL10n("已创建并上传 %@", Self.syncFileName)
                 } else if force {
                     lastSummary = studyL10n("已连接同步文件夹，开始学习后将自动同步")

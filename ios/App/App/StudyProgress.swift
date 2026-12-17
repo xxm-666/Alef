@@ -156,6 +156,11 @@ struct ReviewSchedule: Codable, Equatable {
     }
 
     var reviewDate: Date { Date(timeIntervalSince1970: Double(nextReviewAt) / 1_000) }
+    var lastChangeDate: Date {
+        if let updatedAt { return updatedAt }
+        if let lastReview { return lastReview.date }
+        return Calendar.current.date(byAdding: .day, value: -intervalDays, to: reviewDate) ?? reviewDate
+    }
 
     func isDue(at date: Date) -> Bool { reviewDate <= date }
 
@@ -545,6 +550,21 @@ struct DailyVocabularyChoices: Codable, Equatable {
         wordOrder = DailyVocabularyChoiceStage.allCases.map { _ in (0..<wordCount).shuffled() }
     }
 
+    init(completedWordCount count: Int) {
+        wordOrder = DailyVocabularyChoiceStage.allCases.map { _ in Array(0..<count) }
+        answered = wordOrder.count * count
+    }
+
+    init(remapping source: Self, keeping indices: [Int], canonical: (String) -> String) {
+        let offsets = Dictionary(uniqueKeysWithValues: indices.enumerated().map { ($1, $0) })
+        wordOrder = source.wordOrder.map { order in order.compactMap { offsets[$0] } }
+        let sequence = source.wordOrder.flatMap { $0 }
+        answered = sequence.prefix(source.answered).filter { offsets[$0] != nil }.count
+        if sequence.indices.contains(source.answered), offsets[sequence[source.answered]] != nil {
+            selectedWordID = source.selectedWordID.map(canonical)
+        }
+    }
+
     func isValid(wordCount: Int) -> Bool {
         wordOrder.count == DailyVocabularyChoiceStage.allCases.count
             && (0...(wordOrder.count * wordCount)).contains(answered)
@@ -577,9 +597,80 @@ struct DailyVocabularyGroup: Codable, Equatable, Identifiable {
         guard let choices, let stage = choiceStage else { return nil }
         return wordIds[choices.wordOrder[stage.rawValue][choiceOffset]]
     }
-    var completedChoiceCount: Int {
-        // Existing groups with spelling answers resume at spelling.
-        choices?.answered ?? (answers.isEmpty ? 0 : DailyVocabularyChoiceStage.allCases.count * wordIds.count)
+    // A group can shrink on either device. Compare the work on the shared word
+    // itself, so progress on its neighbours cannot change the winner on retry.
+    private func progressRank(at index: Int) -> (Int, Int, Int, Int) {
+        let spelling: Int
+        if answers.indices.contains(index) {
+            spelling = feedbackPending && index == answers.count - 1 ? 2 : 3
+        } else {
+            spelling = spellingPeeked == true && index == answers.count ? 1 : 0
+        }
+        var steps = answers.isEmpty ? 0 : DailyVocabularyChoiceStage.allCases.count * 2
+        if let choices {
+            let sequence = choices.wordOrder.flatMap { $0 }
+            steps = sequence.prefix(choices.answered).filter { $0 == index }.count * 2
+            if choices.selectedWordID != nil, sequence.indices.contains(choices.answered),
+               sequence[choices.answered] == index { steps += 1 }
+        }
+        return (roundCount, spelling, steps, index < studied ? 1 : 0)
+    }
+
+    private func advances(_ other: Self) -> Bool {
+        guard wordIds == other.wordIds else { return false }
+        var advanced = false
+        for index in wordIds.indices {
+            let current = progressRank(at: index)
+            let prior = other.progressRank(at: index)
+            if current < prior { return false }
+            if current > prior { advanced = true }
+        }
+        return advanced
+    }
+
+    static func nonOverlapping(_ groups: [Self], canonical: (String) -> String = { $0 })
+        -> [(source: Int, group: Self)] {
+        var owner: [String: (group: Int, index: Int)] = [:]
+        for (source, group) in groups.enumerated() {
+            for (index, word) in group.wordIds.enumerated() {
+                let id = canonical(word)
+                if let prior = owner[id] {
+                    let previous = groups[prior.group]
+                    let a = previous.progressRank(at: prior.index)
+                    let b = group.progressRank(at: index)
+                    // If one snapshot advances an intact group, keep its other
+                    // words together, including their shuffled order and cursor.
+                    if a > b || (a == b && !group.advances(previous)) { continue }
+                }
+                owner[id] = (source, index)
+            }
+        }
+        var kept = Array(repeating: [Int](), count: groups.count)
+        for position in owner.values { kept[position.group].append(position.index) }
+        return groups.indices.compactMap { source in
+            guard let group = groups[source].keeping(kept[source].sorted(), canonical: canonical) else { return nil }
+            return (source, group)
+        }
+    }
+
+    // A migration or a second device can claim part of a group. Keep progress on
+    // the remaining words, including the position in each shuffled choice round.
+    func keeping(_ indices: [Int], canonical: (String) -> String = { $0 }) -> Self? {
+        guard !indices.isEmpty else { return nil }
+        let retainedAnswers = indices.compactMap { answers.indices.contains($0) ? answers[$0] : nil }
+        var retainedChoices = choices.map { DailyVocabularyChoices(remapping: $0, keeping: indices, canonical: canonical) }
+        if choices == nil && !answers.isEmpty && retainedAnswers.isEmpty {
+            // Legacy spelling rounds had no choices. Don't send a surviving word
+            // back through three quizzes when only the answered prefix was removed.
+            retainedChoices = DailyVocabularyChoices(completedWordCount: indices.count)
+        }
+        return Self(wordIds: indices.map { canonical(wordIds[$0]) },
+                    studied: indices.filter { $0 < studied }.count,
+                    answers: retainedAnswers,
+                    feedbackPending: feedbackPending && indices.contains(answers.count - 1),
+                    practiceRound: practiceRound,
+                    choices: retainedChoices,
+                    spellingPeeked: indices.contains(answers.count) ? spellingPeeked : nil)
     }
     var status: String {
         if isComplete { return studyL10n("拼对 %lld / %lld", correctCount, wordIds.count) }
@@ -604,6 +695,38 @@ struct DailyVocabularyPlan: Codable, Equatable {
     var groups: [DailyVocabularyGroup] = []
     var spellingCombo: Int? = nil
     var usesBeginnerFirstSelection: Bool? = nil
+    struct Completion: Codable, Equatable, Comparable {
+        let day: String
+        let round: Int
+
+        static func < (a: Self, b: Self) -> Bool { (a.day, a.round) < (b.day, b.round) }
+    }
+
+    // At most one stamp per word and one origin per carried group. This lets a
+    // device distinguish a stale attempt from a later, intentional replay even
+    // after both devices have independently moved to the next day.
+    var completedThrough: [String: Completion]? = nil
+    var carriedFrom: [String: String]? = nil
+
+    func completionHistory(before newDay: String) -> [String: Completion]? {
+        var history = (completedThrough ?? [:]).filter { $0.value.day < newDay }
+        if day < newDay {
+            for group in groups where group.isComplete {
+                let stamp = Completion(day: day, round: group.roundCount)
+                for id in group.wordIds { history[id] = stamp }
+            }
+        }
+        return history.isEmpty ? nil : history
+    }
+
+    func origins(for kept: [DailyVocabularyGroup], on newDay: String) -> [String: String]? {
+        var origins: [String: String] = [:]
+        for group in kept where group.hasStarted && !group.isComplete {
+            let origin = carriedFrom?[group.id] ?? day
+            if !origin.isEmpty, origin < newDay { origins[group.id] = origin }
+        }
+        return origins.isEmpty ? nil : origins
+    }
 
     var completedCount: Int { groups.filter(\.isComplete).count }
     var nextGroup: DailyVocabularyGroup? { groups.first { !$0.isComplete } }
@@ -624,7 +747,7 @@ struct DailyVocabularyPlan: Codable, Equatable {
         let isToday = day == today
         // Rebuild older plans once so their unopened groups use the new priority.
         let shouldReselect = isToday && usesBeginnerFirstSelection != true
-        let available = Set(words.map(\.id))
+        let available = Set(words.map(\.studyID))
         let valid = groups.filter { $0.hasStarted || $0.wordIds.allSatisfy(available.contains) }
         let isEligibleUnstarted: (DailyVocabularyGroup) -> Bool = { group in
             group.wordIds.allSatisfy { mastery[$0] != .mastered && schedule[$0] == nil }
@@ -641,24 +764,36 @@ struct DailyVocabularyPlan: Codable, Equatable {
             }
             return group.hasStarted && !group.isComplete
         }
-        let assigned = Set(assignments.flatMap(\.wordIds))
-        let newIds = words.filter { !assigned.contains($0.id) && mastery[$0.id] != .mastered && schedule[$0.id] == nil }.map(\.id)
+        let newIds = Self.newWordIDs(in: words, excluding: assignments, mastery: mastery, schedule: schedule)
         let groupLimit = shouldReselect ? max(groups.count, groupsPerDay) : groupsPerDay
         for offset in stride(from: 0, to: newIds.count, by: Self.groupSize) {
             guard assignments.count < groupLimit else { break }
             assignments.append(DailyVocabularyGroup(wordIds: Array(newIds.dropFirst(offset).prefix(Self.groupSize))))
         }
         return Self(day: today, groupsPerDay: groupsPerDay, groups: assignments,
-                    spellingCombo: isToday ? spellingCombo : 0, usesBeginnerFirstSelection: true)
+                    spellingCombo: isToday ? spellingCombo : 0, usesBeginnerFirstSelection: true,
+                    completedThrough: completionHistory(before: today), carriedFrom: origins(for: assignments, on: today))
     }
 
     func remainingNewWordIds(from words: [StudyWord], mastery: [String: Mastery], schedule: [String: ReviewSchedule]) -> [String] {
-        let assigned = Set(groups.flatMap(\.wordIds))
-        return words.filter { !assigned.contains($0.id) && mastery[$0.id] != .mastered && schedule[$0.id] == nil }.map(\.id)
+        Self.newWordIDs(in: words, excluding: groups, mastery: mastery, schedule: schedule)
+    }
+
+    static func newWordIDs(in words: [StudyWord], excluding groups: [DailyVocabularyGroup],
+                           mastery: [String: Mastery], schedule: [String: ReviewSchedule]) -> [String] {
+        var assigned = Set(groups.flatMap(\.wordIds))
+        return words.compactMap { word in
+            let id = word.studyID
+            guard assigned.insert(id).inserted, mastery[id] != .mastered, schedule[id] == nil else { return nil }
+            return id
+        }
     }
 
     var isValid: Bool {
         guard Self.groupOptions.contains(groupsPerDay), groups.count <= Self.maxGroupsPerDay, (spellingCombo ?? 0) >= 0,
+              completedThrough?.allSatisfy({ !$0.key.isEmpty && $0.value.day.count == 10
+                  && $0.value.day < day && $0.value.round >= 0 }) != false,
+              carriedFrom?.allSatisfy({ !$0.key.isEmpty && $0.value.count == 10 && $0.value < day }) != false,
               day.isEmpty ? groups.isEmpty : day.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"#, options: .regularExpression) != nil
         else { return false }
         var ids = Set<String>()
@@ -779,7 +914,9 @@ struct StudyReviewBatch: Codable, Hashable {
     private let statisticsInstallation: String
     private let letterIDs: Set<String>
     private let wordIDs: Set<String>
-    private let retiredWordIds: [String: String]
+    let wordIDRedirects: [String: String]
+
+    func studyWordID(_ id: String) -> String { wordIDRedirects[id] ?? id }
     @ObservationIgnored private var entries: [String: Data]
     @ObservationIgnored private var readCache: [String: (Data, Any)] = [:]
     private(set) var restorePoint: BackupUndo?
@@ -813,6 +950,9 @@ struct StudyReviewBatch: Codable, Hashable {
     private var wordsStateVersion = 0
     private var flashcardStateVersion = 0
     private var phraseFavoritesVersion = 0
+    private var expressionScheduleVersion = 0
+    private var courseEvaluationsVersion = 0
+    private var pinnedWordPacksVersion = 0
     private var otherKeyVersion = 0
 
     static func savedLocaleCode(in defaults: UserDefaults = .standard) -> String {
@@ -832,7 +972,7 @@ struct StudyReviewBatch: Codable, Hashable {
         defaults.set(statisticsInstallation, forKey: installationKey)
         self.letterIDs = letterIDs
         self.wordIDs = wordIDs
-        self.retiredWordIds = retiredWordIds
+        self.wordIDRedirects = retiredWordIds
         entries = defaults.dictionary(forKey: Self.storageKey) as? [String: Data] ?? [:]
         restorePoint = defaults.data(forKey: Self.restoreKey).flatMap { try? JSONDecoder().decode(BackupUndo.self, from: $0) }
         localUpdatedAt = (defaults.object(forKey: Self.localUpdatedAtKey) as? NSNumber)?.int64Value ?? 0
@@ -988,12 +1128,38 @@ struct StudyReviewBatch: Codable, Hashable {
         completeLetterReview(id, grade: correct ? .good : .again, date: date)
     }
 
-    func adjustLetterReview(_ id: String, base: ReviewSchedule?, grade: ReviewGrade, date: Date = .now) {
+    @discardableResult
+    func adjustLetterReview(_ id: String, base: ReviewSchedule?, grade: ReviewGrade, date: Date = .now) -> Bool {
+        guard let current = letterSchedule[id], let attempt = current.lastReview, attempt.date == date,
+              current == ReviewSchedule.next(from: base, grade: attempt.grade, on: date) else { return false }
         saveReview(id, masteryKey: "alef.mastery.v1", scheduleKey: Self.letterScheduleKey,
                    base: base, grade: grade, recordStats: false, date: date)
+        return true
+    }
+
+    // A queued question may outlive a folder sync, manual edit or restore.
+    // Only the formal due-review UI uses this check. A retry never advances SRS.
+    func submitDueReview(_ id: String, kind: StudyReviewBatch.Kind, expected: ReviewSchedule?,
+                         grade: ReviewGrade, date: Date = .now) -> Bool {
+        guard let expected, expected.isDue(at: date) else { return false }
+        switch kind {
+        case .letters:
+            guard letterSchedule[id] == expected else { return false }
+            completeLetterReview(id, grade: grade, date: date)
+        case .meaning, .spelling:
+            guard schedule[studyWordID(id)] == expected else { return false }
+            let recovery = expected.lapses > 0 && expected.intervalDays == 1 && grade == .good
+            completeReview(id, grade: recovery ? .hard : grade,
+                           mistakeKind: kind == .spelling ? .spelling : .meaning, date: date)
+        case .expressions:
+            guard expressionSchedule[id] == expected else { return false }
+            completeExpressionReview(id, grade: grade, date: date)
+        }
+        return true
     }
 
     func setWord(_ id: String, mastery: Mastery, date: Date = .now) {
+        let id = studyWordID(id)
         if (wordMastery[id] ?? .unlearned) == mastery,
            effectiveWordMastery(id, at: date) == mastery,
            (schedule[id] == nil) == (mastery == .unlearned) { return }
@@ -1002,6 +1168,7 @@ struct StudyReviewBatch: Codable, Hashable {
 
     func completeReview(_ id: String, grade: ReviewGrade, mistakeKind: StudyWordMistakeKind = .meaning,
                         isRetry: Bool = false, date: Date = .now) {
+        let id = studyWordID(id)
         saveReview(id, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
                    base: schedule[id], grade: grade, recordStats: true, date: date,
                    isRetry: isRetry, mistakeKind: mistakeKind)
@@ -1009,13 +1176,14 @@ struct StudyReviewBatch: Codable, Hashable {
 
     func completeReview(_ id: String, correct: Bool, mistakeKind: StudyWordMistakeKind = .meaning,
                         isRetry: Bool = false, date: Date = .now) {
+        let id = studyWordID(id)
         let recovering = schedule[id].map { $0.lapses > 0 && $0.intervalDays == 1 } ?? false
         let grade: ReviewGrade = correct ? (recovering ? .hard : .good) : .again
         completeReview(id, grade: grade, mistakeKind: mistakeKind, isRetry: isRetry, date: date)
     }
 
     func recordWordPractice(_ id: String, correct: Bool, date: Date = .now) {
-        savePractice(id, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
+        savePractice(studyWordID(id), masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
                      correct: correct, date: date)
     }
 
@@ -1025,6 +1193,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func wordProficiency(_ id: String, at date: Date = .now) -> Int {
+        let id = studyWordID(id)
         let mastery = wordMastery[id] ?? .unlearned
         if let existing = schedule[id] {
             return existing.proficiency(at: date, mastery: mastery)
@@ -1063,6 +1232,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func quizWeight(forWord id: String, at date: Date = .now) -> Int {
+        let id = studyWordID(id)
         let proficiency = wordProficiency(id, at: date)
         if wordMastery[id] == .mastered && proficiency >= 80 { return 1 }
         if proficiency >= 80 { return 2 }
@@ -1222,7 +1392,9 @@ struct StudyReviewBatch: Codable, Hashable {
         let expressionIDs = Set(lesson.activeVocab.compactMap(\.expressionID)).filter {
             newAttempt || expressions[$0] == nil
         }
-        let linkedIds = newAttempt ? Set(lesson.activeVocab.compactMap(\.wordId)) : []
+        let linkedIds = Set(lesson.activeVocab.compactMap(\.wordId).map(studyWordID)).filter {
+            newAttempt || (schedule[$0] == nil && wordMastery[$0] == nil)
+        }
         guard !linkedIds.isEmpty || !expressionIDs.isEmpty else {
             if evaluationChanged { write(map, for: Self.courseEvaluationsKey) }
             return
@@ -1313,15 +1485,16 @@ struct StudyReviewBatch: Codable, Hashable {
         var kept = isToday
             ? plan.groups.filter { $0.hasStarted }
             : plan.groups.filter { $0.hasStarted && !$0.isComplete }
-        let assigned = Set(kept.flatMap(\.wordIds))
-        let newIds = words.filter { !assigned.contains($0.id) && wordMastery[$0.id] != .mastered && schedule[$0.id] == nil }.map(\.id)
+        let newIds = DailyVocabularyPlan.newWordIDs(in: words, excluding: kept, mastery: wordMastery, schedule: schedule)
         let targetCount = max(kept.count, plan.groupsPerDay)
         for offset in stride(from: 0, to: newIds.count, by: DailyVocabularyPlan.groupSize) {
             guard kept.count < targetCount else { break }
             kept.append(DailyVocabularyGroup(wordIds: Array(newIds.dropFirst(offset).prefix(DailyVocabularyPlan.groupSize))))
         }
         plan = DailyVocabularyPlan(day: today, groupsPerDay: plan.groupsPerDay, groups: kept,
-                                   spellingCombo: isToday ? plan.spellingCombo : 0, usesBeginnerFirstSelection: true)
+                                   spellingCombo: isToday ? plan.spellingCombo : 0, usesBeginnerFirstSelection: true,
+                                   completedThrough: plan.completionHistory(before: today),
+                                   carriedFrom: plan.origins(for: kept, on: today))
         update { entries, encoder in
             entries[Self.dailyVocabularyPackKey] = try encoder.encode(normalized)
             entries[DailyVocabularyPlan.storageKey] = try encoder.encode(plan)
@@ -1389,6 +1562,8 @@ struct StudyReviewBatch: Codable, Hashable {
         plan.groups[index].answers = []
         plan.groups[index].feedbackPending = false
         plan.groups[index].practiceRound = expected.roundCount + 1
+        plan.carriedFrom?[expected.id] = nil
+        if plan.carriedFrom?.isEmpty == true { plan.carriedFrom = nil }
         plan.groups[index].choices = nil
         plan.groups[index].spellingPeeked = nil
         write(plan, for: DailyVocabularyPlan.storageKey)
@@ -1460,7 +1635,7 @@ struct StudyReviewBatch: Codable, Hashable {
         let answer = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard plan.day == day, !expected.isComplete, let index = plan.groups.firstIndex(of: expected),
               !answer.isEmpty, expected.studied == expected.wordIds.count, expected.choiceStage == nil, !expected.feedbackPending,
-              expected.wordIds.indices.contains(expected.answers.count), expected.wordIds[expected.answers.count] == word.id
+              expected.wordIds.indices.contains(expected.answers.count), expected.wordIds[expected.answers.count] == word.studyID
         else { return nil }
         let usedHint = expected.spellingPeeked == true
         let attempt = DailySpellingAnswer(input: answer, correct: word.acceptsSpelling(answer), peeked: usedHint ? true : nil)
@@ -1472,14 +1647,14 @@ struct StudyReviewBatch: Codable, Hashable {
             saveDailyPractice(plan, on: date)
             return attempt
         }
-        if expected.roundCount > 0, let existing = schedule[word.id],
+        if expected.roundCount > 0, let existing = schedule[word.studyID],
            existing.repetitions > 0 || existing.lapses > 0 || existing.lastReview != nil {
-            savePractice(word.id, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
+            savePractice(word.studyID, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
                          correct: attempt.correct, date: date, dailyPlan: plan, mistakeKind: .spelling)
             return attempt
         }
-        saveReview(word.id, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
-                   base: schedule[word.id], grade: attempt.correct ? .good : .again,
+        saveReview(word.studyID, masteryKey: "alef.wordMastery.v1", scheduleKey: "alef.wordSrs.v1",
+                   base: schedule[word.studyID], grade: attempt.correct ? .good : .again,
                    recordStats: true, date: date, dailyPlan: plan, mistakeKind: .spelling,
                    answerCombo: plan.answerCombo)
         return attempt
@@ -1616,6 +1791,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func toggleFavorite(_ id: String) {
+        let id = studyWordID(id)
         var selected = favorites
         if let index = selected.firstIndex(of: id) {
             selected.remove(at: index)
@@ -1661,6 +1837,9 @@ struct StudyReviewBatch: Codable, Hashable {
         case "alef.wordsState.v1": _ = wordsStateVersion
         case "alef.flashcardState.v1": _ = flashcardStateVersion
         case "alef.native.phraseFavorites.v1": _ = phraseFavoritesVersion
+        case Self.expressionScheduleKey: _ = expressionScheduleVersion
+        case Self.courseEvaluationsKey: _ = courseEvaluationsVersion
+        case Self.pinnedWordPacksKey: _ = pinnedWordPacksVersion
         default: _ = otherKeyVersion
         }
     }
@@ -1674,7 +1853,7 @@ struct StudyReviewBatch: Codable, Hashable {
         for (key, value) in raw where migrated[key] == nil && key.hasPrefix("alef.") {
             let data = Data(value.utf8)
             guard (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)) != nil,
-                  (try? validateBackupEntry(key, data: data)) != nil else { continue }
+                  (try? Self.validateBackupEntry(key, data: data)) != nil else { continue }
             migrated[key] = data
         }
         saveLocalEntries(replacingRetiredWordIds(in: migrated))
@@ -1695,7 +1874,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func previewBackup(_ data: Data) throws -> [String: Data] {
-        var restored = try decodeBackupEntries(data)
+        var restored = try Self.decodeBackupEntries(data).entries
         // A backup made before native appearance overrides can still restore its theme.
         if restored[Self.themeKey] != nil, restored[Self.appearanceKey] == nil, appearanceOverride != .manual {
             restored[Self.appearanceKey] = try JSONEncoder().encode(AppearanceOverride.manual)
@@ -1708,7 +1887,7 @@ struct StudyReviewBatch: Codable, Hashable {
         return (root?["exportedAt"] as? String).flatMap(Self.parseIsoDate)
     }
 
-    private func decodeBackupEntries(_ data: Data) throws -> [String: Data] {
+    private static func decodeBackupEntries(_ data: Data) throws -> (entries: [String: Data], root: [String: Any]) {
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               root["app"] as? String == "Alef", root["version"] as? Int == 1,
               let values = root["data"] as? [String: Any] else { throw BackupError.invalid }
@@ -1720,11 +1899,13 @@ struct StudyReviewBatch: Codable, Hashable {
             restored[key] = data
         }
         guard !restored.isEmpty else { throw BackupError.invalid }
-        return restored
+        return (restored, root)
     }
 
     func backupRestoreEntries(_ backup: [String: Data], mode: BackupRestoreMode) -> [String: Data] {
-        let incoming = replacingRetiredWordIds(in: backup.filter { $0.key != StudySyncMerger.itemVersionsKey })
+        // Use per-item versions from imported sync files to resolve aliases
+        // before discarding the source device's timestamps.
+        let incoming = replacingRetiredWordIds(in: backup).filter { $0.key != StudySyncMerger.itemVersionsKey }
         let hasIncomingLearning = incoming.keys.contains(where: Self.learningBackupKeys.contains)
         if mode == .restoreSnapshot {
             let base = hasIncomingLearning ? entries.filter { !Self.learningBackupKeys.contains($0.key) } : entries
@@ -1860,6 +2041,10 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func applySyncedEntries(_ synced: [String: Data], updatedAt: Int64, syncDate: Date = .now) {
+        applyNormalizedSync(replacingRetiredWordIds(in: synced), updatedAt: updatedAt, syncDate: syncDate)
+    }
+
+    func applyNormalizedSync(_ synced: [String: Data], updatedAt: Int64, syncDate: Date) {
         var nextEntries = entries.filter { Self.nonSyncedKeys.contains($0.key) }
         for (key, value) in synced where !Self.nonSyncedKeys.contains(key) {
             nextEntries[key] = value
@@ -1867,14 +2052,21 @@ struct StudyReviewBatch: Codable, Hashable {
         if let encodedBackup = try? JSONEncoder().encode(Int64(syncDate.timeIntervalSince1970 * 1_000)) {
             nextEntries[Self.lastBackupAtKey] = encodedBackup
         }
-        readCache.removeAll()
-        entries = replacingRetiredWordIds(in: nextEntries)
-        refreshCachedState(changedKeys: nil)
+        // Notify the same observers as a local edit, without stamping remote
+        // records as new local changes and scheduling a sync loop.
+        let changed = Set(entries.keys).union(nextEntries.keys).filter { entries[$0] != nextEntries[$0] }
+        for key in changed { readCache.removeValue(forKey: key) }
+        entries = nextEntries
+        refreshCachedState(changedKeys: changed)
         observeSyncTimestamp(updatedAt)
         save()
     }
 
     func encodeSyncDocument(entries source: [String: Data], updatedAt: Int64) throws -> Data {
+        try Self.makeSyncDocument(entries: source, updatedAt: updatedAt)
+    }
+
+    static func makeSyncDocument(entries source: [String: Data], updatedAt: Int64) throws -> Data {
         var document: [String: Any] = [:]
         for (key, data) in source where !Self.nonSyncedKeys.contains(key) {
             document[key] = try JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
@@ -1890,14 +2082,18 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     func parseSyncDocument(_ data: Data) throws -> (entries: [String: Data], updatedAt: Int64) {
-        let parsed = try decodeBackupEntries(data)
+        let parsed = try Self.readSyncDocument(data)
+        return (replacingRetiredWordIds(in: parsed.entries), parsed.updatedAt)
+    }
+
+    static func readSyncDocument(_ data: Data) throws -> (entries: [String: Data], updatedAt: Int64) {
+        let (parsed, root) = try decodeBackupEntries(data)
         let synced = parsed.filter { !Self.nonSyncedKeys.contains($0.key) }
         guard !synced.isEmpty else { throw BackupError.invalid }
-        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         let updatedAt: Int64
-        if let number = root?["updatedAt"] as? NSNumber {
+        if let number = root["updatedAt"] as? NSNumber {
             updatedAt = max(0, number.int64Value)
-        } else if let exportedAt = root?["exportedAt"] as? String,
+        } else if let exportedAt = root["exportedAt"] as? String,
                   let parsedDate = Self.parseIsoDate(exportedAt) {
             updatedAt = max(0, Int64(parsedDate.timeIntervalSince1970 * 1_000))
         } else {
@@ -2005,6 +2201,10 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     private func replacingRetiredWordIds(in source: [String: Data]) -> [String: Data] {
+        Self.normalizedWordIDs(in: source, redirects: wordIDRedirects)
+    }
+
+    static func normalizedWordIDs(in source: [String: Data], redirects retiredWordIds: [String: String]) -> [String: Data] {
         guard !retiredWordIds.isEmpty else { return source }
         var result = source
         let decoder = JSONDecoder()
@@ -2022,30 +2222,78 @@ struct StudyReviewBatch: Codable, Hashable {
             return ids.map(canonical).filter { seen.insert($0).inserted }
         }
 
-        replace("alef.favoriteWords.v1", as: [String].self, with: unique)
-        replace("alef.wordMastery.v1", as: [String: Mastery].self) { stored in
-            var mastery = stored
-            for (old, current) in retiredWordIds {
-                guard let prior = mastery.removeValue(forKey: old) else { continue }
-                let currentMastery = mastery[current]
-                if currentMastery == nil || currentMastery == .unlearned || prior == .mastered {
-                    mastery[current] = prior
+        let reviewKey = "alef.wordSrs.v1"
+        let masteryKey = "alef.wordMastery.v1"
+        let favoritesKey = "alef.favoriteWords.v1"
+        let versionKey = StudySyncMerger.itemVersionsKey
+        typealias Versions = [String: [String: Int64]]
+        var versions = source[versionKey].flatMap { try? decoder.decode(Versions.self, from: $0) } ?? [:]
+        var schedules = source[reviewKey].flatMap { try? decoder.decode([String: ReviewSchedule].self, from: $0) } ?? [:]
+        var mastery = source[masteryKey].flatMap { try? decoder.decode([String: Mastery].self, from: $0) } ?? [:]
+        let favorites = source[favoritesKey].flatMap { try? decoder.decode([String].self, from: $0) } ?? []
+        var selected = Set(favorites)
+        var movedReview = false
+        var movedFavorite = false
+        var movedVersion = false
+        for old in retiredWordIds.keys.sorted() {
+            let current = canonical(old)
+            guard old != current else { continue }
+            let priorSchedule = schedules.removeValue(forKey: old)
+            let priorLevel = mastery.removeValue(forKey: old)
+            let oldStamp = versions[reviewKey]?.removeValue(forKey: old)
+            let currentStamp = versions[reviewKey]?[current]
+            if priorSchedule != nil || priorLevel != nil || oldStamp != nil {
+                movedReview = true
+                // Treat a version with no value as a deletion. Never resurrect a
+                // retired spelling in preference to a newer edit of the same word.
+                let oldDate = priorSchedule?.lastChangeDate ?? .distantPast
+                let currentDate = schedules[current]?.lastChangeDate ?? .distantPast
+                let takeOld: Bool
+                if oldStamp != currentStamp {
+                    takeOld = (oldStamp ?? -1) > (currentStamp ?? -1)
+                } else if oldDate != currentDate {
+                    takeOld = oldDate > currentDate
+                } else {
+                    takeOld = oldStamp == nil && (mastery[current] == nil
+                        || priorLevel == .mastered && mastery[current] != .mastered)
+                }
+                if takeOld {
+                    schedules[current] = priorSchedule
+                    mastery[current] = oldStamp == nil ? (priorLevel ?? mastery[current]) : priorLevel
+                } else if currentStamp == nil, mastery[current] == nil {
+                    // Older backups may store a schedule and its mastery under
+                    // different spellings. Preserve both halves in that case.
+                    mastery[current] = priorLevel
+                }
+                if let oldStamp {
+                    versions[reviewKey, default: [:]][current] = max(oldStamp, currentStamp ?? 0)
+                    movedVersion = true
                 }
             }
-            return mastery
+
+            let oldFavorite = selected.remove(old) != nil
+            let prior = versions[favoritesKey]?.removeValue(forKey: old)
+            let existing = versions[favoritesKey]?[current]
+            if oldFavorite || prior != nil {
+                movedFavorite = true
+                if prior == nil && existing == nil || (prior ?? -1) > (existing ?? -1) {
+                    if oldFavorite { selected.insert(current) } else { selected.remove(current) }
+                } else if prior == existing && !oldFavorite {
+                    selected.remove(current)
+                }
+                if let prior {
+                    versions[favoritesKey, default: [:]][current] = max(prior, existing ?? 0)
+                    movedVersion = true
+                }
+            }
         }
-        replace("alef.wordSrs.v1", as: [String: ReviewSchedule].self) { stored in
-            var schedules = stored
-            for (old, current) in retiredWordIds {
-                guard let prior = schedules.removeValue(forKey: old) else { continue }
-                if let existing = schedules[current] {
-                    let oldDate = prior.updatedAt ?? prior.lastReview?.date ?? .distantPast
-                    let currentDate = existing.updatedAt ?? existing.lastReview?.date ?? .distantPast
-                    if oldDate <= currentDate { continue }
-                }
-                schedules[current] = prior
-            }
-            return schedules
+        if movedVersion { result[versionKey] = try? encoder.encode(versions) }
+        if movedReview {
+            if source[reviewKey] != nil { result[reviewKey] = try? encoder.encode(schedules) }
+            if source[masteryKey] != nil { result[masteryKey] = try? encoder.encode(mastery) }
+        }
+        if movedFavorite, source[favoritesKey] != nil {
+            result[favoritesKey] = try? encoder.encode(unique(favorites).filter(selected.contains))
         }
         replace(StudyReviewBatch.storageKey, as: StudyReviewBatch.self) { batch in
             batch.kind == .letters || batch.kind == .expressions ? batch : StudyReviewBatch(kind: batch.kind, itemIDs: unique(batch.itemIDs))
@@ -2065,28 +2313,18 @@ struct StudyReviewBatch: Codable, Hashable {
             return merged
         }
         replace(DailyVocabularyPlan.storageKey, as: DailyVocabularyPlan.self) { plan in
-            guard plan.isValid, plan.groups.contains(where: { $0.wordIds.contains { retiredWordIds[$0] != nil } }) else { return plan }
-            var assigned = Set<String>()
+            guard plan.isValid else { return plan }
             var updated = plan
-            updated.groups = plan.groups.compactMap { group in
-                let ids = group.wordIds.map(canonical)
-                let kept = ids.indices.filter { assigned.insert(ids[$0]).inserted }
-                guard !kept.isEmpty else { return nil }
-                if kept.count == ids.count {
-                    var choices = group.choices
-                    if let selected = choices?.selectedWordID { choices?.selectedWordID = canonical(selected) }
-                    return DailyVocabularyGroup(wordIds: ids, studied: group.studied, answers: group.answers,
-                                                feedbackPending: group.feedbackPending, practiceRound: group.practiceRound,
-                                                choices: choices, spellingPeeked: group.spellingPeeked)
-                }
-                return DailyVocabularyGroup(
-                    wordIds: kept.map { ids[$0] },
-                    studied: kept.filter { $0 < group.studied }.count,
-                    answers: kept.filter { $0 < group.answers.count }.map { group.answers[$0] },
-                    feedbackPending: group.feedbackPending && kept.contains(group.answers.count - 1),
-                    practiceRound: group.practiceRound
-                )
+            if let history = plan.completedThrough {
+                updated.completedThrough = Dictionary(history.map { (canonical($0.key), $0.value) }, uniquingKeysWith: max)
             }
+            var origins: [String: String] = [:]
+            let retained = DailyVocabularyGroup.nonOverlapping(plan.groups, canonical: canonical)
+            for (source, group) in retained where group.hasStarted && !group.isComplete {
+                origins[group.id] = plan.carriedFrom?[plan.groups[source].id]
+            }
+            updated.groups = retained.map(\.group)
+            updated.carriedFrom = origins.isEmpty ? nil : origins
             return updated
         }
         return result
@@ -2185,13 +2423,16 @@ struct StudyReviewBatch: Codable, Hashable {
                 case "alef.wordsState.v1": wordsStateVersion &+= 1
                 case "alef.flashcardState.v1": flashcardStateVersion &+= 1
                 case "alef.native.phraseFavorites.v1": phraseFavoritesVersion &+= 1
+                case Self.expressionScheduleKey: expressionScheduleVersion &+= 1
+                case Self.courseEvaluationsKey: courseEvaluationsVersion &+= 1
+                case Self.pinnedWordPacksKey: pinnedWordPacksVersion &+= 1
                 case Self.appearanceKey, Self.themeKey, "alef.mastery.v1", Self.letterScheduleKey,
                      "alef.wordMastery.v1", "alef.wordSrs.v1", "alef.favoriteWords.v1",
                      "alef.studyStats.v1", DailyVocabularyPlan.storageKey, Self.lastBackupAtKey,
                      "alef.speechRate.v1", "alef.native.feedback.v1", "alef.native.haptics.v1",
                      "alef.native.recordings.v1", "alef.order.v1", ReminderPreferences.storageKey,
                      StudyWordMistake.storageKey, StudyReviewBatch.storageKey, StudyAchievement.storageKey,
-                     Self.bestAnswerComboKey:
+                     Self.bestAnswerComboKey, StudySyncMerger.itemVersionsKey:
                     break
                 default:
                     otherKeyVersion &+= 1
@@ -2238,7 +2479,7 @@ struct StudyReviewBatch: Codable, Hashable {
         }
     }
 
-    private func validateBackupEntry(_ key: String, data: Data) throws {
+    private static func validateBackupEntry(_ key: String, data: Data) throws {
         let decoder = JSONDecoder()
         switch key {
         case "alef.mastery.v1", "alef.wordMastery.v1":

@@ -185,7 +185,12 @@ struct StudyAITranscript: Sendable {
         return max(0, min(100, Int(blended.rounded())))
     }
 
-    init(text: String, expected: String) throws {
+    private struct ComparisonWord {
+        let text: String
+        var alternatives: Set<String> = []
+    }
+
+    init(text: String, expected: String, acceptedSpellings: [String] = []) throws {
         let recognizedChunks = Self.tokenizeDisplay(text)
         let recognized = recognizedChunks.flatMap(\.normalized)
         guard recognized.contains(where: { $0.unicodeScalars.contains { (0x05D0...0x05EA).contains($0.value) } }) else {
@@ -195,13 +200,25 @@ struct StudyAITranscript: Sendable {
         let expectedWords = expectedChunks.flatMap(\.normalized)
 
         self.text = text
-        let difference = recognized.difference(from: expectedWords, by: Self.wordsMatch)
+        // Keep ambiguous spellings local to this prompt and this word position.
+        // A whole-phrase alternative with different token boundaries is valid
+        // only if it matches in full.
+        let alternatives = acceptedSpellings.map { Self.words(in: $0) }
+        let aligned = alternatives.filter { $0.count == expectedWords.count }
+        let reference = expectedWords.enumerated().map { index, word in
+            ComparisonWord(text: word, alternatives: Set(aligned.map { $0[index] }))
+        }
+        let spoken = alternatives.contains(recognized) ? expectedWords : recognized
+        let difference = spoken.map { ComparisonWord(text: $0) }.difference(from: reference) { lhs, rhs in
+            lhs.alternatives.contains(rhs.text) || rhs.alternatives.contains(lhs.text)
+                || Self.wordsMatch(lhs.text, rhs.text)
+        }
         var removedExpectedOffsets: Set<Int> = []
         var missing: [String] = []
         for change in difference.removals.reversed() {
             if case let .remove(offset, word, _) = change {
                 removedExpectedOffsets.insert(offset)
-                missing.append(word)
+                missing.append(word.text)
             }
         }
         var insertedRecognizedOffsets: Set<Int> = []
@@ -209,7 +226,7 @@ struct StudyAITranscript: Sendable {
         for change in difference.insertions {
             if case let .insert(offset, word, _) = change {
                 insertedRecognizedOffsets.insert(offset)
-                extra.append(word)
+                extra.append(word.text)
             }
         }
         missingWords = missing
@@ -312,7 +329,7 @@ enum StudyAITranscription {
         }
     }
 
-    static func analyze(recording: URL, expected: String, provider: StudyAIProvider,
+    static func analyze(recording: URL, expected: String, acceptedSpellings: [String] = [], provider: StudyAIProvider,
                         openRouterModel: StudyOpenRouterModel, gateway: String) async throws -> StudyAITranscript {
         #if ALEF_APP_STORE
         throw StudyAIError.unavailable
@@ -358,7 +375,7 @@ enum StudyAITranscription {
             guard let decoded = try? JSONDecoder().decode(Response.self, from: responseData) else {
                 throw StudyAIError.requestFailed
             }
-            return try StudyAITranscript(text: decoded.text, expected: expected)
+            return try StudyAITranscript(text: decoded.text, expected: expected, acceptedSpellings: acceptedSpellings)
         case 401, 403: throw StudyAIError.unauthorized
         case 404: throw StudyAIError.serviceNotFound
         case 422 where provider == .aliyun: throw StudyAIError.noSpeech

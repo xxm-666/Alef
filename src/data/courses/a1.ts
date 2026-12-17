@@ -6712,7 +6712,8 @@ export const A1_COURSE: CourseStage = {
           "hebrew": "מִשְׁפָּט",
           "unpointed": "משפט",
           "transliteration": "Mishpat",
-          "meaningZh": "句子"
+          "meaningZh": "句子",
+          "wordId": "mishpat"
         },
         {
           "hebrew": "תַּרְגִּיל",
@@ -6783,7 +6784,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִשְׁפָּט",
               "unpointed": "משפט",
               "transliteration": "Mishpat",
-              "meaningZh": "句子"
+              "meaningZh": "句子",
+              "wordId": "mishpat"
             }
           ],
           "dialogue": [
@@ -6894,7 +6896,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִשְׁפָּט",
               "unpointed": "משפט",
               "transliteration": "Mishpat",
-              "meaningZh": "句子"
+              "meaningZh": "句子",
+              "wordId": "mishpat"
             },
             {
               "hebrew": "מַחְבֶּרֶת",
@@ -7064,7 +7067,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִשְׁפָּט",
               "unpointed": "משפט",
               "transliteration": "Mishpat",
-              "meaningZh": "句子"
+              "meaningZh": "句子",
+              "wordId": "mishpat"
             }
           ],
           "dialogue": [
@@ -7189,7 +7193,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִשְׁפָּט",
               "unpointed": "משפט",
               "transliteration": "Mishpat",
-              "meaningZh": "句子"
+              "meaningZh": "句子",
+              "wordId": "mishpat"
             },
             {
               "hebrew": "תַּרְגִּיל",
@@ -7343,7 +7348,8 @@ export const A1_COURSE: CourseStage = {
           "hebrew": "מִסְפָּר",
           "unpointed": "מספר",
           "transliteration": "Mispar",
-          "meaningZh": "号码"
+          "meaningZh": "号码",
+          "wordId": "mispar"
         },
         {
           "hebrew": "טֶלֶפוֹן",
@@ -7356,7 +7362,8 @@ export const A1_COURSE: CourseStage = {
           "hebrew": "הוֹדָעָה",
           "unpointed": "הודעה",
           "transliteration": "Hodaah",
-          "meaningZh": "消息"
+          "meaningZh": "消息",
+          "wordId": "hodaah"
         },
         {
           "hebrew": "לִשְׁלֹחַ",
@@ -7422,7 +7429,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִסְפָּר",
               "unpointed": "מספר",
               "transliteration": "Mispar",
-              "meaningZh": "号码"
+              "meaningZh": "号码",
+              "wordId": "mispar"
             }
           ],
           "dialogue": [
@@ -7541,7 +7549,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִסְפָּר",
               "unpointed": "מספר",
               "transliteration": "Mispar",
-              "meaningZh": "号码"
+              "meaningZh": "号码",
+              "wordId": "mispar"
             },
             {
               "hebrew": "טֶלֶפוֹן",
@@ -7554,7 +7563,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "הוֹדָעָה",
               "unpointed": "הודעה",
               "transliteration": "Hodaah",
-              "meaningZh": "消息"
+              "meaningZh": "消息",
+              "wordId": "hodaah"
             }
           ],
           "receptiveVocab": [],
@@ -7689,13 +7699,15 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִסְפָּר",
               "unpointed": "מספר",
               "transliteration": "Mispar",
-              "meaningZh": "号码"
+              "meaningZh": "号码",
+              "wordId": "mispar"
             },
             {
               "hebrew": "הוֹדָעָה",
               "unpointed": "הודעה",
               "transliteration": "Hodaah",
-              "meaningZh": "消息"
+              "meaningZh": "消息",
+              "wordId": "hodaah"
             },
             {
               "hebrew": "לִשְׁלֹחַ",
@@ -7837,7 +7849,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "הוֹדָעָה",
               "unpointed": "הודעה",
               "transliteration": "Hodaah",
-              "meaningZh": "消息"
+              "meaningZh": "消息",
+              "wordId": "hodaah"
             },
             {
               "hebrew": "לִשְׁלֹחַ",
@@ -7866,7 +7879,8 @@ export const A1_COURSE: CourseStage = {
               "hebrew": "מִסְפָּר",
               "unpointed": "מספר",
               "transliteration": "Mispar",
-              "meaningZh": "号码"
+              "meaningZh": "号码",
+              "wordId": "mispar"
             }
           ],
           "dialogue": [

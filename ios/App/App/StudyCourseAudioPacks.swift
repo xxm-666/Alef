@@ -65,6 +65,15 @@ enum StudyCourseAudioPackError: Error {
 }
 
 struct StudyCourseAudioStorage: Sendable {
+    // Copies used by the background delegate and the UI share one commit lock.
+    // Hashing and unpacking happen outside it, in an independent staging folder.
+    private final class Mutations: @unchecked Sendable {
+        let lock = NSLock()
+        var generation: UInt64 = 0
+    }
+    private let mutations = Mutations()
+    var generation: UInt64 { mutations.lock.withLock { mutations.generation } }
+
     private struct Manifest: Decodable {
         struct Clip: Decodable {
             let name: String
@@ -76,6 +85,8 @@ struct StudyCourseAudioStorage: Sendable {
     }
 
     let directory: URL
+
+    init(directory: URL) { self.directory = directory }
 
     private func prepareDirectory() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -126,8 +137,10 @@ struct StudyCourseAudioStorage: Sendable {
     }
 
     func save(_ job: StudyCourseAudioJob, for taskID: Int) throws {
-        try prepareDirectory()
-        try JSONEncoder().encode(job).write(to: jobURL(for: taskID), options: .atomic)
+        try mutations.lock.withLock {
+            try prepareDirectory()
+            try JSONEncoder().encode(job).write(to: jobURL(for: taskID), options: .atomic)
+        }
     }
 
     func job(for taskID: Int, requestURL: URL?) -> StudyCourseAudioJob? {
@@ -137,7 +150,12 @@ struct StudyCourseAudioStorage: Sendable {
         return job
     }
 
-    func clearJob(_ taskID: Int) { try? FileManager.default.removeItem(at: jobURL(for: taskID)) }
+    func clearJob(_ taskID: Int, generation expected: UInt64) {
+        mutations.lock.withLock {
+            guard expected == mutations.generation else { return }
+            try? FileManager.default.removeItem(at: jobURL(for: taskID))
+        }
+    }
 
     private static func isClipName(_ name: String) -> Bool {
         guard name.utf8.count == 68, name.hasSuffix(".mp3") else { return false }
@@ -146,7 +164,9 @@ struct StudyCourseAudioStorage: Sendable {
         }
     }
 
-    func install(_ job: StudyCourseAudioJob, from download: URL) throws -> StudyCourseAudioInstallation {
+    func install(_ job: StudyCourseAudioJob, from download: URL,
+                 generation expected: UInt64? = nil) throws -> StudyCourseAudioInstallation {
+        let token = expected ?? generation
         guard job.isValid, try download.resourceValues(forKeys: [.fileSizeKey]).fileSize == job.offer.bytes else {
             throw StudyCourseAudioPackError.invalidPackage
         }
@@ -168,10 +188,9 @@ struct StudyCourseAudioStorage: Sendable {
             throw StudyCourseAudioPackError.invalidPackage
         }
 
-        try prepareDirectory()
         let manager = FileManager.default
         let unit = unitDirectory(job.unitID)
-        let staging = unit.appendingPathComponent(".installing-\(UUID().uuidString)", isDirectory: true)
+        let staging = manager.temporaryDirectory.appendingPathComponent("alef-install-\(UUID())", isDirectory: true)
         let destination = unit.appendingPathComponent(job.offer.sha256, isDirectory: true)
         try manager.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? manager.removeItem(at: staging) }
@@ -181,6 +200,11 @@ struct StudyCourseAudioStorage: Sendable {
             offset += clip.bytes
         }
         guard offset == data.count else { throw StudyCourseAudioPackError.invalidPackage }
+        mutations.lock.lock()
+        defer { mutations.lock.unlock() }
+        guard token == mutations.generation else { throw CancellationError() }
+        try prepareDirectory()
+        try manager.createDirectory(at: unit, withIntermediateDirectories: true)
         if !manager.fileExists(atPath: destination.path) {
             try manager.moveItem(at: staging, to: destination)
         } else {
@@ -199,6 +223,8 @@ struct StudyCourseAudioStorage: Sendable {
     }
 
     func remove(unitID: String) throws {
+        mutations.lock.lock()
+        defer { mutations.lock.unlock() }
         let target = unitDirectory(unitID)
         guard FileManager.default.fileExists(atPath: target.path) else { return }
         try FileManager.default.removeItem(at: target)
@@ -206,11 +232,16 @@ struct StudyCourseAudioStorage: Sendable {
 
     func removeAll() throws {
         let manager = FileManager.default
-        guard manager.fileExists(atPath: directory.path) else { return }
-        let items = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        for item in items {
-            try manager.removeItem(at: item)
+        let trash = manager.temporaryDirectory.appendingPathComponent("alef-clear-\(UUID())", isDirectory: true)
+        let moved = try mutations.lock.withLock {
+            let exists = manager.fileExists(atPath: directory.path)
+            // Detach the packs and their task manifests together. A download
+            // started after this point will always use a fresh directory.
+            if exists { try manager.moveItem(at: directory, to: trash) }
+            mutations.generation &+= 1
+            return exists
         }
+        if moved { try manager.removeItem(at: trash) }
     }
 }
 
@@ -309,6 +340,7 @@ struct StudyCourseAudioIndex: Sendable {
     @ObservationIgnored private var hasConnected = false
     @ObservationIgnored private var hasLoadedInstalled = false
     @ObservationIgnored private var hasLoadedSessionTasks = false
+    @ObservationIgnored private var finishedDuringSessionLoad: Set<Int> = []
     @ObservationIgnored private var mutatedDuringInitialLoad: Set<String> = []
     @ObservationIgnored private var clearedDuringInitialLoad = false
     @ObservationIgnored private var backgroundCompletion: (() -> Void)?
@@ -378,6 +410,7 @@ struct StudyCourseAudioIndex: Sendable {
         guard !hasConnected else { return }
         hasConnected = true
         let storage = self.storage
+        let generation = storage.generation
         session.getAllTasks { [weak self] tasks in
             let jobs = tasks.filter { $0.state != .completed }.compactMap { task -> (Int, StudyCourseAudioJob)? in
                 guard let job = storage.job(for: task.taskIdentifier, requestURL: task.originalRequest?.url) else { return nil }
@@ -385,10 +418,11 @@ struct StudyCourseAudioIndex: Sendable {
             }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                for (id, job) in jobs {
+                for (id, job) in jobs where generation == storage.generation && !self.finishedDuringSessionLoad.contains(id) {
                     self.activeJobs[id] = job
                     if self.progress[job.unitID] == nil { self.progress[job.unitID] = 0 }
                 }
+                self.finishedDuringSessionLoad.removeAll()
                 self.hasLoadedSessionTasks = true
                 self.updateReadiness()
             }
@@ -543,9 +577,9 @@ struct StudyCourseAudioIndex: Sendable {
     }
 
     @discardableResult
-    func remove(unitIDs: [String]) -> Int {
+    func remove(unitIDs: [String]) -> (count: Int, bytes: Int64) {
         let targetSet = Set(unitIDs)
-        guard !targetSet.isEmpty else { return 0 }
+        guard !targetSet.isEmpty, !hasConnected || hasLoadedSessionTasks else { return (0, 0) }
         queuedManualDownloads.subtract(targetSet)
         let remainingQueue = queuedAutomaticDownloads.subtracting(targetSet)
         if remainingQueue != queuedAutomaticDownloads {
@@ -555,13 +589,16 @@ struct StudyCourseAudioIndex: Sendable {
             self.preferredUnitID = nil
         }
         var removedCount = 0
-        for unitID in targetSet where installed[unitID] != nil && taskID(for: unitID) == nil {
+        var removedBytes: Int64 = 0
+        for unitID in targetSet where taskID(for: unitID) == nil {
+            guard let pack = installed[unitID] else { continue }
             do {
                 try storage.remove(unitID: unitID)
                 if !hasLoadedInstalled { mutatedDuringInitialLoad.insert(unitID) }
                 installed[unitID] = nil
                 errors[unitID] = nil
                 removedCount += 1
+                removedBytes += Int64(pack.offer.bytes)
             } catch {
                 errors[unitID] = studyL10n("暂时无法删除此音频包。")
             }
@@ -569,18 +606,31 @@ struct StudyCourseAudioIndex: Sendable {
         if removedCount > 0 {
             index.rebuild(from: installed)
         }
-        return removedCount
+        return (removedCount, removedBytes)
     }
 
     @discardableResult
     func removeAll() -> Bool {
+        let generation = storage.generation
+        var success = true
+        do {
+            try storage.removeAll()
+        } catch {
+            // If detaching failed the old folder is still live. If only trash
+            // deletion failed, clear the index but report the partial failure.
+            guard storage.generation != generation else { return false }
+            success = false
+        }
         queuedManualDownloads.removeAll()
         queuedAutomaticDownloads.removeAll()
         preferredUnitID = nil
         if hasConnected {
-            session.getAllTasks { tasks in
-                for task in tasks where task.state != .completed {
-                    task.cancel()
+            session.getAllTasks { [weak self] tasks in
+                DispatchQueue.main.async { [weak self] in
+                    guard let self else { return }
+                    for task in tasks where task.state != .completed && self.activeJobs[task.taskIdentifier] == nil {
+                        task.cancel()
+                    }
                 }
             }
         }
@@ -588,18 +638,13 @@ struct StudyCourseAudioIndex: Sendable {
         lastProgressUpdate.removeAll()
         progress.removeAll()
         errors.removeAll()
-        do {
-            try storage.removeAll()
-            if !hasLoadedInstalled {
-                clearedDuringInitialLoad = true
-                mutatedDuringInitialLoad.removeAll()
-            }
-            installed.removeAll()
-            index.rebuild(from: [:])
-            return true
-        } catch {
-            return false
+        if !hasLoadedInstalled {
+            clearedDuringInitialLoad = true
+            mutatedDuringInitialLoad.removeAll()
         }
+        installed.removeAll()
+        index.rebuild(from: [:])
+        return success
     }
 
     func recordingURL(for text: String, matching filename: String? = nil) -> URL? {
@@ -614,8 +659,10 @@ struct StudyCourseAudioIndex: Sendable {
         return nil
     }
 
-    private func finished(_ id: Int, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?,
+    private func finished(_ id: Int, generation: UInt64, job: StudyCourseAudioJob, pack: StudyCourseAudioInstallation?,
                           error: String? = nil, cancelled: Bool = false) {
+        guard storage.generation == generation else { return }
+        if !hasLoadedSessionTasks { finishedDuringSessionLoad.insert(id) }
         let unitID = job.unitID
         activeJobs[id] = nil
         guard taskID(for: unitID) == nil else { return }
@@ -657,32 +704,36 @@ struct StudyCourseAudioIndex: Sendable {
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                                 didFinishDownloadingTo location: URL) {
         let id = downloadTask.taskIdentifier
+        let generation = storage.generation
         guard let job = storage.job(for: id, requestURL: downloadTask.originalRequest?.url) else { return }
         var pack: StudyCourseAudioInstallation?
         var error: String?
         if let response = downloadTask.response as? HTTPURLResponse,
            (200 ... 299).contains(response.statusCode), response.url?.scheme == "https" {
-            pack = try? storage.install(job, from: location)
+            pack = try? storage.install(job, from: location, generation: generation)
         } else if let status = (downloadTask.response as? HTTPURLResponse)?.statusCode {
             error = studyL10n("音频下载失败（HTTP %lld）。", status)
         } else {
             error = studyL10n("未收到有效的音频下载响应。")
         }
-        storage.clearJob(id)
-        DispatchQueue.main.async { [pack, error] in self.finished(id, job: job, pack: pack, error: error) }
+        storage.clearJob(id, generation: generation)
+        DispatchQueue.main.async { [pack, error] in
+            self.finished(id, generation: generation, job: job, pack: pack, error: error)
+        }
     }
 
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         let id = task.taskIdentifier
+        let generation = storage.generation
         guard let error, let job = storage.job(for: id, requestURL: task.originalRequest?.url) else { return }
-        storage.clearJob(id)
+        storage.clearJob(id, generation: generation)
         let nsError = error as NSError
         if nsError.code == NSURLErrorCancelled {
-            DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: nil, cancelled: true) }
+            DispatchQueue.main.async { self.finished(id, generation: generation, job: job, pack: nil, cancelled: true) }
             return
         }
         let message = studyL10n("音频下载连接失败（%lld）。", nsError.code)
-        DispatchQueue.main.async { self.finished(id, job: job, pack: nil, error: message) }
+        DispatchQueue.main.async { self.finished(id, generation: generation, job: job, pack: nil, error: message) }
     }
 
     nonisolated func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {

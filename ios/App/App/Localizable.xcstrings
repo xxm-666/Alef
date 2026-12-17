@@ -154,6 +154,23 @@
         }
       }
     },
+    "单独的字形、音节和前缀仅在课内练习，不单独安排复习。": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单独的字形、音节和前缀仅在课内练习，不单独安排复习。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Individual letter forms, syllables and prefixes are practiced in the lesson, without separate reviews."
+          }
+        }
+      }
+    },
     "%@ · %lld 词": {
       "extractionState": "manual",
       "localizations": {
@@ -10838,18 +10855,18 @@
         }
       }
     },
-    "无到期单词或字母时不打扰": {
+    "单词、字母或课程表达到期后，每天提醒一次，最多预排 7 天。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无到期单词或字母时不打扰"
+            "value": "单词、字母或课程表达到期后，每天提醒一次，最多预排 7 天。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stay silent when nothing is due"
+            "value": "When words, letters or course expressions are due, schedule one reminder a day for up to 7 days."
           }
         }
       }
@@ -27632,19 +27649,19 @@
         }
       }
     },
-    "清理本组（释放 %@）": {
+    "清理本组（预计释放 %@）": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清理本组（释放 %@）"
+            "value": "清理本组（预计释放 %@）"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear Group (Free %@)"
+            "value": "Clear Group (About %@)"
           }
         }
       }
@@ -27666,19 +27683,19 @@
         }
       }
     },
-    "本组音频当前无法清理，请等待下载完成后再试。": {
+    "已清理 %lld 个音频包（约 %@），另有 %lld 个正在下载或未能删除。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本组音频当前无法清理，请等待下载完成后再试。"
+            "value": "已清理 %lld 个音频包（约 %@），另有 %lld 个正在下载或未能删除。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This group cannot be cleared right now—wait for downloads to finish."
+            "value": "Removed %lld audio packs (about %@). Another %lld are downloading or could not be removed."
           }
         }
       }
@@ -27887,19 +27904,19 @@
         }
       }
     },
-    "每天从完整词库选一个词 · 主屏幕小号、中号": {
+    "每天从可用词库选一个词 · 主屏幕小号、中号": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天从完整词库选一个词 · 主屏幕小号、中号"
+            "value": "每天从可用词库选一个词 · 主屏幕小号、中号"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily word from the full library · Small & Medium"
+            "value": "Daily word from your available vocabulary · Small & Medium"
           }
         }
       }
@@ -30199,19 +30216,19 @@
         }
       }
     },
-    "每天从完整词库展示一个希伯来语单词，点按可打开单词详情。": {
+    "每天从可用词库展示一个希伯来语单词，点按可打开单词详情。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天从完整词库展示一个希伯来语单词，点按可打开单词详情。"
+            "value": "每天从可用词库展示一个希伯来语单词，点按可打开单词详情。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows a daily Hebrew word from the full library. Tap to open word details."
+            "value": "Shows a daily Hebrew word from your available vocabulary. Tap to open word details."
           }
         }
       }

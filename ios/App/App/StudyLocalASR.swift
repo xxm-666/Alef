@@ -537,14 +537,14 @@ actor StudyLocalWhisperEngine {
         Task { await engine.unload() }
     }
 
-    func transcribe(recording: URL, expected: String) async throws -> StudyAITranscript {
+    func transcribe(recording: URL, expected: String, acceptedSpellings: [String] = []) async throws -> StudyAITranscript {
         guard let installed = storage.installedModel(matching: model) else {
             state = .notDownloaded
             throw StudyLocalASRError.notDownloaded
         }
         let modelURL = storage.modelURL(for: installed.filename)
         let rawText = try await engine.transcribe(audioURL: recording, modelURL: modelURL)
-        return try StudyAITranscript(text: rawText, expected: expected)
+        return try StudyAITranscript(text: rawText, expected: expected, acceptedSpellings: acceptedSpellings)
     }
 
     private func handleDownloadFailure(taskID: Int, message: String, allowFallback: Bool) {

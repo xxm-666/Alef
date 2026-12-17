@@ -192,6 +192,9 @@ struct StudyRootView: View {
                 .navigationDestination(for: String.self) { id in
                     if let word = content.word(for: id) {
                         WordDetailView(word: word, content: content)
+                    } else if content.isFreeEdition, activeContent.word(for: id) != nil {
+                        // A previously rendered timeline may outlive an entitlement change.
+                        StudyFullEditionView()
                     }
                 }
         }
@@ -250,8 +253,8 @@ struct StudyRootView: View {
             letterPath = NavigationPath([id])
             progress.write(StudyWidgetRoute.Tab.alphabet.rawValue, for: "alef.activeView.v1")
         case .word(let id):
-            guard content.words.contains(where: { $0.id == id }) else { return }
-            wordPath = studyContent.words.contains(where: { $0.id == id }) ? NavigationPath([id]) : NavigationPath()
+            guard let word = activeContent.word(for: id) else { return }
+            wordPath = NavigationPath([word.id])
             progress.write(StudyWidgetRoute.Tab.words.rawValue, for: "alef.activeView.v1")
         case .tab(let tab):
             switch tab {
@@ -718,6 +721,7 @@ private struct StudyWidgetWordsSyncBridge: View {
     private struct SyncKey: Equatable {
         let ids: Set<String>
         let localeCode: String
+        let fullAccess: Bool
     }
 
     @Environment(StudyProgress.self) private var progress
@@ -725,8 +729,9 @@ private struct StudyWidgetWordsSyncBridge: View {
 
     var body: some View {
         let key = SyncKey(
-            ids: progress.learnedWidgetWordIDs.intersection(content.words.map(\.id)),
-            localeCode: progress.appLanguage.resolvedCode
+            ids: progress.learnedWidgetWordIDs.intersection(content.uniqueWords.map(\.studyID)),
+            localeCode: progress.appLanguage.resolvedCode,
+            fullAccess: !content.isFreeEdition
         )
         Color.clear
             .allowsHitTesting(false)
@@ -734,8 +739,15 @@ private struct StudyWidgetWordsSyncBridge: View {
             .onChange(of: key, initial: true) { _, value in
                 var changed = false
                 if let langURL = StudyWidgetWords.languageURL,
-                   (try? StudyWidgetWords.writeLanguage(value.localeCode, to: langURL)) == true {
+                   (try? StudyWidgetWords.writeText(value.localeCode, to: langURL)) == true {
                     changed = true
+                }
+                if let url = StudyWidgetWords.accessURL,
+                   (try? StudyWidgetWords.writeText(value.fullAccess ? "full" : "free", to: url)) == true {
+                    changed = true
+                }
+                if changed {
+                    WidgetCenter.shared.reloadTimelines(ofKind: StudyWidgetWords.dailyKind)
                 }
                 if let url = StudyWidgetWords.snapshotURL,
                    (try? StudyWidgetWords.writeIDs(value.ids, to: url)) == true {
@@ -1496,7 +1508,7 @@ private struct StudyMemoryCurveView: View {
     private var record: (schedule: ReviewSchedule?, mastery: Mastery) {
         switch item {
         case .letter(let id): (progress.letterSchedule[id], progress.letterMastery[id] ?? .unlearned)
-        case .word(let id): (progress.schedule[id], progress.wordMastery[id] ?? .unlearned)
+        case .word(let id): (progress.schedule[progress.studyWordID(id)], progress.wordMastery[progress.studyWordID(id)] ?? .unlearned)
         }
     }
 

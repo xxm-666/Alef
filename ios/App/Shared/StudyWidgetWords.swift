@@ -6,6 +6,7 @@ struct StudyWidgetWord: Decodable, Equatable {
     let transliteration: String
     let meaningZh: String
     var meaningEn: String? = nil
+    var isFree: Bool? = nil
 
     var localizedMeaning: String {
         let preferred = StudyWidgetWords.preferredLanguageCode
@@ -21,8 +22,13 @@ struct StudyWidgetWord: Decodable, Equatable {
 enum StudyWidgetWords {
     // Keep the kind used by the original default widget so existing placements update in place.
     static let kind = "DailyLetterWidget"
+    static let dailyKind = "AlefDailyWord"
     static let groupID = "group.com.xxm666.alef.study"
     static let interval: TimeInterval = 2 * 60 * 60
+
+    static func dailyCandidates(in vocabulary: [StudyWidgetWord], hasFullAccess: Bool) -> [StudyWidgetWord] {
+        hasFullAccess ? vocabulary : vocabulary.filter { $0.isFree == true }
+    }
 
     static func candidates(for learnedIDs: Set<String>, in vocabulary: [StudyWidgetWord]) -> [StudyWidgetWord] {
         vocabulary.filter { learnedIDs.contains($0.id) }.sorted { $0.id < $1.id }
@@ -76,6 +82,19 @@ enum StudyWidgetWords {
         containerDirectory?.appendingPathComponent("widget-language.txt")
     }
 
+    static var accessURL: URL? {
+        containerDirectory?.appendingPathComponent("widget-access.txt")
+    }
+
+    static var hasFullAccess: Bool {
+        #if ALEF_APP_STORE
+        guard let url = accessURL else { return false }
+        return (try? String(contentsOf: url, encoding: .utf8)) == "full"
+        #else
+        return true
+        #endif
+    }
+
     private static var containerDirectory: URL? {
         let manager = FileManager.default
         for group in installedGroupIdentifiers {
@@ -101,8 +120,8 @@ enum StudyWidgetWords {
         return Locale.preferredLanguages.first?.lowercased() ?? "zh-hans"
     }
 
-    static func writeLanguage(_ code: String, to url: URL) throws -> Bool {
-        let data = Data(code.utf8)
+    static func writeText(_ value: String, to url: URL) throws -> Bool {
+        let data = Data(value.utf8)
         guard data != (try? Data(contentsOf: url)) else { return false }
         #if os(iOS)
         try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])

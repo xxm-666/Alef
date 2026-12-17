@@ -15,6 +15,7 @@ struct StudyContent: Decodable {
     let wordCategories: [String: StudyCategory]
     let wordTopics: [StudyWordPackSubcategory]
     let retiredWordIds: [String: String]
+    let studyWordRedirects: [String: String]
     let phrases: [StudyPhrase]
     let phrasesByID: [String: StudyPhrase]
     let phraseCategories: [String: StudyCategory]
@@ -35,14 +36,15 @@ struct StudyContent: Decodable {
     let minimalPairs: [StudyMinimalPair]
     let learningPath: [StudyPathStage]
     let courseCatalog: [StudyCourseSummary]
-    let expressionsByID: [String: StudyCourseExpression]
+    let expressionPromptsByID: [String: [StudyCourseExpression]]
+    private let courseWordPrompts: [StudyCourseExpression]
     private let bundledCourses: [StudyCourseStage]
     private let ambiguousSpellings: Set<String>
     private let wordsByRoot: [String: [StudyWord]]
     private let beginnerWordsByRoot: [String: [StudyWord]]
 
     enum CodingKeys: CodingKey {
-        case courseAudioCatalogUrl, courseExpressions
+        case courseAudioCatalogUrl, courseExpressions, courseWordPrompts
         case wordTopics, retiredWordIds, downloadedLibraryAudio
         case letters, words, wordCategories, phrases, phraseCategories, readings, readingCategories
         case niqqud, confusables, inflections, audio, consonants, vowels, defaultDisplay, displayPresets
@@ -63,8 +65,8 @@ struct StudyContent: Decodable {
         uniqueAllWords = Self.uniqueVocabulary(allWords)
         uniqueBeginnerWords = Self.uniqueVocabulary(beginnerWords)
         learningPath = path
-        wordsByRoot = Self.indexWordsByRoot(allWords)
-        beginnerWordsByRoot = Self.indexWordsByRoot(beginnerWords)
+        wordsByRoot = Self.indexWordsByRoot(uniqueAllWords)
+        beginnerWordsByRoot = Self.indexWordsByRoot(uniqueBeginnerWords)
         let entriesBySpelling = Dictionary(grouping: allWords, by: \.hebrewUnpointed)
         ambiguousSpellings = Set(entriesBySpelling.compactMap { spelling, entries in
             Set(entries.map(\.meaningZh)).count > 1 ? spelling : nil
@@ -72,6 +74,10 @@ struct StudyContent: Decodable {
         wordCategories = try container.decode([String: StudyCategory].self, forKey: .wordCategories)
         wordTopics = try container.decodeIfPresent([StudyWordPackSubcategory].self, forKey: .wordTopics) ?? []
         retiredWordIds = try container.decodeIfPresent([String: String].self, forKey: .retiredWordIds) ?? [:]
+        let equivalents = Dictionary(uniqueKeysWithValues: allWords.compactMap { word in
+            word.equivalentTo.map { (word.id, $0) }
+        })
+        studyWordRedirects = equivalents.merging(retiredWordIds.mapValues { equivalents[$0] ?? $0 }) { _, id in id }
         phrases = try container.decode([StudyPhrase].self, forKey: .phrases)
         phrasesByID = Dictionary(phrases.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         phraseCategories = try container.decode([String: StudyCategory].self, forKey: .phraseCategories)
@@ -93,7 +99,8 @@ struct StudyContent: Decodable {
         let inlineCourses = try container.decodeIfPresent([StudyCourseStage].self, forKey: .courses) ?? []
         bundledCourses = inlineCourses
         let expressions = try container.decodeIfPresent([StudyCourseExpression].self, forKey: .courseExpressions) ?? []
-        expressionsByID = Dictionary(expressions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        expressionPromptsByID = Dictionary(grouping: expressions, by: \.id)
+        courseWordPrompts = try container.decodeIfPresent([StudyCourseExpression].self, forKey: .courseWordPrompts) ?? []
         if let decodedCatalog = try container.decodeIfPresent([StudyCourseSummary].self, forKey: .courseCatalog) {
             courseCatalog = decodedCatalog
         } else {
@@ -185,8 +192,8 @@ struct StudyContent: Decodable {
 
     func dueWords(in progress: StudyProgress, at date: Date = .now) -> [StudyWord] {
         let schedule = progress.schedule
-        return words.filter { schedule[$0.id]?.isDue(at: date) == true }.sorted {
-            (schedule[$0.id]?.nextReviewAt ?? 0) < (schedule[$1.id]?.nextReviewAt ?? 0)
+        return uniqueWords.filter { schedule[$0.studyID]?.isDue(at: date) == true }.sorted {
+            (schedule[$0.studyID]?.nextReviewAt ?? 0) < (schedule[$1.studyID]?.nextReviewAt ?? 0)
         }
     }
 
@@ -208,8 +215,9 @@ struct StudyContent: Decodable {
         guard let packId, let pack = wordPack(id: packId), pack.kind == .words,
               !isFreeEdition || isFreePack(pack) else { return [] }
         let stageIDs = Set(recommendedStage(in: progress, at: date)?.wordIds ?? [])
-        // Keep saved IDs available for daily plans created before vocabulary grouping.
-        let pool = words(inPack: pack.id, includingEquivalentEntries: true)
+        // Topic lists retain their own wording. New assignments always use the
+        // shared study ID, so switching packs cannot reintroduce a learned alias.
+        let pool = words(inPack: pack.id).map { self.word(for: $0.studyID) ?? $0 }
         let ranked = pool.map { word in
             let priority = (word.difficulty == .beginner ? 0 : 1, word.frequency.rank,
                             word.frequencyRank ?? Int.max, word.difficulty.rank,
@@ -245,8 +253,17 @@ struct StudyContent: Decodable {
     }
 
     static func uniqueVocabulary(_ entries: [StudyWord]) -> [StudyWord] {
-        var seen: Set<String> = []
-        return entries.filter { seen.insert($0.equivalentTo ?? $0.id).inserted }
+        var positions: [String: Int] = [:]
+        var unique: [StudyWord] = []
+        for entry in entries {
+            if let index = positions[entry.studyID] {
+                if entry.equivalentTo == nil { unique[index] = entry }
+            } else {
+                positions[entry.studyID] = unique.count
+                unique.append(entry)
+            }
+        }
+        return unique
     }
 
     func words(inPack id: String, includingEquivalentEntries: Bool = false) -> [StudyWord] {
@@ -286,15 +303,47 @@ struct StudyContent: Decodable {
         }
     }
 
+    private func availableCourseWordPrompts(in progress: StudyProgress) -> [StudyCourseExpression] {
+        guard isFreeEdition else { return [] }
+        let evaluations = progress.courseEvaluations
+        var seen = Set<String>()
+        // A lesson attempt can schedule a word outside the free dictionary. Only
+        // expose its lesson prompt, once per word, even if several lessons used it.
+        return courseWordPrompts.filter { card in
+            guard let id = card.item.wordId, evaluations[card.lessonID] != nil else { return false }
+            let primary = progress.studyWordID(id)
+            return word(for: primary) == nil && seen.insert(primary).inserted
+        }
+    }
+
+    func reviewExpression(_ id: String, in progress: StudyProgress) -> StudyCourseExpression? {
+        guard let prompts = expressionPromptsByID[id] else {
+            guard id.hasPrefix("word|") else { return nil }
+            return availableCourseWordPrompts(in: progress).first { $0.id == id }
+        }
+        if prompts.count == 1 { return prompts.first }
+        let evaluations = progress.courseEvaluations
+        return prompts.first { evaluations[$0.lessonID] != nil } ?? prompts.first
+    }
+
+    func scheduledExpressions(in progress: StudyProgress) -> [(StudyCourseExpression, ReviewSchedule)] {
+        var result: [(StudyCourseExpression, ReviewSchedule)] = []
+        for (id, schedule) in progress.expressionSchedule where expressionPromptsByID[id] != nil {
+            if let card = reviewExpression(id, in: progress) { result.append((card, schedule)) }
+        }
+        for card in availableCourseWordPrompts(in: progress) {
+            if let schedule = card.schedule(in: progress) { result.append((card, schedule)) }
+        }
+        return result
+    }
+
     func reminderReviews(in progress: StudyProgress) -> StudyReminderReviews {
         let wordSchedule = progress.schedule
         let letterSchedule = progress.letterSchedule
         return StudyReminderReviews(
-            wordDates: words.compactMap { wordSchedule[$0.id]?.reviewDate },
+            wordDates: uniqueWords.compactMap { wordSchedule[$0.studyID]?.reviewDate },
             letterDates: letters.compactMap { letterSchedule[$0.id]?.reviewDate },
-            expressionDates: progress.expressionSchedule.compactMap { id, schedule in
-                expressionsByID[id] == nil ? nil : schedule.reviewDate
-            }.sorted()
+            expressionDates: scheduledExpressions(in: progress).map { $0.1.reviewDate }.sorted()
         )
     }
 
@@ -304,30 +353,36 @@ struct StudyContent: Decodable {
 
     func distractors(for word: StudyWord, listening: Bool) -> [StudyWord] {
         var meanings: Set<String> = [word.meaningZh]
-        let candidates = words.shuffled().filter { candidate in
-            (!listening || candidate.ipa != word.ipa)
-                && meanings.insert(candidate.meaningZh).inserted
+        var choices: [StudyWord] = []
+        for candidate in uniqueWords.shuffled() {
+            guard candidate.studyID != word.studyID, candidate.hebrew != word.hebrew,
+                  !listening || candidate.ipa != word.ipa,
+                  meanings.insert(candidate.meaningZh).inserted else { continue }
+            choices.append(candidate)
+            if choices.count == 3 { break }
         }
-        return Array(candidates.prefix(3))
+        return choices
     }
 
     func dailyVocabularyOptions(for word: StudyWord, stage: DailyVocabularyChoiceStage, groupWordIDs: [String],
                                 selectedWordID: String? = nil) -> [StudyWord] {
         let spellsWord = stage == .spokenWord
         let groupIDs = Set(groupWordIDs)
-        let shuffled = words.shuffled()
+        let shuffled = uniqueWords.shuffled()
         let selected = selectedWordID.flatMap(savedDailyWord)
         let groupWords = isFreeEdition ? allWords.filter { groupIDs.contains($0.id) }.shuffled()
                                       : shuffled.filter { groupIDs.contains($0.id) }
         let candidates = [selected].compactMap { $0 } + groupWords + shuffled.filter { !groupIDs.contains($0.id) }
         var labels: Set<String> = [spellsWord ? word.hebrewUnpointed : word.meaningZh]
+        var studyIDs: Set<String> = [word.studyID]
         var options = [word]
         for candidate in candidates {
-            guard candidate.hebrew != word.hebrew,
+            guard candidate.hebrew != word.hebrew, !studyIDs.contains(candidate.studyID),
                   stage == .writtenMeaning || candidate.ipa != word.ipa,
                   !spellsWord || !word.acceptsSpelling(candidate.hebrewUnpointed) else { continue }
             let label = spellsWord ? candidate.hebrewUnpointed : candidate.meaningZh
             guard labels.insert(label).inserted else { continue }
+            studyIDs.insert(candidate.studyID)
             options.append(candidate)
             if options.count == 4 { break }
         }
@@ -351,7 +406,7 @@ struct StudyContent: Decodable {
     private var activeWordsByRoot: [String: [StudyWord]] { isFreeEdition ? beginnerWordsByRoot : wordsByRoot }
 
     private static func indexWordsByRoot(_ words: [StudyWord]) -> [String: [StudyWord]] {
-        uniqueVocabulary(words).reduce(into: [:]) { index, word in
+        words.reduce(into: [:]) { index, word in
             for root in word.rootKeys {
                 index[root, default: []].append(word)
             }
@@ -523,7 +578,7 @@ struct StudyWordPack: Identifiable, Hashable {
         StudyWordPack(id: "pack_phrases", title: "情景短语", shortTitle: "情景短语", subtitle: "日常交流、出行点餐与跟读练习", symbol: "text.bubble", group: .content, kind: .phrases),
         StudyWordPack(id: "pack_readings", title: "分级阅读", shortTitle: "阅读", subtitle: "经典短文、过渡元音点与阅读理解", symbol: "text.book.closed", group: .content, kind: .readings),
         // 基础与高频词包（词频段互斥）
-        StudyWordPack(id: beginnerID, title: "基础入门", shortTitle: "基础入门", subtitle: "拼读简单的短词，零基础首选", symbol: "sparkles", group: .frequency),
+        StudyWordPack(id: beginnerID, title: "基础入门", shortTitle: "基础入门", subtitle: "拼读简单的入门短词", symbol: "sparkles", group: .frequency),
         StudyWordPack(id: "pack_top1000", title: "核心词 1–1000", shortTitle: "核心 1000", subtitle: "he_50k 排名 #1–#1000 最高频词", symbol: "flame", group: .frequency),
         StudyWordPack(id: "pack_top1001_2000", title: "进阶词 1001–2000", shortTitle: "进阶 2000", subtitle: "he_50k 排名 #1001–#2000（无重叠）", symbol: "chart.bar.fill", group: .frequency),
         StudyWordPack(id: "pack_top2001_plus", title: "扩展词 2001+", shortTitle: "扩展 2001+", subtitle: "he_50k 2000 名以后的进阶扩展词", symbol: "star.fill", group: .frequency),
@@ -679,6 +734,7 @@ struct StudyWord: Decodable, Identifiable {
     let hebrewUnpointed: String
     let alternateSpellings: [String]?
     let equivalentTo: String?
+    var studyID: String { equivalentTo ?? id }
     let transliteration: String
     let ipa: String
     let meaningZh: String
@@ -1149,11 +1205,19 @@ struct StudyCourseExpression: Decodable, Identifiable {
     let stageCode: String
     let index: Int
     let item: StudyCourseWordItem
-    var id: String { item.expressionID ?? "\(lessonID)|\(item.hebrew)" }
+    var id: String { item.wordId.map { "word|\($0)" } ?? item.expressionID ?? "\(lessonID)|\(item.hebrew)" }
+    var reviewKind: StudyReviewBatch.Kind { item.wordId == nil ? .expressions : .meaning }
+    var reviewID: String { item.wordId ?? id }
+
+    func schedule(in progress: StudyProgress) -> ReviewSchedule? {
+        if let wordID = item.wordId { return progress.schedule[progress.studyWordID(wordID)] }
+        return progress.expressionSchedule[id]
+    }
 }
 
 struct StudyCourseWordItem: Decodable, Identifiable, Hashable {
     let expressionID: String?
+    let practiceOnly: Bool?
     let hebrew: String
     let unpointed: String
     let transliteration: String

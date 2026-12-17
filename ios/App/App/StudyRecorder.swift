@@ -744,6 +744,7 @@ struct ShadowingPracticeCard: View {
         let id = UUID()
         let recording: URL
         let expected: String
+        let acceptedSpellings: [String]
         let provider: StudyAIProvider
         let openRouterModel: StudyOpenRouterModel
         let gateway: String
@@ -753,6 +754,7 @@ struct ShadowingPracticeCard: View {
         let id = UUID()
         let recording: URL
         let expected: String
+        let acceptedSpellings: [String]
     }
 
     @AppStorage(StudyLocalASRSettings.enabledKey) private var localASREnabled = false
@@ -771,6 +773,7 @@ struct ShadowingPracticeCard: View {
     @ScaledMetric(relativeTo: .body) private var heardTokenSize: CGFloat = 18
 
     let hebrew: String
+    var acceptedSpellings: [String] = []
     var title = "跟读对比"
     var recordingState: Binding<Bool>? = nil
     var referenceTitle: String? = nil
@@ -913,7 +916,8 @@ struct ShadowingPracticeCard: View {
         .task(id: localRequest) {
             guard localASREnabled, let request = localRequest, recorder.completedRecordingURL == request.recording else { return }
             do {
-                let result = try await localASR.transcribe(recording: request.recording, expected: request.expected)
+                let result = try await localASR.transcribe(recording: request.recording, expected: request.expected,
+                                                           acceptedSpellings: request.acceptedSpellings)
                 guard !Task.isCancelled, localRequest == request else { return }
                 localResult = .success(result)
                 localRequest = nil
@@ -927,7 +931,7 @@ struct ShadowingPracticeCard: View {
             guard aiEnabled, let request = aiRequest, recorder.completedRecordingURL == request.recording else { return }
             do {
                 let result = try await StudyAITranscription.analyze(
-                    recording: request.recording, expected: request.expected,
+                    recording: request.recording, expected: request.expected, acceptedSpellings: request.acceptedSpellings,
                     provider: request.provider, openRouterModel: request.openRouterModel, gateway: request.gateway
                 )
                 guard !Task.isCancelled, aiRequest == request else { return }
@@ -2055,7 +2059,7 @@ struct ShadowingPracticeCard: View {
               canRecognize(recording), localRequest == nil else { return }
         selectedToken = nil
         localResult = nil
-        localRequest = LocalASRRequest(recording: recording, expected: hebrew)
+        localRequest = LocalASRRequest(recording: recording, expected: hebrew, acceptedSpellings: acceptedSpellings)
     }
 
     private func canRecognize(_ recording: URL) -> Bool {
@@ -2072,7 +2076,7 @@ struct ShadowingPracticeCard: View {
         selectedToken = nil
         aiResults.removeValue(forKey: provider)
         lastCloudProvider = provider
-        aiRequest = AIRequest(recording: recording, expected: hebrew, provider: provider,
+        aiRequest = AIRequest(recording: recording, expected: hebrew, acceptedSpellings: acceptedSpellings, provider: provider,
                               openRouterModel: openRouterModel, gateway: aiGateway)
     }
 

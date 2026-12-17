@@ -619,7 +619,7 @@ private struct DailyVocabularyView: View {
                 if answer.wasPeeked && answer.correct {
                     StudyNotice(title: "已参考单词提示", symbol: "book",
                                 note: "本题仅作跟写巩固，不增加熟练度与连击。")
-                } else if let schedule = progress.schedule[word.id] {
+                } else if let schedule = progress.schedule[word.studyID] {
                     StudyProficiencyCard(
                         proficiency: proficiency,
                         schedule: schedule,
@@ -900,7 +900,7 @@ private struct DailyVocabularyPackPickerSheet: View {
     private func unlearnedCount(for packId: String?) -> Int {
         let words = packId.map { content.words(inPack: $0) } ?? content.words
         return words.reduce(into: 0) { count, word in
-            if progress.wordMastery[word.id] != .mastered && progress.schedule[word.id] == nil {
+            if progress.wordMastery[word.studyID] != .mastered && progress.schedule[word.studyID] == nil {
                 count += 1
             }
         }

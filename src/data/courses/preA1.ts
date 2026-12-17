@@ -501,7 +501,7 @@ export const PRE_A1_COURSE: CourseStage = {
           listenQuestion: '第一遍听：林捡到的名牌究竟是达尼的还是大卫的？',
           activeVocab: [
             vocab('זֶה שֶׁלְּךָ?', 'ze shelcha?', '这是你的吗？（问男性）'),
-            vocab('דָּוִד', 'David', '大卫'),
+            vocab('דָּוִד', 'David', '大卫', 'david'),
           ],
           receptiveVocab: [vocab('מָה כָּתוּב שָׁם?', 'ma katuv sham?', '上面写着什么？')],
           recycledVocab: [
@@ -828,7 +828,7 @@ export const PRE_A1_COURSE: CourseStage = {
           listenQuestion: '第一遍听：诺娅有钢笔/圆珠笔吗？她借给了林什么？',
           activeVocab: [
             vocab('עֵט', 'et', '笔', 'et'),
-            vocab('עִפָּרוֹן', 'iparon', '铅笔'),
+            vocab('עִפָּרוֹן', 'iparon', '铅笔', 'iparon'),
             vocab('אֵין לִי', 'ein li', '我没有'),
           ],
           receptiveVocab: [vocab('בְּכֵיף', 'bekeif', '不客气 / 乐意效劳')],
@@ -995,8 +995,8 @@ export const PRE_A1_COURSE: CourseStage = {
             '听辨独立报数 אַחַת、שְׁתַּיִם、שָׁלוֹשׁ、אַרְבַּע、חָמֵשׁ、שֵׁשׁ、שֶׁבַע、שְׁמוֹנֶה、תֵּשַׁע、עֶשֶׂר。开口先用自己的号码。',
           listenQuestion: '第一遍听：林手里拿的是几号卡？七号又是谁？',
           activeVocab: [
-            vocab('שֵׁשׁ', 'shesh', '六'),
-            vocab('שֶׁבַע', 'sheva', '七'),
+            vocab('שֵׁשׁ', 'shesh', '六', 'shesh'),
+            vocab('שֶׁבַע', 'sheva', '七', 'sheva'),
             vocab('מִסְפָּר', 'mispar', '号码 / 数字', 'mispar'),
           ],
           receptiveVocab: [vocab('עַכְשָׁו', 'achshav', '现在', 'achshav')],
@@ -1337,7 +1337,7 @@ export const PRE_A1_COURSE: CourseStage = {
           speakingFocus: '主动用 בֹּקֶר טוֹב（早上好）。复用饮品、接受与婉拒。',
           listenQuestion: '第一遍听：诺娅平时喝茶，今天早上她想喝什么？',
           activeVocab: [
-            vocab('בֹּקֶר טוֹב', 'boker tov', '早上好'),
+            vocab('בֹּקֶר טוֹב', 'boker tov', '早上好', 'boker-tov'),
             vocab('הַיּוֹם', 'hayom', '今天', 'hayom'),
           ],
           receptiveVocab: [vocab('כָּרָגִיל', 'karagil', '跟平时一样')],
@@ -1383,7 +1383,7 @@ export const PRE_A1_COURSE: CourseStage = {
           speakingFocus: '主动用 עֶרֶב טוֹב（晚上好）、הַיּוֹם（今天）、מָחָר（明天）。分清眼前的问候和将来的约定。',
           listenQuestion: '第一遍听：聚会到底是在今天、明天早上，还是明天晚上？',
           activeVocab: [
-            vocab('עֶרֶב טוֹב', 'erev tov', '晚上好'),
+            vocab('עֶרֶב טוֹב', 'erev tov', '晚上好', 'erev-tov'),
             vocab('מָחָר', 'machar', '明天', 'machar'),
             vocab('לְהִתְרָאוֹת מָחָר', 'lehitra’ot machar', '明天见'),
           ],

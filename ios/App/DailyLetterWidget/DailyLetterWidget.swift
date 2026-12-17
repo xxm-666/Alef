@@ -12,7 +12,11 @@ struct AlefWidgets: WidgetBundle {
 }
 
 private enum WidgetVocabulary {
-    static let words: [StudyWidgetWord] = {
+    static var availableWords: [StudyWidgetWord] {
+        StudyWidgetWords.dailyCandidates(in: words, hasFullAccess: StudyWidgetWords.hasFullAccess)
+    }
+
+    private static let words: [StudyWidgetWord] = {
         guard let url = Bundle.main.url(forResource: "widget-words", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let words = try? JSONDecoder().decode([StudyWidgetWord].self, from: data) else { return [] }
@@ -45,7 +49,7 @@ private struct LearnedWordProvider: TimelineProvider {
             return dates.map { WordEntry(date: $0, word: nil, sharingAvailable: false) }
         }
         let words = StudyWidgetWords.candidates(for: StudyWidgetWords.readIDs(from: snapshot),
-                                               in: WidgetVocabulary.words)
+                                               in: WidgetVocabulary.availableWords)
         return dates.map { date in
             WordEntry(date: date, word: StudyWidgetWords.word(on: date, from: words))
         }
@@ -56,6 +60,7 @@ private struct LearnedWordWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: StudyWidgetWords.kind, provider: LearnedWordProvider()) { entry in
             LearnedWordWidgetView(entry: entry)
+                .environment(\.locale, Locale(identifier: StudyWidgetWords.preferredLanguageCode))
         }
         .configurationDisplayName("Alef · 已学单词")
         .description("每两小时轮换一个学过的希伯来语单词。点按可打开单词详情。")
@@ -106,7 +111,7 @@ private struct WordProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (WordEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : entry(on: .now))
+        completion(context.isPreview ? placeholder(in: context) : entry(on: .now, words: WidgetVocabulary.availableWords))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WordEntry>) -> Void) {
@@ -114,11 +119,11 @@ private struct WordProvider: TimelineProvider {
         let now = Date.now
         let today = calendar.startOfDay(for: now)
         let future = (1...7).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
-        completion(Timeline(entries: ([now] + future).map { entry(on: $0) }, policy: .atEnd))
+        let words = WidgetVocabulary.availableWords
+        completion(Timeline(entries: ([now] + future).map { entry(on: $0, words: words) }, policy: .atEnd))
     }
 
-    private func entry(on date: Date) -> WordEntry {
-        let words = WidgetVocabulary.words
+    private func entry(on date: Date, words: [StudyWidgetWord]) -> WordEntry {
         guard !words.isEmpty else { return WordEntry(date: date, word: nil) }
         let index = DailyLetter.rotationIndex(on: date, count: words.count, calendar: Calendar(identifier: .gregorian))
         return WordEntry(date: date, word: words[index])
@@ -127,13 +132,14 @@ private struct WordProvider: TimelineProvider {
 
 private struct DailyWordWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "AlefDailyWord", provider: WordProvider()) { entry in
+        StaticConfiguration(kind: StudyWidgetWords.dailyKind, provider: WordProvider()) { entry in
             StudyWidgetWordCard(word: entry.word, title: "每日单词", emptyMessage: "打开词库")
+                .environment(\.locale, Locale(identifier: StudyWidgetWords.preferredLanguageCode))
                 .containerBackground(for: .widget) { DailyLetterBackground() }
                 .widgetURL(entry.word.flatMap { StudyWidgetRoute.word($0.id).url } ?? StudyWidgetRoute.tab(.words).url)
         }
         .configurationDisplayName("Alef · 每日单词")
-        .description("每天从完整词库展示一个希伯来语单词，点按可打开单词详情。")
+        .description("每天从可用词库展示一个希伯来语单词，点按可打开单词详情。")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

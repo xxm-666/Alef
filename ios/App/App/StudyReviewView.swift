@@ -83,17 +83,13 @@ struct StudyReviewOverview {
         words = dueWords
         letters = dueLetters
 
-        let expressionSchedule = progress.expressionSchedule
-        let scheduledExpressions = expressionSchedule.compactMap { id, schedule -> (StudyCourseExpression, ReviewSchedule)? in
-            guard let expression = content.expressionsByID[id] else { return nil }
-            return (expression, schedule)
-        }
+        let scheduledExpressions = content.scheduledExpressions(in: progress)
         let dueExpressions = scheduledExpressions.filter { $0.1.isDue(at: date) }.sorted {
             ($0.1.nextReviewAt, $0.0.id) < ($1.1.nextReviewAt, $1.0.id)
         }
         expressions = dueExpressions.map { $0.0 }
 
-        let reviews = content.words.compactMap { wordSchedule[$0.id] }
+        let reviews = content.uniqueWords.compactMap { wordSchedule[$0.studyID] }
             + content.letters.compactMap { letterSchedule[$0.id] }
             + scheduledExpressions.map { $0.1 }
         completed = reviews.filter { schedule in
@@ -103,7 +99,7 @@ struct StudyReviewOverview {
 
         let spellingIDs = Set(progress.wordMistakes.lazy.filter { $0.kind == .spelling }.map(\.wordID))
         func kind(for word: StudyWord) -> StudyReviewBatch.Kind {
-            spellingIDs.contains(word.id) ? .spelling : .meaning
+            spellingIDs.contains(word.studyID) ? .spelling : .meaning
         }
         let dueLetterIDs = Set(dueLetters.map(\.id))
         let dueWordIDs = Set(dueWords.map(\.id))
@@ -118,7 +114,7 @@ struct StudyReviewOverview {
             savedBatch = nil
         }
 
-        let firstWordDate = dueWords.first.flatMap { wordSchedule[$0.id]?.reviewDate }
+        let firstWordDate = dueWords.first.flatMap { wordSchedule[$0.studyID]?.reviewDate }
         let firstLetterDate = dueLetters.first.flatMap { letterSchedule[$0.id]?.reviewDate }
         if let first = dueExpressions.first, first.1.reviewDate <= min(firstWordDate ?? .distantFuture, firstLetterDate ?? .distantFuture) {
             nextBatch = StudyReviewBatch(kind: .expressions, itemIDs: expressions.prefix(StudyReviewBatch.limit).map(\.id))
@@ -223,12 +219,14 @@ struct StudyTodayReviewView: View {
 }
 
 struct StudyReviewBatchView: View {
+    @Environment(StudyProgress.self) private var progress
     let content: StudyContent
     let batch: StudyReviewBatch
 
     var body: some View {
         if batch.kind == .expressions {
-            StudyExpressionReviewView(expressions: batch.itemIDs.compactMap { content.expressionsByID[$0] })
+            let cards = batch.itemIDs.compactMap { content.reviewExpression($0, in: progress) }
+            StudyExpressionReviewView(expressions: cards)
         } else if batch.kind == .letters {
             let letters = batch.itemIDs.compactMap { id in content.letters.first { $0.id == id } }
             LetterReviewView(letters: letters, allLetters: content.letters)
@@ -246,6 +244,7 @@ private struct StudyExpressionReviewView: View {
     @State private var audioScope = UUID()
     @State private var position = 0
     @State private var revealed = false
+    @State private var questionSchedule: ReviewSchedule?
     let expressions: [StudyCourseExpression]
 
     var body: some View {
@@ -279,7 +278,8 @@ private struct StudyExpressionReviewView: View {
                                 guard revealed, expressions.indices.contains(position),
                                       expressions[position].id == card.id else { return }
                                 audio.stop(scope: audioScope)
-                                progress.completeExpressionReview(card.id, grade: grade)
+                                _ = progress.submitDueReview(card.reviewID, kind: card.reviewKind,
+                                                             expected: questionSchedule, grade: grade)
                                 revealed = false
                                 position += 1
                             } label: {
@@ -301,6 +301,14 @@ private struct StudyExpressionReviewView: View {
                     Button("完成") { dismiss() }.buttonStyle(StudyButtonStyle(prominent: true))
                 }
             }
+        }
+        .onChange(of: position, initial: true) { _, index in
+            var next = index
+            while expressions.indices.contains(next), expressions[next].schedule(in: progress)?.isDue != true {
+                next += 1
+            }
+            questionSchedule = expressions.indices.contains(next) ? expressions[next].schedule(in: progress) : nil
+            if next != index { position = next }
         }
         .studyDetail("课程表达", showsTabBar: false)
     }

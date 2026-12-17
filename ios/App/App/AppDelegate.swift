@@ -57,8 +57,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         do {
             let content = try StudyContent.load(localeCode: StudyProgress.savedLocaleCode())
             let progress = StudyProgress(letterIDs: Set(content.letters.map(\.id)),
-                                         wordIDs: Set(content.words.map(\.id)),
-                                         retiredWordIds: content.retiredWordIds)
+                                         wordIDs: Set(content.uniqueWords.map(\.studyID)),
+                                         retiredWordIds: content.studyWordRedirects)
             self.progress = progress
             progress.widgetRequest = connectionOptions.urlContexts.lazy
                 .compactMap { StudyWidgetRoute(url: $0.url) }.first

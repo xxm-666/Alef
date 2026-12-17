@@ -1,6 +1,7 @@
 import AVFAudio
 import CryptoKit
 import Foundation
+import Observation
 import UserNotifications
 import XCTest
 @testable import App
@@ -113,6 +114,37 @@ final class StudyCourseAudioStorageTests: XCTestCase {
 
         try FileManager.default.removeItem(at: storage.clipURL(unitID: job.unitID, offer: offer, name: name))
         XCTAssertNil(storage.installedPacks()[job.unitID])
+    }
+
+    func testAudioCleanupRejectsStaleInstallButAllowsNewDownload() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storage = StudyCourseAudioStorage(directory: directory.appendingPathComponent("audio"))
+        let delegateCopy = storage
+        let clip = Data([0xff, 0xfb, 0x90, 0xc0])
+        let name = hash(clip) + ".mp3"
+        let data = try pack(text: "שלום", filename: name, clip: clip)
+        let archive = directory.appendingPathComponent("download")
+        try data.write(to: archive)
+        let offer = StudyCourseAudioOffer(bytes: data.count, sha256: hash(data), recordingCount: 1)
+        let job = StudyCourseAudioJob(unitID: "c1-u01", offer: offer)
+        let oldGeneration = delegateCopy.generation
+        try storage.save(job, for: 7)
+        _ = try delegateCopy.install(job, from: archive, generation: oldGeneration)
+        try storage.removeAll()
+        XCTAssertNotEqual(delegateCopy.generation, oldGeneration)
+        XCTAssertThrowsError(try delegateCopy.install(job, from: archive, generation: oldGeneration)) {
+            XCTAssertTrue($0 is CancellationError)
+        }
+        XCTAssertTrue(StudyCourseAudioStorage(directory: storage.directory).installedPacks().isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storage.clipURL(unitID: job.unitID, offer: offer, name: name).path))
+        try storage.save(job, for: 7)
+        delegateCopy.clearJob(7, generation: oldGeneration)
+        let url = URL(string: "https://example.com/\(offer.filename(for: job.unitID))")
+        XCTAssertNotNil(storage.job(for: 7, requestURL: url))
+        _ = try delegateCopy.install(job, from: archive, generation: storage.generation)
+        XCTAssertEqual(storage.installedPacks()[job.unitID]?.offer, offer)
     }
 
     func testStorageRemoveAllClearsAllPacksAndMissingUnitIsSafe() throws {
@@ -355,8 +387,99 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(batch?.itemIDs, [current])
     }
 
+    func testAliasesShareMasteryFavoritesAndOptionsWithoutChangingTopicText() throws {
+        let content = try StudyContent.load()
+        let alias = try XCTUnwrap(content.word(for: "pack_coll_betach"))
+        let primary = try XCTUnwrap(content.word(for: "betach"))
+        XCTAssertNotEqual(alias.id, primary.id)
+        XCTAssertEqual(alias.studyID, primary.id)
+        let learner = StudyProgress(defaults: defaults, wordIDs: Set(content.uniqueWords.map(\.studyID)),
+                                    retiredWordIds: content.studyWordRedirects)
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        learner.setDailyVocabularyPack("pack_beginner", words: [alias, primary], date: start)
+        XCTAssertEqual(learner.dailyVocabulary.groups.flatMap(\.wordIds), [primary.id])
+        learner.setWord(alias.id, mastery: .mastered, date: start)
+        learner.toggleFavorite(alias.id)
+        XCTAssertEqual(learner.favorites, [primary.id])
+        XCTAssertEqual(learner.effectiveWordMastery(primary.id, at: start), .mastered)
+        XCTAssertEqual(learner.effectiveWordMastery(alias.id, at: start), .mastered)
+        XCTAssertEqual(learner.schedule.count, 1)
+        XCTAssertEqual(content.dueWords(in: learner, at: .distantFuture).map(\.id), [primary.id])
+        XCTAssertFalse(content.distractors(for: primary, listening: false).contains { $0.studyID == primary.id })
+        XCTAssertFalse(content.distractors(for: alias, listening: true).contains { $0.studyID == primary.id })
+        for pack in content.wordPacks(in: learner) where pack.kind == .words {
+            let ids = content.dailyVocabularyWords(in: learner, packId: pack.id).map(\.studyID)
+            XCTAssertEqual(ids.count, Set(ids).count, pack.id)
+        }
+    }
+
+    func testAliasMigrationPrefersVersionAndRetainsSplitLegacyDataAndActiveGroups() throws {
+        let primary = "betach", alias = "pack_coll_betach"
+        let key = "alef.wordSrs.v1", levels = "alef.wordMastery.v1"
+        let encoder = JSONEncoder()
+        let decoder = JSONDecoder()
+        let earlier = ReviewSchedule(nextReviewAt: 1_700_086_400_000, intervalDays: 1)
+        let later = ReviewSchedule(nextReviewAt: 1_700_172_800_000, intervalDays: 1)
+        let plan = DailyVocabularyPlan(day: "2026-11-10", groups: [
+            DailyVocabularyGroup(wordIds: [primary]),
+            DailyVocabularyGroup(wordIds: [alias, "shalom"], studied: 2, choices: .init(wordCount: 2))
+        ])
+        var source = [
+            key: try encoder.encode([primary: earlier, alias: later]),
+            levels: try encoder.encode([primary: Mastery.learning, alias: .mastered]),
+            DailyVocabularyPlan.storageKey: try encoder.encode(plan)
+        ]
+        func normalized() -> [String: Data] {
+            StudyProgress.normalizedWordIDs(in: source, redirects: [alias: primary])
+        }
+        let migrated = normalized()
+        XCTAssertEqual(try decoder.decode([String: ReviewSchedule].self, from: XCTUnwrap(migrated[key])), [primary: later])
+        let saved = try decoder.decode(DailyVocabularyPlan.self, from: XCTUnwrap(migrated[DailyVocabularyPlan.storageKey]))
+        XCTAssertTrue(saved.isValid)
+        XCTAssertEqual(saved.groups.first?.wordIds, [primary, "shalom"])
+        XCTAssertEqual(saved.groups.first?.choices, plan.groups.last?.choices)
+        source[StudySyncMerger.itemVersionsKey] = try encoder.encode([key: [primary: 12, alias: 8]])
+        XCTAssertEqual(try decoder.decode([String: ReviewSchedule].self, from: XCTUnwrap(normalized()[key])), [primary: earlier])
+        source[StudySyncMerger.itemVersionsKey] = nil
+        source[key] = try encoder.encode([primary: earlier])
+        source[levels] = try encoder.encode([alias: Mastery.learning])
+        let combined = normalized()
+        XCTAssertEqual(try decoder.decode([String: Mastery].self, from: XCTUnwrap(combined[levels])), [primary: .learning])
+        XCTAssertEqual(try decoder.decode([String: ReviewSchedule].self, from: XCTUnwrap(combined[key])), [primary: earlier])
+    }
+
+    func testOldAliasSnapshotCannotReviveClearedReviewOrFavorite() throws {
+        let oldID = "pack_coll_yofi"
+        let id = "yofi"
+        let date = makeDate(year: 2026, month: 11, day: 1)
+        progress.setWord(oldID, mastery: .mastered, date: date)
+        progress.toggleFavorite(oldID)
+        let old = try progress.encodeSyncDocument(entries: progress.syncSnapshot(), updatedAt: progress.localUpdatedAt)
+        let current = StudyProgress(defaults: defaults, wordIDs: [id], retiredWordIds: [oldID: id])
+        XCTAssertEqual(current.favorites, [id])
+        current.setWord(id, mastery: .unlearned, date: date.addingTimeInterval(60))
+        current.toggleFavorite(id)
+        for _ in 0..<2 {
+            let result = try StudySyncMerger.prepare(local: current.syncSnapshot(), localTime: current.localUpdatedAt,
+                                                     remoteData: old, redirects: current.wordIDRedirects, now: date)
+            XCTAssertNotNil(result.upload)
+            current.applySyncedEntries(result.entries, updatedAt: result.updatedAt)
+            XCTAssertNil(current.schedule[id])
+            XCTAssertEqual(current.effectiveWordMastery(id), .unlearned)
+            XCTAssertTrue(current.favorites.isEmpty)
+            let versions = try JSONDecoder().decode([String: [String: Int64]].self,
+                from: XCTUnwrap(result.entries[StudySyncMerger.itemVersionsKey]))
+            for key in ["alef.wordSrs.v1", "alef.favoriteWords.v1"] {
+                XCTAssertNil(versions[key]?[oldID])
+                XCTAssertNotNil(versions[key]?[id])
+            }
+        }
+    }
+
     func testFreeEditionKeepsTheCompleteBeginnerPathAndPreservesPaidStudyData() throws {
         let content = try StudyContent.load()
+        progress = StudyProgress(defaults: defaults, wordIDs: Set(content.uniqueWords.map(\.studyID)),
+                                 retiredWordIds: content.studyWordRedirects)
         let free = content.edition(hasFullAccess: false)
         let freeWordIDs = Set(free.words.map(\.id))
         let paidPack = try XCTUnwrap(content.wordPack(id: "cat_news"))
@@ -385,8 +508,8 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progress.dailyVocabularyPackId, paidPack.id)
 
         progress.setWord(paidWord.id, mastery: .learning, date: date.addingTimeInterval(-172_800))
-        XCTAssertFalse(free.dueWords(in: progress, at: date).contains { $0.id == paidWord.id })
-        XCTAssertTrue(free.edition(hasFullAccess: true).dueWords(in: progress, at: date).contains { $0.id == paidWord.id })
+        XCTAssertFalse(free.dueWords(in: progress, at: date).contains { $0.studyID == paidWord.studyID })
+        XCTAssertTrue(free.edition(hasFullAccess: true).dueWords(in: progress, at: date).contains { $0.studyID == paidWord.studyID })
     }
 
     func testRainyTransferKeepsTheCurrentQuestionAfterMistakesAndCompletesInOrder() {
@@ -560,6 +683,32 @@ final class AlefCoreTests: XCTestCase {
         progress.completeReview("shalom", grade: .good, date: day5)
         XCTAssertEqual(progress.statistics.totalReviews, 3)
         XCTAssertEqual(progress.statistics.streakDays, 1)
+    }
+
+    func testStaleDueReviewsAndAdjustmentsDoNotOverrideNewerSchedules() throws {
+        let date = makeDate(year: 2026, month: 11, day: 1)
+        progress.completeReview("shalom", grade: .good, date: date)
+        progress.completeLetterReview("bet", grade: .good, date: date)
+        let word = try XCTUnwrap(progress.schedule["shalom"])
+        let letter = try XCTUnwrap(progress.letterSchedule["bet"])
+        let due = max(word.reviewDate, letter.reviewDate)
+        XCTAssertTrue(progress.submitDueReview("shalom", kind: .meaning, expected: word, grade: .good, date: due))
+        XCTAssertTrue(progress.submitDueReview("bet", kind: .letters, expected: letter, grade: .good, date: due))
+        let wordAfter = try XCTUnwrap(progress.schedule["shalom"])
+        let letterAfter = try XCTUnwrap(progress.letterSchedule["bet"])
+        let total = progress.statistics.totalReviews
+        XCTAssertEqual(wordAfter.intervalDays, 7)
+        XCTAssertFalse(progress.submitDueReview("shalom", kind: .spelling, expected: word, grade: .good,
+                                               date: due.addingTimeInterval(12)))
+        XCTAssertFalse(progress.submitDueReview("bet", kind: .letters, expected: letter, grade: .again,
+                                               date: letterAfter.reviewDate))
+        XCTAssertFalse(progress.adjustLetterReview("bet", base: nil, grade: .again, date: date))
+        XCTAssertEqual(progress.statistics.totalReviews, total)
+        XCTAssertEqual(progress.schedule["shalom"], wordAfter)
+        XCTAssertEqual(progress.letterSchedule["bet"], letterAfter)
+        XCTAssertTrue(progress.adjustLetterReview("bet", base: letter, grade: .hard, date: due))
+        XCTAssertNotEqual(progress.letterSchedule["bet"], letterAfter)
+        XCTAssertEqual(progress.statistics.totalReviews, total)
     }
 
     func testWordReviewAutomaticallyShortensIntervalsAfterMisses() {
@@ -1060,7 +1209,8 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertTrue(changes.contains(ReminderPreferences.storageKey))
 
         target.applyBackup(preview)
-        XCTAssertEqual(target.schedule["shalom"]?.intervalDays, 3)
+        XCTAssertEqual(target.schedule["shalom"], progress.schedule["shalom"])
+        XCTAssertEqual(target.schedule["shalom"]?.intervalDays, ReviewSchedule.rememberedIntervalDays)
         XCTAssertEqual(target.letterSchedule["alef"]?.intervalDays, 5)
         XCTAssertEqual(target.reminderPreferences, ReminderPreferences(enabled: true, hour: 9, minute: 30, onlyWhenDue: true))
 
@@ -1274,6 +1424,27 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertThrowsError(try StudyAITranscript(text: " ", expected: "שלום"))
     }
 
+    func testTranscriptAcceptsOnlyPromptSpecificApprovedSpellings() throws {
+        let content = try StudyContent.load()
+        func check(_ expected: String, _ unpointed: String, alternate: [String] = []) throws {
+            let comparison = try StudyAITranscript(text: unpointed, expected: expected,
+                                                   acceptedSpellings: [unpointed] + alternate)
+            XCTAssertTrue(comparison.isExactMatch, expected)
+            XCTAssertEqual(comparison.wordAccuracyScore, 100, expected)
+        }
+        for word in content.words {
+            try check(word.hebrew, word.hebrewUnpointed, alternate: word.alternateSpellings ?? [])
+        }
+        for phrase in content.phrases { try check(phrase.hebrew, phrase.hebrewUnpointed) }
+        for sentence in content.readings.flatMap(\.sentences) { try check(sentence.hebrew, sentence.unpointed) }
+        for transcript in ["חודש", "חודש טוב טוב", "טוב חודש"] {
+            let comparison = try StudyAITranscript(text: transcript, expected: "חֹדֶשׁ טוב",
+                                                   acceptedSpellings: ["חודש טוב"])
+            XCTAssertFalse(comparison.isExactMatch)
+        }
+        XCTAssertFalse(try StudyAITranscript(text: "היא", expected: "הוא", acceptedSpellings: ["הוא"]).isExactMatch)
+    }
+
     func testASRRejectsSimilarWordsWithDifferentMeanings() throws {
         for (spoken, expected) in [("הוא", "הִיא"), ("מחר", "מְחִיר"), ("ספר", "סוֹפֵר"),
                                    ("שבע", "שָׁבוּעַ"), ("מוכרים", "מורים"), ("כותבים", "כואבים")] {
@@ -1468,6 +1639,18 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(StudyWidgetWords.word(on: dates[2], from: [candidates[1]]), candidates[1])
     }
 
+    func testDailyWidgetIncludesOnlyWordsAvailableInTheCurrentEdition() throws {
+        let content = try StudyContent.load()
+        let free = content.edition(hasFullAccess: false)
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "widget-words", withExtension: "json", subdirectory: "StudyAssets"))
+        let vocabulary = try JSONDecoder().decode([StudyWidgetWord].self, from: Data(contentsOf: url))
+        let freeCandidates = StudyWidgetWords.dailyCandidates(in: vocabulary, hasFullAccess: false)
+        XCTAssertEqual(Set(freeCandidates.map(\.id)), Set(free.words.map(\.id)))
+        XCTAssertTrue(freeCandidates.allSatisfy { free.word(for: $0.id) != nil })
+        XCTAssertEqual(StudyWidgetWords.dailyCandidates(in: vocabulary, hasFullAccess: true).map(\.id),
+                       content.words.map(\.id))
+    }
+
     func testLearnedWidgetSnapshotCanUpdateAndClearAcrossProcesses() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: file) }
@@ -1574,7 +1757,7 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(trigger?.repeats, false)
         XCTAssertEqual(trigger?.dateComponents.day, 24)
         XCTAssertEqual(trigger?.dateComponents.hour, 20)
-        XCTAssertEqual(request?.content.title, "Alef · 有 1 项复习已到期")
+        XCTAssertEqual(request?.content.title, studyL10n("Alef · 有 %lld 项复习已到期", 1))
         XCTAssertEqual(request?.identifier, StudyReminderManager.dailyReminderIdentifier)
 
         let late = StudyReminderReviews(wordDates: [tomorrow.addingTimeInterval(60)], letterDates: [])
@@ -1597,12 +1780,32 @@ final class AlefCoreTests: XCTestCase {
         let manager = StudyReminderManager(center: mock)
         await manager.sync(preferences: dueOnly, reviews: reviews, now: now, calendar: gregorianUtc)
         XCTAssertEqual(manager.nextScheduledDate, tomorrow)
-        XCTAssertEqual(mock.addedRequests.count, 1)
+        XCTAssertEqual(mock.addedRequests.map(\.identifier), StudyReminderManager.reminderIdentifiers)
+        XCTAssertEqual(Set(mock.addedRequests.map(\.identifier)).count, 7)
+        let triggers = mock.addedRequests.compactMap { $0.trigger as? UNCalendarNotificationTrigger }
+        XCTAssertTrue(triggers.allSatisfy { !$0.repeats })
+        XCTAssertEqual(triggers.compactMap { $0.dateComponents.day }, Array(24...30))
+        XCTAssertEqual(mock.addedRequests[1].content.title, studyL10n("Alef · 有 %lld 项复习已到期", 2))
 
         await manager.sync(preferences: disabled, reviews: reviews, now: now, calendar: gregorianUtc)
         XCTAssertNil(manager.nextScheduledDate)
-        XCTAssertEqual(mock.removedIdentifiers.count, 1)
-        XCTAssertEqual(mock.addedRequests.count, 1)
+        XCTAssertEqual(mock.removedIdentifiers, [StudyReminderManager.reminderIdentifiers])
+        XCTAssertEqual(mock.addedRequests.count, 7)
+
+        let expressionOnly = StudyReminderReviews(wordDates: [], letterDates: [], expressionDates: [now])
+        await manager.sync(preferences: dueOnly, reviews: expressionOnly, now: now, calendar: gregorianUtc)
+        XCTAssertEqual(mock.addedRequests.count, 14)
+        XCTAssertEqual(mock.addedRequests.last?.content.body, studyL10n("其中有 %lld 条课程表达，试着凭记忆说出来。", 1))
+        await manager.sync(preferences: dueOnly, reviews: noReviews, now: now, calendar: gregorianUtc)
+        XCTAssertNil(manager.nextScheduledDate)
+        XCTAssertEqual(mock.removedIdentifiers.last, StudyReminderManager.reminderIdentifiers)
+        await manager.sync(preferences: daily, reviews: noReviews, now: now, calendar: gregorianUtc)
+        XCTAssertEqual(mock.addedRequests.count, 15)
+        XCTAssertEqual(mock.removedIdentifiers.last, Array(StudyReminderManager.reminderIdentifiers.dropFirst()))
+        mock.status = .denied
+        await manager.sync(preferences: dueOnly, reviews: reviews, now: now, calendar: gregorianUtc)
+        XCTAssertNil(manager.nextScheduledDate)
+        XCTAssertEqual(mock.removedIdentifiers.last, StudyReminderManager.reminderIdentifiers)
     }
 
     func testP1ContentDecodingAndRootFamilies() throws {
@@ -1619,7 +1822,7 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertGreaterThan(families.count, 50)
         XCTAssertTrue(families.contains { $0.words.count == 1 })
         XCTAssertEqual(Set(families.flatMap { $0.words.map(\.id) }),
-                       Set(content.words.filter { $0.root?.isEmpty == false }.map(\.id)))
+                       Set(content.uniqueWords.filter { $0.root?.isEmpty == false }.map(\.id)))
         for family in families {
             XCTAssertEqual(content.words(withRoot: family.root).map(\.id), family.words.map(\.id))
         }
@@ -1903,6 +2106,132 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertNotNil(progress.letterSchedule["alef"])
     }
 
+    func testCrossDaySyncKeepsStartedGroupsFirstAndDoesNotReviveCompletedWork() throws {
+        let key = DailyVocabularyPlan.storageKey
+        let group = DailyVocabularyGroup(wordIds: ["a", "b", "c", "d", "e"], studied: 3)
+        let yesterday = DailyVocabularyPlan(day: "2026-11-09", groups: [group])
+        let today = DailyVocabularyPlan(day: "2026-11-10", groups: [
+            DailyVocabularyGroup(wordIds: ["f", "g"]), DailyVocabularyGroup(wordIds: ["h", "i"])
+        ])
+        func merge(_ a: DailyVocabularyPlan, _ b: DailyVocabularyPlan) throws -> DailyVocabularyPlan {
+            let merged = StudySyncMerger.merge(local: [key: try JSONEncoder().encode(a)],
+                remote: [key: try JSONEncoder().encode(b)], localUpdatedAt: 10, remoteUpdatedAt: 10)
+            return try JSONDecoder().decode(DailyVocabularyPlan.self, from: XCTUnwrap(merged[key]))
+        }
+        let result = try merge(today, yesterday)
+        XCTAssertTrue(result.isValid)
+        XCTAssertEqual(result.groups, [group, today.groups[0]])
+        XCTAssertEqual(try merge(yesterday, today), result)
+        XCTAssertEqual(try merge(result, yesterday), result)
+        var completed = yesterday
+        completed.groups[0].studied = group.wordIds.count
+        completed.groups[0].answers = group.wordIds.map { DailySpellingAnswer(input: $0, correct: true) }
+        let rolled = completed.plan(for: makeDate(year: 2026, month: 11, day: 10),
+                                    words: [], mastery: [:], schedule: [:])
+        XCTAssertTrue(try merge(rolled, yesterday).groups.isEmpty)
+        let continued = yesterday.plan(for: makeDate(year: 2026, month: 11, day: 10),
+                                       words: [], mastery: [:], schedule: [:])
+        XCTAssertTrue(try merge(continued, rolled).groups.isEmpty)
+        XCTAssertTrue(try merge(continued, completed).groups.isEmpty)
+        var retry = yesterday
+        retry.groups[0].practiceRound = 1
+        XCTAssertEqual(try merge(rolled, retry).groups, retry.groups)
+        let overlap = DailyVocabularyPlan(day: today.day, groups: [
+            DailyVocabularyGroup(wordIds: ["a"], studied: 1, answers: [.init(input: "a", correct: true)])
+        ])
+        let partial = try merge(overlap, yesterday)
+        XCTAssertTrue(partial.isValid)
+        XCTAssertEqual(partial.groups.last?.wordIds, ["b", "c", "d", "e"])
+        XCTAssertEqual(partial.groups.last?.studied, 2)
+        XCTAssertEqual(try merge(partial, yesterday), partial)
+    }
+
+    func testPartialDailyGroupKeepsChoiceAndSpellingProgress() throws {
+        let ids = ["a", "b", "c"]
+        var choices = DailyVocabularyChoices(wordCount: 3)
+        choices.answered = 4
+        choices.selectedWordID = "wrong"
+        let original = DailyVocabularyGroup(wordIds: ids, studied: 3, choices: choices)
+        let current = try XCTUnwrap(original.choiceWordID)
+        let kept = ids.indices.filter { $0 != choices.wordOrder[1][0] }
+        let partial = try XCTUnwrap(original.keeping(kept))
+        XCTAssertTrue(DailyVocabularyPlan(day: "2026-11-10", groups: [partial]).isValid)
+        XCTAssertEqual(partial.choiceWordID, current)
+        XCTAssertEqual(partial.choices?.answered, 2)
+        XCTAssertEqual(partial.choices?.selectedWordID, "wrong")
+        let spelling = DailyVocabularyGroup(wordIds: ids, studied: 3,
+            answers: [.init(input: "a", correct: true), .init(input: "wrong", correct: false)], feedbackPending: true)
+        let retained = try XCTUnwrap(spelling.keeping([1, 2]))
+        XCTAssertTrue(retained.feedbackPending)
+        XCTAssertEqual(retained.answers.map(\.input), ["wrong"])
+        XCTAssertFalse(try XCTUnwrap(spelling.keeping([0, 2])).feedbackPending)
+    }
+
+    func testRepeatedSyncComparesOverlappingWordsAfterGroupsSplit() throws {
+        let key = DailyVocabularyPlan.storageKey
+        let older = DailyVocabularyPlan(day: "2026-11-09", groups: [
+            DailyVocabularyGroup(wordIds: ["a", "b", "c"], studied: 3,
+                                 answers: [.init(input: "a", correct: true)])
+        ])
+        let newer = DailyVocabularyPlan(day: "2026-11-10", groups: [
+            DailyVocabularyGroup(wordIds: ["d", "e", "f", "c"], studied: 2),
+            DailyVocabularyGroup(wordIds: ["a", "g", "h", "b"], studied: 4,
+                                 answers: ["a", "g", "h"].map { .init(input: $0, correct: true) })
+        ])
+        func merge(_ a: DailyVocabularyPlan, _ b: DailyVocabularyPlan) throws -> DailyVocabularyPlan {
+            let merged = StudySyncMerger.merge(local: [key: try JSONEncoder().encode(a)],
+                remote: [key: try JSONEncoder().encode(b)], localUpdatedAt: 20, remoteUpdatedAt: 10)
+            return try JSONDecoder().decode(DailyVocabularyPlan.self, from: XCTUnwrap(merged[key]))
+        }
+        let result = try merge(newer, older)
+        XCTAssertTrue(result.isValid)
+        let carried = try XCTUnwrap(result.groups.first { $0.wordIds.contains("c") })
+        XCTAssertEqual(carried.wordIds, ["c"])
+        XCTAssertEqual(carried.studied, 1)
+        XCTAssertEqual(carried.choices?.answered, 3)
+        XCTAssertNil(carried.choiceStage)
+        XCTAssertEqual(try merge(result, newer), result)
+        XCTAssertEqual(try merge(result, older), result)
+    }
+
+    func testSyncedEntriesNotifyObserversOnceWithoutBumpingLocalRevision() throws {
+        let content = try StudyContent.load()
+        let lesson = try XCTUnwrap(content.loadCourseStage(code: "B2")?.allLessons.first)
+        let suite = "alef.remote.\(UUID())"
+        let otherDefaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { otherDefaults.removePersistentDomain(forName: suite) }
+        let other = StudyProgress(defaults: otherDefaults)
+        other.setCourseEvaluation(.hinted, for: lesson)
+        other.togglePinnedWordPack("cat_news")
+        other.write(["phrase-a"], for: "alef.native.phraseFavorites.v1")
+        let local = try XCTUnwrap(progress)
+        let revision = local.syncRevision
+        let signals = (0..<5).map { XCTestExpectation(description: "Changed key \($0)") }
+        withObservationTracking { _ = local.expressionSchedule } onChange: { signals[0].fulfill() }
+        withObservationTracking { _ = local.courseEvaluations } onChange: { signals[1].fulfill() }
+        withObservationTracking { _ = local.pinnedWordPackIds } onChange: { signals[2].fulfill() }
+        withObservationTracking { _ = content.reminderReviews(in: local) } onChange: { signals[3].fulfill() }
+        withObservationTracking {
+            let _: [String] = local.read("alef.native.phraseFavorites.v1", default: [])
+        } onChange: { signals[4].fulfill() }
+        let snapshot = other.syncSnapshot()
+        local.applySyncedEntries(snapshot, updatedAt: other.localUpdatedAt)
+        XCTAssertEqual(XCTWaiter.wait(for: signals, timeout: 0.1), .completed)
+        let repeated = XCTestExpectation(description: "No second invalidation")
+        repeated.isInverted = true
+        withObservationTracking { _ = local.expressionSchedule } onChange: { repeated.fulfill() }
+        local.applySyncedEntries(snapshot, updatedAt: other.localUpdatedAt)
+        other.toggleFavorite("shalom")
+        let remote = try other.encodeSyncDocument(entries: other.syncSnapshot(), updatedAt: other.localUpdatedAt)
+        let prepared = try StudySyncMerger.prepare(local: local.syncSnapshot(), localTime: local.localUpdatedAt,
+                                                   remoteData: remote, redirects: [:], now: .now)
+        XCTAssertTrue(prepared.localChanged)
+        local.applySyncedEntries(prepared.entries, updatedAt: prepared.updatedAt)
+        XCTAssertEqual(local.favorites, ["shalom"])
+        XCTAssertEqual(XCTWaiter.wait(for: [repeated], timeout: 0.01), .completed)
+        XCTAssertEqual(local.syncRevision, revision)
+    }
+
     func testDailySyncKeepsBothDevicesStartedGroupsAndUsesOnlySelectedPackForNewGroups() throws {
         let encoder = JSONEncoder()
         let planKey = DailyVocabularyPlan.storageKey
@@ -1946,10 +2275,13 @@ final class AlefCoreTests: XCTestCase {
         progress.write("pack_common", for: StudyProgress.dailyVocabularyPackKey)
         XCTAssertEqual(Set(content.wordPacks(in: progress).filter { $0.id == "pack_top2000" || $0.id == "pack_common" }.map(\.id)),
                        Set(["pack_top2000", "pack_common"]))
-        XCTAssertEqual(content.words(inPack: "pack_top2000").map(\.id),
-                       content.words.filter { ($0.frequencyRank ?? Int.max) <= 2_000 }.map(\.id))
+        let ranked = content.words.filter { ($0.frequencyRank ?? Int.max) <= 2_000 }
+        XCTAssertEqual(content.words(inPack: "pack_top2000", includingEquivalentEntries: true).map(\.id), ranked.map(\.id))
+        let uniqueRanked = content.words(inPack: "pack_top2000").map(\.studyID)
+        XCTAssertEqual(Set(uniqueRanked), Set(ranked.map(\.studyID)))
+        XCTAssertEqual(uniqueRanked.count, Set(uniqueRanked).count)
         XCTAssertEqual(Set(content.dailyVocabularyWords(in: progress).map(\.id)),
-                       Set(content.words.filter { $0.frequency == .common }.map(\.id)))
+                       Set(content.words.filter { $0.frequency == .common }.map(\.studyID)))
         preferences.selectedPackId = "cat_health"
         preferences.resetFilters()
         XCTAssertEqual(preferences.activePackId, "cat_health")
@@ -2177,6 +2509,7 @@ final class AlefCoreTests: XCTestCase {
         let first = makeDate(year: 2026, month: 11, day: 29)
         let later = makeDate(year: 2026, month: 11, day: 30)
         let linkedWords = Set(lesson.activeVocab.compactMap(\.wordId))
+        let reviewCount = linkedWords.count + Set(lesson.activeVocab.compactMap(\.expressionID)).count
         XCTAssertTrue(linkedWords.contains("shalom"))
 
         let initialReviewCount = progress.statistics.totalReviews
@@ -2184,7 +2517,7 @@ final class AlefCoreTests: XCTestCase {
         let schedule = progress.schedule
         let statistics = progress.statistics
         let mistakes = progress.wordMistakes
-        XCTAssertEqual(statistics.totalReviews, initialReviewCount + linkedWords.count)
+        XCTAssertEqual(statistics.totalReviews, initialReviewCount + reviewCount)
         XCTAssertNotNil(schedule["shalom"])
 
         progress.setCourseEvaluation(.independent, for: lesson, date: later)
@@ -2201,7 +2534,7 @@ final class AlefCoreTests: XCTestCase {
         progress.setCourseEvaluation(.repractice, for: lesson, recordsNewAttempt: true, date: later)
         XCTAssertEqual(progress.courseEvaluation(for: lesson.id), .repractice)
         XCTAssertNotEqual(progress.schedule["shalom"], schedule["shalom"])
-        XCTAssertEqual(progress.statistics.totalReviews, statistics.totalReviews + linkedWords.count)
+        XCTAssertEqual(progress.statistics.totalReviews, statistics.totalReviews + reviewCount)
 
         let retrySchedule = progress.schedule
         let retryStatistics = progress.statistics
@@ -2664,20 +2997,20 @@ final class AlefCoreTests: XCTestCase {
         let chinese = try StudyContent.load(localeCode: "zh-Hans")
         let english = try StudyContent.load(localeCode: "en")
         XCTAssertEqual(english.localeCode, "en")
-        XCTAssertEqual(chinese.expressionsByID.keys, english.expressionsByID.keys)
+        XCTAssertEqual(chinese.expressionPromptsByID.keys, english.expressionPromptsByID.keys)
         for content in [chinese, english] {
             var ids = Set<String>()
             for summary in content.courseCatalog {
                 let stage = try XCTUnwrap(content.loadCourseStage(code: summary.code))
                 for lesson in stage.allLessons {
                     for (index, item) in lesson.activeVocab.enumerated() {
-                        if item.wordId != nil || ["Pre-A1", "A1"].contains(stage.code) {
+                        if item.wordId != nil || item.practiceOnly == true {
                             XCTAssertNil(item.expressionID)
                             continue
                         }
                         let id = try XCTUnwrap(item.expressionID)
-                        XCTAssertTrue(ids.insert(id).inserted)
-                        let card = try XCTUnwrap(content.expressionsByID[id])
+                        ids.insert(id)
+                        let card = try XCTUnwrap(content.expressionPromptsByID[id]?.first { $0.lessonID == lesson.id })
                         XCTAssertEqual(card.lessonID, lesson.id)
                         XCTAssertEqual(card.index, index)
                         XCTAssertEqual(card.item, item)
@@ -2685,8 +3018,62 @@ final class AlefCoreTests: XCTestCase {
                 }
             }
             XCTAssertFalse(ids.isEmpty)
-            XCTAssertEqual(ids, Set(content.expressionsByID.keys))
+            XCTAssertEqual(ids, Set(content.expressionPromptsByID.keys))
         }
+    }
+
+    func testRepeatedIntroductoryExpressionUsesOneScheduleAndAnAttemptedLesson() throws {
+        let content = try StudyContent.load()
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "A1"))
+        let first = try XCTUnwrap(stage.allLessons.first { $0.id == "a1-21" })
+        let second = try XCTUnwrap(stage.allLessons.first { $0.id == "a1-22" })
+        let id = try XCTUnwrap(first.activeVocab.first { $0.unpointed == "מגירה" }?.expressionID)
+        XCTAssertTrue(second.activeVocab.contains { $0.expressionID == id })
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        progress.setCourseEvaluation(.independent, for: second, date: start)
+        XCTAssertEqual(content.reviewExpression(id, in: progress)?.lessonID, second.id)
+        let schedule = try XCTUnwrap(progress.expressionSchedule[id])
+        progress.setCourseEvaluation(.independent, for: first, date: start.addingTimeInterval(60))
+        XCTAssertEqual(progress.expressionSchedule[id], schedule)
+        XCTAssertEqual(content.scheduledExpressions(in: progress).filter { $0.0.id == id }.count, 1)
+    }
+
+    func testFreeCoursePromptsReuseWordSchedulesAndStayInTheirLesson() throws {
+        let full = try StudyContent.load()
+        let free = full.edition(hasFullAccess: false)
+        let stage = try XCTUnwrap(full.loadCourseStage(code: "Pre-A1"))
+        let lesson = try XCTUnwrap(stage.allLessons.first { $0.id == "pre-a1-18" })
+        let syllables = try XCTUnwrap(stage.allLessons.first { $0.id == "pre-a1-06" })
+        XCTAssertTrue(syllables.activeVocab.allSatisfy { $0.practiceOnly == true })
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        progress.setCourseEvaluation(.independent, for: syllables, date: start)
+        XCTAssertTrue(progress.expressionSchedule.isEmpty)
+        XCTAssertTrue(progress.schedule.isEmpty)
+        XCTAssertNil(free.word(for: "shulchan"))
+        XCTAssertNil(free.reviewExpression("word|shulchan", in: progress))
+        progress.setCourseEvaluation(.independent, for: lesson, date: start)
+        let word = try XCTUnwrap(progress.schedule["shulchan"])
+        let due = word.reviewDate
+        let freeReview = StudyReviewOverview(content: free, progress: progress, at: due)
+        let fullReview = StudyReviewOverview(content: full, progress: progress, at: due)
+        XCTAssertEqual(freeReview.dueCount, 2)
+        XCTAssertEqual(freeReview.dueCount, fullReview.dueCount)
+        XCTAssertEqual(freeReview.expressions.count, 2)
+        XCTAssertEqual(fullReview.words.map(\.id), ["shulchan"])
+        XCTAssertEqual(free.reminderReviews(in: progress).counts(dueAt: due).expressions, 2)
+        let card = try XCTUnwrap(freeReview.expressions.first { $0.item.wordId == "shulchan" })
+        XCTAssertEqual(card.lessonID, lesson.id)
+        XCTAssertTrue(progress.submitDueReview(card.reviewID, kind: card.reviewKind, expected: word, grade: .good, date: due))
+        XCTAssertEqual(StudyReviewOverview(content: full, progress: progress, at: due).dueCount, 1)
+        XCTAssertEqual(StudyReviewOverview(content: free, progress: progress, at: due).dueCount, 1)
+        XCTAssertNil(progress.expressionSchedule[card.id])
+
+        // A restored, unknown expression ID cannot create a second word review.
+        var restored = progress.expressionSchedule
+        restored[card.id] = word
+        progress.write(restored, for: StudyProgress.expressionScheduleKey)
+        XCTAssertEqual(StudyReviewOverview(content: free, progress: progress, at: due).dueCount, 1)
+        XCTAssertEqual(free.reminderReviews(in: progress).counts(dueAt: due).expressions, 1)
     }
 
     func testExpressionReviewsResumeAndRestoreWithoutRepeatingCompletedCards() throws {

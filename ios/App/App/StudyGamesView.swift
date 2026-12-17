@@ -113,9 +113,9 @@ private struct StudyGameSelection {
     }
 
     func words(_ items: [StudyWord]) -> [StudyWord] {
-        items.shuffled().sorted {
-            let first = rank($0.id, stageIDs: stageWordIDs, schedule: wordSchedule)
-            let second = rank($1.id, stageIDs: stageWordIDs, schedule: wordSchedule)
+        StudyContent.uniqueVocabulary(items).shuffled().sorted {
+            let first = rank($0.studyID, stageIDs: stageWordIDs, schedule: wordSchedule)
+            let second = rank($1.studyID, stageIDs: stageWordIDs, schedule: wordSchedule)
             if first != second { return first > second }
             return coreWordIDs.contains($0.id) && !coreWordIDs.contains($1.id)
         }

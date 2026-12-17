@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
+import { courseReviewKeys, freeVocabularyIDs, indexCourseReviews } from './course-reviews.mjs';
 import { extractDailyLetterIds, loadStudyContent, validateStudyContent } from './validate-content.mjs';
 import {
   SUPPORTED_CONTENT_LOCALES,
@@ -16,6 +17,56 @@ import { courseAudioTexts, createAudioPack, excludePublishedLibraryAudio, librar
   mergeAudioCatalog, topicWordAudioTexts } from './export-course-audio.mjs';
 
 const rootUrl = new URL('../', import.meta.url);
+
+test('iOS course review prompts cover each active item in both editions and languages', async () => {
+  const base = await loadStudyContent(rootUrl);
+  const english = applyLocaleOverlay(base, await loadLocaleOverlay(rootUrl, 'en'));
+  const free = freeVocabularyIDs(base);
+  const freePath = new Set(base.learningPath.flatMap(({ wordIds }) => wordIds));
+  assert.deepEqual(free, freeVocabularyIDs(english));
+  for (const word of base.words) {
+    assert.equal(free.has(word.id), word.difficulty === 'beginner' || freePath.has(word.id));
+    if (word.equivalentTo) assert.equal(free.has(word.id), free.has(word.equivalentTo), word.id);
+  }
+  const reviews = indexCourseReviews(base.courses, free);
+  const translated = indexCourseReviews(english.courses, free);
+  assert.deepEqual(courseReviewKeys(translated), courseReviewKeys(reviews));
+  const expectedKeys = new Set();
+  const byLesson = new Map();
+  for (const stage of base.courses) {
+    for (const unit of stage.units) {
+      for (const lesson of unit.lessons) {
+        byLesson.set(lesson.id, lesson);
+        lesson.activeVocab.forEach((item, index) => {
+          assert.equal([item.wordId, item.expressionID, item.practiceOnly].filter(Boolean).length, 1, lesson.id);
+          if (item.practiceOnly) {
+            assert.ok(['Pre-A1', 'A1'].includes(stage.code));
+            assert.match(item.unpointed, /^[א-ת]־?$/u);
+          } else if (!free.has(item.wordId)) {
+            expectedKeys.add(`${lesson.id}:${index}`);
+          }
+          if (item.expressionID && !['Pre-A1', 'A1'].includes(stage.code)) {
+            assert.equal(item.expressionID, `${lesson.id}|${item.hebrew.trim().normalize('NFC')}`);
+          }
+        });
+      }
+    }
+  }
+  for (const card of [...reviews.courseExpressions, ...reviews.courseWordPrompts]) {
+    assert.ok(expectedKeys.delete(`${card.lessonID}:${card.index}`));
+    assert.deepEqual(card.item, byLesson.get(card.lessonID).activeVocab[card.index]);
+  }
+  assert.deepEqual([...expectedKeys], []);
+  assert.ok(reviews.courseWordPrompts.some(({ lessonID, item }) => lessonID === 'pre-a1-18' && item.wordId === 'shulchan'));
+  const repeated = reviews.courseExpressions.filter(({ item }) => item.unpointed === 'מגירה');
+  assert.ok(repeated.length > 1);
+  assert.equal(new Set(repeated.map(({ item }) => item.expressionID)).size, 1);
+  const conflict = structuredClone(base.courses);
+  const lesson = conflict.find(({ code }) => code === 'A1').units.flatMap(({ lessons }) => lessons)
+    .find(({ id }) => id === 'a1-22');
+  lesson.activeVocab.find((item) => item.unpointed === 'מגירה').meaningZh = 'different sense';
+  assert.throws(() => indexCourseReviews(conflict, free), /Conflicting course expression/);
+});
 
 test('course audio packs preserve exact playback text and deduplicate identical MP3 bytes', async () => {
   const mp3 = await readFile(new URL('public/audio/he_530072a42045.mp3', rootUrl));

@@ -584,7 +584,7 @@ private struct StudyReminderSettingsView: View {
                     Divider()
                     Toggle(isOn: onlyWhenDueBinding) {
                         StudyRow(title: "仅在有到期复习时提醒", symbol: "calendar.badge.clock",
-                                 subtitle: "无到期单词或字母时不打扰", chevron: false)
+                                 subtitle: "单词、字母或课程表达到期后，每天提醒一次，最多预排 7 天。", chevron: false)
                     }
                     .tint(progress.theme.primaryButton)
                 }
@@ -883,21 +883,32 @@ private struct StudyDownloadedAudioView: View {
             titleVisibility: .visible
         ) {
             if let group = pendingGroupClear {
-                Button(studyL10n("清理本组（释放 %@）", Self.formatBytes(group.totalBytes)), role: .destructive) {
-                    let removed = courseAudio.remove(unitIDs: group.items.map(\.id))
-                    let freed = Self.formatBytes(group.totalBytes)
-                    if removed > 0 { expandedGroupIDs.remove(group.id) }
-                    feedbackIsError = removed == 0
-                    feedbackMessage = removed > 0
-                        ? studyL10n("已清理「%@」中的 %lld 个音频包（约 %@）。", group.title, removed, freed)
-                        : studyL10n("本组音频当前无法清理，请等待下载完成后再试。")
-                    pendingGroupClear = nil
-                }
+                Button(clearTitle(for: group), role: .destructive) { clear(group) }
             }
             Button("取消", role: .cancel) { pendingGroupClear = nil }
         } message: {
             Text("清理后可随时在对应课程或词库页面重新下载，不会影响学习进度。")
         }
+    }
+
+    private func clearTitle(for group: InstalledPackGroup) -> String {
+        let removable = group.items.filter { !courseAudio.isDownloading($0.id) }
+        let estimate = removable.reduce(Int64(0)) { $0 + $1.bytes }
+        return studyL10n("清理本组（预计释放 %@）", Self.formatBytes(estimate))
+    }
+
+    private func clear(_ group: InstalledPackGroup) {
+        let removed = courseAudio.remove(unitIDs: group.items.map(\.id))
+        let freed = Self.formatBytes(removed.bytes)
+        let remaining = group.items.count - removed.count
+        feedbackIsError = remaining > 0
+        if remaining == 0 {
+            expandedGroupIDs.remove(group.id)
+            feedbackMessage = studyL10n("已清理「%@」中的 %lld 个音频包（约 %@）。", group.title, removed.count, freed)
+        } else {
+            feedbackMessage = studyL10n("已清理 %lld 个音频包（约 %@），另有 %lld 个正在下载或未能删除。", removed.count, freed, remaining)
+        }
+        pendingGroupClear = nil
     }
 
     private func summaryPill(title: String, value: String) -> some View {
@@ -999,10 +1010,10 @@ private struct StudyDownloadedAudioView: View {
                                 .frame(width: 44, height: 44)
                         } else {
                             Button(role: .destructive) {
-                                let sizeText = Self.formatBytes(item.bytes)
                                 let removed = courseAudio.remove(unitIDs: [item.id])
-                                feedbackIsError = removed == 0
-                                feedbackMessage = removed > 0
+                                let sizeText = Self.formatBytes(removed.bytes)
+                                feedbackIsError = removed.count == 0
+                                feedbackMessage = removed.count > 0
                                     ? studyL10n("已删除「%@」，释放 %@。", item.title, sizeText)
                                     : studyL10n("暂时无法删除「%@」。", item.title)
                             } label: {
@@ -1203,7 +1214,7 @@ private struct StudyWidgetPreview: View {
                              subtitle: "每两小时轮换 · 支持主屏幕和锁屏", chevron: false)
                     Divider()
                     StudyRow(title: "每日单词", symbol: "calendar",
-                             subtitle: "每天从完整词库选一个词 · 主屏幕小号、中号", chevron: false)
+                             subtitle: "每天从可用词库选一个词 · 主屏幕小号、中号", chevron: false)
                     Divider()
                     StudyRow(title: "字母速查", symbol: "rectangle.grid.3x2",
                              subtitle: "主屏幕中号 · 查看全部 22 个字母", chevron: false)

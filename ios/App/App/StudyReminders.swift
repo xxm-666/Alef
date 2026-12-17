@@ -77,6 +77,10 @@ struct SystemStudyNotificationCenter: StudyNotificationCenter {
 @Observable
 final class StudyReminderManager {
     static let dailyReminderIdentifier = "alef.daily-study-reminder"
+    // Retain the original identifier for the first request and for daily repeats.
+    static let reminderIdentifiers = (0..<7).map { index in
+        index == 0 ? dailyReminderIdentifier : "\(dailyReminderIdentifier).\(index)"
+    }
     static let openReminderNotification = Notification.Name("alef.reminder.open")
     private static var hasPendingOpen = false
     private static var lastOpenedReminderDate: Date?
@@ -87,7 +91,7 @@ final class StudyReminderManager {
         let deliveryDate = response.notification.date
         Task { @MainActor in
             // A tap that launches the app can reach both the scene and notification delegates.
-            guard identifier == dailyReminderIdentifier, lastOpenedReminderDate != deliveryDate else { return }
+            guard reminderIdentifiers.contains(identifier), lastOpenedReminderDate != deliveryDate else { return }
             lastOpenedReminderDate = deliveryDate
             hasPendingOpen = true
             NotificationCenter.default.post(name: openReminderNotification, object: nil)
@@ -144,21 +148,26 @@ final class StudyReminderManager {
                                 now: Date, calendar: Calendar) async {
         await refreshAuthorizationStatus()
         guard !Task.isCancelled else { return }
-        guard Self.isAuthorized(authorizationStatus),
-              let request = Self.makeRequest(preferences: preferences, reviews: reviews, now: now, calendar: calendar)
-        else {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.dailyReminderIdentifier])
+        let requests = Self.isAuthorized(authorizationStatus)
+            ? Self.makeRequests(preferences: preferences, reviews: reviews, now: now, calendar: calendar) : []
+        // Switching back to a daily repeat or clearing the last due item must
+        // also retire the remaining one-shot requests from the previous window.
+        let unused = Array(Self.reminderIdentifiers.dropFirst(requests.count))
+        if !unused.isEmpty { center.removePendingNotificationRequests(withIdentifiers: unused) }
+        guard !requests.isEmpty else {
             nextScheduledDate = nil
             lastError = nil
             return
         }
         do {
-            // Adding the same identifier replaces the old request.
-            try await center.add(request)
+            for request in requests {
+                guard !Task.isCancelled else { return }
+                try await center.add(request)
+            }
             nextScheduledDate = Self.nextFireDate(preferences: preferences, reviews: reviews, now: now, calendar: calendar)
             lastError = nil
         } catch {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.dailyReminderIdentifier])
+            center.removePendingNotificationRequests(withIdentifiers: Self.reminderIdentifiers)
             nextScheduledDate = nil
             lastError = error.localizedDescription
         }
@@ -189,10 +198,30 @@ final class StudyReminderManager {
 
     static func makeRequest(preferences: ReminderPreferences, reviews: StudyReminderReviews,
                             now: Date = .now, calendar: Calendar = .current) -> UNNotificationRequest? {
-        guard let fireDate = nextFireDate(preferences: preferences, reviews: reviews, now: now, calendar: calendar) else {
-            return nil
-        }
+        makeRequests(preferences: preferences, reviews: reviews, now: now, calendar: calendar).first
+    }
 
+    static func makeRequests(preferences: ReminderPreferences, reviews: StudyReminderReviews,
+                             now: Date = .now, calendar: Calendar = .current) -> [UNNotificationRequest] {
+        guard var date = nextFireDate(preferences: preferences, reviews: reviews, now: now, calendar: calendar) else {
+            return []
+        }
+        var requests: [UNNotificationRequest] = []
+        let time = DateComponents(hour: preferences.hour, minute: preferences.minute, second: 0)
+        for identifier in reminderIdentifiers {
+            requests.append(makeRequest(identifier: identifier, preferences: preferences, reviews: reviews,
+                                        fireDate: date, calendar: calendar))
+            guard preferences.onlyWhenDue,
+                  let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)),
+                  let next = calendar.nextDate(after: tomorrow.addingTimeInterval(-1), matching: time,
+                                               matchingPolicy: .nextTime) else { break }
+            date = next
+        }
+        return requests
+    }
+
+    private static func makeRequest(identifier: String, preferences: ReminderPreferences, reviews: StudyReminderReviews,
+                                    fireDate: Date, calendar: Calendar) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.sound = .default
         if preferences.onlyWhenDue {
@@ -219,6 +248,6 @@ final class StudyReminderManager {
             let components = DateComponents(hour: preferences.hour, minute: preferences.minute)
             trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
         }
-        return UNNotificationRequest(identifier: dailyReminderIdentifier, content: content, trigger: trigger)
+        return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
     }
 }
