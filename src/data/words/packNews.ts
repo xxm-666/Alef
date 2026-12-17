@@ -248,7 +248,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '组合状态',
     category: 'news',
     root: 'פ-ס-ק',
-    note: '构造态词组，字面意为「武器的停歇」；更正式的「停火协议」也说 הַפְסָקַת אֵשׁ。',
+    note: '构造态词组，字面意为「火力的停止」（הַפְסָקָה 停止 + אֵשׁ 火力）；正式的「停战协议」也常说 שְׁבִיתַת נֶשֶׁק。',
     sentence: { hebrew: 'הַצְּדָדִים הִגִּיעוּ לְהֶסְכֵּם הַפְסָקַת אֵשׁ.', transliteration: 'Ha-tzdadim higiu le-heskem hafsakat esh.', meaningZh: '双方达成了停火协议。' },
   },
   {
