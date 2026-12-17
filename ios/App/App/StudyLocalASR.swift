@@ -574,8 +574,6 @@ actor StudyLocalWhisperEngine {
             if self.activeTaskID == id { self.state = .verifying }
         }
 
-        let storage = self.storage
-        let model = self.model
         DispatchQueue.global(qos: .userInitiated).async {
             defer { try? FileManager.default.removeItem(at: pendingFile) }
             do {

@@ -199,10 +199,12 @@ struct StudySettingsView: View {
                             .foregroundStyle(progress.theme.ink)
                             .lineLimit(1)
                     }
-                    Text(LocalizedStringKey(profile.usesCustomPhoto ? "已使用自定义照片头像" : "点按头像可上传照片或换徽章"))
-                        .font(.caption)
-                        .foregroundStyle(progress.theme.mutedInk)
-                        .lineLimit(1)
+                    if profile.usesCustomPhoto {
+                        Text("已使用自定义照片头像")
+                            .font(.caption)
+                            .foregroundStyle(progress.theme.mutedInk)
+                            .lineLimit(1)
+                    }
                 }
 
                 Spacer(minLength: 4)
@@ -697,33 +699,15 @@ private struct StudyThemeChoices: View {
 
 private struct StudySpeechView: View {
     @Environment(StudyProgress.self) private var progress
-    @Environment(StudyCourseAudioPacks.self) private var courseAudio
     let content: StudyContent
 
     var body: some View {
         StudyPage {
             StudyCard { StudySpeechControls() }
-            StudyCard(padding: 10) {
-                NavigationLink {
-                    StudyDownloadedAudioView(content: content)
-                } label: {
-                    StudyRow(
-                        title: "已下载音频清理",
-                        symbol: "arrow.down.circle",
-                        subtitle: courseAudio.installed.isEmpty
-                            ? studyL10n("暂无已下载音频")
-                            : studyL10n("%lld 个音频包 · %@", courseAudio.installed.count, StudyDownloadedAudioView.formatBytes(courseAudio.totalInstalledBytes)),
-                        badgeColors: progress.theme.warmGradient
-                    )
-                }
-                .buttonStyle(.plain)
-            }
             StudyNotice(title: studyL10n("%lld 段内置离线录音", Set(content.audio.values).count), symbol: "waveform",
                         note: progress.prefersRecordings
                             ? "有录音时优先播放录音，缺少录音时使用 iOS 希伯来语语音。"
                             : "优先使用 iOS 希伯来语语音。系统语音不可用时会尝试播放内置音频。")
-            StudyNotice(title: "练习音频", symbol: "info.circle",
-                        note: "单词听力和拼读示范使用内置音频。情景短语的慢速按钮固定为 0.68×。")
         }
         .studyDetail("发音与音效")
     }
@@ -1324,7 +1308,6 @@ struct StudyLetterDisplayView: View {
         .studyDetail("定制字母卡片")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) { Button("完成", action: save) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             StudyActionBar {

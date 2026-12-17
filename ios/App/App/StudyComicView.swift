@@ -101,8 +101,8 @@ private enum StudyDialogueScenario {
 
     var cardPopupTitle: String {
         switch self {
-        case .telAvivCafe: "📜 特拉维夫双语菜单 · 点击词汇听读音"
-        case .oldCityDayTrip: "🍎 露天集市风物卡（שׁוּק）· 点击听读音"
+        case .telAvivCafe: "📜 特拉维夫双语菜单"
+        case .oldCityDayTrip: "🍎 露天集市风物卡（שׁוּק）"
         }
     }
 
@@ -901,10 +901,7 @@ struct StudyScenarioTheaterHubView: View {
 
     var body: some View {
         StudyPage {
-            StudyHeading(title: "情景剧场", eyebrow: "互动情景剧场")
-            Text("跟随图文分镜与希伯来语配音，在生活情境中练习开口表达。")
-                .font(.subheadline)
-                .foregroundStyle(progress.theme.mutedInk)
+            StudyHeading(title: "情景剧场")
 
             ForEach(StudyComicScenario.allCases) { scenario in
                 NavigationLink {
@@ -959,8 +956,8 @@ private struct StudyDialogueComicView: View {
     @State private var lastWrongPhrase: StudyPhrase?
     @State private var mistakes = 0
 
-    @State private var showNiqqud = true
-    @State private var showTransliteration = true
+    @State private var showNiqqudOverride: Bool?
+    @State private var showTransliteration = false
     @State private var showTranslation = false
 
     @State private var stageInteracted = false
@@ -977,6 +974,10 @@ private struct StudyDialogueComicView: View {
     @State private var celebration: StudyAnswerCelebration?
 
     private var acts: [ScenarioAct] { scenario.acts }
+
+    private var showNiqqud: Bool {
+        showNiqqudOverride ?? progress.showNiqqud
+    }
 
     private var currentAct: ScenarioAct {
         acts[min(max(actIndex, 0), acts.count - 1)]
@@ -1119,11 +1120,17 @@ private struct StudyDialogueComicView: View {
                 },
                 onTapPartner: {
                     speakIfAvailable(currentAct.partner.hebrew)
+                    let subtitleParts = [
+                        showTransliteration ? currentAct.partner.transliteration : nil,
+                        showTranslation ? studyL10n(currentAct.partner.meaningZh) : nil,
+                    ]
+                    .compactMap { $0 }
+                    .filter { !$0.isEmpty }
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) {
                         hotspotTip = ScenarioHotspotTip(
                             title: studyL10n("%@刚刚说", studyL10n(scenario.partnerRole)),
                             hebrew: showNiqqud ? currentAct.partner.hebrew : currentAct.partner.unpointed,
-                            subtitle: "\(currentAct.partner.transliteration) · \(studyL10n(currentAct.partner.meaningZh))"
+                            subtitle: subtitleParts.joined(separator: " · ")
                         )
                     }
                 },
@@ -1182,11 +1189,6 @@ private struct StudyDialogueComicView: View {
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(bubble.tint)
                         Spacer(minLength: 4)
-                        if phase == .prompt {
-                            Text("轻点画面人物可互动")
-                                .font(.caption2)
-                                .foregroundStyle(progress.theme.mutedInk)
-                        }
                     }
                     HebrewText(text: bubble.hebrew, size: 19)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1268,13 +1270,10 @@ private struct StudyDialogueComicView: View {
 
     private var scaffoldingBar: some View {
         HStack(spacing: 8) {
-            scaffoldPill("元音点", active: showNiqqud) { showNiqqud.toggle() }
+            scaffoldPill("元音点", active: showNiqqud) { showNiqqudOverride = !showNiqqud }
             scaffoldPill("音译", active: showTransliteration) { showTransliteration.toggle() }
             scaffoldPill("中文", active: showTranslation) { showTranslation.toggle() }
             Spacer(minLength: 4)
-            Text("第 \(actIndex + 1)/\(acts.count) 幕")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(progress.theme.mutedInk)
         }
     }
 
@@ -1524,20 +1523,6 @@ private struct StudyDialogueComicView: View {
                 }
                 .buttonStyle(StudyButtonStyle(learningAction: true))
             } else {
-                HStack(spacing: 10) {
-                    Text(interaction.emoji)
-                        .font(.title3)
-                        .frame(width: 40, height: 40)
-                        .background(progress.theme.reminderSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("请先在上方动画画面中互动")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(progress.theme.ink)
-                        Text(LocalizedStringKey(interaction.label))
-                            .font(.caption)
-                            .foregroundStyle(progress.theme.mutedInk)
-                    }
-                }
                 Button {
                     performStageInteraction()
                 } label: {
@@ -1957,10 +1942,12 @@ private struct ScenarioCinemaStage: View {
                                         if let he = tip.hebrew {
                                             HebrewText(text: he, size: 15)
                                         }
-                                        Text(LocalizedStringKey(tip.subtitle))
-                                            .font(.caption2)
-                                            .foregroundStyle(progress.theme.mutedInk)
-                                            .lineLimit(2)
+                                        if !tip.subtitle.isEmpty {
+                                            Text(LocalizedStringKey(tip.subtitle))
+                                                .font(.caption2)
+                                                .foregroundStyle(progress.theme.mutedInk)
+                                                .lineLimit(2)
+                                        }
                                     }
                                     Spacer(minLength: 4)
                                     Button(action: onDismissTip) {

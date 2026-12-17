@@ -131,7 +131,6 @@ struct WordsView: View {
         .studyHome()
         .loadsOfflineAudioPack(offlinePackID)
         .onChange(of: currentPack?.id) { _, _ in
-            searchFocused = false
             if let topic = preferences.selectedTopic, !topics.isEmpty,
                !topics.contains(where: { $0.id == topic }) {
                 var state = preferences
@@ -142,7 +141,6 @@ struct WordsView: View {
                 progress.write(state, for: "alef.wordsState.v1")
             }
         }
-        .onDisappear { searchFocused = false }
         .navigationDestination(item: $openedWordID) { id in
             if let word = content.word(for: id) {
                 WordDetailView(word: word, content: content, showNiqqud: preferences.showNiqqud,
@@ -392,9 +390,9 @@ struct WordsView: View {
 
     private var filterDescription: String {
         let settings = preferences
-        var labels = [WordPreferences.scopes.first { $0.0 == settings.scope }?.1 ?? "全部"]
-        if let packId = settings.activePackId, let pack = content.wordPack(id: packId) {
-            labels.append(studyL10n(pack.title))
+        var labels: [String] = []
+        if settings.scope != "all", let scopeTitle = WordPreferences.scopes.first(where: { $0.0 == settings.scope })?.1 {
+            labels.append(studyL10n(scopeTitle))
         }
         if let topic = settings.selectedTopic { labels.append(content.wordTopicTitle(topic) ?? topic) }
         if let frequency = settings.frequency { labels.append(frequency.label) }
@@ -402,7 +400,7 @@ struct WordsView: View {
         if settings.initialLetter != "all" { labels.append(studyL10n("首字母 %@", settings.initialLetter)) }
         if settings.sortOrder == "frequency" { labels.append(studyL10n("高频优先")) }
         else if settings.sortOrder == "alpha" { labels.append(studyL10n("字母")) }
-        return labels.joined(separator: " · ")
+        return labels.isEmpty ? studyL10n("全部") : labels.joined(separator: " · ")
     }
 
     private var filteredWords: [StudyWord] {
@@ -452,19 +450,9 @@ struct WordsView: View {
         let activePack = currentPack
         let showRank = activePack != nil || prefs.sortOrder == "frequency"
         HStack(spacing: 8) {
-            if let activePack {
-                HStack(spacing: 4) {
-                    Text(LocalizedStringKey(activePack.title))
-                    Text("·")
-                    Text("共 \(words.count) 词")
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(progress.theme.accent)
-            } else {
-                Text("共 \(words.count) 词")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(progress.theme.mutedInk)
-            }
+            Text("共 \(words.count) 词")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(progress.theme.mutedInk)
             Spacer(minLength: 0)
             if !words.isEmpty {
                 Text("已掌握 \(masteredCount)/\(words.count)")
@@ -500,9 +488,8 @@ struct WordsView: View {
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 0))
         return StudyCard(padding: stacked ? 10 : 7) {
             layout {
-                if !stacked { wordMasteryMenu(word, mastery: mastery) }
+                if !stacked && mastery != .unlearned { wordMasteryMenu(word, mastery: mastery) }
                 Button {
-                    searchFocused = false
                     openedWordID = word.id
                 } label: {
                     let hebrew = HebrewText(text: showNiqqud ? word.hebrew : word.hebrewUnpointed,
@@ -566,7 +553,7 @@ struct WordsView: View {
                         .frame(height: 1)
                 }
                 HStack(spacing: 0) {
-                    if stacked { wordMasteryMenu(word, mastery: mastery) }
+                    if stacked && mastery != .unlearned { wordMasteryMenu(word, mastery: mastery) }
                     PronunciationButton(hebrew: word.hebrew, iconOnly: true,
                                         title: studyL10n("播放%@的发音", word.meaningZh))
                     if stacked { Spacer(minLength: 0) }
@@ -598,22 +585,6 @@ struct WordsView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(word.meaningZh)的状态")
         .accessibilityValue(mastery.title)
-    }
-
-    private func masteryTint(_ mastery: Mastery) -> Color {
-        switch mastery {
-        case .mastered: progress.theme.success
-        case .learning: progress.theme.learningAction
-        case .unlearned: progress.theme.mutedInk
-        }
-    }
-
-    private func masterySurface(_ mastery: Mastery) -> Color {
-        switch mastery {
-        case .mastered: progress.theme.successSurface
-        case .learning: progress.theme.highlightedSurface
-        case .unlearned: progress.theme.insetSurface
-        }
     }
 
     private var phraseLibrary: some View {
@@ -760,16 +731,10 @@ private struct WordFilterSheet: View {
                 }
             }
             .scrollIndicators(.hidden)
-            StudySectionTitle("排序与显示")
+            StudySectionTitle("排序")
             StudySegments(title: "排序",
                           options: [("default", "默认"), ("frequency", "高频优先"), ("alpha", "字母")],
                           selection: $preferences.sortOrder)
-            Toggle("元音点（Niqqud）", isOn: $preferences.showNiqqud).frame(minHeight: 44)
-            StudySegments(title: "字形", options: [(false, "印刷体"), (true, "手写体")], selection: $preferences.showCursive)
-            Toggle("卡片布局", isOn: Binding(get: { preferences.usesCards }, set: {
-                preferences.setCardLayout($0)
-            }))
-            .frame(minHeight: 44)
         }
         .studyDetail("筛选与排序")
         .toolbar {
@@ -777,10 +742,6 @@ private struct WordFilterSheet: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("重置") {
                     preferences.resetFilters()
-                    preferences.sortOrder = "default"
-                    preferences.showCursive = false
-                    preferences.showNiqqud = true
-                    preferences.setCardLayout(false)
                 }
             }
         }
@@ -870,17 +831,19 @@ struct WordDetailView: View {
     @Environment(StudyProgress.self) private var progress
     let word: StudyWord
     let content: StudyContent
-    @State var showNiqqud: Bool
-    @State var showCursive: Bool
+    @State private var showNiqqudOverride: Bool?
+    @State private var showCursiveOverride: Bool?
     @State private var isRecording = false
 
-    init(word: StudyWord, content: StudyContent, showNiqqud: Bool = true, showCursive: Bool = false) {
+    init(word: StudyWord, content: StudyContent, showNiqqud: Bool? = nil, showCursive: Bool? = nil) {
         self.word = word
         self.content = content
-        _showNiqqud = State(initialValue: showNiqqud)
-        _showCursive = State(initialValue: showCursive)
+        _showNiqqudOverride = State(initialValue: showNiqqud)
+        _showCursiveOverride = State(initialValue: showCursive)
     }
 
+    private var showNiqqud: Bool { showNiqqudOverride ?? progress.showNiqqud }
+    private var showCursive: Bool { showCursiveOverride ?? progress.showCursive }
     private var displayedWord: String { showNiqqud ? word.hebrew : word.hebrewUnpointed }
 
     private let formLabels = [("ms", "阳性单数"), ("fs", "阴性单数"), ("mp", "阳性复数"), ("fp", "阴性复数"),
@@ -951,8 +914,14 @@ struct WordDetailView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("显示选项", systemImage: "textformat") {
-                    Toggle("显示元音点", isOn: $showNiqqud)
-                    Toggle("使用手写体", isOn: $showCursive)
+                    Toggle("显示元音点", isOn: Binding(
+                        get: { showNiqqud },
+                        set: { showNiqqudOverride = $0 }
+                    ))
+                    Toggle("使用手写体", isOn: Binding(
+                        get: { showCursive },
+                        set: { showCursiveOverride = $0 }
+                    ))
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -973,8 +942,6 @@ struct WordDetailView: View {
     StudyCard {
         DisclosureGroup("用法与词形") {
             VStack(alignment: .leading, spacing: 10) {
-                StudyNotice(title: [word.partOfSpeech, word.grammarTag].filter { !$0.isEmpty }.joined(separator: " · "),
-                            symbol: "info.circle")
                 ForEach(word.rootKeys, id: \.self) { root in
                     let familyCount = content.words(withRoot: root).count
                     NavigationLink {
@@ -1487,7 +1454,6 @@ struct WordQuizView: View {
                                        resetID: "\(target.id)-\(answered)-\(reviewIndex)") {
                     peekedSpellingHint = true
                 }
-                Text("可输入带点写法或无点全拼").font(.caption).foregroundStyle(progress.theme.mutedInk)
             case .meaning:
                 StudySectionTitle("这个单词是什么意思？")
                 HStack {
@@ -1787,20 +1753,6 @@ struct WordSpellingInput: View {
                                 spelling.removeLast()
                             } label: {
                                 Label("退格", systemImage: "delete.left")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(spelling.isEmpty ? progress.theme.mutedInk : progress.theme.ink)
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(progress.theme.cardSurface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(spelling.isEmpty)
-
-                            Button {
-                                guard !spelling.isEmpty else { return }
-                                audio.playSelectionHaptic()
-                                spelling = ""
-                            } label: {
-                                Label("清空", systemImage: "trash")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(spelling.isEmpty ? progress.theme.mutedInk : progress.theme.ink)
                                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -2615,8 +2567,10 @@ struct LearnedWordsView: View {
     let content: StudyContent
     @State private var statusFilter: StatusFilter = .all
     @State private var sortMode: SortMode = .due
-    @State private var showNiqqud = true
+    @State private var showNiqqudOverride: Bool?
     @State private var openedWordID: String?
+
+    private var showNiqqud: Bool { showNiqqudOverride ?? progress.showNiqqud }
 
     private var allVocabulary: [StudyWord] {
         StudyContent.uniqueVocabulary(content.words)
@@ -2831,7 +2785,7 @@ struct LearnedWordsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    showNiqqud.toggle()
+                    showNiqqudOverride = !showNiqqud
                 } label: {
                     Text(LocalizedStringKey(showNiqqud ? "● 元音点" : "○ 无点"))
                         .font(.caption.weight(.semibold))
@@ -2897,12 +2851,14 @@ struct LearnedWordsView: View {
                                 .minimumScaleFactor(0.75)
                         }
                         HStack(spacing: 6) {
-                            Text(LocalizedStringKey(mastery.title))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(tint)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            if statusFilter == .all {
+                                Text(LocalizedStringKey(mastery.title))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(tint)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            }
                             Text(dueText)
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(isDue ? progress.theme.reminder : progress.theme.mutedInk)

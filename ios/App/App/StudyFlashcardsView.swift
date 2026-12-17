@@ -361,8 +361,6 @@ struct StudyFlashcardsView: View {
                     .buttonStyle(StudyButtonStyle(selected: grade == .good))
                 }
             }
-            Text("选择自评会记录一次复习，并进入下一张。")
-                .font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
     }
 

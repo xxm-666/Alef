@@ -284,10 +284,7 @@ private struct DailyVocabularyView: View {
                                 .disabled(spelling.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
                     } else {
-                        layout {
-                            reviewWordsButton(group)
-                            groupAction(group, word: word, day: day)
-                        }
+                        groupAction(group, word: word, day: day)
                     }
                 } else {
                     layout {
@@ -321,7 +318,7 @@ private struct DailyVocabularyView: View {
                                 Text("学习词包 · \(activePack.title)")
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(progress.theme.ink)
-                                Text("剩余 \(remaining.count) 个未学新词 · 点按切换（独立于内容页）")
+                                Text("剩余 \(remaining.count) 个未学新词 · 点按切换")
                                     .font(.caption)
                                     .foregroundStyle(progress.theme.mutedInk)
                                     .monospacedDigit()
@@ -340,7 +337,7 @@ private struct DailyVocabularyView: View {
                     ContentUnavailableView {
                         Label("尚未选择学习词包", systemImage: "square.stack.3d.up")
                     } description: {
-                        Text("请先选取一个单词包作为今日学习来源。此处选择独立于内容页的固定词包。")
+                        Text("选取一个单词包作为今日新词来源。")
                     } actions: {
                         Button("选择学习词包") {
                             showsPackPicker = true
@@ -352,9 +349,10 @@ private struct DailyVocabularyView: View {
             if activePack != nil || !today.groups.isEmpty {
                 StudyCard {
                     StudySectionTitle("今日计划")
-                    Text(activePack.map { studyL10n("当前从「%@」优先选取未学高频词，每组最多 %lld 词。", studyL10n($0.title), DailyVocabularyPlan.groupSize) }
-                         ?? studyL10n("当前未选定新词包，以下保留今日已开始的分组。"))
-                        .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+                    if activePack == nil {
+                        Text(studyL10n("当前未选定新词包，以下保留今日已开始的分组。"))
+                            .font(.subheadline).foregroundStyle(progress.theme.mutedInk)
+                    }
                     meter("已完成 \(today.completedCount) / \(today.groups.count) 组",
                           value: today.completedCount, total: today.groups.count, label: "今日分组进度")
                     if today.groups.isEmpty {
@@ -587,7 +585,6 @@ private struct DailyVocabularyView: View {
                     _ = progress.markDailyVocabularySpellingPeeked(group, day: actionDay(day))
                 }
             }
-            Text("可输入带点写法或无点全拼").font(.caption).foregroundStyle(progress.theme.mutedInk)
         }
         WordSpellingInput(wordId: word.id, spelling: input,
                           submitted: isRetrying ? retryMatched : answer != nil) {
@@ -912,11 +909,6 @@ private struct DailyVocabularyPackPickerSheet: View {
     var body: some View {
         let selected = content.dailyVocabularyPack(in: progress)?.id
         StudyPage {
-            StudyCard(padding: 12) {
-                Text("为「今日记词」单独选择一个单词包（不受内容页固定词包影响）。切换后，今日尚未开始的分组会立即从所选词包抽词；已开始或已完成的分组会保留。")
-                    .font(.caption)
-                    .foregroundStyle(progress.theme.mutedInk)
-            }
             ForEach(StudyWordPackGroup.allCases.filter { $0 != .content && $0 != .courses }) { group in
                 let packs = content.wordPacks(in: progress).filter {
                     $0.group == group && $0.kind == .words && (!content.isFreeEdition || content.isFreePack($0))

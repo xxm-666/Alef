@@ -155,24 +155,27 @@ struct StudyRainyTransferView: View {
     @Environment(StudyProgress.self) private var progress
     @Environment(StudyAudio.self) private var audio
     @State private var audioScope = UUID()
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let content: StudyContent
 
     @State private var session = RainyTransferSession()
     @State private var optionIDs: [String] = []
     @State private var waitOptions = RainyTransferSession.waitOptions.shuffled()
-    @State private var showNiqqud = true
-    @State private var showTransliteration = true
+    @State private var showNiqqudOverride: Bool?
+    @State private var showTransliteration = false
     @State private var showTranslation = false
     @State private var showBroadcastText = false
     @State private var showTranscript = false
-    @State private var showFullMap = false
     @State private var sequenceTask: Task<Void, Never>?
 
     private enum AudioCompletion {
         case announcement, closingLine
+    }
+
+    private var showNiqqud: Bool {
+        showNiqqudOverride ?? progress.showNiqqud
     }
 
     private var isPlayingSequence: Bool { sequenceTask != nil }
@@ -183,9 +186,6 @@ struct StudyRainyTransferView: View {
                 summaryCard
                 transcriptCard
                 actionButton("再练一遍", symbol: "arrow.clockwise", action: restart)
-                Button("结束", action: { dismiss() })
-                    .buttonStyle(StudyButtonStyle())
-                    .disabled(isPlayingSequence)
             } else {
                 StudyHeading(title: RainyTransferSession.actTitles[session.phase.actIndex],
                              eyebrow: studyL10n("雨天换乘 · 第 %lld 幕 / %lld 幕", session.phase.actIndex + 1, RainyTransferSession.actTitles.count))
@@ -195,11 +195,11 @@ struct StudyRainyTransferView: View {
                         .foregroundStyle(progress.theme.mutedInk)
                 }
                 stage
+                scaffoldingBar
                 if let hint = session.hint {
                     StudyNotice(title: "再试一次", symbol: "ear", note: hint, reminder: true)
                 }
                 taskCard
-                supportCard
             }
         }
         .studyDetail(StudyComicScenario.rainyTransfer.navTitle, showsTabBar: session.phase == .summary)
@@ -244,44 +244,18 @@ struct StudyRainyTransferView: View {
                             .scaledToFill()
                             .frame(width: size.width, height: size.height)
                             .accessibilityHidden(true)
-                        switch session.phase {
-                        case .driverReply:
-                            stageButton("确认换乘站", symbol: "signpost.right", action: openTransferQuestion)
-                                .position(at: CGPoint(x: 0.45, y: 0.36), in: size)
-                        case .chooseStop:
-                            mapPreview
-                                .frame(width: size.width * 0.29, height: size.height * 0.32)
-                                .position(at: CGPoint(x: 0.78, y: 0.56), in: size)
-                        case .listen:
-                            stageButton("播放广播", symbol: "speaker.wave.2", action: playAnnouncement)
-                                .position(at: CGPoint(x: 0.67, y: 0.17), in: size)
-                        case .waitHere:
+                        if session.phase == .waitHere {
                             Text("\(RainyTransferSession.waitMinutes) דקות")
                                 .font(.system(size: min(34, size.height * 0.16), weight: .semibold, design: .monospaced))
                                 .foregroundStyle(.white)
                                 .position(at: CGPoint(x: 0.67, y: 0.33), in: size)
                                 .accessibilityHidden(true)
-                        default:
-                            EmptyView()
                         }
                     }
                     .frame(width: size.width, height: size.height)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 20))
-    }
-
-    private func stageButton(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.headline)
-                .foregroundStyle(progress.theme.ink)
-                .frame(width: 44, height: 44)
-                .background(.regularMaterial, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .disabled(isPlayingSequence)
     }
 
     @ViewBuilder private var taskCard: some View {
@@ -316,7 +290,7 @@ struct StudyRainyTransferView: View {
                         cancelAudio()
                         session.goToStop()
                     }
-                } else if showFullMap {
+                } else {
                     StudySectionTitle("选出换乘站")
                     stopMap
                     ForEach(RainyTransferSession.Stop.allCases) { stop in
@@ -329,8 +303,6 @@ struct StudyRainyTransferView: View {
                         .buttonStyle(StudyButtonStyle())
                         .disabled(isPlayingSequence)
                     }
-                } else {
-                    actionButton("打开站点图", symbol: "map") { showFullMap = true }
                 }
             }
         case .listen:
@@ -369,14 +341,38 @@ struct StudyRainyTransferView: View {
         }
     }
 
-    private var supportCard: some View {
-        StudyCard(padding: 12, spacing: 8) {
-            DisclosureGroup("语言提示") {
-                Toggle("显示元音点", isOn: $showNiqqud)
-                Toggle("显示转写", isOn: $showTransliteration)
-                Toggle("显示中文", isOn: $showTranslation)
+    private var scaffoldingBar: some View {
+        HStack(spacing: 8) {
+            scaffoldPill("元音点", active: showNiqqud) { showNiqqudOverride = !showNiqqud }
+            scaffoldPill("音译", active: showTransliteration) { showTransliteration.toggle() }
+            scaffoldPill("中文", active: showTranslation) { showTranslation.toggle() }
+            Spacer(minLength: 4)
+        }
+    }
+
+    private func scaffoldPill(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            audio.playSelectionHaptic()
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.18)) {
+                action()
+            }
+        } label: {
+            HStack(spacing: 3) {
+                if active { Text("✓") }
+                Text(LocalizedStringKey(title))
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .foregroundStyle(active ? Color.white : progress.theme.mutedInk)
+            .background(active ? progress.theme.accent : progress.theme.cardSurface, in: Capsule())
+            .overlay {
+                if !active {
+                    Capsule().strokeBorder(progress.theme.outline.opacity(0.8), lineWidth: 1)
+                }
             }
         }
+        .buttonStyle(.plain)
     }
 
     private var summaryCard: some View {
@@ -402,24 +398,6 @@ struct StudyRainyTransferView: View {
                 actionButton("重听完整对白", symbol: "speaker.wave.2") { startAudio(session.transcript) }
             }
         }
-    }
-
-    private var mapPreview: some View {
-        Button {
-            showFullMap = true
-        } label: {
-            mapDiagram(width: 22) { stop in
-                VStack(spacing: 2) {
-                    Image(systemName: stop.symbol)
-                    Text(stop.rawValue).bold()
-                }
-                .font(.caption2)
-                .foregroundStyle(Color(red: 0.09, green: 0.25, blue: 0.29))
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(session.foundStop ? "已找到市场旁边的 B 站" : "打开站点图")
-        .disabled(isPlayingSequence || session.foundStop)
     }
 
     private var stopMap: some View {
@@ -578,7 +556,6 @@ struct StudyRainyTransferView: View {
         waitOptions.shuffle()
         showBroadcastText = false
         showTranscript = false
-        showFullMap = false
     }
 
     private func startAudio(_ ids: [String], completion: AudioCompletion? = nil) {

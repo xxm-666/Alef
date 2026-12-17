@@ -510,9 +510,9 @@ struct StudyWordPack: Identifiable, Hashable {
 
     static let catalog: [StudyWordPack] = [
         // 系统课程（按 CEFR 3 大能力段分包）
-        StudyWordPack(id: courseStarterID, title: "入门与日常", shortTitle: "入门课程", subtitle: "Pre-A1 · A1 · 零基础开口与日常问答", symbol: "graduationcap.fill", group: .courses, kind: .course),
-        StudyWordPack(id: courseIntermediateID, title: "生活与进阶", shortTitle: "进阶课程", subtitle: "A2 · B1 · 无点应变、双材料与解决问题", symbol: "map.fill", group: .courses, kind: .course),
-        StudyWordPack(id: courseAdvancedID, title: "讨论与专业", shortTitle: "高阶课程", subtitle: "B2 · C1 · C2 · 报道对比、讲座与精准表达", symbol: "text.bubble.fill", group: .courses, kind: .course),
+        StudyWordPack(id: courseStarterID, title: "入门与日常", shortTitle: "入门课程", subtitle: "零基础开口与日常问答", symbol: "graduationcap.fill", group: .courses, kind: .course),
+        StudyWordPack(id: courseIntermediateID, title: "生活与进阶", shortTitle: "进阶课程", subtitle: "无点应变与日常解决问题", symbol: "map.fill", group: .courses, kind: .course),
+        StudyWordPack(id: courseAdvancedID, title: "讨论与专业", shortTitle: "高阶课程", subtitle: "报道对比、讲座与精准表达", symbol: "text.bubble.fill", group: .courses, kind: .course),
         // 综合内容包
         StudyWordPack(id: "pack_phrases", title: "情景短语", shortTitle: "情景短语", subtitle: "日常交流、出行点餐与跟读练习", symbol: "text.bubble", group: .content, kind: .phrases),
         StudyWordPack(id: "pack_readings", title: "分级阅读", shortTitle: "阅读", subtitle: "经典短文、过渡元音点与阅读理解", symbol: "text.book.closed", group: .content, kind: .readings),
