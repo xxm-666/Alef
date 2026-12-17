@@ -66,7 +66,7 @@ export const WORD_PACK_TECH: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阳性单数',
     category: 'tech',
-    note: '科技与人工智能领域核心词，复数 אַלְגּוֹרִיתְמִים。',
+    note: '外来术语，阳性名词，复数为 אַלְגּוֹרִיתְמִים。',
     sentence: { hebrew: 'הָאַלְגּוֹרִיתְם מַמְלִיץ עַל תְּכָנִים מֻתְאָמִים אִישִׁית.', transliteration: 'Ha-algoritm mamlitz al tchanim mut\'amim ishit.', meaningZh: '算法会推荐个性化内容。' },
   },
   {
@@ -163,7 +163,7 @@ export const WORD_PACK_TECH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'tech',
     root: 'ח-ב-ר',
-    note: '与 הִתְנַתְּקוּת「退出登录/断开连接」相对，App 登录按钮高频词。',
+    note: '常用于网站和应用的「登录、连接」，反义词是 הִתְנַתְּקוּת（退出登录、断开）。',
     sentence: { hebrew: 'נִתָּן לְבַצֵּעַ הִתְחַבְּרוּת בְּאֶמְצָעוּת טְבִיעַת אֶצְבַּע.', transliteration: 'Nitan levatze\'a hitchabrut be-emtza\'ut tvi\'at etzba.', meaningZh: '可以使用指纹登录。' },
   },
   {
@@ -470,7 +470,7 @@ export const WORD_PACK_TECH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'tech',
     root: 'ב-י-ן',
-    note: '字面即「人工智慧」，现代科技报道最高频词组之一。',
+    note: '字面意为「人工智慧」（בִּינָה 智慧 + מְלָאכוּתִית 人工的）。',
     sentence: { hebrew: 'בִּינָה מְלָאכוּתִית מְשַׁנָּה תְּחוּמִים רַבִּים.', transliteration: 'Bina melachutit meshana tchumim rabim.', meaningZh: '人工智能正在改变许多领域。' },
   },
   {
@@ -511,7 +511,7 @@ export const WORD_PACK_TECH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'tech',
     root: 'ח-ד-ש',
-    note: '以色列高科技行业（הַיי־טֶק）的核心热词，源自 חָדָשׁ「新」。',
+    note: '源自形容词 חָדָשׁ（新的），常与以色列科技产业（הַיי־טֶק）连用。',
     sentence: { hebrew: 'הַחֶבְרָה מַשְׁקִיעָה רַבּוֹת בְּחַדְשָׁנוּת.', transliteration: 'Ha-chevra mashki\'a rabot be-chadshanut.', meaningZh: '这家公司在创新上投入了大量资源。' },
   },
   {
@@ -663,7 +663,7 @@ export const WORD_PACK_TECH: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阳性单数',
     category: 'tech',
-    note: '跨设备数据同步高频词，动词为 לְסַנְכְרֵן。',
+    note: '指跨设备或日程同步，四辅音动词为 לְסַנְכְרֵן。',
     sentence: { hebrew: 'הַסִּנְכְרוּן בֵּין הַמַּכְשִׁירִים פּוֹעֵל אוֹטוֹמָטִית.', transliteration: 'Ha-sinchrun bein ha-machshirim po\'el otomatit.', meaningZh: '设备间的同步会自动进行。' },
   },
   {

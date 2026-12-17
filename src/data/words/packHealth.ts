@@ -13,7 +13,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'health',
     root: 'ס-מ-ן',
-    note: '复数为 תַּסְמִינִים，看病描述病情的核心词。',
+    note: '阳性名词，复数为 תַּסְמִינִים，就诊时用于描述具体症状。',
     sentence: { hebrew: 'אֵילוּ תַּסְמִינִים יֵשׁ לְךָ הַיּוֹם?', transliteration: 'Eilu tasminim yesh lecha ha-yom?', meaningZh: '你今天有哪些症状？' },
   },
   {
@@ -96,7 +96,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'health',
     root: 'ז-ה-ם',
-    note: '医疗语境指「细菌感染」，环保语境指「空气/环境污染」（זִהוּם אֲוִיר）。',
+    note: '医学上指伤口或细菌「感染」，环境和新闻中则指「污染」（如 זִהוּם אֲוִיר 空气污染）。',
     sentence: { hebrew: 'הָרוֹפֵא רָשַׁם אַנְטִיבִּיוֹטִיקָה נֶגֶד הַזִּהוּם.', transliteration: 'Ha-rofe rasham antibiotika neged ha-zihum.', meaningZh: '医生开了抗生素来对抗感染。' },
   },
   {
@@ -194,7 +194,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'health',
     root: 'ח-ר-ד',
-    note: '心理健康领域高频词，如 הֶתְקֵף חֲרָדָה（惊恐发作）。',
+    note: '复数为 חֲרָדוֹת，常见搭配 הֶתְקֵף חֲרָדָה（惊恐发作）。',
     sentence: { hebrew: 'תַּרְגִּילֵי נְשִׁימָה עוֹזְרִים לְהַפְחִית חֲרָדָה.', transliteration: 'Targilei neshima ozrim lehafchit charada.', meaningZh: '呼吸练习有助于缓解焦虑。' },
   },
   {
@@ -208,7 +208,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'health',
     root: 'ד-כ-א',
-    note: '无点补 י 写作 דיכאון，心理学与日常高频词。',
+    note: '无元音点时加 י 写作 דיכאון；构造态为 דִּכְאוֹן־。',
     sentence: { hebrew: 'חָשׁוּב לְבַקֵּשׁ עֶזְרָה מִקְצוֹעִית בְּמִקְרֶה שֶׁל דִּכָּאוֹן.', transliteration: 'Chashuv levakesh ezra miktzo\'it be-mikre shel dika\'on.', meaningZh: '出现抑郁情况时寻求专业帮助很重要。' },
   },
   {
@@ -514,7 +514,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'health',
     root: 'א-מ-ן',
-    note: '教练称 מְאַמֵּן，健身锻炼高频词。',
+    note: '既指体育健身训练，也指技能培训；教练称 מְאַמֵּן。',
     sentence: { hebrew: 'לְאַחַר הָאִמּוּן מֻמְלָץ לִשְׁתּוֹת הַרְבֵּה מַיִם.', transliteration: 'Le\'achar ha-imun mumlatz lishtot harbe mayim.', meaningZh: '锻炼后建议多喝水。' },
   },
   {
@@ -542,7 +542,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'health',
     root: 'ח-ל-ה',
-    note: '以色列全民医保体系的核心机构，日常看病几乎都在这里预约。',
+    note: '字面是「病人的基金」，指以色列的四大公共医疗基金（日常门诊主要在此预约）。',
     sentence: { hebrew: 'קָבַעְתִּי תּוֹר בָּאַפְּלִיקַצְיָה שֶׁל קֻפַּת הַחוֹלִים.', transliteration: 'Kavati tor ba-aplikatzya shel kupat ha-cholim.', meaningZh: '我在医保诊所的 App 上挂了号。' },
   },
   {
@@ -623,7 +623,7 @@ export const WORD_PACK_HEALTH: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'health',
     root: 'ב-ר-א',
-    note: '现代健康报道高频词组。',
+    note: '构造态词组（בְּרִיאוּת 健康 + הַנֶּפֶשׁ 精神、心灵），指心理与精神健康服务。',
     sentence: { hebrew: 'בְּרִיאוּת הַנֶּפֶשׁ חֲשׁוּבָה לֹא פָּחוֹת מִבְּרִיאוּת הַגּוּף.', transliteration: 'Briut ha-nefesh chashuva lo pachot mi-briut ha-guf.', meaningZh: '心理健康和身体健康同样重要。' },
   },
   {

@@ -61,7 +61,7 @@ export const DISPLAY_PRESETS: {
   },
   {
     id: 'scholar',
-    label: '现代+圣经全属性',
+    label: '现代与古典对照',
     config: {
       showBlock: true,
       showCursive: true,

@@ -2,8 +2,6 @@
   "strings": {
     "Pre-A1 初次开口": "Pre-A1 First Words",
     "Pre-A1 课程": "Pre-A1 Course",
-    "零基础整句听说 · 问好、请求重复、点饮品、识词尾与日常应答": "Complete-beginner full-sentence listening & speaking · greetings, asking for repetition, ordering drinks, final letters & everyday responses",
-    "接受完全不认识希伯来字母的零基础学员，从第一次听懂问候开始开口。": "Designed for absolute beginners who don't know the Hebrew alphabet yet—start speaking from the very first greeting you understand.",
     "向新朋友问好并自我介绍，没听清时礼貌请对方重说；看图文菜单点饮品，并能介绍一位家人或核对杯数。": "Greet new friends and introduce yourself, politely ask people to repeat when you miss something, order drinks from an illustrated or text menu, and introduce a family member or double-check cup counts.",
     "先听懂有意义的词，再从词中找字母；在 שָׁלוֹם 与 יוֹם 中初识词尾形 ם，逐步过渡到认领名牌与文字菜单。": "Understand meaningful words by ear first, then spot letters inside them; get your first look at the final form ם in שָׁלוֹם and יוֹם, and gradually transition to reading name tags and text menus.",
     "初次见面": "First Meeting",
@@ -613,7 +611,6 @@
     "早上好，请。": "Good morning, please.",
     "在那边，车站旁边。": "Over there, next to the station.",
     "换用下方阶段结业角色卡（鲁特或达尼），从招呼开始独立完成接待。": "Switch to the graduation role cards below (Ruth or Dani) and run the entire check-in on your own, starting from the greeting.",
-    "名牌、杯数、地标、明早/明晚四项全部核对一致即为通关。": "You pass once all four details match: name tag, cup count, landmark, and tomorrow morning/evening.",
     "第 08 课 · 点完茶": "Lesson 08 · After Ordering Tea",
     "店员回来道歉：סְלִיחָה, נִגְמַר הַתֵּה.（抱歉，茶卖完了。）": "The clerk comes back to apologize: סְלִיחָה, נִגְמַר הַתֵּה. (Sorry, we're out of tea.)",
     "想换水问 אָז יֵשׁ מַיִם?；只想喝茶说 לֹא, תּוֹדָה.。": "To switch to water, ask אָז יֵשׁ מַיִם?; if you only want tea, say לֹא, תּוֹדָה.",
@@ -631,6 +628,9 @@
     "名牌是鲁特；订单与杯子都是一杯茶；能按指引找到出口；双方明确明早再见。": "Name tag is Ruth; order and cup are one tea; finds the exit from directions; both clearly agree to meet tomorrow morning.",
     "访客卡二 · 傍晚到的达尼": "Visitor Card 2 · Dani Arriving in the Evening",
     "要两杯水（一杯给自己，一杯给林）；约林明晚在车站旁的入口见。": "Ask for two glasses of water (one for yourself, one for Lin); arrange to meet Lin tomorrow evening at the entrance next to the station.",
-    "名牌是达尼；两杯水送对人；地图标在车站旁的入口；约定明晚见面。": "Name tag is Dani; both glasses of water go to the right people; map pin is on the entrance next to the station; meetup set for tomorrow evening."
+    "名牌是达尼；两杯水送对人；地图标在车站旁的入口；约定明晚见面。": "Name tag is Dani; both glasses of water go to the right people; map pin is on the entrance next to the station; meetup set for tomorrow evening.",
+    "入门整句听说 · 问好、请求重复、点饮品、识词尾与日常应答": "From-scratch listening & speaking · greetings, asking for repetition, ordering drinks, final letters & everyday replies",
+    "适合还不认识希伯来字母的初学者，从听懂第一句问候开始开口。": "For complete beginners who haven't learned the Hebrew alphabet yet—start speaking from your first greeting.",
+    "名牌、杯数、地标、明早/明晚四项全部核对一致即完成任务。": "Complete the task by matching all four details: name tag, cup count, landmark, and tomorrow morning/evening."
   }
 }

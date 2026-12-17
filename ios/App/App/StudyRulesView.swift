@@ -15,11 +15,11 @@ struct StudyRulesView: View {
 
     private var categories: [(key: String, title: String, symbol: String, subtitle: String, value: LocalizedStringKey?)] {
         [
-            ("sofit", "词尾变形", "textformat.abc", "Sofit", "5 组"),
+            ("sofit", "词尾变形", "character.he", "Sofit", "5 组"),
             ("begadkefat", "达盖什", "ellipsis", "Begadkefat", "6 组"),
             ("confusable", "易混字母", "arrow.left.arrow.right", "对照辨析", nil),
             ("guttural", "喉音字母", "headphones", "发音规则", nil),
-            ("niqqud", "元音点", "character.cursor.ibeam", "Niqqud", "名称与读音"),
+            ("niqqud", "元音点", "character.cursor.ibeam.he", "Niqqud", "名称与读音"),
             ("prefixes", "前缀与后缀", "plus.square.on.square", "定冠词、介词与所有格", "\(content.grammarAffixes.count) 组"),
             ("binyanim", "动词词干", "wand.and.stars", "Binyanim 构词规律", "\(content.grammarBinyanim.count) 组"),
             ("roots", "词根家族", "point.3.connected.trianglepath.dotted", "Shoresh 同根词串联", "\(content.rootFamilies().count) 组")
@@ -365,7 +365,7 @@ private struct GrammarBinyanimView: View {
     var body: some View {
         StudyPage {
             StudyNotice(title: "Binyanim（动词词干系统）", symbol: "wand.and.stars",
-                        note: "希伯来语动词把 3 个辅音词根填进不同“词干模具”，就能系统表达主动、强化、使动、反身或被动含义。")
+                        note: "希伯来语动词通过把 3 个辅音词根套入不同词干（Binyanim），区分主动、强化、使动、反身或被动等含义。")
             ForEach(content.grammarBinyanim) { binyan in
                 binyanCard(binyan)
             }

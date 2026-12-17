@@ -150,7 +150,7 @@ private extension StudyAchievement {
     var symbol: String {
         switch self {
         case .firstPractice: "sparkles"
-        case .tenLetters: "character.book.closed.fill"
+        case .tenLetters: "character.book.closed.fill.he"
         case .alphabet: "graduationcap.fill"
         case .firstVocabularyGroup: "pencil"
         case .twentyWords: "text.book.closed.fill"

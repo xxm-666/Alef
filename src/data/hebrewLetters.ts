@@ -623,7 +623,7 @@ export const HEBREW_LETTERS: HebrewLetter[] = [
     categories: [],
     meaning: '赶牛棒 / 教导 (Ox goad / Teach) · לָמַד 意为“学习”',
     etymology: '源于象形“赶牛刺棒”，在希伯来语中前缀 לְ־ 表示“给/向/为了 (to / for)”。',
-    cursiveDesc: '手写体下方为水滴形闭环，右侧竖干笔直向上并在高处向右弯出小钩（形似希腊字母 "δ" 加顶右钩）。',
+    cursiveDesc: '手写体下方为水滴形圆环，右侧竖干笔直向上并在高处向右弯出小钩（形似希腊字母 "δ" 加顶右钩）。',
     confusableWith: ['kaf', 'tsadi_sofit'],
     begadkefat: null,
     sofitInfo: null,
@@ -1275,7 +1275,7 @@ export const CONFUSABLE_GROUPS: ConfusableGroup[] = [
     comparisonNotes: [
       'ד 右上角有明显凸出的“直角肩刺”，竖笔止于底线。',
       'ר 右上角完全圆滑过渡，没有任何肩角凸出。',
-      'ך 为词尾专属形态，竖笔向下明显突破基准底线，比 ד 和 ר 都长。',
+      'ך 只用于词尾，竖笔向下明显伸出底线以下，比 ד 和 ר 都长。',
     ],
     tip: '口诀：ד 带直角小刺；ר 圆滑转弯；ך 穿破地板。',
   },

@@ -85,8 +85,8 @@ private enum StudyDialogueScenario {
 
     var summaryHeadline: String {
         switch self {
-        case .telAvivCafe: "כָּל הַכָּבוֹד! 咖啡馆实战完成"
-        case .oldCityDayTrip: "יוֹם נִפְלָא! 旧城一日游通关"
+        case .telAvivCafe: "כָּל הַכָּבוֹד! 咖啡馆对话完成"
+        case .oldCityDayTrip: "יוֹם נִפְלָא! 旧城一日游完成"
         }
     }
 
@@ -102,7 +102,7 @@ private enum StudyDialogueScenario {
     var cardPopupTitle: String {
         switch self {
         case .telAvivCafe: "📜 特拉维夫双语菜单"
-        case .oldCityDayTrip: "🍎 露天集市风物卡（שׁוּק）"
+        case .oldCityDayTrip: "🍎 露天集市常用语（שׁוּק）"
         }
     }
 
@@ -226,7 +226,7 @@ private struct ScenarioAct: Identifiable {
                 xFraction: 0.46,
                 yFraction: 0.68,
                 opensPopupCard: true,
-                doneText: "你翻开了特拉维夫双语菜单，锁定了招牌奶咖！",
+                doneText: "你翻开特拉维夫双语菜单，选定了招牌奶咖。",
                 propID: "menu",
                 propEmoji: "📜",
                 propLabel: "查看菜单",
@@ -235,14 +235,14 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "tafrit · 点击展开菜单",
                 burstEmoji: "📜✨",
                 tapAudioHebrew: "תַּפְרִיט",
-                culturalTip: "小贴士：אֶפְשָׁר (efshar) = 可以吗？是点单时最万能的礼貌开头。"
+                culturalTip: "用法提示：אֶפְשָׁר (efshar) 意为「可以吗？」，点单和求助时都很常用。"
             )
         ),
         ScenarioAct(
             id: "coffee",
             stepLabel: "点单",
             title: "第二幕 · 点一杯奶咖",
-            sceneNote: "店员端着香气扑鼻的咖啡托盘微笑走近，你准备点一杯以色列经典奶咖（Kafeh Hafuch）。",
+            sceneNote: "店员端着托盘走过来询问，你准备点一杯以色列奶咖（Kafeh Hafuch）。",
             baseImage: "CafeCoffeeApproach",
             partner: ScenarioPartnerPrompt(
                 hebrew: "מָה תִּרְצֶה לִשְׁתּוֹת?",
@@ -270,7 +270,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "CafeCoffeeApproach",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "你问了有没有素食菜品～现在想先点一杯奶咖（קָפֶה הָפוּךְ）哦！"
+                    wrongTip: "这句问的是有没有素食菜品；现在要先点一杯奶咖（קָפֶה הָפוּךְ）。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-dine-14",
@@ -279,7 +279,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "CafeCoffeeApproach",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "店员眨了眨眼：还没说要喝什么呢！先点一杯奶咖吧。"
+                    wrongTip: "这句还没提到饮品，先点一杯奶咖吧。"
                 )
             ],
             interaction: ScenarioStageInteraction(
@@ -297,7 +297,7 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "kafeh hafuch · 热气腾腾，不加糖",
                 burstEmoji: "☕💨",
                 tapAudioHebrew: "קָפֶה הָפוּךְ",
-                culturalTip: "文化彩蛋：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。"
+                culturalTip: "表达背景：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」（先加奶再注咖啡）；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。"
             )
         ),
         ScenarioAct(
@@ -332,7 +332,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "CafeMenuOrder",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "菜单已经在你手边啦！我们要的是冷水（מַיִם קָרִים）哦。"
+                    wrongTip: "菜单已经在桌上，这里要选冷水（מַיִם קָרִים）。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-dine-7",
@@ -350,7 +350,7 @@ private struct ScenarioAct: Identifiable {
                 xFraction: 0.52,
                 yFraction: 0.74,
                 opensPopupCard: false,
-                doneText: "冰凉清爽！你顺便记住了「水」就是 מַיִם (mayim)。",
+                doneText: "接过一杯凉水；希伯来语里「水」是 מַיִם (mayim)。",
                 propID: "water",
                 propEmoji: "💧",
                 propLabel: "冷水",
@@ -366,7 +366,7 @@ private struct ScenarioAct: Identifiable {
             id: "taste",
             stepLabel: "品尝",
             title: "第四幕 · 品尝与赞美",
-            sceneNote: "你双手捧起温热的奶咖抿了一口，奶泡绵密香醇！店员微笑着祝你慢用。",
+            sceneNote: "热奶咖端上桌，你尝了一口，店员顺口祝你慢用。",
             baseImage: "CafeTastingHappy",
             partner: ScenarioPartnerPrompt(
                 hebrew: "בְּתֵאָבוֹן!",
@@ -374,7 +374,7 @@ private struct ScenarioAct: Identifiable {
                 transliteration: "Be-teavon!",
                 meaningZh: "请慢用（祝你好胃口）！"
             ),
-            userThought: "奶泡好绵密，太好喝了，夸一句吧！",
+            userThought: "味道很不错，夸一句好喝吧。",
             customerHotspot: CGPoint(x: 0.24, y: 0.44),
             partnerHotspot: CGPoint(x: 0.72, y: 0.36),
             choices: [
@@ -394,7 +394,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "CafeTastingHappy",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "这杯已经按你的要求没加糖啦～想夸它「非常美味」，找找 טָעִים (taim)！"
+                    wrongTip: "这杯已经没加糖；想夸它「很好喝」，找含 טָעִים (taim) 的句子。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-greet-2",
@@ -407,12 +407,12 @@ private struct ScenarioAct: Identifiable {
                 )
             ],
             interaction: ScenarioStageInteraction(
-                label: "轻点送出好评 · 与店员相视一笑",
+                label: "轻点咖啡杯 · 向店员道谢",
                 emoji: "💛",
                 xFraction: 0.68,
                 yFraction: 0.34,
                 opensPopupCard: false,
-                doneText: "店员开心地笑起来，咖啡馆里洋溢着温暖的阳光！",
+                doneText: "店员笑着道谢，祝你慢用。",
                 propID: "coffee",
                 propEmoji: "☕",
                 propLabel: "热奶咖",
@@ -421,7 +421,7 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "kafeh hafuch · 香醇可口",
                 burstEmoji: "💛☕✨",
                 tapAudioHebrew: "קָפֶה הָפוּךְ",
-                culturalTip: "高频词：טָעִים (taim) 既能夸菜好吃，也能夸咖啡好喝；加上 מְאֹד (meod) 就是「非常」。"
+                culturalTip: "词汇提示：טָעִים (taim) 既可夸菜好吃，也可夸饮品好喝；加上 מְאֹד (meod) 表示「非常」。"
             )
         ),
         ScenarioAct(
@@ -436,7 +436,7 @@ private struct ScenarioAct: Identifiable {
                 transliteration: "Hakol hayah beseder?",
                 meaningZh: "今天一切都还满意吗？"
             ),
-            userThought: "喝完啦，该礼貌地买单离开咯。",
+            userThought: "喝完咖啡，向店员要账单结账。",
             customerHotspot: CGPoint(x: 0.24, y: 0.44),
             partnerHotspot: CGPoint(x: 0.72, y: 0.36),
             choices: [
@@ -483,7 +483,7 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "cheshbon · 欢迎再来",
                 burstEmoji: "🧾🎉👋",
                 tapAudioHebrew: "חֶשְׁבּוֹן",
-                culturalTip: "实战总结：תַּפְרִיט(菜单) → קָפֶה הָפוּךְ(奶咖) → מַיִם קָרִים(冷水) → טָעִים מְאֹד(超好喝) → חֶשְׁבּוֹן(账单)，一整套咖啡馆全流程通关！"
+                culturalTip: "本场小结：תַּפְרִיט（菜单）→ קָפֶה הָפוּךְ（奶咖）→ מַיִם קָרִים（冷水）→ טָעִים מְאֹד（很好喝）→ חֶשְׁבּוֹן（账单）。"
             )
         )
     ]
@@ -523,7 +523,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "OldCityMarket",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "你说「我只是随便看看」～如果想打听价格，找找含 כַּמָּה（多少）的那句！"
+                    wrongTip: "这句是「我只是随便看看」；想问价格，找含 כַּמָּה（多少）的那句。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-shop-6",
@@ -536,7 +536,7 @@ private struct ScenarioAct: Identifiable {
                 )
             ],
             interaction: ScenarioStageInteraction(
-                label: "轻点石榴摊 · 探索集市风物卡",
+                label: "轻点石榴摊 · 查看集市常用语",
                 emoji: "🍎",
                 xFraction: 0.72,
                 yFraction: 0.74,
@@ -550,7 +550,7 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "shuk · 耶路撒冷/特拉维夫传统集市",
                 burstEmoji: "🍎✨",
                 tapAudioHebrew: "שׁוּק",
-                culturalTip: "文化小贴士：שׁוּק (shuk) 指以色列最具烟火气的露天集市；询问价格最地道的一句就是 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。"
+                culturalTip: "文化背景：שׁוּק (shuk) 指以色列的传统露天集市；买东西问价最常说 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。"
             )
         ),
         ScenarioAct(
@@ -585,7 +585,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "OldCityAlley",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "你问了「离这里远吗」～这次想直接问「怎么去那里」，找含 אֵיךְ（怎么）的那句！"
+                    wrongTip: "这句问的是「离这里远吗」；想问「怎么去那里」，找含 אֵיךְ（怎么）的那句。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-dir-6",
@@ -647,7 +647,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "OldCityCourtyard",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "桌上已经摆好两杯咖啡和点心啦～现在先回应她「我来自中国」（אֲנִי מִסִּין.）吧！"
+                    wrongTip: "桌上已经点好咖啡和点心；这里先回答「我来自中国」（אֲנִי מִסִּין.）。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-study-1",
@@ -665,7 +665,7 @@ private struct ScenarioAct: Identifiable {
                 xFraction: 0.52,
                 yFraction: 0.78,
                 opensPopupCard: false,
-                doneText: "你们端起杯子相视而笑：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）",
+                doneText: "你们举杯互道：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）",
                 propID: "tea",
                 propEmoji: "☕",
                 propLabel: "庭院茶点",
@@ -681,7 +681,7 @@ private struct ScenarioAct: Identifiable {
             id: "sunset",
             stepLabel: "告别",
             title: "第四幕 · 日落告别与约定",
-            sceneNote: "夕阳西下，金色余晖洒满老城穹顶。你们在观景石阶前停下脚步，互相挥手道别，约定保持联系。",
+            sceneNote: "傍晚时分，你们走到老城观景石阶前停下脚步，准备道别并互留联系。",
             baseImage: "OldCitySunset",
             partner: ScenarioPartnerPrompt(
                 hebrew: "שֶׁיִּהְיֶה לְךָ עֶרֶב נָעִים!",
@@ -709,7 +709,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "OldCitySunset",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "这句是「一切都好，谢谢」～日落道别最温暖的是「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。"
+                    wrongTip: "这句是「一切都好，谢谢」；道别时应选「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。"
                 ),
                 ScenarioSceneChoice(
                     id: "p-greet-12",
@@ -718,7 +718,7 @@ private struct ScenarioAct: Identifiable {
                     outcomeImage: "OldCitySunset",
                     partnerReplyHebrew: nil,
                     partnerReplyZh: nil,
-                    wrongTip: "这句是「我是第一次来这里」～现在已经到了告别时刻，选「回头见」吧！"
+                    wrongTip: "这句是「我第一次来这里」；现在要道别了，选「回头见」那句。"
                 )
             ],
             interaction: ScenarioStageInteraction(
@@ -727,7 +727,7 @@ private struct ScenarioAct: Identifiable {
                 xFraction: 0.56,
                 yFraction: 0.48,
                 opensPopupCard: false,
-                doneText: "金色晚霞映照着老城穹顶，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）",
+                doneText: "晚霞映在老城石墙上，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）",
                 propID: "sunset",
                 propEmoji: "🌅",
                 propLabel: "日落约定",
@@ -736,7 +736,7 @@ private struct ScenarioAct: Identifiable {
                 propTipSubtitle: "祝你晚上愉快",
                 burstEmoji: "🌅👋💛",
                 tapAudioHebrew: "שֶׁיִּהְיֶה לְךָ עֶרֶב נָעִים!",
-                culturalTip: "地道表达：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，比单纯说再见更有「期待重逢」的温度！"
+                culturalTip: "用法说明：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，相当于汉语的「再见、回头见」。"
             )
         )
     ]
@@ -1544,7 +1544,7 @@ private struct StudyDialogueComicView: View {
         return VStack(alignment: .leading, spacing: 14) {
             StudyHeroCard(colors: progress.theme.warmGradient) {
                 HStack {
-                    Text("\(acts.count) 幕情景全部通关")
+                    Text("\(acts.count) 幕对话全部完成")
                         .font(.caption2.weight(.bold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -1569,7 +1569,7 @@ private struct StudyDialogueComicView: View {
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(progress.theme.ink)
                     Spacer()
-                    Text("\(acts.count) 句实战表达")
+                    Text("\(acts.count) 句情景表达")
                         .font(.caption)
                         .foregroundStyle(progress.theme.mutedInk)
                 }

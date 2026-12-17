@@ -208,7 +208,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'business',
     root: 'ר-ב-ה',
-    note: '财经新闻核心词，如 הַעֲלָאַת הָרִבִּית（加息）。',
+    note: '源自词根 ר-ב-ה（增多），常见搭配 הַעֲלָאַת הָרִבִּית（加息）。',
     sentence: { hebrew: 'בַּנְק יִשְׂרָאֵל הוֹתִיר אֶת הָרִבִּית לְלֹא שִׁנּוּי.', transliteration: 'Bank Yisrael hotir et ha-ribit lelo shinui.', meaningZh: '以色列央行维持利率不变。' },
   },
   {
@@ -221,7 +221,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'business',
-    note: '源自亚兰语，以色列买房讨论中必出现的高频词。',
+    note: '亚兰语借词（词尾保留 ־ָא），指购房按揭贷款。',
     sentence: { hebrew: 'הֵם הִשְׁווּ הַצָּעוֹת לְמַשְׁכַּנְתָּא בְּכַמָּה בַּנְקִים.', transliteration: 'Hem hishvu hatza\'ot le-mashkanta be-chama bankim.', meaningZh: '他们比较了几家银行的房贷方案。' },
   },
   {
@@ -275,7 +275,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'business',
-    note: '财经新闻核心外来词。',
+    note: '外来经济术语，阴性名词（如 אִינְפְלַצְיָה גְּבוֹהָה 高通胀）。',
     sentence: { hebrew: 'הָאִינְפְלַצְיָה הֵאֵטָּה בַּחֳדָשִׁים הָאַחֲרוֹנִים.', transliteration: 'Ha-inflatzya he\'eta ba-chodashim ha-acharonim.', meaningZh: '近几个月通货膨胀有所放缓。' },
   },
   {
@@ -330,7 +330,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '固定搭配',
     category: 'business',
     root: 'נ-ש-א',
-    note: '字面「取与给」，常简写为 מו״מ，商务与政治高频词组。',
+    note: '字面意为「拿与给」，书面常缩写为 מו״מ（如 לְנַהֵל מו״מ 进行谈判）。',
     sentence: { hebrew: 'הַמַּשָּׂא וּמַתָּן נִמְשַׁךְ כַּמָּה שָׁבוּעוֹת.', transliteration: 'Ha-masa u-matan nimshach kama shavu\'ot.', meaningZh: '谈判持续了好几个星期。' },
   },
   {
@@ -344,7 +344,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '组合状态',
     category: 'business',
     root: 'ש-ת-ף',
-    note: '职场与商务邮件超高频表达。',
+    note: '构造态词组（שִׁתּוּף 共享 + פְּעֻלָּה 行动），书面有时缩写为 שת״פ。',
     sentence: { hebrew: 'תּוֹדָה עַל שִׁתּוּף הַפְּעֻלָּה הַמְּצֻיָּן.', transliteration: 'Toda al shituf ha-pe\'ula ha-metzuyan.', meaningZh: '感谢如此出色的合作。' },
   },
   {
@@ -456,7 +456,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'business',
     root: 'נ-ו-ח',
-    note: '购物与商务报价超高频词：בַּהֲנָחָה（打折中）。',
+    note: '商店促销常写 בַּהֲנָחָה（打折中）；在逻辑讨论中同形词也可指「前提假设」。',
     sentence: { hebrew: 'יֵשׁ הֲנָחָה שֶׁל עֶשְׂרִים אָחוּז לַחַבְרֵי מוֹעֲדוֹן.', transliteration: 'Yesh hanacha shel esrim achuz le-chavrei mo\'adon.', meaningZh: '会员可享受八折优惠。' },
   },
   {
@@ -553,7 +553,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'business',
-    note: '商业规划与管理会议高频词。',
+    note: '外来词，形容词为 אֶסְטְרָטֵגִי（战略性的，如 תָּכְנִית אֶסְטְרָטֵגִית 战略规划）。',
     sentence: { hebrew: 'קָבַעְנוּ אַסְטְרָטֶגְיָה בְּרוּרָה לַשָּׁנָה הַקְּרוֹבָה.', transliteration: 'Kavanu astrategya brura la-shana ha-krova.', meaningZh: '我们为明年制定了清晰的战略。' },
   },
   {
@@ -580,7 +580,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'business',
     root: 'ש-כ-ר',
-    note: '职场与求职高频词，与 שָׂכָר「薪酬」同根。',
+    note: '与 שָׂכָר（薪酬、报酬）同词根 שׂ-כ-ר，多指按月发放的固定工资。',
     sentence: { hebrew: 'הַמַּשְׂכֹּרֶת נִכְנֶסֶת לַחֶשְׁבּוֹן בָּרִאשׁוֹן לַחֹדֶשׁ.', transliteration: 'Ha-maskoret nichneset la-cheshbon ba-rishon la-chodesh.', meaningZh: '工资每月一号打入账户。' },
   },
   {
@@ -622,7 +622,7 @@ export const WORD_PACK_BUSINESS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'business',
     root: 'י-צ-ג',
-    note: '源自 לְהַצִּיג「展示」，商务汇报必备词。',
+    note: '源自动词 לְהַצִּיג（展示、演示），指幻灯片演示文稿，复数 מַצָּגוֹת。',
     sentence: { hebrew: 'הֵכַנְתִּי מַצֶּגֶת קְצָרָה לַפְּגִישָׁה שֶׁל מָחָר.', transliteration: 'Hechanti matzeget ktzara la-pgisha shel machar.', meaningZh: '我为明天的会议准备了一份简短的演示文稿。' },
   },
   {

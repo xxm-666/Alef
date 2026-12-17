@@ -92,7 +92,6 @@
     "读厨房便条，只改售罄的一项。换成「אין סלט, יש לחם」时，划掉缺货项并提出一种可行的替换。": "Read the kitchen note and change only the sold-out item. When switching to \"אין סלט, יש לחם\", cross out the out-of-stock item and suggest a viable replacement.",
     "参考变化情境（两人都想吃热的）：林：「אם נשארה רק מנה אחת של מרק, מה עוד יש?」（如果汤只剩一份了，还有什么？） → 店员：「יש סלט קר או אורז חם. מה יתאים לכם?」（有凉沙拉或热米饭。你们要哪样？）": "Sample variation scenario (Both want something hot): Lin: \"אם נשארה רק מנה אחת של מרק, מה עוד יש?\" (If only one serving of soup is left, what else do you have?) -> Clerk: \"יש סלט קר או אורז חם. מה יתאים לכם?\" (We have cold salad or hot rice. Which would you like?)",
     "收银单和杯签对得上吗": "Do the Receipt and Cup Labels Match?",
-    "三场递进实战": "Three-Stage Progressive Practice",
     "取餐时收银单上误记了两杯茶，而且杯签上的名字也贴反了。核对清楚后转告取餐同伴。": "At pickup, the receipt mistakenly lists two teas, and the name labels on the cups are swapped. Sort out the errors and update your pickup partner.",
     "本课要会用：פעמיים תה（两杯茶（字面：两次茶）。": "Key phrase for this lesson: פעמיים תה (two teas; lit. twice tea).",
     "收银单和杯签各出了什么差错？最后鲁特和朋友各自拿到了什么饮品？": "What mistakes were on the receipt and the cup labels? What drink did Ruth and her friend each end up with?",
@@ -1241,6 +1240,7 @@
     "回复「ביום שלישי בארבע אני פנויה. באיזה חדר נפגשים?」与「מה צריך להביא?」，同行者日历记下5月12日周二16:00、五号房、本子和书。": "Reply \"ביום שלישי בארבע אני פנויה. באיזה חדר נפגשים?\" and \"מה צריך להביא?\"; your companion logs Tuesday, May 12 at 16:00, Room 5, notebook, and book in their calendar.",
     "换题复测 · 维修时间变动转告": "Retest · Relaying Repair Time Change",
     "楼内通知水工周三 10:00–12:00 到，邻居临时来电改到周四 14:00–16:00、从院子进，向住户转告完整新安排。": "The building notice said the plumber comes Wednesday 10:00–12:00, and a neighbor calls to move it to Thursday 14:00–16:00 via the courtyard; relay the full updated plan to the resident.",
-    "准确传达周四 14:00–16:00 与「从院子进（הכניסה מהחצר）」，交换角色再改一次时间复测。": "Accurately convey Thursday 14:00–16:00 and \"enter from the courtyard (הכניסה מהחצר)\", then swap roles and retest with another time change."
+    "准确传达周四 14:00–16:00 与「从院子进（הכניסה מהחצר）」，交换角色再改一次时间复测。": "Accurately convey Thursday 14:00–16:00 and \"enter from the courtyard (הכניסה מהחצר)\", then swap roles and retest with another time change.",
+    "三幕连续对话": "Three-Part Dialogue"
   }
 }

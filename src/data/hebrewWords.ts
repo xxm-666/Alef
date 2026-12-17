@@ -209,7 +209,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     grammarTag: '疑问词 + 动词',
     category: 'greetings',
     root: 'ש-מ-ע',
-    note: '现代以色列最地道的口语寒暄，字面意为「听到了什么？」，常回答 בְּסֵדֶר（挺好的）。',
+    note: '日常口语最常用的寒暄，字面意为「听到了什么？」，常回答 בְּסֵדֶר（挺好的）。',
     sentence: {
       hebrew: 'הֵיי, מַה נִּשְׁמָע הַיּוֹם?',
       transliteration: 'Hei, ma nishma ha-yom?',
@@ -477,7 +477,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'family',
-    note: '除了表示「姐妹」，在医院语境中也指「女护士」（男护士为 אָח）。',
+    note: '除「姐妹」外，在医院里也指「女护士」（男护士为 אָח）。',
     sentence: {
       hebrew: 'אֲחוֹתִי גָּרָה בְּחֵיפָה.',
       transliteration: 'Achoti garah be-Cheifah.',
@@ -689,7 +689,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     partOfSpeech: '时间副词',
     grammarTag: '时间词',
     category: 'time',
-    note: '与 הַיּוֹם（今天）、מָחָר（明天）组成最核心的时间三词。',
+    note: '常与 הַיּוֹם（今天）、מָחָר（明天）一起连记。',
     sentence: {
       hebrew: 'אֶתְמוֹל הָיִיתִי בַּשּׁוּק.',
       transliteration: 'Etmol hayiti ba-shuk.',
@@ -723,7 +723,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     partOfSpeech: '时间副词',
     grammarTag: '频度副词',
     category: 'time',
-    note: '圣经中「常献的祭」也称作 תָּמִיד。现代日常对话中极高频。',
+    note: '现代口语常用副词；在圣经中也指每日「常献的祭」。',
     sentence: {
       hebrew: 'הוּא תָּמִיד מַגִּיעַ בַּזְּמַן.',
       transliteration: 'Hu tamid magia ba-zman.',
@@ -1441,7 +1441,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     grammarTag: 'Paal 词型',
     category: 'verbs',
     root: 'ש-מ-ע',
-    note: '词根 ש-מ-ע 是犹太著名祷词「שְׁמַע יִשְׂרָאֵל（以色列啊，你要听）」的核心动词。',
+    note: '词根 ש-מ-ע 出自传统祷词「שְׁמַע יִשְׂרָאֵל（以色列啊，你要听）」。',
     sentence: {
       hebrew: 'אֲנִי שׁוֹמֵעַ מוּזִיקָה טוֹבָה.',
       transliteration: 'Ani shomea muzikah tovah.',
@@ -1640,7 +1640,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'biblical',
     root: 'ח-ס-ד',
-    note: '圣经神学核心词汇，表达立约中的忠诚之爱与怜悯。',
+    note: '圣经常用词，指立约关系中的忠诚信实、慈爱与怜悯。',
     sentence: {
       hebrew: 'כִּי לְעוֹלָם חַסְדּוֹ.',
       transliteration: 'Ki le-olam chasdo.',
@@ -1730,7 +1730,7 @@ const CORE_HEBREW_WORDS: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'biblical',
     root: 'ל-ב-ב',
-    note: '圣经中 לֵב 不仅指情感，更常指人的理智、思想与决志的中心。',
+    note: '圣经中的 לֵב 既指情感，也常指人的心智、思虑与决断。',
     sentence: {
       hebrew: 'בְּכָל לְבָבְךָ וּבְכָל נַפְשְׁךָ.',
       transliteration: 'Be-khol levavkha u-ve-khol nafshekha.',

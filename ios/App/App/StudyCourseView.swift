@@ -518,7 +518,7 @@ struct StudyCourseHomeView: View {
             }
         }
 
-        StudySectionTitle("阶段结业实战与意外回应")
+        StudySectionTitle("阶段结业任务与临场应变")
 
         StudyCard(padding: 14, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
@@ -896,7 +896,7 @@ struct StudyCourseUnitView: View {
         }
 
         if let literacyTip = unit.literacyTip {
-            StudyNotice(title: "穿插识字练习", symbol: "character.textbox", note: literacyTip)
+            StudyNotice(title: "穿插识字练习", symbol: "character.textbox.he", note: literacyTip)
         }
     }
 }
@@ -1143,7 +1143,7 @@ struct StudyCourseLessonView: View {
             switch self {
             case .warmup: studyL10n("情景热身")
             case .dialogue: studyL10n("对话剧场")
-            case .practice: studyL10n("实战演练")
+            case .practice: studyL10n("开口练习")
             case .wrapup: studyL10n("课后小结")
             }
         }

@@ -13,7 +13,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'news',
     root: 'מ-ש-ל',
-    note: '新闻报道最高频词之一，源自词根 מ-ש-ל「统治、掌管」。',
+    note: '源自词根 מ-ש-ל（统治、掌管），新闻常见搭配 רֹאשׁ הַמֶּמְשָׁלָה（总理）。',
     sentence: { hebrew: 'הַמֶּמְשָׁלָה אִשְּׁרָה אֶת הַתָּכְנִית הַחֲדָשָׁה.', transliteration: 'Ha-memshala ishra et ha-tochnit ha-chadasha.', meaningZh: '政府批准了这项新计划。' },
   },
   {
@@ -41,7 +41,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阴性复数',
     category: 'news',
     root: 'ב-ח-ר',
-    note: '词根 ב-ח-ר 意为「选择」，复数形式 בְּחִירוֹת 在政治语境中指选举，也可指多项选择。',
+    note: '词根 ב-ח-ר 意为「选择」；复数 בְּחִירוֹת 常指政治选举，也可表示多项选择。',
     sentence: { hebrew: 'הַבְּחִירוֹת יִתְקַיְּמוּ בַּחֹדֶשׁ הַבָּא.', transliteration: 'Ha-bechirot yitkaymu ba-chodesh ha-ba.', meaningZh: '选举将于下个月举行。' },
   },
   {
@@ -124,7 +124,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'news',
-    note: '国际外来词，新闻与国际关系报道高频词。',
+    note: '国际外来词，形容词为 דִּיפְּלוֹמָטִי（外交的、委婉的）。',
     sentence: { hebrew: 'הַמַּשְׁבֵּר נִפְתַּר בְּאֶמְצָעוּת דִּיפְּלוֹמַטְיָה.', transliteration: 'Ha-mashber niftar be-emtza\'ut diplomatya.', meaningZh: '危机通过外交途径得到了解决。' },
   },
   {
@@ -193,7 +193,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'news',
     root: 'פ-ג-ן',
-    note: '动词为 לְהַפְגִּין（示威、展示），新闻街头报道高频词。',
+    note: '对应动词为 לְהַפְגִּין（游行示威、表现出），复数 הַפְגָּנוֹת。',
     sentence: { hebrew: 'אַלְפֵי אֲנָשִׁים הִשְׁתַּתְּפוּ בַּהַפְגָּנָה.', transliteration: 'Alfei anashim hishtatfu ba-hafgana.', meaningZh: '数千人参加了游行示威。' },
   },
   {
@@ -220,7 +220,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     partOfSpeech: '名词',
     grammarTag: '阴性单数',
     category: 'news',
-    note: '新闻时政高频外来词，常见于教育、经济与司法改革报道。',
+    note: '欧洲语言借词，常用于教育、经济与司法改革报道。',
     sentence: { hebrew: 'הָרְפוֹרְמָה בַּחִנּוּךְ מְעוֹרֶרֶת דִּיּוּן רָחָב.', transliteration: 'Ha-reforma ba-chinuch me\'oreret diyun rachav.', meaningZh: '教育改革引发了广泛讨论。' },
   },
   {
@@ -248,7 +248,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '组合状态',
     category: 'news',
     root: 'פ-ס-ק',
-    note: '字面意为「火力的停止」，国际新闻必备词组。',
+    note: '构造态词组，字面意为「武器的停歇」；更正式的「停火协议」也说 הַפְסָקַת אֵשׁ。',
     sentence: { hebrew: 'הַצְּדָדִים הִגִּיעוּ לְהֶסְכֵּם הַפְסָקַת אֵשׁ.', transliteration: 'Ha-tzdadim higiu le-heskem hafsakat esh.', meaningZh: '双方达成了停火协议。' },
   },
   {
@@ -304,7 +304,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'news',
     root: 'ש-פ-ט',
-    note: '多义核心词：בֵּית מִשְׁפָּט 是「法院」，语境中也可指语法「句子」。',
+    note: '常见多义词：בֵּית מִשְׁפָּט 指「法院」，语言学和日常阅读中则指「句子」。',
     sentence: { hebrew: 'הַמִּשְׁפָּט הִתְחִיל הַבֹּקֶר בְּבֵית הַמִּשְׁפָּט הַמְּחוֹזִי.', transliteration: 'Ha-mishpat hitchil ha-boker be-veit ha-mishpat ha-mechozi.', meaningZh: '审判今早在地区法院开庭。' },
   },
   {
@@ -416,7 +416,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阴性单数',
     category: 'news',
     root: 'ח-ק-ר',
-    note: '动词为 לַחְקֹר（调查、研究），新闻法制版极高频词。',
+    note: '源自动词 לַחְקֹר（调查、研究），既指警方调查也指学术探究。',
     sentence: { hebrew: 'הַמִּשְׁטָרָה פָּתְחָה בַּחֲקִירָה מְקִיפָה.', transliteration: 'Ha-mishtara patcha ba-chakira mekifa.', meaningZh: '警方展开了全面调查。' },
   },
   {
@@ -655,7 +655,7 @@ export const WORD_PACK_NEWS: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'news',
     root: 'ס-ק-ר',
-    note: '如 סֶקֶר דַּעַת קָהָל（民意调查），选举季新闻高频词。',
+    note: '常见搭配为 סֶקֶר דַּעַת קָהָל（民意调查）、סֶקֶר שׁוּק（市场调研）。',
     sentence: { hebrew: 'לְפִי הַסֶּקֶר הָאַחֲרוֹן, רֹב הַצִּבּוּר תּוֹמֵךְ בַּהַצָּעָה.', transliteration: 'Lefi ha-seker ha-acharon, rov ha-tzibur tomech ba-hatza\'a.', meaningZh: '根据最新民调，大多数公众支持这项提议。' },
   },
   {

@@ -334,18 +334,18 @@
         }
       }
     },
-    "%lld 句实战表达": {
+    "%lld 句情景表达": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 句实战表达"
+            "value": "%lld 句情景表达"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld real-life phrases"
+            "value": "%lld dialogue phrases"
           }
         }
       }
@@ -415,18 +415,18 @@
         }
       }
     },
-    "%lld 幕情景全部通关": {
+    "%lld 幕对话全部完成": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 幕情景全部通关"
+            "value": "%lld 幕对话全部完成"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All %lld Acts Complete"
+            "value": "All %lld Acts Completed"
           }
         }
       }
@@ -1202,18 +1202,18 @@
         }
       }
     },
-    "יוֹם נִפְלָא! 旧城一日游通关": {
+    "יוֹם נִפְלָא! 旧城一日游完成": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "יוֹם נִפְלָא! 旧城一日游通关"
+            "value": "יוֹם נִפְלָא! 旧城一日游完成"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "יוֹם נִפְלָא! Old City Trip Complete"
+            "value": "יוֹם נִפְלָא! Old City Walk Complete"
           }
         }
       }
@@ -1234,18 +1234,18 @@
         }
       }
     },
-    "כָּל הַכָּבוֹד! 咖啡馆实战完成": {
+    "כָּל הַכָּבוֹד! 咖啡馆对话完成": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "כָּל הַכָּבוֹד! 咖啡馆实战完成"
+            "value": "כָּל הַכָּבוֹד! 咖啡馆对话完成"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "כָּל הַכָּבוֹד! Cafe Mission Complete"
+            "value": "כָּל הַכָּבוֹד! Cafe Dialogue Complete"
           }
         }
       }
@@ -2471,18 +2471,18 @@
         }
       }
     },
-    "你们端起杯子相视而笑：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）": {
+    "你们举杯互道：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你们端起杯子相视而笑：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）"
+            "value": "你们举杯互道：נָעִים מְאֹד לְהַכִּיר אוֹתְךָ.（很高兴认识你）"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You raise your cups and smile: נָעִים מְאֹד לְהַכִּיר אוֹתְךָ. (Very nice to meet you.)"
+            "value": "You raise your cups: נָעִים מְאֹד לְהַכִּיר אוֹתְךָ. (Nice to meet you.)"
           }
         }
       }
@@ -2519,18 +2519,18 @@
         }
       }
     },
-    "你双手捧起温热的奶咖抿了一口，奶泡绵密香醇！店员微笑着祝你慢用。": {
+    "热奶咖端上桌，你尝了一口，店员顺口祝你慢用。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你双手捧起温热的奶咖抿了一口，奶泡绵密香醇！店员微笑着祝你慢用。"
+            "value": "热奶咖端上桌，你尝了一口，店员顺口祝你慢用。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You take a sip of your warm latte—silky and rich! The barista smiles and wishes you bon appétit."
+            "value": "Your hot latte arrives. As you take a sip, the barista wishes you bon appétit."
           }
         }
       }
@@ -2695,18 +2695,18 @@
         }
       }
     },
-    "你翻开了特拉维夫双语菜单，锁定了招牌奶咖！": {
+    "你翻开特拉维夫双语菜单，选定了招牌奶咖。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你翻开了特拉维夫双语菜单，锁定了招牌奶咖！"
+            "value": "你翻开特拉维夫双语菜单，选定了招牌奶咖。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You opened the bilingual Tel Aviv menu and spotted their signature latte!"
+            "value": "You look through the bilingual menu and pick the house latte."
           }
         }
       }
@@ -2727,50 +2727,50 @@
         }
       }
     },
-    "你说「我只是随便看看」～如果想打听价格，找找含 כַּמָּה（多少）的那句！": {
+    "这句是「我只是随便看看」；想问价格，找含 כַּמָּה（多少）的那句。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你说「我只是随便看看」～如果想打听价格，找找含 כַּמָּה（多少）的那句！"
+            "value": "这句是「我只是随便看看」；想问价格，找含 כַּמָּה（多少）的那句。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You said 'I'm just looking'—to ask the price, look for כַּמָּה (how much)!"
+            "value": "That means 'I'm just looking.' To ask the price, look for כַּמָּה (how much)."
           }
         }
       }
     },
-    "你问了「离这里远吗」～这次想直接问「怎么去那里」，找含 אֵיךְ（怎么）的那句！": {
+    "这句问的是「离这里远吗」；想问「怎么去那里」，找含 אֵיךְ（怎么）的那句。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你问了「离这里远吗」～这次想直接问「怎么去那里」，找含 אֵיךְ（怎么）的那句！"
+            "value": "这句问的是「离这里远吗」；想问「怎么去那里」，找含 אֵיךְ（怎么）的那句。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You asked 'Is it far?'—this time ask directly 'How do you get there?' using אֵיךְ (how)!"
+            "value": "That asks 'Is it far?' To ask 'How do you get there?', look for אֵיךְ (how)."
           }
         }
       }
     },
-    "你问了有没有素食菜品～现在想先点一杯奶咖（קָפֶה הָפוּךְ）哦！": {
+    "这句问的是有没有素食菜品；现在要先点一杯奶咖（קָפֶה הָפוּךְ）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你问了有没有素食菜品～现在想先点一杯奶咖（קָפֶה הָפוּךְ）哦！"
+            "value": "这句问的是有没有素食菜品；现在要先点一杯奶咖（קָפֶה הָפוּךְ）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You asked about vegetarian dishes—right now let's order a latte (קָפֶה הָפוּךְ)!"
+            "value": "That asks about vegetarian dishes. Pick the line that orders a latte (קָפֶה הָפוּךְ)."
           }
         }
       }
@@ -3737,18 +3737,18 @@
         }
       }
     },
-    "冰凉清爽！你顺便记住了「水」就是 מַיִם (mayim)。": {
+    "接过一杯凉水；希伯来语里「水」是 מַיִם (mayim)。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "冰凉清爽！你顺便记住了「水」就是 מַיִם (mayim)。"
+            "value": "接过一杯凉水；希伯来语里「水」是 מַיִם (mayim)。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cool and refreshing! Now you'll always remember מַיִם (mayim) means 'water'."
+            "value": "A glass of cold water—'water' in Hebrew is מַיִם (mayim)."
           }
         }
       }
@@ -5694,18 +5694,18 @@
         }
       }
     },
-    "喝完啦，该礼貌地买单离开咯。": {
+    "喝完咖啡，向店员要账单结账。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "喝完啦，该礼貌地买单离开咯。"
+            "value": "喝完咖啡，向店员要账单结账。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All finished—time to ask for the check."
+            "value": "Finished your coffee—ask for the check."
           }
         }
       }
@@ -5919,18 +5919,18 @@
         }
       }
     },
-    "地道表达：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，比单纯说再见更有「期待重逢」的温度！": {
+    "用法说明：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，相当于汉语的「再见、回头见」。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "地道表达：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，比单纯说再见更有「期待重逢」的温度！"
+            "value": "用法说明：לְהִתְרָאוֹת (lehitraot) 字面意为「彼此再相见」，相当于汉语的「再见、回头见」。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Native nuance: לְהִתְרָאוֹת (lehitraot) literally means 'to see each other again'—warmer than a plain goodbye!"
+            "value": "Usage note: לְהִתְרָאוֹת (lehitraot) literally means 'to see each other again' — Hebrew's everyday 'goodbye / see you'."
           }
         }
       }
@@ -6191,18 +6191,18 @@
         }
       }
     },
-    "夕阳西下，金色余晖洒满老城穹顶。你们在观景石阶前停下脚步，互相挥手道别，约定保持联系。": {
+    "傍晚时分，你们走到老城观景石阶前停下脚步，准备道别并互留联系。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "夕阳西下，金色余晖洒满老城穹顶。你们在观景石阶前停下脚步，互相挥手道别，约定保持联系。"
+            "value": "傍晚时分，你们走到老城观景石阶前停下脚步，准备道别并互留联系。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Golden sunset light washes over the Old City domes. Pause on the overlook steps and say a warm goodbye."
+            "value": "At dusk, you stop by the Old City steps to say goodbye and keep in touch."
           }
         }
       }
@@ -6271,18 +6271,18 @@
         }
       }
     },
-    "奶泡好绵密，太好喝了，夸一句吧！": {
+    "味道很不错，夸一句好喝吧。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "奶泡好绵密，太好喝了，夸一句吧！"
+            "value": "味道很不错，夸一句好喝吧。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "So creamy and delicious—give a compliment!"
+            "value": "Tastes great—compliment the coffee."
           }
         }
       }
@@ -7025,18 +7025,18 @@
         }
       }
     },
-    "实战总结：תַּפְרִיט(菜单) → קָפֶה הָפוּךְ(奶咖) → מַיִם קָרִים(冷水) → טָעִים מְאֹד(超好喝) → חֶשְׁבּוֹן(账单)，一整套咖啡馆全流程通关！": {
+    "本场小结：תַּפְרִיט（菜单）→ קָפֶה הָפוּךְ（奶咖）→ מַיִם קָרִים（冷水）→ טָעִים מְאֹד（很好喝）→ חֶשְׁבּוֹן（账单）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "实战总结：תַּפְרִיט(菜单) → קָפֶה הָפוּךְ(奶咖) → מַיִם קָרִים(冷水) → טָעִים מְאֹד(超好喝) → חֶשְׁבּוֹן(账单)，一整套咖啡馆全流程通关！"
+            "value": "本场小结：תַּפְרִיט（菜单）→ קָפֶה הָפוּךְ（奶咖）→ מַיִם קָרִים（冷水）→ טָעִים מְאֹד（很好喝）→ חֶשְׁבּוֹן（账单）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recap: תַּפְרִיט (menu) → קָפֶה הָפוּךְ (latte) → מַיִם קָרִים (cold water) → טָעִים מְאֹד (delicious) → חֶשְׁבּוֹן (check) — full cafe flow mastered!"
+            "value": "Scene recap: תַּפְרִיט (menu) → קָפֶה הָפוּךְ (latte) → מַיִם קָרִים (cold water) → טָעִים מְאֹד (delicious) → חֶשְׁבּוֹן (check)."
           }
         }
       }
@@ -7169,18 +7169,18 @@
         }
       }
     },
-    "小贴士：אֶפְשָׁר (efshar) = 可以吗？是点单时最万能的礼貌开头。": {
+    "用法提示：אֶפְשָׁר (efshar) 意为「可以吗？」，点单和求助时都很常用。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "小贴士：אֶפְשָׁר (efshar) = 可以吗？是点单时最万能的礼貌开头。"
+            "value": "用法提示：אֶפְשָׁר (efshar) 意为「可以吗？」，点单和求助时都很常用。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tip: אֶפְשָׁר (efshar) = 'May I / Is it possible?' — the most versatile polite starter when ordering."
+            "value": "Usage tip: אֶפְשָׁר (efshar) means 'May I / Is it possible?' — a natural polite opener when ordering."
           }
         }
       }
@@ -8295,50 +8295,50 @@
         }
       }
     },
-    "店员开心地笑起来，咖啡馆里洋溢着温暖的阳光！": {
+    "店员笑着道谢，祝你慢用。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "店员开心地笑起来，咖啡馆里洋溢着温暖的阳光！"
+            "value": "店员笑着道谢，祝你慢用。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The barista beams happily as warm sunlight fills the cafe!"
+            "value": "The barista smiles and thanks you."
           }
         }
       }
     },
-    "店员眨了眨眼：还没说要喝什么呢！先点一杯奶咖吧。": {
+    "这句还没提到饮品，先点一杯奶咖吧。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "店员眨了眨眼：还没说要喝什么呢！先点一杯奶咖吧。"
+            "value": "这句还没提到饮品，先点一杯奶咖吧。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The barista smiles: you haven't said what you'd like to drink yet! Order a latte first."
+            "value": "You haven't named a drink yet—order a latte first."
           }
         }
       }
     },
-    "店员端着香气扑鼻的咖啡托盘微笑走近，你准备点一杯以色列经典奶咖（Kafeh Hafuch）。": {
+    "店员端着托盘走过来询问，你准备点一杯以色列奶咖（Kafeh Hafuch）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "店员端着香气扑鼻的咖啡托盘微笑走近，你准备点一杯以色列经典奶咖（Kafeh Hafuch）。"
+            "value": "店员端着托盘走过来询问，你准备点一杯以色列奶咖（Kafeh Hafuch）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The barista approaches with a tray of fresh coffee. Order a classic Israeli latte (Kafeh Hafuch)."
+            "value": "The barista comes over to take your order. Ask for an Israeli latte (Kafeh Hafuch)."
           }
         }
       }
@@ -9548,18 +9548,18 @@
         }
       }
     },
-    "拼读简单的短词，零基础首选": {
+    "拼读简单的入门短词": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "拼读简单的短词，零基础首选"
+            "value": "拼读简单的入门短词"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Easy-to-decode starter words for beginners"
+            "value": "Simple starter words for early reading"
           }
         }
       }
@@ -10727,34 +10727,34 @@
         }
       }
     },
-    "文化小贴士：שׁוּק (shuk) 指以色列最具烟火气的露天集市；询问价格最地道的一句就是 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。": {
+    "文化背景：שׁוּק (shuk) 指以色列的传统露天集市；买东西问价最常说 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文化小贴士：שׁוּק (shuk) 指以色列最具烟火气的露天集市；询问价格最地道的一句就是 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。"
+            "value": "文化背景：שׁוּק (shuk) 指以色列的传统露天集市；买东西问价最常说 כַּמָּה זֶה עוֹלֶה?（Kamah zeh oleh?）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Culture tip: שׁוּק (shuk) is Israel's bustling open-air market; the most natural way to ask a price is כַּמָּה זֶה עוֹלֶה? (Kamah zeh oleh?)."
+            "value": "Culture note: שׁוּק (shuk) is an Israeli open-air market; the standard way to ask a price is כַּמָּה זֶה עוֹלֶה? (Kamah zeh oleh?)."
           }
         }
       }
     },
-    "文化彩蛋：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。": {
+    "表达背景：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」（先加奶再注咖啡）；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文化彩蛋：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。"
+            "value": "表达背景：קָפֶה הָפוּךְ 字面是「倒过来的咖啡」（先加奶再注咖啡）；男性说 רוֹצֶה (rotzeh)，女性说 רוֹצָה (rotzah)。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Culture note: קָפֶה הָפוּךְ literally means 'upside-down coffee'. Males say רוֹצֶה (rotzeh); females say רוֹצָה (rotzah)."
+            "value": "Note: קָפֶה הָפוּךְ literally means 'upside-down coffee' (milk before espresso). Men say רוֹצֶה (rotzeh), women say רוֹצָה (rotzah)."
           }
         }
       }
@@ -12585,18 +12585,18 @@
         }
       }
     },
-    "桌上已经摆好两杯咖啡和点心啦～现在先回应她「我来自中国」（אֲנִי מִסִּין.）吧！": {
+    "桌上已经点好咖啡和点心；这里先回答「我来自中国」（אֲנִי מִסִּין.）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "桌上已经摆好两杯咖啡和点心啦～现在先回应她「我来自中国」（אֲנִי מִסִּין.）吧！"
+            "value": "桌上已经点好咖啡和点心；这里先回答「我来自中国」（אֲנִי מִסִּין.）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coffee and pastries are already on the table—answer where you're from: אֲנִי מִסִּין."
+            "value": "Drinks and pastries are already on the table—answer where you're from: אֲנִי מִסִּין."
           }
         }
       }
@@ -15363,18 +15363,18 @@
         }
       }
     },
-    "菜单已经在你手边啦！我们要的是冷水（מַיִם קָרִים）哦。": {
+    "菜单已经在桌上，这里要选冷水（מַיִם קָרִים）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "菜单已经在你手边啦！我们要的是冷水（מַיִם קָרִים）哦。"
+            "value": "菜单已经在桌上，这里要选冷水（מַיִם קָרִים）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You already have the menu! Ask for cold water (מַיִם קָרִים)."
+            "value": "You already have the menu—pick the line asking for cold water (מַיִם קָרִים)."
           }
         }
       }
@@ -16822,18 +16822,18 @@
         }
       }
     },
-    "轻点石榴摊 · 探索集市风物卡": {
+    "轻点石榴摊 · 查看集市常用语": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点石榴摊 · 探索集市风物卡"
+            "value": "轻点石榴摊 · 查看集市常用语"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the stall · Explore Shuk Guide"
+            "value": "Tap the stall · View market phrases"
           }
         }
       }
@@ -16870,18 +16870,18 @@
         }
       }
     },
-    "轻点送出好评 · 与店员相视一笑": {
+    "轻点咖啡杯 · 向店员道谢": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点送出好评 · 与店员相视一笑"
+            "value": "轻点咖啡杯 · 向店员道谢"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to compliment · Share a smile"
+            "value": "Tap the cup · Thank the barista"
           }
         }
       }
@@ -17271,34 +17271,34 @@
         }
       }
     },
-    "这句是「一切都好，谢谢」～日落道别最温暖的是「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。": {
+    "这句是「一切都好，谢谢」；道别时应选「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这句是「一切都好，谢谢」～日落道别最温暖的是「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。"
+            "value": "这句是「一切都好，谢谢」；道别时应选「回头见」（לְהִתְרָאוֹת בְּקָרוֹב!）。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That means 'Everything is fine, thanks'—for a warm farewell, pick 'See you soon!' (לְהִתְרָאוֹת בְּקָרוֹב!)."
+            "value": "That means 'Everything is fine, thanks.' For goodbye, pick 'See you soon!' (לְהִתְרָאוֹת בְּקָרוֹב!)."
           }
         }
       }
     },
-    "这句是「我是第一次来这里」～现在已经到了告别时刻，选「回头见」吧！": {
+    "这句是「我第一次来这里」；现在要道别了，选「回头见」那句。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这句是「我是第一次来这里」～现在已经到了告别时刻，选「回头见」吧！"
+            "value": "这句是「我第一次来这里」；现在要道别了，选「回头见」那句。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "That means 'This is my first time here'—it's time to say goodbye with 'See you soon!'"
+            "value": "That means 'It's my first time here.' Pick 'See you soon!' to say goodbye."
           }
         }
       }
@@ -17415,18 +17415,18 @@
         }
       }
     },
-    "这杯已经按你的要求没加糖啦～想夸它「非常美味」，找找 טָעִים (taim)！": {
+    "这杯已经没加糖；想夸它「很好喝」，找含 טָעִים (taim) 的句子。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这杯已经按你的要求没加糖啦～想夸它「非常美味」，找找 טָעִים (taim)！"
+            "value": "这杯已经没加糖；想夸它「很好喝」，找含 טָעִים (taim) 的句子。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It's already sugar-free as you asked! To say 'very delicious', look for טָעִים (taim)."
+            "value": "It's already unsweetened. To say it tastes great, look for טָעִים (taim)."
           }
         }
       }
@@ -18122,18 +18122,18 @@
         }
       }
     },
-    "金色晚霞映照着老城穹顶，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）": {
+    "晚霞映在老城石墙上，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "金色晚霞映照着老城穹顶，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）"
+            "value": "晚霞映在老城石墙上，你挥手道别：לְהִתְרָאוֹת בְּקָרוֹב!（回头见！）"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "As sunset glows over the domes, you wave: לְהִתְרָאוֹת בְּקָרוֹב! (See you soon!)"
+            "value": "In the evening light over the Old City, you wave goodbye: לְהִתְרָאוֹת בְּקָרוֹב! (See you soon!)"
           }
         }
       }
@@ -18523,18 +18523,18 @@
         }
       }
     },
-    "阶段结业实战与意外回应": {
+    "阶段结业任务与临场应变": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "阶段结业实战与意外回应"
+            "value": "阶段结业任务与临场应变"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stage Capstone & Twists"
+            "value": "Stage Capstone & Unexpected Turns"
           }
         }
       }
@@ -19085,18 +19085,18 @@
         }
       }
     },
-    "高频词：טָעִים (taim) 既能夸菜好吃，也能夸咖啡好喝；加上 מְאֹד (meod) 就是「非常」。": {
+    "词汇提示：טָעִים (taim) 既可夸菜好吃，也可夸饮品好喝；加上 מְאֹד (meod) 表示「非常」。": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "高频词：טָעִים (taim) 既能夸菜好吃，也能夸咖啡好喝；加上 מְאֹד (meod) 就是「非常」。"
+            "value": "词汇提示：טָעִים (taim) 既可夸菜好吃，也可夸饮品好喝；加上 מְאֹד (meod) 表示「非常」。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "High-frequency tip: טָעִים (taim) works for both great food and drinks; add מְאֹד (meod) for 'very'."
+            "value": "Vocab note: טָעִים (taim) works for both food and drinks; add מְאֹד (meod) for 'very'."
           }
         }
       }
@@ -19113,22 +19113,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Default"
-          }
-        }
-      }
-    },
-    "🍎 露天集市风物卡（שׁוּק）· 点击听读音": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "🍎 露天集市风物卡（שׁוּק）· 点击听读音"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "🍎 Shuk Market Guide (שׁוּק) · Tap to listen"
           }
         }
       }
@@ -21699,19 +21683,19 @@
         }
       }
     },
-    "实战演练": {
+    "开口练习": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "实战演练"
+            "value": "开口练习"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Active Practice"
+            "value": "Speaking Practice"
           }
         }
       }
@@ -22426,23 +22410,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partner"
-          }
-        }
-      }
-    },
-    "你已完成全部回合回应，点击右下角「进入练习」开始实战演练。": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你已完成全部回合回应，点击右下角「进入练习」开始实战演练。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You've completed every turn! Tap \"Practice\" below to begin active drills."
           }
         }
       }
@@ -26833,19 +26800,19 @@
         }
       }
     },
-    "希伯来语动词把 3 个辅音词根填进不同“词干模具”，就能系统表达主动、强化、使动、反身或被动含义。": {
+    "希伯来语动词通过把 3 个辅音词根套入不同词干（Binyanim），区分主动、强化、使动、反身或被动等含义。": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "希伯来语动词把 3 个辅音词根填进不同“词干模具”，就能系统表达主动、强化、使动、反身或被动含义。"
+            "value": "希伯来语动词通过把 3 个辅音词根套入不同词干（Binyanim），区分主动、强化、使动、反身或被动等含义。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hebrew verbs slot 3-consonant roots into stem patterns (binyanim) to express active, intensive, causative, reflexive, or passive meanings."
+            "value": "Hebrew verbs place three-letter roots into stem patterns (binyanim) to distinguish active, intensive, causative, reflexive, or passive meanings."
           }
         }
       }
@@ -31049,19 +31016,19 @@
         }
       }
     },
-    "🍎 露天集市风物卡（שׁוּק）": {
+    "🍎 露天集市常用语（שׁוּק）": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "🍎 露天集市风物卡（שׁוּק）"
+            "value": "🍎 露天集市常用语（שׁוּק）"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "🍎 Open-Air Market Guide (שׁוּק)"
+            "value": "🍎 Open-Air Market Phrases (שׁוּק)"
           }
         }
       }

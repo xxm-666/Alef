@@ -75,8 +75,8 @@ export const PRE_A1_COURSE: CourseStage = {
   code: 'Pre-A1',
   title: 'Pre-A1 初次开口',
   shortTitle: 'Pre-A1 课程',
-  subtitle: '零基础整句听说 · 问好、请求重复、点饮品、识词尾与日常应答',
-  entryRequirement: '接受完全不认识希伯来字母的零基础学员，从第一次听懂问候开始开口。',
+  subtitle: '入门整句听说 · 问好、请求重复、点饮品、识词尾与日常应答',
+  entryRequirement: '适合还不认识希伯来字母的初学者，从听懂第一句问候开始开口。',
   exitTask:
     '向新朋友问好并自我介绍，没听清时礼貌请对方重说；看图文菜单点饮品，并能介绍一位家人或核对杯数。',
   literacyNote:
@@ -1487,7 +1487,7 @@ export const PRE_A1_COURSE: CourseStage = {
             { hebrew: 'שָׁם, לְיַד הַתַּחֲנָה.', meaningZh: '在那边，车站旁边。', isCorrect: false },
           ],
           transferTask: '换用下方阶段结业角色卡（鲁特或达尼），从招呼开始独立完成接待。',
-          transferReference: '名牌、杯数、地标、明早/明晚四项全部核对一致即为通关。',
+          transferReference: '名牌、杯数、地标、明早/明晚四项全部核对一致即完成任务。',
         },
       ],
     },

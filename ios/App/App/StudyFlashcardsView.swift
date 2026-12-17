@@ -29,14 +29,14 @@ struct PracticeCenterView: View {
                 NavigationLink {
                     letterExercises
                 } label: {
-                    practiceTile(title: "字母练习", subtitle: "3D 闪卡与 4 类专项", symbol: "textformat.abc")
+                    practiceTile(title: "字母练习", subtitle: "3D 闪卡与 4 类专项", symbol: "character.he")
                 }
                 .buttonStyle(.plain)
 
                 NavigationLink {
                     wordExercises
                 } label: {
-                    practiceTile(title: "单词练习", subtitle: "词义 · 听力 · 拼写", symbol: "character.book.closed")
+                    practiceTile(title: "单词练习", subtitle: "词义 · 听力 · 拼写", symbol: "character.book.closed.he")
                 }
                 .buttonStyle(.plain)
 

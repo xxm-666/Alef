@@ -1367,7 +1367,7 @@ struct WordQuizView: View {
                 } else if started {
                     ContentUnavailableView(
                         LocalizedStringKey(untilMastered ? "本阶单词已全部记住" : (reviewing ? "没有到期的单词" : "没有可用的单词")),
-                        systemImage: untilMastered ? "checkmark.seal.fill" : (reviewing ? "calendar.badge.checkmark" : "character.book.closed"),
+                        systemImage: untilMastered ? "checkmark.seal.fill" : (reviewing ? "calendar.badge.checkmark" : "character.book.closed.he"),
                         description: Text(
                             untilMastered
                                 ? studyL10n("本阶全部 %lld 个单词均已掌握，可返回查看学习进度。", words.count)

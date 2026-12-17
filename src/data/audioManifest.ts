@@ -1178,14 +1178,13 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   // These spelling and punctuation variants share the existing pronunciation.
   "בְּתֵאָבוֹן": "audio/he_b3f7fe607bc2.mp3",
   "טֶלֶפוֹן": "audio/he_7a88fdbf0088.mp3",
-  // Standalone clips cut from clearly separated words in existing recordings.
-  "שַׁבָּת": "audio/he_a27f5f8a9dbc.mp3", // he_208ad991d3ba.mp3, 0.110–0.538 s
-  "אֲנַחְנוּ": "audio/he_3fd0b095298d.mp3", // he_9db57010e5d3.mp3, 0.170–0.655 s
-  "אֶפְשָׁר": "audio/he_7711c9344f2e.mp3", // he_6bb5293bae3d.mp3, 0.170–0.607 s
-  "אַשְׁרַאי": "audio/he_b633d91b957f.mp3", // he_11d4e0662468.mp3, 1.490–1.975 s
-  // Additional clips cut from existing examples.
-  "מִכְתָּב": "audio/he_6a4e6a531a49.mp3", // he_47b52ec90643.mp3, 0.670–1.183 s
-  // Piper Noa pronunciations generated from explicit Hebrew IPA.
+  "סִיסְמָה": "audio/he_8b1bfb221c35.mp3",
+  "בֹּקֶר טוֹב לְכֻלָּם.": "audio/he_20b8a9a8ac8d.mp3",
+  "שַׁבָּת": "audio/he_a27f5f8a9dbc.mp3",
+  "אֲנַחְנוּ": "audio/he_3fd0b095298d.mp3",
+  "אֶפְשָׁר": "audio/he_7711c9344f2e.mp3",
+  "אַשְׁרַאי": "audio/he_b633d91b957f.mp3",
+  "מִכְתָּב": "audio/he_6a4e6a531a49.mp3",
   "אָמִין": "audio/he_93f53a013268.mp3",
   "אֲמִתִּי": "audio/he_ed43f7705047.mp3",
   "עֲנָוָה": "audio/he_e5b90a20bafa.mp3",
@@ -1349,7 +1348,6 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "שׁוֹקוֹ": "audio/he_b7d9708e3abb.mp3",
   "שׁוֹלֵחַ": "audio/he_253eb07cddb1.mp3",
   "שֻׁלְחַן עֲבוֹדָה": "audio/he_d61639af2973.mp3",
-  "סִיסְמָה": "audio/he_e261ac4b49c8.mp3",
   "שְׂמִיכָה": "audio/he_ca13cef7a00c.mp3",
   "שׂוֹחֶה": "audio/he_48a4f88c9561.mp3",
   "סוֹגֵר": "audio/he_42aa4f28f04e.mp3",
@@ -1614,7 +1612,6 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "יוֹם כִּפּוּר": "audio/he_67e7a2ed2190.mp3",
   "גַּן עֵדֶן": "audio/he_5aaaf5348a45.mp3",
   "יִרְאָה": "audio/he_111de011cfd8.mp3",
-  // New vocabulary clips synthesized with eSpeak NG from the listed IPA.
   "קֻמְקוּם חַשְׁמַלִּי": "audio/he_eda88054960b.mp3",
   "מַצֶּקֶת": "audio/he_152e3ba29974.mp3",
   "מִסְנֶנֶת": "audio/he_1074376dbdd3.mp3",
@@ -2149,7 +2146,6 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "לְמַזָּלִי": "audio/he_95c2edfe9661.mp3",
   "לְצַעֲרִי": "audio/he_c3e3245a1840.mp3",
   "כֵּיף": "audio/he_30f97c84b1a1.mp3",
-  "יוֹפִי": "audio/he_285a90b6c958.mp3",
   "בְּחַיֵּיךָ": "audio/he_305ec61dbd2a.mp3",
   "מָה פִּתְאוֹם": "audio/he_8254f9098744.mp3",
   "טוֹב שֶׁאָמַרְתָּ": "audio/he_a797067b1e11.mp3",
@@ -2356,7 +2352,6 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "נָא לְהַגִּיעַ עֶשֶׂר דַּקּוֹת לִפְנֵי הַתּוֹר.": "audio/he_c9fae7d4560f.mp3",
   "הַקַּבָּלָה בְּקוֹמַת הַקַּרְקַע.": "audio/he_6252a9c4b0a8.mp3",
   "אִם לֹא תּוּכְלִי לְהַגִּיעַ, אָנָּא הִתְקַשְּׁרִי הַיּוֹם.": "audio/he_582b8533537e.mp3",
-  "בֹּקֶר טוֹב לְכֻלָּם.": "audio/he_aa5c0795b185.mp3",
   "הַכִּתָּה הָרְגִילָה תְּפוּסָה הַיּוֹם.": "audio/he_e69e1a240027.mp3",
   "נִלְמַד בְּחֶדֶר עֶשְׂרִים בַּקּוֹמָה הַשְּׁנִיָּה.": "audio/he_b40b12690e63.mp3",
   "הַשִּׁעוּר יַתְחִיל בְּתֵשַׁע כָּרָגִיל.": "audio/he_70a5f065b36f.mp3",
@@ -2367,7 +2362,7 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "בְּאַחַת נוֹעָה פּוֹתַחַת אֶת הַחֲנוּת.": "audio/he_2c26b9c77af3.mp3",
   ...Object.fromEntries(Object.entries(CLASSIC_READING_RECORDINGS).map(([text, recording]) => [text, recording.file])),
 
-  // Corrected vocabulary and offline scenario dialogue. See public/audio/CREDITS.md.
+  // Offline scenario dialogue and vocabulary.
   "בְּוַדַּאי! הִנֵּה הַתַּפְרִיט.": "audio/he_b27d3aa2676a.mp3",
   "מָה תִּרְצֶה לִשְׁתּוֹת?": "audio/he_7e98033ced85.mp3",
   "מְצֻיָּן! הִנֵּה הַקָּפֶה הֶהָפוּךְ שֶׁלְּךָ.": "audio/he_505c6c6eadb1.mp3",
@@ -2529,7 +2524,6 @@ export const AUDIO_FILE_MAP: Record<string, string> = {
   "לְמַזָּלִי, לָקַחְתִּי אִתִּי מִטְרִיָּה.": "audio/he_3226c91561b2.mp3",
   "לְצַעֲרִי, לֹא אוּכַל לְהַגִּיעַ לַמְּסִבָּה.": "audio/he_ec659c89ab35.mp3",
   "אֵיזֶה כֵּיף לִרְאוֹת אוֹתְךָ שׁוּב!": "audio/he_bef2f61e29bd.mp3",
-  "סִיַּמְתָּ אֶת הַכֹּל? יוֹפִי!": "audio/he_99e27c7505ee.mp3",
   "בְּחַיֵּיךָ, אַל תִּקַּח אֶת זֶה כָּל כָּךְ רְצִינִי.": "audio/he_1351a3f41e37.mp3",
   "אַתָּה עוֹזֵב? — מָה פִּתְאוֹם, אֲנִי נִשְׁאָר!": "audio/he_4ccfef2740e7.mp3",
   "טוֹב שֶׁאָמַרְתָּ, כִּמְעַט שָׁכַחְתִּי.": "audio/he_16d64ddb1036.mp3",

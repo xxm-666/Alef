@@ -441,7 +441,6 @@
     "按提示找到物品，在便条上说清放回的位置。": "Follow clues to find items and write a clear note saying where you put them back.",
     "כ/ך、מ/ם、נ/ן、פ/ף、צ/ץ：从 איך、מים、כן、כסף、מיץ 圈出词尾形，配对同一字母的普通形。遮住范字写下「水、钱、果汁」三个词，再核对最后一笔。": "כ/ך, מ/ם, נ/ן, פ/ף, צ/ץ: Circle the final forms in איך, מים, כן, כסף, and מיץ, and match each to its regular form. Cover the models, write \"water, money, juice,\" and check the final letter.",
     "桌上还是抽屉里": "On the Table or in the Drawer",
-    "生活实战": "Real-Life Practice",
     "林急着出门找钥匙，诺娅在屋里隔着房间提醒他去哪儿找。对比 עַל（在……上面）与 בְּ־（在……里面）。": "Lin is in a rush to leave and looking for his keys, while Noa calls out from another room where to check. Contrast עַל (on) with בְּ־ (in).",
     "桌上没找到时说 יֵשׁ שָׁם רַק סֵפֶר（那儿只有一本书），再顺着 אוּלַי בַּמְּגֵרָה（也许在抽屉里）找下一处。": "When they aren't on the table, say יֵשׁ שָׁם רַק סֵפֶר (there's only a book there), then check the next spot with אוּלַי בַּמְּגֵרָה (maybe in the drawer).",
     "厨房桌上只有什么？林最后在哪里找到了钥匙？": "What is the only thing on the kitchen table? Where does Lin end up finding the key?",
@@ -1024,6 +1023,7 @@
     "点小杯咖啡（קפה קטן，11 ₪），回答 עם חלב 与 בלי סוכר，核对金额无误。": "Order a small coffee (קפה קטן, 11 ₪), answer עם חלב and בלי סוכר, and confirm the total is right.",
     "第三站 · 抽一个新场景（家里 / 市场 / 天气 / 兴趣 / 课堂 / 手机）": "Stop 3 · Draw a New Scenario (Home / Market / Weather / Hobbies / Classroom / Phone)",
     "任选一题分角色只看自己那侧提示完成问答：找书位置、20 ₪ 买苹果黄瓜算找零、按晚雨预报提醒带伞或外套、找共同爱好约周六、追问漏听的 18 页作业、给同名的希伯来语班达尼发消息。": "Pick any prompt and complete the Q&A in roles, looking only at your own side: finding a book, buying apples and cucumbers with 20 ₪ and checking change, reminding someone to bring an umbrella or jacket for evening rain, finding a shared hobby for Saturday, following up on missed page 18 homework, or texting Dani from Hebrew class.",
-    "能主动请对方慢一点或再说一遍并把事办成即过关。": "You pass once you can ask the other person to speak more slowly or repeat themselves and get the task done."
+    "能主动请对方慢一点或再说一遍并把事办成即过关。": "You pass once you can ask the other person to speak more slowly or repeat themselves and get the task done.",
+    "日常应用": "Everyday Use"
   }
 }

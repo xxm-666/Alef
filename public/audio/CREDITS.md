@@ -502,38 +502,12 @@ MP3 保留原文件所列许可。处理包括裁掉首尾空白、调整响度�
 
 《创世记》1:1 的现代合成发音 `he_154104cc0bd0.mp3` 来自下方的 Fish Audio 批次。
 
-## Piper Noa 合成音频
+## 经典阅读文本来源
 
-仓库的 `build/app-store-audio/` 保存了早期构建使用的 428 段录音。
-使用 thewh1teagle 的 [Piper Hebrew Noa 模型](https://huggingface.co/thewh1teagle/piper-he-noa)生成，模型采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
-输入为带重音的希伯来语 IPA。生成结果经过响度调整并转为 MP3，片段的 ID3 标签附有模型和许可链接。
-
-另用该模型补充 581 段词条发音，覆盖原先无法随 App 打包的 602 个词条。输入采用词库中的现代希伯来语 IPA，输出裁剪首尾静音、调整峰值并转为单声道 MP3。每段录音的 ID3 标签附有词条、模型和许可链接。
-
-## eSpeak NG 合成音频
-
-仓库的 `build/app-store-audio/` 保存了早期构建使用的 224 段录音，其中 19 段见下文「情景对白与词汇校订音频」。
-第七批词汇中的 205 段补充发音由 [eSpeak NG 1.52](https://github.com/espeak-ng/espeak-ng) 的希伯来语语音生成。
-输入使用词条的现代希伯来语音素和重音，音频经静音裁剪后转为单声道 MP3，ID3 标签标注了合成来源。
-
-## Edge TTS (he-IL-HilaNeural) 补充音频
-
-第八批（Top 500）、第九/十批（Top 1000 / Top 2000）和五个高频主题包的早期录音使用 Microsoft Edge TTS（`he-IL-HilaNeural`）。已替换片段的现用来源见下方的 Fish Audio 批次。
-
-## 情景短句和阅读扩充
-
-早期的情景短句和阅读扩充使用 Windows 的 Microsoft Asaf（he-IL）合成，经首尾静音裁剪和音量调整。已替换片段的现用来源见下方的 Fish Audio 批次。短句和阅读中相同的句子共用一份录音。
-
-新增的十篇《希伯来圣经》选读取自 Dovi 与希伯来语维基文库贡献者编订的《Miqra according to the Masorah》，经 Sefaria 获取。学习版保留元音点，去除吟诵符号和版式标记，按语意分段。改编的希伯来语文本沿用 CC BY-SA 许可。[底本与编者说明](https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah/Introduction/Abstract) · [Sefaria 版本说明](https://www.sefaria.org/Genesis.1.4?with=About) · [署名－相同方式共享](https://creativecommons.org/licenses/by-sa/4.0/)
+十篇《希伯来圣经》选读取自 Dovi 与希伯来语维基文库贡献者编订的《Miqra according to the Masorah》，经 Sefaria 获取。学习版保留元音点，去除吟诵符号和版式标记，按语意分段。改编的希伯来语文本沿用 CC BY-SA 许可。[底本与编者说明](https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah/Introduction/Abstract) · [Sefaria 版本说明](https://www.sefaria.org/Genesis.1.4?with=About) · [署名－相同方式共享](https://creativecommons.org/licenses/by-sa/4.0/)
 
 两篇《先贤篇》节选来自 Sefaria 收录的公版 Torat Emet 357，分句及标点依练习调整。各篇的章节号列在阅读页题下。[《先贤篇》版本信息](https://www.sefaria.org/Pirkei_Avot?tab=versions)
 
-## 情景对白与词汇校订音频
-
-咖啡馆和老城情景补充的 18 段对白及道具发音，以及修订后的「סִנְכְרוּן」，使用 [eSpeak NG 1.52](https://github.com/espeak-ng/espeak-ng) 的希伯来语语音合成。输入使用经核对的音素和重音，录音经响度调整并编码为单声道 MP3。ID3 标签标注了合成来源。
-
 ## Fish Audio 合成音频
 
-素材库收录 2,129 段 Fish Audio `fish-audio/drama-3` 录音。原标记为来源未知的 18 段中，13 段通过生成清单和 SHA-256 核实为 Drama 3，5 段字母相关发音使用同模型重新合成。侧载版与 App Store 版共用 `public/audio/` 中的 Drama 3 和真人录音。仓库的商业分发授权记录仍为待确认。[逐文件清单](FISH-AUDIO.csv)
-
-本次男声更新涉及其中 91 段 Drama 3 录音。79 段替换整条录音，12 段保留原提问或旁白并接入新的男声回应或引语。经典阅读中的三段真人录音继续沿用 Rabbi Dan Be’eri 的原录音。
+素材库收录 2,130 段 Fish Audio `fish-audio/drama-3` 录音（不含上述 Lingua Libre 与 Rabbi Dan Be’eri 的 484 段真人录音）。仓库的商业分发授权记录仍为待确认。[逐文件清单](FISH-AUDIO.csv)

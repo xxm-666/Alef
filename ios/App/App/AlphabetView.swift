@@ -103,7 +103,7 @@ struct AlphabetView: View {
                 StudySofitView(content: content)
             } label: {
                 StudyCard(padding: 12) {
-                    StudyRow(title: "词尾变形", symbol: "textformat.abc", subtitle: "普通形与词尾形对照", value: "5 组",
+                    StudyRow(title: "词尾变形", symbol: "character.he", subtitle: "普通形与词尾形对照", value: "5 组",
                              badgeColors: progress.theme.indigoGradient)
                 }
             }
@@ -954,7 +954,7 @@ struct StudySofitView: View {
                                     HebrewText(text: form.medialGlyph, size: 30)
                                     Image(systemName: "arrow.right").font(.caption).accessibilityHidden(true)
                                     HebrewText(text: form.finalGlyph, size: 30)
-                                    StudyRow(title: rowTitle, symbol: "textformat", subtitle: form.finalIpa ?? letter.modernIpa)
+                                    StudyRow(title: rowTitle, symbol: "character.he", subtitle: form.finalIpa ?? letter.modernIpa)
                                 }
                             }
                             .buttonStyle(.plain)

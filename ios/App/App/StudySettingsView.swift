@@ -257,7 +257,7 @@ struct StudySettingsView: View {
                           symbol: "flame.fill", tint: progress.theme.reminder)
             bentoStatCard(title: "掌握字母", value: "\(masteredLetters) / \(content.letters.count)",
                           detail: "基础字形与发音",
-                          symbol: "character.book.closed.fill", tint: progress.theme.accent,
+                          symbol: "character.book.closed.fill.he", tint: progress.theme.accent,
                           progressValue: Double(masteredLetters), progressTotal: Double(max(1, content.letters.count)))
             NavigationLink {
                 LearnedWordsView(content: content)
@@ -308,7 +308,7 @@ struct StudySettingsView: View {
         return StudyCard(padding: 10, spacing: 6) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 11) {
-                    StudyIconBadge(symbol: "character.textbox", colors: progress.theme.heroGradient)
+                    StudyIconBadge(symbol: "character.textbox.he", colors: progress.theme.heroGradient)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("希伯来语写法")
                             .font(.subheadline.weight(.semibold))

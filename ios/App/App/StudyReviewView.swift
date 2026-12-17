@@ -195,7 +195,7 @@ struct StudyTodayReviewView: View {
                                     NavigationLink {
                                         WordDetailView(word: word, content: content)
                                     } label: {
-                                        StudyRow(title: word.hebrew, symbol: "character.book.closed", subtitle: word.meaningZh)
+                                        StudyRow(title: word.hebrew, symbol: "character.book.closed.he", subtitle: word.meaningZh)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -203,7 +203,7 @@ struct StudyTodayReviewView: View {
                                     NavigationLink {
                                         LetterStudyView(letter: letter, content: content)
                                     } label: {
-                                        StudyRow(title: letter.hebrew, symbol: "textformat.abc", subtitle: letter.studyName)
+                                        StudyRow(title: letter.hebrew, symbol: "character.he", subtitle: letter.studyName)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -356,7 +356,7 @@ private struct StudyMistakeBookView: View {
                             NavigationLink {
                                 WordDetailView(word: word, content: content)
                             } label: {
-                                StudyRow(title: word.hebrew, symbol: "character.book.closed",
+                                StudyRow(title: word.hebrew, symbol: "character.book.closed.he",
                                      subtitle: studyL10n("%@ · 上次答错 %@", word.meaningZh, mistake.lastMissedAt.formatted(.dateTime.month().day().locale(progress.appLanguage.locale))),
                                          value: studyL10n("错 %lld 次", mistake.count))
                             }

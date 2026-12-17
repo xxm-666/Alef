@@ -174,7 +174,7 @@ private struct AlphabetReferenceWidget: Widget {
 private struct AlphabetReferenceWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("字母速查", systemImage: "character.book.closed")
+            Label("字母速查", systemImage: "character.book.closed.he")
                 .font(.caption.bold())
                 .widgetAccentable()
             Spacer(minLength: 0)

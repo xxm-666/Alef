@@ -89,7 +89,7 @@
       "meaningZh": "How are you? · What's new?",
       "partOfSpeech": "Greeting",
       "grammarTag": "Interrogative + verb",
-      "note": "The most idiomatic everyday greeting in modern Israel, literally \"What is heard?\" Often answered with בְּסֵדֶר (doing fine).",
+      "note": "Everyday casual greeting, literally \"What is heard?\"; commonly answered with בְּסֵדֶר (\"Doing well\").",
       "sentence": {
         "meaningZh": "Hey, how's it going today?"
       }
@@ -224,7 +224,7 @@
       "meaningZh": "Sister · Nurse",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Besides \"sister,\" in medical contexts it also means \"female nurse\" (a male nurse is אָח).",
+      "note": "Besides \"sister,\" in hospitals it also means \"female nurse\" (a male nurse is אָח).",
       "sentence": {
         "meaningZh": "My sister lives in Haifa."
       }
@@ -332,7 +332,7 @@
       "meaningZh": "Yesterday",
       "partOfSpeech": "Time adverb",
       "grammarTag": "Time word",
-      "note": "Forms the core trio of time words alongside הַיּוֹם (today) and מָחָר (tomorrow).",
+      "note": "Learn alongside הַיּוֹם (today) and מָחָר (tomorrow).",
       "sentence": {
         "meaningZh": "Yesterday I went to the market."
       }
@@ -350,7 +350,7 @@
       "meaningZh": "Always",
       "partOfSpeech": "Time adverb",
       "grammarTag": "Frequency adverb",
-      "note": "In the Bible, the \"continual offering\" is also called תָּמִיד. Very frequent in modern everyday conversation.",
+      "note": "Common everyday adverb; in the Bible it also refers to the daily \"continual offering.\"",
       "sentence": {
         "meaningZh": "He always arrives on time."
       }
@@ -710,7 +710,7 @@
       "meaningZh": "Hears · Listens (m. sg.)",
       "partOfSpeech": "Verb",
       "grammarTag": "Paal pattern",
-      "note": "The root ש-מ-ע is the central verb of the famous Jewish prayer \"שְׁמַע יִשְׂרָאֵל (Hear, O Israel).\"",
+      "note": "Its root ש-מ-ע opens the traditional prayer \"שְׁמַע יִשְׂרָאֵל\" (\"Hear, O Israel\").",
       "sentence": {
         "meaningZh": "I am listening to good music."
       }
@@ -809,7 +809,7 @@
       "meaningZh": "Loving-kindness · Grace · Steadfast love",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "A core biblical theological term expressing covenantal loyalty, kindness, and mercy.",
+      "note": "Important biblical term for covenant loyalty, steadfast kindness, and mercy.",
       "sentence": {
         "meaningZh": "For his steadfast love endures forever."
       }
@@ -854,7 +854,7 @@
       "meaningZh": "Heart · Mind",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "In the Bible, לֵב refers not only to emotion but often to the center of intellect, thought, and willpower.",
+      "note": "In biblical Hebrew, לֵב covers mind, thought, and will as well as emotion.",
       "sentence": {
         "meaningZh": "With all your heart and with all your soul (Deuteronomy 6:5)."
       }
@@ -9365,7 +9365,7 @@
       "meaningZh": "government, cabinet",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "One of the most frequent words in news reports, derived from the root מ-ש-ל (\"to rule, govern\").",
+      "note": "From the root מ-ש-ל (\"to rule, govern\"); compare רֹאשׁ הַמֶּמְשָׁלָה (Prime Minister).",
       "sentence": {
         "meaningZh": "The government approved the new plan."
       }
@@ -9383,7 +9383,7 @@
       "meaningZh": "elections, general election",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. plural",
-      "note": "The root ב-ח-ר means \"to choose\"; the plural form בְּחִירוֹת refers to elections in political contexts, and can also mean multiple choices.",
+      "note": "From the root ב-ח-ר (\"to choose\"); the plural בְּחִירוֹת usually means political elections, or choices in general.",
       "sentence": {
         "meaningZh": "The elections will take place next month."
       }
@@ -9437,7 +9437,7 @@
       "meaningZh": "diplomacy",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "An international loanword frequently seen in news and foreign-affairs reporting.",
+      "note": "International loanword; the adjective form is דִּיפְּלוֹמָטִי (diplomatic).",
       "sentence": {
         "meaningZh": "The crisis was resolved through diplomacy."
       }
@@ -9482,7 +9482,7 @@
       "meaningZh": "demonstration, protest march",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "The verb is לְהַפְגִּין (to demonstrate, show); a high-frequency word in street-level news reporting.",
+      "note": "Paired with the verb לְהַפְגִּין (to demonstrate, display); plural הַפְגָּנוֹת.",
       "sentence": {
         "meaningZh": "Thousands of people took part in the demonstration."
       }
@@ -9500,7 +9500,7 @@
       "meaningZh": "reform",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "A high-frequency loanword in political news, often used in reports on education, economic, and judicial reforms.",
+      "note": "Loanword commonly used in coverage of educational, economic, and judicial reforms.",
       "sentence": {
         "meaningZh": "The education reform is sparking widespread debate."
       }
@@ -9518,7 +9518,7 @@
       "meaningZh": "ceasefire",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Construct state",
-      "note": "Literally \"cessation of fire\", an essential phrase for international news.",
+      "note": "Construct phrase literally meaning \"laying down of arms\"; compare הַפְסָקַת אֵשׁ (\"ceasefire\").",
       "sentence": {
         "meaningZh": "The sides reached a ceasefire agreement."
       }
@@ -9554,7 +9554,7 @@
       "meaningZh": "trial, law, sentence",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "A core polysemous word: בֵּית מִשְׁפָּט means \"courthouse\", and in grammar contexts it also means \"sentence\".",
+      "note": "Common polysemous noun: בֵּית מִשְׁפָּט means \"courthouse,\" while in reading and grammar it means \"sentence.\"",
       "sentence": {
         "meaningZh": "The trial began this morning at the district court."
       }
@@ -9626,7 +9626,7 @@
       "meaningZh": "investigation, interrogation",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "The verb is לַחְקֹר (to investigate, research); very frequent in legal and crime news.",
+      "note": "From the verb לַחְקֹר (to investigate, research); used for both police inquiries and academic study.",
       "sentence": {
         "meaningZh": "The police launched a comprehensive investigation."
       }
@@ -9779,7 +9779,7 @@
       "meaningZh": "poll, survey",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "As in סֶקֶר דַּעַת קָהָל (public opinion poll); very frequent in election-season news.",
+      "note": "Common in phrases like סֶקֶר דַּעַת קָהָל (opinion poll) and סֶקֶר שׁוּק (market survey).",
       "sentence": {
         "meaningZh": "According to the latest poll, most of the public supports the proposal."
       }
@@ -9851,7 +9851,7 @@
       "meaningZh": "algorithm",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "A core term in tech and AI; the plural is אַלְגּוֹרִיתְמִים.",
+      "note": "Masculine loanword; the plural is אַלְגּוֹרִיתְמִים.",
       "sentence": {
         "meaningZh": "The algorithm recommends personalized content."
       }
@@ -9914,7 +9914,7 @@
       "meaningZh": "login, sign-in, connection",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Paired with הִתְנַתְּקוּת (\"log out / disconnect\"); very common on app sign-in buttons.",
+      "note": "Used on websites and apps for \"sign in / connect\"; its opposite is הִתְנַתְּקוּת (\"sign out / disconnect\").",
       "sentence": {
         "meaningZh": "You can log in using your fingerprint."
       }
@@ -10112,7 +10112,7 @@
       "meaningZh": "artificial intelligence (AI)",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Fem. singular",
-      "note": "Literally \"artificial intelligence\"; one of the most frequent phrases in modern tech reporting.",
+      "note": "Literally \"artificial intelligence\" (בִּינָה intelligence + מְלָאכוּתִית artificial).",
       "sentence": {
         "meaningZh": "Artificial intelligence is transforming many fields."
       }
@@ -10139,7 +10139,7 @@
       "meaningZh": "innovation",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "A key buzzword in Israel's high-tech sector (הַיי־טֶק), derived from חָדָשׁ (\"new\").",
+      "note": "Formed from חָדָשׁ (\"new\"); commonly paired with Israel's tech sector (הַיי־טֶק).",
       "sentence": {
         "meaningZh": "The company invests heavily in innovation."
       }
@@ -10238,7 +10238,7 @@
       "meaningZh": "synchronization, syncing",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "High-frequency word for syncing data across devices; the verb is לְסַנְכְרֵן.",
+      "note": "Refers to data or schedule syncing; the four-consonant verb is לְסַנְכְרֵן.",
       "sentence": {
         "meaningZh": "Syncing between the devices works automatically."
       }
@@ -10265,7 +10265,7 @@
       "meaningZh": "great, cool, no problem, sounds good",
       "partOfSpeech": "Colloquial interjection",
       "grammarTag": "High-frequency colloquial",
-      "note": "The most common all-purpose positive reply on Israeli streets, borrowed from Arabic.",
+      "note": "Everyday colloquialism borrowed from Arabic, meaning \"cool, sounds good, no problem.\"",
       "sentence": {
         "meaningZh": "Shall we meet at seven? — Sounds good!"
       }
@@ -10274,7 +10274,7 @@
       "meaningZh": "let's go, come on, hurry up, bye",
       "partOfSpeech": "Colloquial interjection",
       "grammarTag": "High-frequency colloquial",
-      "note": "Extremely frequent colloquial expression for urging someone on or saying goodbye, e.g., יַאלְלָה בַּיי (alright, bye).",
+      "note": "Borrowed from Arabic to say \"come on / let's go\" or wrap up a call, as in יַאלְלָה בַּיי (\"alright, bye\").",
       "sentence": {
         "meaningZh": "Come on, let's head out before the rain starts."
       }
@@ -10301,7 +10301,7 @@
       "meaningZh": "bummer, too bad, downer",
       "partOfSpeech": "Colloquial noun",
       "grammarTag": "Fem. singular",
-      "note": "A high-frequency slang word for disappointment or bad luck; often exclaimed alone as אֵיזוֹ בַּאסָה! (What a bummer!).",
+      "note": "Colloquial word for disappointment or bad luck, often heard as אֵיזוֹ בַּאסָה! (\"What a bummer!\").",
       "sentence": {
         "meaningZh": "We missed the bus—what a bummer!"
       }
@@ -10310,7 +10310,7 @@
       "meaningZh": "mess, chaos, disorder",
       "partOfSpeech": "Colloquial noun",
       "grammarTag": "Masc. singular",
-      "note": "Borrowed from Russian/Persian; an essential high-frequency word in everyday Israeli speech.",
+      "note": "Borrowed via Russian from Persian; describes a messy room, chaotic traffic, or a disorganized situation.",
       "sentence": {
         "meaningZh": "There's a big mess here, let's tidy up."
       }
@@ -10319,7 +10319,7 @@
       "meaningZh": "just, for no reason, just kidding",
       "partOfSpeech": "Adverb",
       "grammarTag": "High-frequency colloquial",
-      "note": "Very common in movies and TV: saying סְתָם! after a joke means \"Just kidding!\".",
+      "note": "Means \"for no special reason / just\"; added after a joke (סְתָם!), it means \"Just kidding!\"",
       "sentence": {
         "meaningZh": "What are you doing? — Nothing much, just resting a bit."
       }
@@ -10337,7 +10337,7 @@
       "meaningZh": "precisely, out of spite, actually quite",
       "partOfSpeech": "Adverb",
       "grammarTag": "High-frequency colloquial",
-      "note": "A uniquely Hebrew word that can mean \"deliberately doing the opposite\" or \"surprisingly good\".",
+      "note": "Aramaic loanword with two common shades: \"on purpose / out of spite\" or \"actually, surprisingly.\"",
       "sentence": {
         "meaningZh": "This was actually really delicious."
       }
@@ -10355,7 +10355,7 @@
       "meaningZh": "Sure · Definitely",
       "partOfSpeech": "Adverb",
       "grammarTag": "High-frequency colloquial",
-      "note": "More casual and natural than כַּמּוּבָן; ultra-frequent in film and TV dialogue.",
+      "note": "More relaxed and conversational than כַּמּוּבָן (\"of course, sure thing\").",
       "sentence": {
         "meaningZh": "Are you coming tonight? — Sure!"
       }
@@ -10382,7 +10382,7 @@
       "meaningZh": "no problem",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Fixed expression",
-      "note": "A high-frequency polite response in daily life, corresponding to English \"No problem\".",
+      "note": "Standard friendly reply when agreeing to help or accepting an apology (\"No problem\").",
       "sentence": {
         "meaningZh": "Could you send me the address? — No problem."
       }
@@ -10391,7 +10391,7 @@
       "meaningZh": "it's okay, no big deal, never mind",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Fixed expression",
-      "note": "The most idiomatic way to reassure someone or respond to an apology.",
+      "note": "Literally \"not terrible\"; used to reassure someone or brush off an apology (\"No worries, it's okay\").",
       "sentence": {
         "meaningZh": "Sorry I'm late! — It's okay, I just got here too."
       }
@@ -10409,7 +10409,7 @@
       "meaningZh": "well done, good job, bravo",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Fixed expression",
-      "note": "The go-to expression for praising someone's achievement.",
+      "note": "Standard expression for congratulating or praising someone's work (literally 'all the respect').",
       "sentence": {
         "meaningZh": "Well done on your success in the exam!"
       }
@@ -10454,7 +10454,7 @@
       "meaningZh": "actually, in fact, come to think of it",
       "partOfSpeech": "Adverb",
       "grammarTag": "High-frequency colloquial",
-      "note": "The most frequent word for shifting or revising a thought in speech, corresponding to English \"actually\".",
+      "note": "Literally \"in essence / to the bone\"; used in speech to clarify or reconsider (\"actually, come to think of it\").",
       "sentence": {
         "meaningZh": "Actually, we could meet today as well."
       }
@@ -10463,7 +10463,7 @@
       "meaningZh": "by the way",
       "partOfSpeech": "Adverb",
       "grammarTag": "High-frequency colloquial",
-      "note": "Corresponds to English \"by the way\"; essential for changing topics in conversation.",
+      "note": "Short for דֶּרֶךְ אַגַּב; introduces a side note or topic shift (\"by the way\").",
       "sentence": {
         "meaningZh": "By the way, when is your flight?"
       }
@@ -10508,7 +10508,7 @@
       "meaningZh": "annoying, frustrating",
       "partOfSpeech": "Adjective",
       "grammarTag": "Masc. singular",
-      "note": "Derived from עָצָב (\"nerve\"); very common in TV dialogue and everyday complaining.",
+      "note": "From עָצָב (\"nerve\"); describes something irritating or frustrating (אֵיזֶה מְעַצְבֵּן, \"so annoying\").",
       "sentence": {
         "meaningZh": "This traffic jam is really annoying."
       }
@@ -10544,7 +10544,7 @@
       "meaningZh": "be careful! watch out! (to a male)",
       "partOfSpeech": "Verb (imperative)",
       "grammarTag": "Future used as imperative",
-      "note": "To a female, say תִּזָּהֲרִי (Tizahari); the most frequent everyday safety warning.",
+      "note": "Used to warn someone (\"watch out / be careful\"): תִּזָּהֵר to a man, תִּזָּהֲרִי (Tizahari) to a woman, תִּזָּהֲרוּ to a group.",
       "sentence": {
         "meaningZh": "Be careful, the floor is wet!"
       }
@@ -10553,7 +10553,7 @@
       "meaningZh": "calm down, relax (to a male)",
       "partOfSpeech": "Verb (imperative)",
       "grammarTag": "Future used as imperative",
-      "note": "To a female, say תֵּרָגְעִי (Terag'i); frequent in dramatic or argument scenes.",
+      "note": "Tells someone to relax or calm down: תֵּרָגַע to a man, תֵּרָגְעִי (Terag'i) to a woman.",
       "sentence": {
         "meaningZh": "Calm down, take a deep breath."
       }
@@ -10571,7 +10571,7 @@
       "meaningZh": "forget it, leave it (to a male)",
       "partOfSpeech": "Verb (imperative)",
       "grammarTag": "Imperative",
-      "note": "Ultra-frequent colloquial phrase in movies and TV; to a female, say עִזְבִי (Izvi).",
+      "note": "Literally \"leave it\"; used colloquially for \"forget it / never mind\" (to a woman: עִזְבִי, Izvi).",
       "sentence": {
         "meaningZh": "Forget it, it's not worth the effort."
       }
@@ -10616,7 +10616,7 @@
       "meaningZh": "unfortunately, I'm sorry to say",
       "partOfSpeech": "Adverb",
       "grammarTag": "With 1st-person suffix",
-      "note": "The most frequent polite adverb when declining an offer or delivering bad news.",
+      "note": "Formed from צַעַר (\"sorrow, regret\") + \"my\"; softens a refusal or bad news (\"unfortunately\").",
       "sentence": {
         "meaningZh": "Unfortunately, I won't be able to make it to the party."
       }
@@ -10643,7 +10643,7 @@
       "meaningZh": "No way! How could that be!",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Rhetorical exclamation",
-      "note": "A classic idiomatic Hebrew rhetorical expression showing strong denial or surprise.",
+      "note": "Literally \"what suddenly?\"; an emphatic rhetorical denial (\"No way! What makes you think that?\").",
       "sentence": {
         "meaningZh": "Are you leaving? — No way, I'm staying!"
       }
@@ -10652,7 +10652,7 @@
       "meaningZh": "good thing you said so, glad you reminded me",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Common expression",
-      "note": "A high-frequency response in daily conversation; to a female, say טוֹב שֶׁאָמַרְתְּ.",
+      "note": "Said to a man as טוֹב שֶׁאָמַרְתָּ and to a woman as טוֹב שֶׁאָמַרְתְּ (\"Good thing you told me\").",
       "sentence": {
         "meaningZh": "Good thing you told me—I almost forgot."
       }
@@ -10697,7 +10697,7 @@
       "meaningZh": "you deserve it",
       "partOfSpeech": "Colloquial phrase",
       "grammarTag": "Common expression",
-      "note": "Depending on context, can be positive (\"you earned this reward\") or teasing (\"serves you right\").",
+      "note": "Tone-dependent: sincerely means \"you earned it / you deserve it,\" or teasingly \"serves you right.\"",
       "sentence": {
         "meaningZh": "You've worked so hard—you deserve to rest."
       }
@@ -10706,7 +10706,7 @@
       "meaningZh": "symptom",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "The plural is תַּסְמִינִים; a core word for describing symptoms to a doctor.",
+      "note": "Masculine noun (plural תַּסְמִינִים), used to describe medical symptoms at a clinic.",
       "sentence": {
         "meaningZh": "What symptoms do you have today?"
       }
@@ -10760,7 +10760,7 @@
       "meaningZh": "infection, pollution",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "In medical contexts it means \"bacterial infection\", and in environmental contexts it means \"air/environmental pollution\" (זִהוּם אֲוִיר).",
+      "note": "In medicine it means \"infection\"; in environmental news it means \"pollution\" (e.g., זִהוּם אֲוִיר, air pollution).",
       "sentence": {
         "meaningZh": "The doctor prescribed antibiotics for the infection."
       }
@@ -10823,7 +10823,7 @@
       "meaningZh": "anxiety, panic",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "A high-frequency word in mental health, as in הֶתְקֵף חֲרָדָה (panic attack).",
+      "note": "Plural חֲרָדוֹת; commonly paired in הֶתְקֵף חֲרָדָה (\"panic attack\").",
       "sentence": {
         "meaningZh": "Breathing exercises help reduce anxiety."
       }
@@ -10832,7 +10832,7 @@
       "meaningZh": "depression, low mood",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "Unpointed spelling adds י as דיכאון; a frequent term in psychology and everyday speech.",
+      "note": "Spelled plene with י without Niqqud (דיכאון); construct form דִּכְאוֹן־.",
       "sentence": {
         "meaningZh": "It is important to seek professional help in case of depression."
       }
@@ -11030,7 +11030,7 @@
       "meaningZh": "workout, training",
       "partOfSpeech": "Noun",
       "grammarTag": "Masc. singular",
-      "note": "A coach/trainer is מְאַמֵּן; a high-frequency fitness word.",
+      "note": "Covers both workouts and professional training; a coach or trainer is מְאַמֵּן.",
       "sentence": {
         "meaningZh": "After the workout, it is recommended to drink plenty of water."
       }
@@ -11048,7 +11048,7 @@
       "meaningZh": "health fund, HMO clinic",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Fem. singular",
-      "note": "The core institution of Israel's universal healthcare system; nearly all routine doctor visits are booked here.",
+      "note": "Literally \"sick fund\"; Israel's four public health maintenance organizations (HMOs) where residents book everyday care.",
       "sentence": {
         "meaningZh": "I booked an appointment on the health fund's app."
       }
@@ -11102,7 +11102,7 @@
       "meaningZh": "mental health",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Fem. singular",
-      "note": "A high-frequency phrase in modern health reporting.",
+      "note": "Construct phrase (בְּרִיאוּת health + הַנֶּפֶשׁ mind/soul), referring to mental health care.",
       "sentence": {
         "meaningZh": "Mental health is no less important than physical health."
       }
@@ -11282,7 +11282,7 @@
       "meaningZh": "interest, interest rate",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "A core term in financial news, as in הַעֲלָאַת הָרִבִּית (interest rate hike).",
+      "note": "From the root ר-ב-ה (\"to increase, multiply\"); e.g., הַעֲלָאַת הָרִבִּית (\"interest rate hike\").",
       "sentence": {
         "meaningZh": "The Bank of Israel left the interest rate unchanged."
       }
@@ -11291,7 +11291,7 @@
       "meaningZh": "mortgage",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Borrowed from Aramaic; an inevitable high-frequency word when discussing home buying in Israel.",
+      "note": "Aramaic loanword (retaining the ־ָא ending) for a home mortgage loan.",
       "sentence": {
         "meaningZh": "They compared mortgage offers at several banks."
       }
@@ -11327,7 +11327,7 @@
       "meaningZh": "inflation",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "A core loanword in financial news.",
+      "note": "Feminine economic loanword (e.g., אִינְפְלַצְיָה גְּבוֹהָה, \"high inflation\").",
       "sentence": {
         "meaningZh": "Inflation has slowed in recent months."
       }
@@ -11363,7 +11363,7 @@
       "meaningZh": "negotiation, talks",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Fixed expression",
-      "note": "Literally \"taking and giving\"; often abbreviated as מו״מ, frequent in business and politics.",
+      "note": "Literally \"carrying and giving\"; commonly abbreviated in writing as מו״מ (לְנַהֵל מו״מ, \"to conduct negotiations\").",
       "sentence": {
         "meaningZh": "The negotiations lasted several weeks."
       }
@@ -11372,7 +11372,7 @@
       "meaningZh": "cooperation, collaboration",
       "partOfSpeech": "Noun phrase",
       "grammarTag": "Construct state",
-      "note": "An ultra-frequent expression in workplace and business emails.",
+      "note": "Construct phrase (שִׁתּוּף sharing + פְּעֻלָּה action); sometimes abbreviated in writing as שת״פ.",
       "sentence": {
         "meaningZh": "Thank you for the excellent collaboration."
       }
@@ -11444,7 +11444,7 @@
       "meaningZh": "discount, assumption",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Ultra-frequent in shopping and business quotes: בַּהֲנָחָה (on sale / at a discount).",
+      "note": "Seen on store signs as בַּהֲנָחָה (\"on discount\"); in discussions the same word also means \"assumption.\"",
       "sentence": {
         "meaningZh": "There is a twenty percent discount for club members."
       }
@@ -11507,7 +11507,7 @@
       "meaningZh": "strategy",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Frequent in business planning and management meetings.",
+      "note": "Loanword; the adjective is אֶסְטְרָטֵגִי (strategic, e.g., תָּכְנִית אֶסְטְרָטֵגִית, \"strategic plan\").",
       "sentence": {
         "meaningZh": "We set a clear strategy for the coming year."
       }
@@ -11525,7 +11525,7 @@
       "meaningZh": "salary, wages",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "High-frequency word in the workplace and job hunting, sharing the same root as שָׂכָר (\"pay, wages\").",
+      "note": "Shares the root שׂ-כ-ר with שָׂכָר (\"pay, wages\"); usually refers to a monthly salary.",
       "sentence": {
         "meaningZh": "The salary is deposited into the account on the first of the month."
       }
@@ -11552,7 +11552,7 @@
       "meaningZh": "presentation, slide deck",
       "partOfSpeech": "Noun",
       "grammarTag": "Fem. singular",
-      "note": "Derived from לְהַצִּיג (\"to present\"); essential for business presentations.",
+      "note": "Formed from לְהַצִּיג (\"to present, display\") for a slide deck; plural מַצָּגוֹת.",
       "sentence": {
         "meaningZh": "I prepared a short presentation for tomorrow's meeting."
       }

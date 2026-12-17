@@ -85,7 +85,7 @@ export const GRAMMAR_AFFIXES: GrammarAffixItem[] = [
     hebrew: 'שֶׁ־',
     transliteration: 'she-',
     meaning: '关系前缀“……的 / 那个……”（that / which）',
-    rule: '口语和书面极其高频：接在动词或小句前相当于英文 that / who / which（例如 הַסֵּפֶר שֶׁאֲנִי קוֹרֵא 我在读的书），口语中也常与 שֶׁל 表示归属。',
+    rule: '口语和书面语都很常用：接在动词或从句前，相当于英文的 that / who / which（如 הַסֵּפֶר שֶׁאֲנִי קוֹרֵא 我在读的书），口语中也常与 שֶׁל 连用表归属。',
     examples: [
       { hebrew: 'הַסֵּפֶר שֶׁקָּרָאתִי', transliteration: 'ha-sefer she-karati', meaning: '我读过的那本书', wordId: 'sefer' },
       { hebrew: 'שֶׁיִּהְיֶה לְךָ יוֹם טוֹב', transliteration: 'she-yihyeh lekha yom tov', meaning: '祝你有美好的一天', wordId: 'yom' },
@@ -141,7 +141,7 @@ export const GRAMMAR_BINYANIM: GrammarBinyanItem[] = [
     role: '基础主动动作',
     pattern: 'XוֹXֵX（现在时）/ לִXXוֹX（不定式）',
     presentPrefix: '无前缀，第 1 根音后带 o 音（כּוֹתֵב）',
-    tip: '最核心的基础词干。看到三个辅音中间夹着“o-e”元音（כּוֹתֵב、לוֹמֵד、קוֹרֵא），是常见的 Pa\'al 阳性单数现在时形式。',
+    tip: '最基础的主动词干。三个词根辅音间带“o–e”元音（如 כּוֹתֵב、לוֹמֵד、קוֹרֵא），通常是 Pa\'al 现在时阳性单数。',
     exampleWordIds: ['kotev', 'lomed', 'kore', 'shomea'],
   },
   {
@@ -171,7 +171,7 @@ export const GRAMMAR_BINYANIM: GrammarBinyanItem[] = [
     role: '反身 / 互相 / 渐进变化',
     pattern: 'מִתְXַXֵּX（现在时）/ לְהִתְXַXֵּX（不定式）',
     presentPrefix: '词首带 מִתְ־ (mit-)',
-    tip: '最容易识别的词干！现在时常以 מִתְ־ 开头，亦可因辅音换位和同化而出现 מִשְׁתַּ־ 或 מִצְטַ־ 等形式。部分动词表示动作作用于自己，如穿衣 מִתְלַבֵּשׁ、淋浴 מִתְקַלֵּחַ。',
+    tip: '辨识度很高：现在时常以 מִתְ־ 开头，遇到齿擦音时因换位或同化变为 מִשְׁתַּ־、מִצְטַ־ 等。多表动作作用于自身，如穿衣 מִתְלַבֵּשׁ、淋浴 מִתְקַלֵּחַ。',
     exampleWordIds: ['mitlabesh', 'mitkaleach'],
   },
   {

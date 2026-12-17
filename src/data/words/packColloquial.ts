@@ -12,7 +12,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语感叹词',
     grammarTag: '口语高频',
     category: 'colloquial',
-    note: '以色列街头最高频的万能正面回应词，源自阿拉伯语。',
+    note: '源自阿拉伯语的日常口语词，用来表示「好啊、没问题、挺棒」。',
     sentence: { hebrew: 'נִפָּגֵשׁ בְּשֶׁבַע? — סַבָּבָּה!', transliteration: 'Nipagesh be-sheva? — Sababa!', meaningZh: '七点见？——没问题！' },
   },
   {
@@ -25,7 +25,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语感叹词',
     grammarTag: '口语高频',
     category: 'colloquial',
-    note: '极高频口语催促或告别词，如 יַאלְלָה בַּיי（好啦拜拜）。',
+    note: '借自阿拉伯语，用于催促出发、答应提议或道别，如 יַאלְלָה בַּיי（好啦，拜拜）。',
     sentence: { hebrew: 'יַאלְלָה, בּוֹא נֵצֵא לִפְנֵי שֶׁיַּתְחִיל הַגֶּשֶׁם.', transliteration: 'Yalla, bo netze lifnei she-yatchil ha-geshem.', meaningZh: '走吧，趁还没下雨我们赶紧出发。' },
   },
   {
@@ -65,7 +65,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语名词',
     grammarTag: '阴性单数',
     category: 'colloquial',
-    note: '表达失望或倒霉的高频俚语，常单独感叹 אֵיזוֹ בַּאסָה!（真倒霉！）。',
+    note: '口语里表失望或扫兴，常说 אֵיזוֹ בַּאסָה!（真倒霉 / 真扫兴！）。',
     sentence: { hebrew: 'פִּסְפַּסְנוּ אֶת הָאוֹטוֹבּוּס, אֵיזוֹ בַּאסָה!', transliteration: 'Pispasnu et ha-otobus, eizo basa!', meaningZh: '我们错过公交车了，真扫兴！' },
   },
   {
@@ -78,7 +78,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语名词',
     grammarTag: '阳性单数',
     category: 'colloquial',
-    note: '源自俄语/波斯语，以色列日常必听高频词。',
+    note: '借自俄语（源于波斯语），形容房间杂乱、秩序混乱或事情一团糟。',
     sentence: { hebrew: 'יֵשׁ פֹּה בָּלָגָן גָּדוֹל, בּוֹא נְסַדֵּר.', transliteration: 'Yesh po balagan gadol, bo nesader.', meaningZh: '这里乱成一团了，咱们收拾一下吧。' },
   },
   {
@@ -91,7 +91,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '副词',
     grammarTag: '口语高频',
     category: 'colloquial',
-    note: '影视剧极高频词：开完玩笑后补一句 סְתָם! 表示「逗你玩的！」。',
+    note: '本义是「无缘无故、只是随便说说」；开完玩笑补一句 סְתָם! 表示「逗你玩的！」。',
     sentence: { hebrew: 'מָה אַתָּה עוֹשֶׂה? — סְתָם, נָח קְצָת.', transliteration: 'Ma ata ose? — Stam, nach ktzat.', meaningZh: '你在干嘛？——没啥，随便歇会儿。' },
   },
   {
@@ -118,7 +118,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '副词',
     grammarTag: '口语高频',
     category: 'colloquial',
-    note: '极具希伯来语特色的词，既可表「故意唱反调」，也可表「出乎意料地不错」。',
+    note: '亚兰语借词，用法很灵活：既可表「偏偏、故意唱反调」，也可表「反倒、其实挺不错」。',
     sentence: { hebrew: 'זֶה דַּוְקָא הָיָה טָעִים מְאוֹד.', transliteration: 'Ze davka haya ta\'im me\'od.', meaningZh: '这反而挺好吃的。' },
   },
   {
@@ -145,7 +145,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '口语高频',
     category: 'colloquial',
     root: 'ב-ט-ח',
-    note: '比 כַּמּוּבָן 更随和自然，影视对白超高频。',
+    note: '口语答应或附和时比 כַּמּוּבָן 更轻松随和，相当于「那当然、肯定的」。',
     sentence: { hebrew: 'אַתָּה בָּא הָעֶרֶב? — בֶּטַח!', transliteration: 'Ata ba ha-erev? — Betach!', meaningZh: '你今晚来吗？——当然来！' },
   },
   {
@@ -185,7 +185,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语表达',
     grammarTag: '固定搭配',
     category: 'colloquial',
-    note: '日常礼貌回应的高频短语，对应英文 No problem。',
+    note: '答应帮忙或表示不介意时的常用回应，相当于英文 No problem。',
     sentence: { hebrew: 'תּוּכַל לִשְׁלֹחַ לִי אֶת הַכְּתֹבֶת? — אֵין בְּעָיָה.', transliteration: 'Tuchal lishloach li et ha-ktovet? — Ein be\'aya.', meaningZh: '能把地址发我吗？——没问题。' },
   },
   {
@@ -198,7 +198,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语表达',
     grammarTag: '固定搭配',
     category: 'colloquial',
-    note: '安慰别人或回应道歉时最地道的表达。',
+    note: '字面是「不可怕」，常用来安慰别人或回应道歉（没事、不要紧）。',
     sentence: { hebrew: 'סְלִיחָה שֶׁאֵחַרְתִּי! — לֹא נוֹרָא, גַּם אֲנִי רַק הִגַּעְתִּי.', transliteration: 'Slicha she-echarti! — Lo nora, gam ani rak higati.', meaningZh: '抱歉我迟到了！——没关系，我也刚到。' },
   },
   {
@@ -295,7 +295,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '口语高频',
     category: 'colloquial',
     root: 'ע-צ-ם',
-    note: '口语转折与改口时最高频词，对应英文 actually。',
+    note: '字面是「在骨子里」，口语常用于补充、转折或改口，相当于「其实、说真的」。',
     sentence: { hebrew: 'בְּעֶצֶם, אֶפְשָׁר לְהִפָּגֵשׁ גַּם הַיּוֹם.', transliteration: 'Be\'etzem, efshar lehipagesh gam ha-yom.', meaningZh: '其实，今天见面也完全可以。' },
   },
   {
@@ -308,7 +308,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '副词',
     grammarTag: '口语高频',
     category: 'colloquial',
-    note: '对应英文 by the way，聊天切话题必备。',
+    note: '全称 דֶּרֶךְ אַגַּב，用于顺带提起或自然转换话题（顺便说一句）。',
     sentence: { hebrew: 'אַגַּב, מָתַי הַטִּיסָה שֶׁלְּךָ?', transliteration: 'Agav, matai ha-tisa shelcha?', meaningZh: '顺便问一下，你的航班是什么时候？' },
   },
   {
@@ -376,7 +376,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '阳性单数',
     category: 'colloquial',
     root: 'ע-צ-ב-ן',
-    note: '源自 עָצָב「神经」，影视吐槽极高频词。',
+    note: '源自 עָצָב（神经），形容人或事情让人心烦、恼火（אֵיזֶה מְעַצְבֵּן 真烦人）。',
     sentence: { hebrew: 'הַפְּקָק הַזֶּה מַמָּשׁ מְעַצְבֵּן.', transliteration: 'Ha-pkak ha-ze mamash me\'atzben.', meaningZh: '这堵车真是太烦人了。' },
   },
   {
@@ -431,7 +431,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '将来式作祈使',
     category: 'colloquial',
     root: 'ז-ה-ר',
-    note: '对女性说 תִּזָּהֲרִי (Tizahari)，日常提醒安全最高频词。',
+    note: '提醒注意安全时对男性说 תִּזָּהֵר，对女性说 תִּזָּהֲרִי (Tizahari)，对多人说 תִּזָּהֲרוּ。',
     sentence: { hebrew: 'תִּזָּהֵר, הָרִצְפָּה רְטֻבָּה!', transliteration: 'Tizaher, ha-ritzpa retuva!', meaningZh: '小心，地板是湿的！' },
   },
   {
@@ -445,7 +445,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '将来式作祈使',
     category: 'colloquial',
     root: 'ר-ג-ע',
-    note: '对女性说 תֵּרָגְעִי (Terag\'i)，影视剧争吵场景高频台词。',
+    note: '劝人别急或别激动：对男性说 תֵּרָגַע，对女性说 תֵּרָגְעִי (Terag\'i)。',
     sentence: { hebrew: 'תֵּרָגַע, קַח נְשִׁימָה עֲמֻקָּה.', transliteration: 'Teraga, kach neshima amuka.', meaningZh: '冷静点，深呼吸一下。' },
   },
   {
@@ -473,7 +473,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '祈使式',
     category: 'colloquial',
     root: 'ע-ז-ב',
-    note: '影视剧超高频口语，对女性说 עִזְבִי (Izvi)。',
+    note: '本义是「放下、离开」，口语常表「算了吧、别管了」；对女性说 עִזְבִי (Izvi)。',
     sentence: { hebrew: 'עֲזֹב, זֶה לֹא שָׁוֶה אֶת הַמַּאֲמָץ.', transliteration: 'Azov, ze lo shave et ha-ma\'amatz.', meaningZh: '算了吧，这不值得费劲。' },
   },
   {
@@ -542,7 +542,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '带第一人称后缀',
     category: 'colloquial',
     root: 'צ-ע-ר',
-    note: '委婉拒绝或告知坏消息时最高频的礼貌副词。',
+    note: '由 צַעַר（遗憾、难过）加「我的」构成，用于委婉拒绝或告知坏消息。',
     sentence: { hebrew: 'לְצַעֲרִי, לֹא אוּכַל לְהַגִּיעַ לַמְּסִבָּה.', transliteration: 'Letza\'ari, lo uchal lehagia la-mesiba.', meaningZh: '很遗憾，我没法去参加聚会。' },
   },
   {
@@ -582,7 +582,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     partOfSpeech: '口语表达',
     grammarTag: '反问感叹',
     category: 'colloquial',
-    note: '地道希伯来语经典反问，表示强烈否认或惊讶。',
+    note: '字面是「怎么突然……？」，口语作反问，表示坚决否认或惊讶（怎么可能、哪有的事）。',
     sentence: { hebrew: 'אַתָּה עוֹזֵב? — מָה פִּתְאוֹם, אֲנִי נִשְׁאָר!', transliteration: 'Ata ozev? — Ma pit\'om, ani nish\'ar!', meaningZh: '你要走了？——怎么可能，我留下！' },
   },
   {
@@ -596,7 +596,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '常用句式',
     category: 'colloquial',
     root: 'א-מ-ר',
-    note: '日常沟通高频回应，对女性说 טוֹב שֶׁאָמַרְתְּ。',
+    note: '对男性说 טוֹב שֶׁאָמַרְתָּ，对女性说 טוֹב שֶׁאָמַרְתְּ（幸亏你提醒了我）。',
     sentence: { hebrew: 'טוֹב שֶׁאָמַרְתָּ, כִּמְעַט שָׁכַחְתִּי.', transliteration: 'Tov she-amarta, kim\'at shachachti.', meaningZh: '还好你提醒了，我差点忘了。' },
   },
   {
@@ -664,7 +664,7 @@ export const WORD_PACK_COLLOQUIAL: HebrewWord[] = [
     grammarTag: '常用句式',
     category: 'colloquial',
     root: 'נ-ג-ע',
-    note: '根据语境可褒义（「你值得这份奖励」）也可略带调侃（「活该」）。',
+    note: '视语气而定：既可真心夸赞「这是你应得的」，也可带调侃说「活该」。',
     sentence: { hebrew: 'עָבַדְתָּ כָּל כָּךְ קָשֶׁה, מַגִּיעַ לְךָ לָנוּחַ.', transliteration: 'Avadta kol kach kashe, magia lecha lanuach.', meaningZh: '你工作这么辛苦，理应好好休息一下。' },
   },
 ];
