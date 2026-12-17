@@ -258,37 +258,44 @@ struct StudyAITranscript: Sendable {
         }
     }
 
+    // Only accept spellings recorded for the same word. A similar consonant
+    // skeleton alone can turn different words (הוא / היא) into a perfect match.
+    private static let spellingVariants: [String: Set<String>] = {
+        struct Vocabulary: Decodable {
+            struct Word: Decodable {
+                let hebrew: String
+                let hebrewUnpointed: String
+                let alternateSpellings: [String]?
+            }
+            let words: [Word]
+        }
+        guard let url = Bundle.main.url(forResource: "content", withExtension: "json", subdirectory: "StudyAssets"),
+              let data = try? Data(contentsOf: url),
+              let vocabulary = try? JSONDecoder().decode(Vocabulary.self, from: data) else { return [:] }
+
+        var owners: [String: Set<String>] = [:]
+        for word in vocabulary.words {
+            let standard = words(in: word.hebrewUnpointed)
+            guard standard.count == 1 else { continue }
+            for spelling in [word.hebrew, word.hebrewUnpointed] + (word.alternateSpellings ?? []) {
+                let tokens = words(in: spelling)
+                if tokens.count == 1 { owners[tokens[0], default: []].insert(standard[0]) }
+            }
+        }
+        return owners
+    }()
+
     private static func wordsMatch(_ lhs: String, _ rhs: String) -> Bool {
         if lhs == rhs { return true }
-        let lhsChars = Array(lhs)
-        let rhsChars = Array(rhs)
-        guard lhsChars.count >= 3, rhsChars.count >= 3,
-              lhsChars.first == rhsChars.first,
-              lhsChars.last == rhsChars.last else {
-            return false
+        func sameEntry(_ a: String, _ b: String) -> Bool {
+            guard let first = spellingVariants[a], first.count == 1 else { return false }
+            return first == spellingVariants[b]
         }
-        // Match pointed-stripped defective spelling (כתיב חסר, e.g. בקר / שלחן / אמא)
-        // against unpointed plene ASR output (כתיב מלא, e.g. בוקר / שולחן / אימא).
-        if matresSkeleton(lhsChars) == matresSkeleton(rhsChars) {
-            return true
-        }
-        if min(lhsChars.count, rhsChars.count) >= 5,
-           SpellingComparison.editDistance(lhsChars, rhsChars) == 1 {
-            return true
-        }
-        return false
-    }
-
-    private static func matresSkeleton(_ chars: [Character]) -> [Character] {
-        guard chars.count > 2 else { return chars }
-        var result: [Character] = [chars[0]]
-        for index in 1..<(chars.count - 1) {
-            let ch = chars[index]
-            if ch == "ו" || ch == "י" { continue }
-            result.append(ch)
-        }
-        result.append(chars[chars.count - 1])
-        return result
+        if sameEntry(lhs, rhs) { return true }
+        // A shared article or preposition may be attached to a known variant.
+        guard let prefix = lhs.first, prefix == rhs.first, "הובכלמש".contains(prefix),
+              spellingVariants[lhs] == nil, spellingVariants[rhs] == nil else { return false }
+        return sameEntry(String(lhs.dropFirst()), String(rhs.dropFirst()))
     }
 }
 

@@ -104,6 +104,7 @@ struct StudyLocalASRStorage: Sendable {
         defer { try? handle.close() }
         var hasher = SHA256()
         while let chunk = try handle.read(upToCount: 1_048_576), !chunk.isEmpty {
+            try Task.checkCancellation()
             hasher.update(data: chunk)
         }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
@@ -111,34 +112,47 @@ struct StudyLocalASRStorage: Sendable {
 
     func install(from downloadedURL: URL, model: StudyLocalASRModel = .ivritTurboQ5,
                  moveSource: Bool = false) throws -> StudyLocalASRInstallation {
+        let staging = try stage(from: downloadedURL, model: model, moveSource: moveSource)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        return try commit(staging, model: model)
+    }
+
+    func stage(from downloadedURL: URL, model: StudyLocalASRModel, moveSource: Bool) throws -> URL {
         guard let size = (try? downloadedURL.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init),
               size == model.bytes
         else {
             throw StudyLocalASRError.invalidDownload
         }
         let digest = try Self.sha256Hex(of: downloadedURL)
+        try Task.checkCancellation()
         guard digest == model.sha256 else {
             throw StudyLocalASRError.verificationFailed
         }
 
         try prepareDirectory()
         let manager = FileManager.default
-        let destination = modelURL(for: model.filename)
         let staging = directory.appendingPathComponent(".installing-\(UUID().uuidString).bin")
-        defer { try? manager.removeItem(at: staging) }
-        if moveSource {
-            do {
-                try manager.moveItem(at: downloadedURL, to: staging)
-            } catch {
-                try manager.copyItem(at: downloadedURL, to: staging)
+        do {
+            if moveSource, (try? manager.moveItem(at: downloadedURL, to: staging)) != nil {
+                return staging
             }
-        } else {
             try manager.copyItem(at: downloadedURL, to: staging)
+            return staging
+        } catch {
+            try? manager.removeItem(at: staging)
+            throw error
         }
+    }
+
+    // The manager checks ownership immediately before this same-directory rename.
+    func commit(_ staging: URL, model: StudyLocalASRModel) throws -> StudyLocalASRInstallation {
+        let manager = FileManager.default
+        let destination = modelURL(for: model.filename)
         if manager.fileExists(atPath: destination.path) {
-            try manager.removeItem(at: destination)
+            _ = try manager.replaceItemAt(destination, withItemAt: staging)
+        } else {
+            try manager.moveItem(at: staging, to: destination)
         }
-        try manager.moveItem(at: staging, to: destination)
 
         let installation = StudyLocalASRInstallation(
             id: model.id,
@@ -149,7 +163,7 @@ struct StudyLocalASRStorage: Sendable {
         try JSONEncoder().encode(installation).write(to: metadataURL, options: .atomic)
 
         let entries = (try? manager.contentsOfDirectory(atPath: directory.path)) ?? []
-        for entry in entries where entry.hasSuffix(".bin") && entry != model.filename {
+        for entry in entries where entry.hasSuffix(".bin") && !entry.hasPrefix(".installing-") && entry != model.filename {
             try? manager.removeItem(at: directory.appendingPathComponent(entry))
         }
         return installation
@@ -396,7 +410,13 @@ actor StudyLocalWhisperEngine {
 
     nonisolated private let storage: StudyLocalASRStorage
     @ObservationIgnored private let engine = StudyLocalWhisperEngine()
-    @ObservationIgnored private var activeTaskID: Int?
+    private static let activeTaskKey = "alef.localASR.activeTaskID"
+    @ObservationIgnored private var activeTaskID: Int? {
+        didSet { UserDefaults.standard.set(activeTaskID ?? 0, forKey: Self.activeTaskKey) }
+    }
+    @ObservationIgnored private var pendingInstallations = 0
+    @ObservationIgnored private var verification: Task<URL, Error>?
+    @ObservationIgnored private var finishedEvents = false
     @ObservationIgnored private var lastProgressUpdate: ContinuousClock.Instant?
     @ObservationIgnored private var backgroundCompletion: (() -> Void)?
     @ObservationIgnored private var hasConnected = false
@@ -409,6 +429,7 @@ actor StudyLocalWhisperEngine {
     private override init() {
         let dir = URL.applicationSupportDirectory.appendingPathComponent("LocalASR", isDirectory: true)
         self.storage = StudyLocalASRStorage(directory: dir)
+        activeTaskID = UserDefaults.standard.object(forKey: Self.activeTaskKey) as? Int
         super.init()
         if let installed = storage.installedModel(matching: model) {
             state = .installed(bytes: installed.bytes)
@@ -427,6 +448,24 @@ actor StudyLocalWhisperEngine {
     func handleBackgroundEvents(completion: @escaping () -> Void) {
         backgroundCompletion = completion
         connectIfNeeded()
+        finishBackgroundEventsIfReady()
+    }
+
+    private func finishBackgroundEventsIfReady() {
+        guard finishedEvents, pendingInstallations == 0, let completion = backgroundCompletion else { return }
+        finishedEvents = false
+        backgroundCompletion = nil
+        completion()
+    }
+
+    // A pre-upgrade background task may complete before getAllTasks returns.
+    // A persisted zero means we explicitly retired the previous task.
+    private func ownsDownload(_ id: Int) -> Bool {
+        guard !isInstalled else { return false }
+        if activeTaskID == nil, UserDefaults.standard.object(forKey: Self.activeTaskKey) == nil {
+            activeTaskID = id
+        }
+        return activeTaskID == id
     }
 
     private func connectIfNeeded() {
@@ -437,8 +476,7 @@ actor StudyLocalWhisperEngine {
             let taskID = running?.taskIdentifier
             let written = running?.countOfBytesReceived ?? 0
             DispatchQueue.main.async { [weak self] in
-                guard let self, let taskID, !self.isInstalled else { return }
-                self.activeTaskID = taskID
+                guard let self, let taskID, !self.isBusy, self.ownsDownload(taskID) else { return }
                 let fraction = min(1, max(0, Double(written) / Double(self.model.bytes)))
                 self.state = .downloading(progress: fraction, bytesWritten: written, totalBytes: self.model.bytes)
             }
@@ -470,11 +508,14 @@ actor StudyLocalWhisperEngine {
     func cancelDownload() {
         let targetID = activeTaskID
         activeTaskID = nil
+        verification?.cancel()
+        verification = nil
         lastProgressUpdate = nil
         errorMessage = nil
         if !isInstalled { state = .notDownloaded }
+        guard let targetID, targetID > 0 else { return }
         session.getAllTasks { tasks in
-            for task in tasks where targetID == nil || task.taskIdentifier == targetID {
+            for task in tasks where task.taskIdentifier == targetID {
                 task.cancel()
             }
         }
@@ -507,7 +548,7 @@ actor StudyLocalWhisperEngine {
     }
 
     private func handleDownloadFailure(taskID: Int, message: String, allowFallback: Bool) {
-        guard activeTaskID == nil || activeTaskID == taskID else { return }
+        guard ownsDownload(taskID) else { return }
         activeTaskID = nil
         lastProgressUpdate = nil
         let currentIndex = UserDefaults.standard.integer(forKey: Self.sourceIndexKey)
@@ -526,7 +567,7 @@ actor StudyLocalWhisperEngine {
         let id = downloadTask.taskIdentifier
         let expectedBytes = model.bytes
         DispatchQueue.main.async {
-            guard self.activeTaskID == id else { return }
+            guard self.ownsDownload(id), self.state != .verifying else { return }
             if totalBytesWritten > expectedBytes {
                 downloadTask.cancel()
                 self.handleDownloadFailure(taskID: id, message: StudyLocalASRError.invalidDownload.localizedDescription, allowFallback: true)
@@ -570,28 +611,41 @@ actor StudyLocalWhisperEngine {
             return
         }
 
+        // The serial delegate queue submits this before urlSessionDidFinishEvents.
         DispatchQueue.main.async {
-            if self.activeTaskID == id { self.state = .verifying }
-        }
-
-        DispatchQueue.global(qos: .userInitiated).async {
-            defer { try? FileManager.default.removeItem(at: pendingFile) }
-            do {
-                let installed = try storage.install(from: pendingFile, model: model, moveSource: true)
-                DispatchQueue.main.async {
+            guard self.ownsDownload(id), self.state != .verifying else {
+                try? FileManager.default.removeItem(at: pendingFile)
+                return
+            }
+            self.state = .verifying
+            self.pendingInstallations += 1
+            let verification = Task.detached(priority: .userInitiated) {
+                defer { try? FileManager.default.removeItem(at: pendingFile) }
+                return try storage.stage(from: pendingFile, model: model, moveSource: true)
+            }
+            self.verification = verification
+            Task { @MainActor in
+                defer {
+                    if self.verification == verification { self.verification = nil }
+                    self.pendingInstallations -= 1
+                    self.finishBackgroundEventsIfReady()
+                }
+                do {
+                    let staging = try await verification.value
+                    defer { try? FileManager.default.removeItem(at: staging) }
+                    guard self.activeTaskID == id, self.verification == verification,
+                          self.state == .verifying, !verification.isCancelled else { return }
+                    let installed = try storage.commit(staging, model: model)
                     self.activeTaskID = nil
                     self.lastProgressUpdate = nil
                     self.errorMessage = nil
                     self.state = .installed(bytes: installed.bytes)
-                }
-            } catch let error as StudyLocalASRError {
-                let allowFallback = error == .invalidDownload || error == .verificationFailed
-                DispatchQueue.main.async {
-                    self.handleDownloadFailure(taskID: id, message: error.localizedDescription, allowFallback: allowFallback)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.handleDownloadFailure(taskID: id, message: studyL10n("本地模型保存失败，请检查设备剩余空间后重试。"), allowFallback: false)
+                } catch {
+                    guard self.verification == verification, !verification.isCancelled else { return }
+                    let failure = error as? StudyLocalASRError
+                    let fallback = failure == .invalidDownload || failure == .verificationFailed
+                    let message = failure?.localizedDescription ?? studyL10n("本地模型保存失败，请检查设备剩余空间后重试。")
+                    self.handleDownloadFailure(taskID: id, message: message, allowFallback: fallback)
                 }
             }
         }
@@ -612,9 +666,8 @@ actor StudyLocalWhisperEngine {
 
     nonisolated func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
         DispatchQueue.main.async {
-            let completion = self.backgroundCompletion
-            self.backgroundCompletion = nil
-            completion?()
+            self.finishedEvents = true
+            self.finishBackgroundEventsIfReady()
         }
     }
 }

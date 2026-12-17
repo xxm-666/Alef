@@ -272,6 +272,7 @@ struct StudyCourseAudioIndex: Sendable {
     nonisolated static let automaticDownloadPreferenceKey = "alef.offlineAudio.automaticDownload"
     nonisolated static let automaticDownloadDefault = true
     private static let queuedDownloadsKey = "alef.offlineAudio.queuedDownloads"
+    private static let manualDownloadsKey = "alef.offlineAudio.manualDownloads"
     private static let maximumConcurrentDownloads = 2
 
     private(set) var offers: [String: StudyCourseAudioOffer] = [:]
@@ -297,6 +298,9 @@ struct StudyCourseAudioIndex: Sendable {
     private var queuedAutomaticDownloads: Set<String> {
         didSet { UserDefaults.standard.set(queuedAutomaticDownloads.sorted(), forKey: Self.queuedDownloadsKey) }
     }
+    private var queuedManualDownloads: Set<String> {
+        didSet { UserDefaults.standard.set(queuedManualDownloads.sorted(), forKey: Self.manualDownloadsKey) }
+    }
     @ObservationIgnored private var catalogURL: URL?
     @ObservationIgnored private var packBaseURL: URL?
     @ObservationIgnored private var packBaseURLs: [String: URL] = [:]
@@ -320,6 +324,7 @@ struct StudyCourseAudioIndex: Sendable {
         automaticDownloadsEnabled = UserDefaults.standard.object(forKey: Self.automaticDownloadPreferenceKey) as? Bool
             ?? Self.automaticDownloadDefault
         queuedAutomaticDownloads = Set(UserDefaults.standard.stringArray(forKey: Self.queuedDownloadsKey) ?? [])
+        queuedManualDownloads = Set(UserDefaults.standard.stringArray(forKey: Self.manualDownloadsKey) ?? [])
         super.init()
         Task.detached(priority: .userInitiated) { [weak self] in
             let loaded = storage.installedPacks()
@@ -350,7 +355,7 @@ struct StudyCourseAudioIndex: Sendable {
     private func updateReadiness() {
         guard hasLoadedInstalled && hasLoadedSessionTasks else { return }
         if !isReady { isReady = true }
-        startQueuedAutomaticDownloads()
+        startQueuedDownloads()
     }
 
     private static func isHTTPS(_ url: URL) -> Bool {
@@ -436,7 +441,7 @@ struct StudyCourseAudioIndex: Sendable {
                 offers = catalog.packs
                 lastRefresh = Date()
                 catalogStatus = .ready
-                startQueuedAutomaticDownloads()
+                startQueuedDownloads()
                 return
             } catch {
                 continue
@@ -450,50 +455,53 @@ struct StudyCourseAudioIndex: Sendable {
         if prioritize { preferredUnitID = packIDs.first }
         let pending = queuedAutomaticDownloads.union(packIDs)
         if pending != queuedAutomaticDownloads { queuedAutomaticDownloads = pending }
-        Task { await retryQueuedAutomaticDownloads(forceCatalogRefresh: forceCatalogRefresh) }
+        Task { await retryQueuedDownloads(forceCatalogRefresh: forceCatalogRefresh) }
+    }
+
+    func requestDownload(_ unitID: String, forceCatalogRefresh: Bool = false) {
+        guard catalogURL != nil else { return }
+        queuedManualDownloads.insert(unitID)
+        errors[unitID] = nil
+        Task { await retryQueuedDownloads(forceCatalogRefresh: forceCatalogRefresh) }
     }
 
     func isQueued(_ unitID: String) -> Bool {
-        queuedAutomaticDownloads.contains(unitID)
+        queuedManualDownloads.contains(unitID) || queuedAutomaticDownloads.contains(unitID)
     }
 
-    func retryQueuedAutomaticDownloads(forceCatalogRefresh: Bool = false) async {
-        guard !queuedAutomaticDownloads.isEmpty else { return }
-        guard automaticDownloadsEnabled else {
-            queuedAutomaticDownloads.removeAll()
-            return
-        }
+    func retryQueuedDownloads(forceCatalogRefresh: Bool = false) async {
+        if !automaticDownloadsEnabled { queuedAutomaticDownloads.removeAll() }
+        guard !queuedManualDownloads.isEmpty || !queuedAutomaticDownloads.isEmpty else { return }
         await refreshCatalog(force: forceCatalogRefresh)
-        startQueuedAutomaticDownloads()
-    }
-
-    func clearQueuedAutomaticDownloads() {
-        queuedAutomaticDownloads.removeAll()
+        startQueuedDownloads()
     }
 
     private func taskID(for unitID: String) -> Int? {
         activeJobs.first { $0.value.unitID == unitID }?.key
     }
 
-    private func startQueuedAutomaticDownloads() {
-        guard automaticDownloadsEnabled else {
-            queuedAutomaticDownloads.removeAll()
-            return
-        }
+    private func startQueuedDownloads() {
         guard isReady, catalogStatus == .ready else { return }
-        var pending = queuedAutomaticDownloads.filter { id in
+        let automatic = automaticDownloadsEnabled ? queuedAutomaticDownloads : []
+        var pending = queuedManualDownloads.union(automatic).filter { id in
             guard taskID(for: id) == nil, let offer = offers[id] else { return false }
             return installed[id]?.offer != offer
         }
-        if activeJobs.count < Self.maximumConcurrentDownloads, let id = preferredUnitID, pending.remove(id) != nil {
-            download(unitID: id)
+        let manual = pending.intersection(queuedManualDownloads).sorted()
+        var remaining = pending.subtracting(queuedManualDownloads)
+        var order = manual
+        if let preferredUnitID, remaining.remove(preferredUnitID) != nil {
+            order.append(preferredUnitID)
         }
-        for id in pending.sorted() {
+        for id in order + remaining.sorted() {
             guard activeJobs.count < Self.maximumConcurrentDownloads else { break }
             download(unitID: id)
             pending.remove(id)
         }
-        if pending != queuedAutomaticDownloads { queuedAutomaticDownloads = pending }
+        let manualQueue = queuedManualDownloads.intersection(pending)
+        let automaticQueue = pending.subtracting(manualQueue)
+        if manualQueue != queuedManualDownloads { queuedManualDownloads = manualQueue }
+        if automaticQueue != queuedAutomaticDownloads { queuedAutomaticDownloads = automaticQueue }
     }
 
     private func download(unitID: String) {
@@ -538,6 +546,7 @@ struct StudyCourseAudioIndex: Sendable {
     func remove(unitIDs: [String]) -> Int {
         let targetSet = Set(unitIDs)
         guard !targetSet.isEmpty else { return 0 }
+        queuedManualDownloads.subtract(targetSet)
         let remainingQueue = queuedAutomaticDownloads.subtracting(targetSet)
         if remainingQueue != queuedAutomaticDownloads {
             queuedAutomaticDownloads = remainingQueue
@@ -565,7 +574,8 @@ struct StudyCourseAudioIndex: Sendable {
 
     @discardableResult
     func removeAll() -> Bool {
-        clearQueuedAutomaticDownloads()
+        queuedManualDownloads.removeAll()
+        queuedAutomaticDownloads.removeAll()
         preferredUnitID = nil
         if hasConnected {
             session.getAllTasks { tasks in
@@ -620,7 +630,7 @@ struct StudyCourseAudioIndex: Sendable {
         } else if !cancelled {
             errors[unitID] = error ?? studyL10n("音频校验或安装失败。")
         }
-        startQueuedAutomaticDownloads()
+        startQueuedDownloads()
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,

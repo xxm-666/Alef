@@ -145,7 +145,9 @@ enum StudySyncMerger {
                 if remoteVersion > localVersion { return remoteSet.contains(id) }
                 return localVersion < 0 || (localSet.contains(id) && remoteSet.contains(id))
             }
-            result[key] = encode(merged)
+            // Both devices must emit the same array even after concurrent additions.
+            let timestamps = versions[key] ?? [:]
+            result[key] = encode(merged.sorted { (timestamps[$0] ?? -1, $0) < (timestamps[$1] ?? -1, $1) })
         }
 
         let dailyPlanKey = DailyVocabularyPlan.storageKey
@@ -258,20 +260,7 @@ enum StudySyncMerger {
                   let r = decode(StudyStatistics.self, from: rData) else {
                 return remoteUpdatedAt > localUpdatedAt ? rData : lData
             }
-            var merged = StudyStatistics()
-            merged.totalReviews = max(l.totalReviews, r.totalReviews)
-            merged.streakDays = max(l.streakDays, r.streakDays)
-            if l.lastActiveDate == r.lastActiveDate {
-                merged.lastActiveDate = l.lastActiveDate
-                merged.todayReviews = max(l.todayReviews, r.todayReviews)
-            } else if r.lastActiveDate > l.lastActiveDate {
-                merged.lastActiveDate = r.lastActiveDate
-                merged.todayReviews = r.todayReviews
-            } else {
-                merged.lastActiveDate = l.lastActiveDate
-                merged.todayReviews = l.todayReviews
-            }
-            return encode(merged) ?? (remoteUpdatedAt > localUpdatedAt ? rData : lData)
+            return encode(l.merged(with: r)) ?? (remoteUpdatedAt > localUpdatedAt ? rData : lData)
 
         default:
             return remoteUpdatedAt > localUpdatedAt ? rData : lData

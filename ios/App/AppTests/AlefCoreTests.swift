@@ -248,7 +248,11 @@ final class StudyCourseAudioStorageTests: XCTestCase {
         try FileManager.default.removeItem(at: storage.modelURL(for: testModel.filename))
         XCTAssertNil(storage.installedModel(matching: testModel))
 
-        _ = try storage.install(from: validFile, model: testModel)
+        let staged = try storage.stage(from: validFile, model: testModel, moveSource: true)
+        XCTAssertNil(storage.installedModel(matching: testModel))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: validFile.path))
+        _ = try storage.commit(staged, model: testModel)
+        XCTAssertEqual(storage.installedModel(matching: testModel), installed)
         try storage.remove()
         XCTAssertNil(storage.installedModel(matching: testModel))
     }
@@ -1270,6 +1274,17 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertThrowsError(try StudyAITranscript(text: " ", expected: "שלום"))
     }
 
+    func testASRRejectsSimilarWordsWithDifferentMeanings() throws {
+        for (spoken, expected) in [("הוא", "הִיא"), ("מחר", "מְחִיר"), ("ספר", "סוֹפֵר"),
+                                   ("שבע", "שָׁבוּעַ"), ("מוכרים", "מורים"), ("כותבים", "כואבים")] {
+            let transcript = try StudyAITranscript(text: spoken, expected: expected)
+            XCTAssertFalse(transcript.isExactMatch, spoken)
+            XCTAssertEqual(transcript.wordAccuracyScore, 0, spoken)
+            XCTAssertEqual(transcript.expectedTokens.first?.status, .missing)
+            XCTAssertEqual(transcript.recognizedTokens.first?.status, .extra)
+        }
+    }
+
     func testAITranscriptWordTokensPreserveNiqqudAndFlagMissingOrExtraWords() throws {
         let exact = try StudyAITranscript(text: "שלום מה נשמע היום", expected: "שָׁלוֹם, מָה נִשְׁמַע הַיּוֹם?")
         XCTAssertTrue(exact.isExactMatch)
@@ -1761,6 +1776,15 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progressB.wordMastery["todah"], .learning)
         XCTAssertEqual(Set(progress.favorites), Set(["shalom", "todah", "bayit"]))
         XCTAssertEqual(Set(progressB.favorites), Set(["shalom", "todah", "bayit"]))
+        XCTAssertEqual(progress.favorites, progressB.favorites)
+        XCTAssertEqual(progress.statistics, progressB.statistics)
+        XCTAssertEqual(progress.statistics.totalReviews, 4)
+        XCTAssertEqual(progress.statistics.todayReviews, 3)
+        XCTAssertEqual(progress.statistics.streakDays, 2)
+        let stable = try Data(contentsOf: syncFile)
+        await syncB.sync(progress: progressB, now: day2)
+        await syncA.sync(progress: progress, now: day2)
+        XCTAssertEqual(try Data(contentsOf: syncFile), stable)
         XCTAssertEqual(progress.syncRevision, revABeforeSync)
         XCTAssertEqual(progressB.syncRevision, revBBeforeSync)
 
@@ -2581,6 +2605,56 @@ final class AlefCoreTests: XCTestCase {
         XCTAssertEqual(progressC.courseEvaluation(for: firstLesson.id), .independent)
         XCTAssertEqual(progressC.courseEvaluation(for: secondLesson.id), .hinted)
         XCTAssertTrue(progressC.manuallyUnlockedCourseStages.contains("B1"))
+    }
+
+    func testMergedStatisticsRespectGapsAndOfflineStudyDays() throws {
+        let old = try JSONDecoder().decode(StudyStatistics.self, from: Data(
+            #"{"streakDays":7,"lastActiveDate":"2026-11-01","todayReviews":1,"totalReviews":10}"#.utf8))
+        var a = old
+        var b = old
+        let day1 = makeDate(year: 2026, month: 11, day: 10)
+        let day2 = makeDate(year: 2026, month: 11, day: 11)
+        let day3 = makeDate(year: 2026, month: 11, day: 12)
+        a.record(on: day1, installation: "a")
+        a.record(on: day3, installation: "a")
+        XCTAssertEqual(old.merged(with: a).streakDays, 1)
+        b.record(on: day2, installation: "b")
+        b.record(on: day3, installation: "b")
+        let merged = a.merged(with: b)
+        XCTAssertEqual(merged.streakDays, 3)
+        XCTAssertEqual(merged.totalReviews, 14)
+        XCTAssertEqual(merged.todayReviews, 2)
+        XCTAssertEqual(merged, b.merged(with: a))
+        XCTAssertEqual(merged, merged.merged(with: a))
+        var legacyCopy = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(merged)) as? [String: Any])
+        legacyCopy.removeValue(forKey: "history")
+        let roundTrip = try JSONDecoder().decode(StudyStatistics.self, from: JSONSerialization.data(withJSONObject: legacyCopy))
+        XCTAssertEqual(merged.merged(with: roundTrip), merged)
+    }
+
+    func testCourseEarlyExposureDoesNotAdvanceFormalReview() throws {
+        let content = try StudyContent.load()
+        let stage = try XCTUnwrap(content.loadCourseStage(code: "Pre-A1"))
+        let lesson = try XCTUnwrap(stage.allLessons.first)
+        let start = makeDate(year: 2026, month: 11, day: 1)
+        progress.setCourseEvaluation(.independent, for: lesson, date: start)
+        let first = try XCTUnwrap(progress.schedule["shalom"])
+        let count = progress.statistics.totalReviews
+        for grade in [CourseLessonEvaluation.hinted, .independent, .independent, .independent] {
+            progress.setCourseEvaluation(grade, for: lesson, recordsNewAttempt: true,
+                                         date: start.addingTimeInterval(300))
+        }
+        let early = try XCTUnwrap(progress.schedule["shalom"])
+        XCTAssertEqual(early.nextReviewAt, first.nextReviewAt)
+        XCTAssertEqual(early.lastReview, first.lastReview)
+        XCTAssertEqual(early.repetitions, first.repetitions)
+        XCTAssertGreaterThan(early.strength ?? 0, first.strength ?? 0)
+        XCTAssertEqual(progress.statistics.totalReviews, count)
+        progress.setCourseEvaluation(.independent, for: lesson, recordsNewAttempt: true, date: first.reviewDate)
+        XCTAssertEqual(progress.schedule["shalom"]?.intervalDays, 7)
+        progress.setCourseEvaluation(.repractice, for: lesson, recordsNewAttempt: true,
+                                     date: first.reviewDate.addingTimeInterval(60))
+        XCTAssertEqual(progress.schedule["shalom"]?.intervalDays, 1)
     }
 
     func testFlashcardEarlyRatingRefreshesProficiencyWithoutInflatingInterval() {

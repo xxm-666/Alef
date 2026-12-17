@@ -1982,6 +1982,8 @@ private struct StudyAISettingsView: View {
             case .verifying:
                 ProgressView("正在校验模型完整性（SHA-256）…")
                     .font(.footnote)
+                Button("取消下载", role: .destructive) { localASR.cancelDownload() }
+                    .buttonStyle(StudyButtonStyle())
             case .installed(let bytes):
                 Label("本地模型已就绪（\(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)) · 离线可用）",
                       systemImage: "checkmark.circle.fill")

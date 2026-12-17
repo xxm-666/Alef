@@ -213,6 +213,12 @@ struct ReviewSchedule: Codable, Equatable {
         return base > 0 && proficiency(at: now, mastery: mastery) < base
     }
 
+    func practicing(strength: Double, on date: Date) -> Self {
+        Self(nextReviewAt: nextReviewAt, intervalDays: intervalDays, easeFactor: easeFactor,
+             repetitions: repetitions, lapses: lapses, lastReview: lastReview,
+             strength: strength, updatedAt: date)
+    }
+
     static func next(from current: ReviewSchedule?, grade: ReviewGrade, on date: Date,
                      calendar: Calendar = .current, recordsReview: Bool = true) -> ReviewSchedule {
         let ease = min(maxEase, max(minEase, current?.easeFactor ?? defaultEase))
@@ -314,6 +320,92 @@ struct StudyStatistics: Codable, Equatable {
     var todayReviews = 0
     var totalReviews = 0
 
+    // Old snapshots contain only aggregates. Keep them as a shared baseline,
+    // then count new work independently for each installation and local day.
+    private struct History: Codable, Equatable {
+        var baselineTotal: Int
+        var baselineDay: String
+        var baselineToday: Int
+        var baselineStreak: Int
+        var days: [String: [String: Int]] = [:]
+    }
+    private var history: History?
+
+    private var migratedHistory: History {
+        history ?? History(baselineTotal: totalReviews, baselineDay: lastActiveDate,
+                           baselineToday: todayReviews, baselineStreak: streakDays)
+    }
+
+    var isValid: Bool {
+        guard min(streakDays, todayReviews, totalReviews) >= 0 else { return false }
+        guard let history else { return true }
+        guard min(history.baselineTotal, history.baselineToday, history.baselineStreak) >= 0 else { return false }
+        return history.days.allSatisfy { day, counts in
+            day.count == 10 && Self.dateFormatter.date(from: day) != nil && !counts.isEmpty
+                && counts.allSatisfy { !$0.key.isEmpty && $0.value > 0 }
+        }
+    }
+
+    private static func add(_ a: Int, _ b: Int) -> Int {
+        a > Int.max - b ? Int.max : a + b
+    }
+
+    // An older client can read our totals and write them back without history.
+    // Treat such totals as a lower bound so a round trip never counts them twice.
+    private func historyForMerge(with other: Self) -> History {
+        guard history == nil, let tracked = other.history else { return migratedHistory }
+        var legacy = migratedHistory
+        let recorded = tracked.days.reduce(0) { sum, entry in
+            entry.key <= lastActiveDate ? entry.value.values.reduce(sum, Self.add) : sum
+        }
+        legacy.baselineTotal = max(0, totalReviews - recorded)
+        if let counts = tracked.days[lastActiveDate] {
+            legacy.baselineToday = max(0, todayReviews - counts.values.reduce(0, Self.add))
+        }
+        if lastActiveDate == other.lastActiveDate, todayReviews <= other.todayReviews {
+            legacy.baselineDay = tracked.baselineDay
+            legacy.baselineToday = tracked.baselineToday
+            legacy.baselineStreak = tracked.baselineStreak
+        }
+        return legacy
+    }
+
+    func merged(with other: Self) -> Self {
+        if self == other { return self }
+        var combined = historyForMerge(with: other)
+        let incoming = other.historyForMerge(with: self)
+        combined.baselineTotal = max(combined.baselineTotal, incoming.baselineTotal)
+        if incoming.baselineDay > combined.baselineDay {
+            combined.baselineDay = incoming.baselineDay
+            combined.baselineToday = incoming.baselineToday
+            combined.baselineStreak = incoming.baselineStreak
+        } else if incoming.baselineDay == combined.baselineDay {
+            combined.baselineToday = max(combined.baselineToday, incoming.baselineToday)
+            combined.baselineStreak = max(combined.baselineStreak, incoming.baselineStreak)
+        }
+        for (day, counts) in incoming.days {
+            combined.days[day, default: [:]].merge(counts, uniquingKeysWith: max)
+        }
+
+        var result = Self()
+        result.history = combined
+        result.totalReviews = combined.baselineTotal
+        result.lastActiveDate = combined.baselineDay
+        result.todayReviews = combined.baselineToday
+        result.streakDays = combined.baselineStreak
+        for day in combined.days.keys.sorted() {
+            let count = combined.days[day, default: [:]].values.reduce(0, Self.add)
+            result.totalReviews = Self.add(result.totalReviews, count)
+            if day == result.lastActiveDate {
+                result.todayReviews = Self.add(result.todayReviews, count)
+            } else if day > result.lastActiveDate, let date = Self.dateFormatter.date(from: day) {
+                result.advance(to: day, date: date)
+                result.todayReviews = count
+            }
+        }
+        return result
+    }
+
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -330,18 +422,22 @@ struct StudyStatistics: Codable, Equatable {
         return lastActiveDate == today || lastActiveDate == yesterday ? streakDays : 0
     }
 
-    mutating func record(on date: Date) {
+    private mutating func advance(to day: String, date: Date) {
+        let previous = Self.dateFormatter.calendar.date(byAdding: .day, value: -1, to: date)
+            .map(Self.dateFormatter.string(from:))
+        streakDays = lastActiveDate == previous ? Self.add(streakDays, 1) : 1
+        lastActiveDate = day
+        todayReviews = 0
+    }
+
+    mutating func record(on date: Date, installation: String) {
         let today = Self.dateFormatter.string(from: date)
-        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: date).map(Self.dateFormatter.string(from:))
-        if lastActiveDate == today {
-            streakDays = max(1, streakDays)
-            todayReviews += 1
-        } else {
-            streakDays = lastActiveDate == yesterday ? streakDays + 1 : 1
-            todayReviews = 1
-        }
-        lastActiveDate = today
-        totalReviews += 1
+        if history == nil { history = migratedHistory }
+        let prior = history?.days[today]?[installation] ?? 0
+        history?.days[today, default: [:]][installation] = Self.add(prior, 1)
+        if today > lastActiveDate { advance(to: today, date: date) }
+        if today == lastActiveDate { todayReviews = Self.add(todayReviews, 1) }
+        totalReviews = Self.add(totalReviews, 1)
     }
 }
 
@@ -678,6 +774,7 @@ struct StudyReviewBatch: Codable, Hashable {
     }
 
     private let defaults: UserDefaults
+    private let statisticsInstallation: String
     private let letterIDs: Set<String>
     private let wordIDs: Set<String>
     private let retiredWordIds: [String: String]
@@ -728,6 +825,9 @@ struct StudyReviewBatch: Codable, Hashable {
     init(defaults: UserDefaults = .standard, letterIDs: Set<String> = [], wordIDs: Set<String> = [],
          retiredWordIds: [String: String] = [:]) {
         self.defaults = defaults
+        let installationKey = "alef.device.statisticsInstallation"
+        statisticsInstallation = defaults.string(forKey: installationKey) ?? UUID().uuidString
+        defaults.set(statisticsInstallation, forKey: installationKey)
         self.letterIDs = letterIDs
         self.wordIDs = wordIDs
         self.retiredWordIds = retiredWordIds
@@ -1120,11 +1220,19 @@ struct StudyReviewBatch: Codable, Hashable {
         var stats = statistics
         var mistakes = wordMistakes
         for wordId in linkedIds.sorted() {
+            if let existing = dates[wordId], !existing.isDue(at: date), grade != .again {
+                // Early exposure improves recall without advancing SRS or clearing a formal mistake.
+                let current = existing.proficiency(at: date, mastery: values[wordId] ?? .learning)
+                let strength = min(100, current + (grade == .hard ? 4 : 15))
+                dates[wordId] = existing.practicing(strength: Double(strength), on: date)
+                values[wordId] = Self.mastery(forProficiency: strength)
+                continue
+            }
             let nextSchedule = ReviewSchedule.next(from: dates[wordId], grade: grade, on: date, recordsReview: true)
             let nextProficiency = nextSchedule.proficiency(at: date, mastery: .learning)
             values[wordId] = Self.mastery(forProficiency: nextProficiency)
             dates[wordId] = nextSchedule
-            stats.record(on: date)
+            stats.record(on: date, installation: statisticsInstallation)
             mistakes = Self.applyingMistake(to: mistakes, wordID: wordId, kind: .meaning,
                                             failed: grade == .again, formal: true, date: date)
         }
@@ -1134,7 +1242,7 @@ struct StudyReviewBatch: Codable, Hashable {
             }
             entries["alef.wordMastery.v1"] = try encoder.encode(values)
             entries["alef.wordSrs.v1"] = try encoder.encode(dates)
-            entries["alef.studyStats.v1"] = try encoder.encode(stats)
+            if stats != statistics { entries["alef.studyStats.v1"] = try encoder.encode(stats) }
             if mistakes != wordMistakes {
                 entries[StudyWordMistake.storageKey] = try encoder.encode(mistakes)
             }
@@ -1312,7 +1420,7 @@ struct StudyReviewBatch: Codable, Hashable {
 
     private func saveDailyPractice(_ plan: DailyVocabularyPlan, on date: Date) {
         var stats = statistics
-        stats.record(on: date)
+        stats.record(on: date, installation: statisticsInstallation)
         update { entries, encoder in
             entries["alef.studyStats.v1"] = try encoder.encode(stats)
             entries[DailyVocabularyPlan.storageKey] = try encoder.encode(plan)
@@ -1360,7 +1468,7 @@ struct StudyReviewBatch: Codable, Hashable {
             dates.removeValue(forKey: id)
         }
         var stats = statistics
-        stats.record(on: date)
+        stats.record(on: date, installation: statisticsInstallation)
         update { entries, encoder in
             entries[masteryKey] = try encoder.encode(values)
             entries[scheduleKey] = try encoder.encode(dates)
@@ -1391,16 +1499,7 @@ struct StudyReviewBatch: Codable, Hashable {
         }
         let nextSchedule: ReviewSchedule
         if let existing {
-            nextSchedule = ReviewSchedule(
-                nextReviewAt: existing.nextReviewAt,
-                intervalDays: existing.intervalDays,
-                easeFactor: existing.easeFactor,
-                repetitions: existing.repetitions,
-                lapses: existing.lapses,
-                lastReview: existing.lastReview,
-                strength: newStrength,
-                updatedAt: date
-            )
+            nextSchedule = existing.practicing(strength: newStrength, on: date)
         } else {
             let nextDate = Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date
             nextSchedule = ReviewSchedule(
@@ -1417,7 +1516,7 @@ struct StudyReviewBatch: Codable, Hashable {
         values[id] = Self.mastery(forProficiency: Int(round(newStrength)))
         dates[id] = nextSchedule
         var stats = statistics
-        stats.record(on: date)
+        stats.record(on: date, installation: statisticsInstallation)
         let mistakes = mistakeKind.map { updatedMistakes(wordID: id, kind: $0, failed: !correct, formal: false, date: date) }
         update { entries, encoder in
             entries[masteryKey] = try encoder.encode(values)
@@ -1450,7 +1549,7 @@ struct StudyReviewBatch: Codable, Hashable {
         values[id] = Self.mastery(forProficiency: nextProficiency)
         dates[id] = nextSchedule
         var stats = statistics
-        if recordStats { stats.record(on: date) }
+        if recordStats { stats.record(on: date, installation: statisticsInstallation) }
         let mistakes = mistakeKind.map { kind in
             updatedMistakes(wordID: id, kind: kind, failed: grade == .again, formal: dailyPlan == nil, date: date)
         }
@@ -1501,7 +1600,7 @@ struct StudyReviewBatch: Codable, Hashable {
 
     func recordStudy(on date: Date = .now) {
         var stats = statistics
-        stats.record(on: date)
+        stats.record(on: date, installation: statisticsInstallation)
         write(stats, for: "alef.studyStats.v1")
     }
 
@@ -2097,7 +2196,7 @@ struct StudyReviewBatch: Codable, Hashable {
             guard try decoder.decode(Int.self, from: data) >= 0 else { throw BackupError.invalid }
         case "alef.studyStats.v1":
             let stats = try decoder.decode(StudyStatistics.self, from: data)
-            guard stats.streakDays >= 0, stats.todayReviews >= 0, stats.totalReviews >= 0 else { throw BackupError.invalid }
+            guard stats.isValid else { throw BackupError.invalid }
         case Self.themeKey, Self.dayThemeKey:
             let theme = try decoder.decode(StudyTheme.self, from: data)
             guard theme != .system, theme != .white else { throw BackupError.invalid }

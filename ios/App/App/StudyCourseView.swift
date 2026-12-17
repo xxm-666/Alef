@@ -975,7 +975,7 @@ private struct StudyCourseUnitAudioStatus: View {
                             Label("等待下载音频", systemImage: "clock")
                         } else if courseAudio.isReady {
                             Button("下载离线音频", systemImage: "arrow.down.circle") {
-                                courseAudio.enqueueAutomaticDownloads([unitID], prioritize: true)
+                                courseAudio.requestDownload(unitID)
                             }
                         } else {
                             Label("正在准备音频下载", systemImage: "arrow.down.circle")
@@ -988,13 +988,14 @@ private struct StudyCourseUnitAudioStatus: View {
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(progress.theme.mutedInk)
+        .task(id: unitID) { await courseAudio.refreshCatalog() }
     }
 
     private func retry(_ message: String, refresh: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(message)
             Button("重试音频", systemImage: "arrow.clockwise") {
-                courseAudio.enqueueAutomaticDownloads([unitID], prioritize: true, forceCatalogRefresh: refresh)
+                courseAudio.requestDownload(unitID, forceCatalogRefresh: refresh)
             }
         }
     }

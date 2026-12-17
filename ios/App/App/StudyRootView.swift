@@ -87,7 +87,7 @@ struct StudyRootView: View {
             await purchases.refreshEntitlements()
             guard !Task.isCancelled else { return }
             handlePendingReminder()
-            await courseAudio.retryQueuedAutomaticDownloads()
+            await courseAudio.retryQueuedDownloads()
         }
         .onChange(of: purchases.hasFullAccess) { _, hasAccess in
             if !hasAccess {
